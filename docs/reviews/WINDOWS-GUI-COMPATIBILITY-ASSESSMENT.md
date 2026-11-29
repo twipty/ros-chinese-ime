@@ -13,7 +13,7 @@
 
 | 场景 | 风险 | 现状与处置 |
 |---|---|---|
-| SmartScreen / 未知发布者 | 未签名 exe 可能被拦截 | 这是**预期误报**，不是缺陷；发布说明要求用 `SHA256SUMS.txt` 核对，不建议关闭杀软（`docs/releases/alpha0.0.4.md:24-34`） |
+| SmartScreen / 未知发布者 | 未签名 exe 可能被拦截 | 这是**预期误报**，不是缺陷；发布说明要求用 `SHA256SUMS.txt` 核对，不建议关闭杀软（`docs/releases/pipa/alpha0.0.4.md:24-34`） |
 | 杀软把「释放文件 + 写注册表」判为安装器行为 | 可能删除临时释放的 `.ime`/CLI，导致 step1 后载荷缺失 | GUI 先解压到 `%TEMP%` 唯一子目录，逐项做 SHA256/长度/CRC32 校验，结束清理；失败返回 `PayloadCorrupt`，提示重下并核对哈希（`install_steps.hpp:37-45,120-129`） |
 | 把 Windows 误判为 ReactOS | 如果按 `ProductName` 前缀或宽松匹配放行，可能在 Windows 上写入 `C:\ReactOS\system32` 不存在的路径 | 现实现用大小写不敏感的**全等**比较（`platform_guard.hpp:26-51`），并已有「前缀-only match rejected」测试；不得放宽 |
 

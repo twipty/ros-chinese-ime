@@ -525,7 +525,7 @@ make -C build-win-trace rospinyin-ime -j4
 
 - **UI 兜底链**（见 `framework/platform/win32/ui/ui_window.cpp`）：`Microsoft YaHei → SimSun → Noto Sans SC → 系统默认`；VM 证据用 `m0/share/NotoSansSC-subset.ttf`。
 - **`[快]/[全]` 字形模式**：`[快]` 只显示 tier 0（Droid 保底可绘）；`[全]` 显示全量并按码点平面切换文津明朝 P0/P2/P3 渲染。`Ctrl+Shift+G` 切换，**会话级、零持久化**。**必须三字体齐备才能正常显示，缺少任意一个的后果不可预知**。
-- **文津字体不随包分发**：从[官方发布页](https://github.com/takushun-wu/WenJinMincho/releases/tag/v2.100)下载 `WenJinMincho-TTF.7z`（SHA-256 `22ab30a4…`），解压得 `WenJinMinchoP0/P2/P3-Regular.ttf`（哈希见 `docs/releases/alpha0.0.4.md`），逐个安装并重启。
+- **文津字体不随包分发**：从[官方发布页](https://github.com/takushun-wu/WenJinMincho/releases/tag/v2.100)下载 `WenJinMincho-TTF.7z`（SHA-256 `22ab30a4…`），解压得 `WenJinMinchoP0/P2/P3-Regular.ttf`（哈希见 `docs/releases/pipa/alpha0.0.4.md`），逐个安装并重启。
 - **nightly Droid 包**：0.4.17-dev 缺 `DroidSansFallback.ttf` 致中文显示 `?`；`tools/droid-font-pack/build_pack.py` 用固定原版字体（SHA-256 `82a74d0e…`）生成包，`install-rospinyin.exe /fontinstall DROID.TTF` 安装，`/u` 仅清理本包副本。0.4.16 stable 不需要。
 - 注意区分：字形开关 `[快]/[全]` 是会话级；M5 整句开关是**配置持久**（见 §3.2）。
 
@@ -566,19 +566,21 @@ make -C build-win-trace rospinyin-ime -j4
 
 ### 8.5 CI 与产物发布
 
-`.github/workflows/ci.yml` 四个 job：
+`.github/workflows/ci.yml` 六个 job（单仓库双产品通道，owner 2026-11-29 定）：
 
 | job | 内容 |
 |---|---|
-| `engine-smoke` | 宿主侧 Win32 语法检查（`g++ -fsyntax-only` + `tools/syntax_stub`）+ cmake 构建 + ctest + 构建 `rospinyin.dat` + 上传数据 |
-| `windows-build` | msys2 MINGW32 下两套配置构建（含 `ROSPINYIN_BUILTIN_TABLE=OFF`）+ PE 导入表断言 + 暂存 `stage/` + 上传产物 |
-| `publish-artifacts-branch` | 仅 `main` push 触发：把二进制与数据提交到 **`m1-artifacts` 分支**（force push，最新一次覆盖），供 VM 拉取 |
-| `release` | **tag push 即发版**：tags 匹配 `alpha*`/`beta*`/`v*`，用本次运行的产物建 release 并回验哈希；`alpha*`/`beta*` 为 prerelease，`v*` 为正式版 |
+| `engine-smoke` | 宿主侧 Win32 语法检查（`g++ -fsyntax-only` + `tools/syntax_stub`）+ cmake 构建 + ctest + 构建 `rospinyin.dat` + 上传数据 + 文档/图标门禁；两条产品线共享 |
+| `windows-build` | **枇杷通道**：msys2 MINGW32 下三套配置构建（standalone / in-tree / toy）+ PE 导入表断言 + 暂存 `stage/` + 上传产物 |
+| `xingma-build` | **悬钩子通道**：`cmake -S xingma -B build-xingma` 独立顶层工程 + PE 导入表断言 + 暂存五件产物与两个码表包 + 上传产物 |
+| `publish-artifacts-branch` | 仅 `main` push 触发：把拼音二进制与数据提交到 **`m1-artifacts` 分支**（force push，最新一次覆盖），供 VM 拉取 |
+| `release-pipa` | `pipa-*` tag push 即发版：用 `windows-build` 本次运行的产物建 release 并回验哈希；含 `alpha`/`beta` 为 prerelease，含 `v` 为正式版 |
+| `release-rubus` | `rubus-*` tag push 即发版：用 `xingma-build` 本次运行的产物建 release 并回验哈希；prerelease 判定同上 |
 
 `m1-artifacts` 分支里的 `INFO.txt` 记录 `source commit` 与构建时间 —— **VM 验收前先核对它等于你期望的提交**。
-发版纪律：先写 `docs/releases/<tag>.md` 再打 tag（`check_release_version.py` 强制），tag 推送后 CI 自动建 release；不存在手工上传路径。
+发版纪律：先写 `docs/releases/<product>/<tag>.md` 再打 tag（`check_release_version.py` 按 tag 前缀选产品目录并强制），tag 推送后对应通道的 CI job 自动建 release；不存在手工上传路径。tag 格式为 `pipa-<channel><X.Y.Z>`（枇杷 / RosPinyin）或 `rubus-<channel><X.Y.Z>`（悬钩子 / RosXingMa），`<channel>` 取 `v`（正式）、`alpha`/`beta`（预发布）。
 
-**版本上限纪律（owner 2026-11-26 定）**：本项目版本号（tag 与 `ime/version.h`）**不得超过当前所使用测试 guest 的最大 ReactOS 版本号**。上限从 `m0/vm/*.sh` 中 guest ISO 文件名实时解析——当前 6081 nightly 为 `reactos-bootcd-0.4.17-dev-1398-gdbbf9a2`，6080/6082 为 `ReactOS-0.4.16-i386`，取最大值 `0.4.17`；由 `check_release_version.py` 作为硬门禁校验。guest 升级后上限自动跟随，不另写第二份版本常量。
+**版本上限纪律（owner 2026-11-26 定）**：本项目版本号（tag 与对应产品的版本头）**不得超过当前所使用测试 guest 的最大 ReactOS 版本号**。上限从 `m0/vm/*.sh` 中 guest ISO 文件名实时解析——当前 6081 nightly 为 `reactos-bootcd-0.4.17-dev-1398-gdbbf9a2`，6080/6082 为 `ReactOS-0.4.16-i386`，取最大值 `0.4.17`；由 `check_release_version.py` 作为硬门禁校验。guest 升级后上限自动跟随，不另写第二份版本常量。
 
 ### 8.6 VM 验收（M2）
 
@@ -2469,16 +2471,18 @@ w2（连续输入 `nihao` 候选窗不闪）、w3（翻到第 2 页后继续打�
 
 **发版/验收**
 
-1. **发版前一个提交**：写 `docs/releases/<tag>.md`，同时把 `ime/version.h` 的四个数字与
-   `ROSPINYIN_VERSION_STRING` 一起 bump。`python3 tools/check_release_version.py <tag>`
-   必须全绿——它同时校验发布说明是否存在，所以"先写说明再打 tag"是被强制的，不是靠记性。
-2. **打 tag 并 push 那个 tag**：CI 的 `release` job 用**本次运行的产物**建 release
-   （`.ime` / `.dat` / `install-rospinyin.exe` / `install-rospinyin-gui.exe` / `rhash.exe` / `INFO.txt` / `SHA256SUMS.txt`），
-   再把资产下载回来逐个 `sha256sum -c`。手工上传已不是路径；
+1. **选产品通道**：枇杷用 `pipa-` 前缀（版本真值 `ime/version.h` / `ROSPINYIN_VERSION_*`），
+   悬钩子用 `rubus-` 前缀（版本真值 `xingma/ime/version.h` / `ROSXINGMA_VERSION_*`）。
+2. **发版前一个提交**：写 `docs/releases/<product>/<tag>.md`，同时把该产品版本头的四个数字与
+   `*_VERSION_STRING` 一起 bump。字符串必须等于完整 tag（如 `pipa-v0.1.2`、`rubus-v0.1.0`）。
+   `python3 tools/check_release_version.py <tag>` 必须全绿——它同时校验发布说明是否存在，
+   所以"先写说明再打 tag"是被强制的，不是靠记性。
+3. **打 tag 并 push 那个 tag**：CI 中对应通道的 `release-pipa` / `release-rubus` job 用
+   **本次运行的产物**建 release，再把资产下载回来逐个 `sha256sum -c`。手工上传已不是路径；
    `tools/make_release.py` 只在 CI 不可用时兜底（它同时负责打 tag）。
-   `alpha*`/`beta*` 为 prerelease，`v*` 为正式版；tag 已存在时需删除旧 tag ref 再重建才能重跑 CI。
-3. VM 拉取产物 → 重启 → 跑 `docs/milestones/m2/M2-ACCEPTANCE.md`；
-4. 更新 `M2-REPORT.md`（若新建）与 `docs/plan/PLAN.md`/`docs/plan/ROADMAP.md` 状态。
+   tag 中含 `alpha`/`beta` 为 prerelease，含 `v` 为正式版；tag 已存在时需删除旧 tag ref 再重建才能重跑 CI。
+4. VM 拉取产物 → 重启 → 跑 `docs/milestones/m2/M2-ACCEPTANCE.md`；
+5. 更新 `M2-REPORT.md`（若新建）与 `docs/plan/PLAN.md`/`docs/plan/ROADMAP.md` 状态。
 
 #### 推送通道（2026-11-17 实测，务必按此执行）
 
@@ -2553,7 +2557,7 @@ python3 tools/push_via_api.py <repo> main <expected_remote_sha> <sha1> <sha2> ..
 | `README.md` | 项目章程：使命、立项依据、路线 A/B 决策、产品形态、安装与字体依赖 |
 | `docs/plan/PLAN.md` | WBS 全量任务与工期；§5 M4 状态更正、§6 M5 开关语义更正（2026-11-26） |
 | `docs/plan/ROADMAP.md` | 里程碑目标；M5 段含前置依赖与开关语义更正 |
-| `docs/releases/v0.1.0.md` | v0.1.0 正式发布说明（安装、使用、字体依赖；已同步线上 release 正文） |
+| `docs/releases/pipa/v0.1.0.md` | v0.1.0 正式发布说明（安装、使用、字体依赖；已同步线上 release 正文） |
 | `docs/reviews/WINDOWS-GUI-COMPATIBILITY-ASSESSMENT.md` | P3 Windows GUI 兼容评估：不登记白名单、CLI 例外保留 |
 | `tools/droid-font-pack/README.md` | nightly Droid 字体包：制作、安装、清理与验证范围 |
 | `tools/mklex/README.md` | M4 词组库 `rospinyin-lexicon.dat`：构建、许可、运行时行为与内嵌必装部署链（宿主已落地，6080/6081 实机已验，仅 6082 对照待补） |

@@ -1,17 +1,26 @@
 #!/usr/bin/env python3
-# RosPinyin - Simplified Chinese pinyin IME for ReactOS
+# RosPinyin / RosXingMa - IMEs for ReactOS
 # SPDX-License-Identifier: MIT
 # See LICENSE and NOTICE.txt at the repository root.
-"""Release gate: the tag must match the version stamped into the .ime.
+"""Release gate: the tag must match the version stamped into its product's .ime.
 
-    tools/check_release_version.py alpha0.0.2
+    tools/check_release_version.py pipa-v0.1.2
+    tools/check_release_version.py rubus-v0.1.0
+
+Single repository, two product channels (owner 2026-11-29):
+
+    pipa-<channel><X.Y.Z>    枇杷 / RosPinyin  -> ime/version.h
+    rubus-<channel><X.Y.Z>   悬钩子 / RosXingMa -> xingma/ime/version.h
+
+where <channel> is `v` (formal), `alpha` or `beta` (prerelease). The product
+prefix selects both the version header and the notes directory, so a pipa tag
+can never quietly validate a rubus binary or the wrong notes file.
 
 Checks four things, all of which used to be "remembered by hand":
 
-  1. `ime/version.h` numbers equal the tag           (alpha0.0.2 -> 0,0,2)
-  2. `ROSPINYIN_VERSION_STRING` equals the tag       (shows up in Explorer)
-  3. `docs/releases/<tag>.md` exists                 (release notes are written
-     before tagging, not improvised afterwards)
+  1. the product's version header numbers equal the tag (pipa-v0.1.2 -> 0,1,2)
+  2. its VERSION_STRING equals the full tag              (shows in Explorer)
+  3. docs/releases/<product>/<tag>.md exists             (notes written first)
   4. the tag does not exceed the highest ReactOS version among the currently
      used test guests (read from the guest ISO names in `m0/vm/*.sh`)
 
@@ -20,8 +29,8 @@ still said `0,0,1,0` / `alpha0.0.1`, because nothing compared the two. A user
 reading file properties would have been told the wrong version, and "the
 published binary is the build of this tag" would have been uncheckable.
 
-Exit code 0 when everything matches, 1 otherwise (the CI release job and
-`make_release.py` both rely on that).
+Exit code 0 when everything matches, 1 otherwise (both CI release jobs and
+`make_release.py` rely on that).
 
 Pure standard library, no third-party dependencies, same as check_m1.py.
 """
@@ -33,8 +42,22 @@ import re
 import sys
 from pathlib import Path
 
-# alpha*/beta* are prereleases; v* is the formal release tag.
-TAG_RE = re.compile(r"^(alpha|beta|v)(\d+)\.(\d+)\.(\d+)$")
+# Product prefix selects the version header and the release-notes directory.
+# alpha/beta are prereleases; v is the formal release line.
+TAG_RE = re.compile(r"^(pipa|rubus)-(alpha|beta|v)(\d+)\.(\d+)\.(\d+)$")
+
+PRODUCTS: dict[str, dict[str, str]] = {
+    "pipa": {
+        "header": "ime/version.h",
+        "prefix": "ROSPINYIN_VERSION_",
+        "label": "RosPinyin",
+    },
+    "rubus": {
+        "header": "xingma/ime/version.h",
+        "prefix": "ROSXINGMA_VERSION_",
+        "label": "RosXingMa",
+    },
+}
 
 RT_VERSION = 16
 
@@ -143,14 +166,16 @@ def _fixed_info_offset(data: bytes, ver_off: int) -> int | None:
     return fixed
 
 
-def read_version_header(root: Path) -> dict[str, str]:
-    header = (root / "ime" / "version.h").read_text(encoding="utf-8")
+def read_version_header(root: Path, product: str) -> dict[str, str]:
+    spec = PRODUCTS[product]
+    header = (root / spec["header"]).read_text(encoding="utf-8")
+    prefix = spec["prefix"]
     values: dict[str, str] = {}
     for name in ("MAJOR", "MINOR", "PATCH", "BUILD"):
-        m = re.search(rf"#define\s+ROSPINYIN_VERSION_{name}\s+(\d+)", header)
+        m = re.search(rf"#define\s+{prefix}{name}\s+(\d+)", header)
         if m:
             values[name] = m.group(1)
-    m = re.search(r'#define\s+ROSPINYIN_VERSION_STRING\s+"([^"]+)"', header)
+    m = re.search(rf'#define\s+{prefix}STRING\s+"([^"]+)"', header)
     if m:
         values["STRING"] = m.group(1)
     return values
@@ -179,11 +204,11 @@ def read_guest_max_version(root: Path) -> tuple[int, int, int] | None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="tag vs version.h gate")
-    ap.add_argument("tag", help="release tag, e.g. alpha0.0.2")
+    ap.add_argument("tag", help="release tag, e.g. pipa-v0.1.2 / rubus-v0.1.0")
     ap.add_argument("--root", type=Path,
                     default=Path(__file__).resolve().parent.parent)
     ap.add_argument("--no-notes", action="store_true",
-                    help="skip the docs/releases/<tag>.md check (dry runs)")
+                    help="skip the docs/releases/<product>/<tag>.md check (dry runs)")
     ap.add_argument("--binary", type=Path, default=None,
                     help="also verify FILEVERSION inside this built .ime/.exe")
     a = ap.parse_args()
@@ -191,13 +216,16 @@ def main() -> int:
     tag = a.tag.strip()
     m = TAG_RE.match(tag)
     if not m:
-        print(f"[FAIL] tag {tag!r} does not look like alphaX.Y.Z / betaX.Y.Z / vX.Y.Z")
+        print(f"[FAIL] tag {tag!r} does not look like "
+              "pipa-vX.Y.Z / pipa-alphaX.Y.Z / rubus-vX.Y.Z / ...")
         return 1
 
-    want = {"MAJOR": m.group(2), "MINOR": m.group(3), "PATCH": m.group(4)}
-    got = read_version_header(a.root.resolve())
+    product = m.group(1)
+    spec = PRODUCTS[product]
+    want = {"MAJOR": m.group(3), "MINOR": m.group(4), "PATCH": m.group(5)}
+    got = read_version_header(a.root.resolve(), product)
     if not got:
-        print("[FAIL] ime/version.h has no ROSPINYIN_VERSION_* defines")
+        print(f"[FAIL] {spec['header']} has no {spec['prefix']}* defines")
         return 1
 
     failures = 0
@@ -225,7 +253,7 @@ def main() -> int:
            else "<none found in m0/vm/*.sh>"))
 
     if not a.no_notes:
-        notes = a.root.resolve() / "docs" / "releases" / f"{tag}.md"
+        notes = a.root.resolve() / "docs" / "releases" / product / f"{tag}.md"
         check("release notes exist before tagging", notes.is_file(), str(notes))
 
     if a.binary is not None:
@@ -241,8 +269,9 @@ def main() -> int:
                   " binary=" + ".".join(map(str, got_bin)))
 
     if failures:
-        print(f"\n{failures} release gate(s) failed -- bump ime/version.h in the "
-              f"commit you tag, and write docs/releases/{tag}.md first.")
+        print(f"\n{failures} release gate(s) failed -- bump {spec['header']} in "
+              f"the commit you tag, and write "
+              f"docs/releases/{product}/{tag}.md first.")
         return 1
     print(f"\nrelease gate ok for {tag}")
     return 0

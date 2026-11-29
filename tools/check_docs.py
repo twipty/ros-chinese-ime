@@ -14,7 +14,7 @@ Checks:
   1. the repository root holds no markdown other than README.md
   2. every markdown file under docs/ is listed in docs/README.md (the index)
   3. every relative markdown link outside xingma/ and vendor/ resolves
-  4. docs/releases/ files are named <tag>.md, matching the release gate
+  4. docs/releases/<product>/ files are named <tag>.md, matching the release gate
   5. docs/README.md itself exists and keeps its index tables
 
 Scope note: xingma/ is a read-only upstream drop and vendor/ is third-party
@@ -43,7 +43,11 @@ SKIP_DIRS = {".git", "xingma", "vendor", "node_modules"}
 SKIP_BUILD_PREFIX = "build"
 
 LINK_RE = re.compile(r"\]\(([^)\s]+)")
-RELEASE_RE = re.compile(r"^(alpha|beta|v)\d+\.\d+\.\d+\.md$")
+# Product directory must agree with the tag prefix when one is present.
+# Historic pinyin tags (alpha0.0.2 / v0.1.0) predate the dual-channel naming
+# and legitimately live in pipa/ without a prefix in the filename.
+RELEASE_RE = re.compile(
+    r"^(pipa|rubus)/(?:(?:\1-)?(?:alpha|beta|v))\d+\.\d+\.\d+\.md$")
 DOUBLE_PAREN_RE = re.compile(r"\]\([^)\s]+\.md(?:#[^)\s]*)?\)\)")
 FENCE_RE = re.compile(r"```.*?```", re.S)
 INLINE_CODE_RE = re.compile(r"`[^`\n]*`")
@@ -150,15 +154,23 @@ def run(root: Path) -> int:
     c.check("no link is closed twice, e.g. '](x.md))'",
             not doubled, ", ".join(doubled))
 
-    # 5. Release notes are named after a tag, because the gate maps tag -> file.
+    # 5. Release notes live in docs/releases/<product>/<tag>.md. The tag
+    #    prefix selects the directory, so a misplaced file is a real failure.
     rel_dir = docs / "releases"
-    bad_names = []
+    bad_names: list[str] = []
+    stray: list[str] = []
     if rel_dir.is_dir():
-        bad_names = [p.name for p in rel_dir.iterdir()
-                     if p.is_file() and not RELEASE_RE.match(p.name)]
-    c.check("docs/releases/<tag>.md naming matches the release gate",
-            bool(rel_dir.is_dir()) and not bad_names,
-            f"offending: {', '.join(bad_names) or 'missing directory'}")
+        stray = [p.name for p in rel_dir.iterdir() if p.is_file()]
+        for product in ("pipa", "rubus"):
+            d = rel_dir / product
+            if d.is_dir():
+                bad_names += [
+                    f"{product}/{p.name}" for p in d.iterdir()
+                    if p.is_file() and not RELEASE_RE.match(f"{product}/{p.name}")
+                ]
+    c.check("docs/releases/<product>/<tag>.md matches the release gate",
+            bool(rel_dir.is_dir()) and not bad_names and not stray,
+            f"offending: {', '.join(bad_names + stray) or 'missing directory'}")
 
     # 6. Subsystem docs stay next to their code (the exemption list above).
     literal = [g for g in SUBSYSTEM_MD_GLOBS if "*" not in g]

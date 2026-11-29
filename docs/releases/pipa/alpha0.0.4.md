@@ -75,7 +75,7 @@ certutil -hashfile install-rospinyin-gui.exe SHA256
 中文界面（包括本安装器）都会显示成 `?` 方框。0.4.16 正式版自带该字体，无需处理。
 
 nightly 用户请使用**独立可选字体包**（不在本 release 资产中）：制作与安装步骤见
-[`tools/droid-font-pack/README.md`](../../tools/droid-font-pack/README.md)。原版字体
+[`tools/droid-font-pack/README.md`](../../../tools/droid-font-pack/README.md)。原版字体
 SHA-256 固定为 `82a74d0e…c5cdaf`，打包脚本校验不符即拒绝；安装后 `/status` 可核对状态，
 `/u` 会对称清理本包安装的文件与注册项，不会动系统自带字体。
 

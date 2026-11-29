@@ -11,7 +11,7 @@
 | --- | --- |
 | 第一次接手这个项目 | [项目总览](projectoverall.md)（根目录 `README.md` 是简短门面）→ [HANDOVER §1–§3](handover/HANDOVER.md) → [PLAN §3](plan/PLAN.md) → 当前里程碑报告 |
 | 每轮开工前对齐状态 | [PLAN §3 进度](plan/PLAN.md)、[ROADMAP 退出标准](plan/ROADMAP.md)、[HANDOVER §3 状态表](handover/HANDOVER.md) |
-| 准备发版 / 打 tag | [HANDOVER §12](handover/HANDOVER.md) + 先写 `docs/releases/<tag>.md` |
+| 准备发版 / 打 tag | [HANDOVER §12](handover/HANDOVER.md) + 先写 `docs/releases/<product>/<tag>.md`（`pipa-*` 枇杷 / `rubus-*` 悬钩子） |
 | 要动字体、字形、生僻字 | [font/](font/) 整个目录；**先看 [FONT-PLAN-REVIEW](font/FONT-PLAN-REVIEW.md)，那是裁决** |
 | 要动框架结构 / 想移植平台 | [reviews/](reviews/) |
 | 想验证"某个改动是否合规" | 跑 `python3 tools/check_m1.py`（Win32 平台契约闸门）+ `python3 tools/check_core.py`（A0-7 核心跨平台契约，8 项），不要靠读文档判断 |
@@ -26,7 +26,7 @@
 | `milestones/` | 阶段报告：结论、证据、已知限制 | **只读**，阶段结束后不再改（勘误另起注记） | 回溯"当时为什么这么定" |
 | `font/` | 字体与字形专题：评估、两个候选方案、裁决、落地计划 | 阶段内活、定案后只读 | 做 F 里程碑时整目录读 |
 | `reviews/` | 跨切面评估：框架路线、平台可移植性 | 只读 | 做架构或移植决策前 |
-| `releases/` | 每个 tag 一份发版说明 | 追加，**一个 tag 一个文件** | 由 CI 与版本门禁机器读取，不要改名或移动 |
+| `releases/` | 两个产品通道各一子目录（`pipa/`、`rubus/`），每个 tag 一份说明 | 追加，**一个 tag 一个文件** | 由 CI 与版本门禁按 tag 前缀机器读取，不要改名或移动 |
 | `icos/` | 两款输入法图标的用法与规格说明 | 活文档，随图标替换更新 | 接入托盘 / 工具条 / 按钮图标前 |
 
 ## 3. 文件索引（全量）
@@ -96,23 +96,35 @@
 | [ARCH-AUDIT-VERIFICATION.md](reviews/ARCH-AUDIT-VERIFICATION.md) | 架构审计的逐条复核：13 条结论的判定、3 处需修正、3 条审计漏项、与 X1–X4 的映射 |
 | [GUI-INSTALLER-FP-AND-WINDOWS-GUARD.md](reviews/GUI-INSTALLER-FP-AND-WINDOWS-GUARD.md) | GUI 安装器杀毒误报与非白名单平台误装防护评估 |
 | [WINDOWS-GUI-COMPATIBILITY-ASSESSMENT.md](reviews/WINDOWS-GUI-COMPATIBILITY-ASSESSMENT.md) | P3 Windows GUI 兼容性评估（不登记白名单，Windows 仍走 CLI） |
+| [TOOLBAR-P9-READINESS-ASSESSMENT.md](reviews/TOOLBAR-P9-READINESS-ASSESSMENT.md) | P9 状态工具条与软键盘开工前置评估（v1.2）：前置已满足可开工、M5 并行边界、非 Win32 移植的分层约束（不重构，新增窄接口+平台后端） |
 
 ### releases/ — 发版说明
 
+单仓库双产品通道：`pipa/` = 枇杷 / RosPinyin，`rubus/` = 悬钩子 / RosXingMa。
+tag 前缀决定说明所在目录，由 `tools/check_release_version.py` 强制。
+
+#### pipa/ — 枇杷（RosPinyin）
+
 | 文件 | 内容 |
 | --- | --- |
-| [alpha0.0.2.md](releases/alpha0.0.2.md) | alpha0.0.2 的发布说明（CI 用它作为 release notes） |
-| [alpha0.0.3.md](releases/alpha0.0.3.md) | alpha0.0.3 的发布说明（M3 中文标点逐键验收；CI 用它作为 release notes） |
-| [alpha0.0.4.md](releases/alpha0.0.4.md) | alpha0.0.4 的发布说明（自包含 GUI 安装器候选，已发布 prerelease） |
-| [v0.1.0.md](releases/v0.1.0.md) | v0.1 正式发布说明（已发布正式 release；仅含安装、使用与字体依赖） |
-| [alpha0.1.1.md](releases/alpha0.1.1.md) | alpha0.1.1 发布说明（M4 词组库内嵌必装 + SHA-256 双校验；CI 用它作为 release notes） |
-| [alpha0.1.2.md](releases/alpha0.1.2.md) | alpha0.1.2 发布说明（Enter 原文上屏；CI 用它作为 release notes） |
+| [alpha0.0.2.md](releases/pipa/alpha0.0.2.md) | alpha0.0.2 的发布说明（CI 用它作为 release notes） |
+| [alpha0.0.3.md](releases/pipa/alpha0.0.3.md) | alpha0.0.3 的发布说明（M3 中文标点逐键验收；CI 用它作为 release notes） |
+| [alpha0.0.4.md](releases/pipa/alpha0.0.4.md) | alpha0.0.4 的发布说明（自包含 GUI 安装器候选，已发布 prerelease） |
+| [v0.1.0.md](releases/pipa/v0.1.0.md) | v0.1 正式发布说明（已发布正式 release；仅含安装、使用与字体依赖） |
+| [alpha0.1.1.md](releases/pipa/alpha0.1.1.md) | alpha0.1.1 发布说明（M4 词组库内嵌必装 + SHA-256 双校验；CI 用它作为 release notes） |
+| [alpha0.1.2.md](releases/pipa/alpha0.1.2.md) | alpha0.1.2 发布说明（Enter 原文上屏；CI 用它作为 release notes） |
+
+#### rubus/ — 悬钩子（RosXingMa）
+
+| 文件 | 内容 |
+| --- | --- |
+| [rubus-v0.1.0.md](releases/rubus/rubus-v0.1.0.md) | 悬钩子首个里程碑 0.1.0（对应历史 tag `Rubus-v0.1.0`，2026-11-29 起统一小写前缀） |
 
 ### icos/ — 输入法图标
 
 | 文件 | 内容 |
 | --- | --- |
-| [README.md](icos/README.md) | `ico/` 目录两枚单帧 16×16 ICO 与八个 PNG（16/24/48/512）的清单、场景用法、色值与使用约束 |
+| [README.md](icos/README.md) | `ico/` 目录两枚单帧 16×16 ICO 与十个 PNG（16/24/32/48/512）的清单、场景用法、色值与使用约束；含 2026-11-29 拼音枇杷 / 形码聚花果双切换、b64 真源与 DIB 帧候选稿 |
 
 ### 留在原处的子系统文档（不归 docs/）
 
@@ -132,7 +144,7 @@
 | 某个里程碑结束时的报告 | `milestones/<Mx>/` |
 | 字体、字形相关的评估与方案 | `font/` |
 | 跨切面的架构 / 平台评估 | `reviews/` |
-| 某个 tag 的发版说明 | `releases/<tag>.md`（一个 tag 一个文件） |
+| 某个 tag 的发版说明 | `releases/pipa/<tag>.md` 或 `releases/rubus/<tag>.md`（由 tag 前缀决定，一个 tag 一个文件） |
 | `ico/` 图标资源的用法与规格 | `icos/README.md` |
 | 讲某个代码目录怎么用 | 跟着代码走，放该目录下 `README.md` |
 
@@ -140,7 +152,7 @@
 
 1. 根目录不放文档（`README.md`、`LICENSE`、`NOTICE.txt`、`CMakeLists.txt` 除外）。
 2. 新增或移动文档必须同步更新本索引，否则 `tools/check_docs.py` 失败、CI 红。
-3. `docs/releases/` 被 `tools/check_release_version.py` 与 CI 的发布 job 直接读取，**不要改名、不要移动**。
+3. `docs/releases/<product>/` 被 `tools/check_release_version.py` 与 CI 的两条发布 job 按 tag 前缀直接读取，**不要改名、不要移动、不要放错目录**。
 
 ## 5. 引用约定
 

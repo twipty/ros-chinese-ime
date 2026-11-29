@@ -27,7 +27,7 @@ install-rospinyin.exe /step2
 
 `/step1` 把 `.ime + .dat` 作为同一带 size 校验的载荷拷贝，避免「装了 ime 没带 dat」的半安装态；`/step2` 注册布局并移除旧布局，完成后重启。系统目录是 **`C:\ReactOS\system32`**，不是 `C:\windows\system32`。
 
-wget + copy 手工路径降级为诊断/开发机备选，步骤见 [HANDOVER §6.4](../handover/HANDOVER.md)。
+wget + copy 手工路径降级为诊断/开发机备选，步骤见 [HANDOVER §6.4](../../handover/HANDOVER.md)。
 
 ## 这版做了什么
 

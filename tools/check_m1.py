@@ -1263,8 +1263,8 @@ def run(root: Path) -> int:
         "VERSION ${ROSPINYIN_PROJECT_VERSION}" in root_cmake_raw and
         re.search(r"\bproject\s*\([^)]*\bVERSION\s+[0-9]", root_cmake_raw) is None and
         all(v is not None for v in nums.values()) and
-        re.fullmatch(r"(?:alpha|beta|v)" + ".".join(re.escape(nums[p] or "")
-                                                  for p in ("MAJOR", "MINOR", "PATCH")),
+        re.fullmatch(r"pipa-(?:alpha|beta|v)" + ".".join(re.escape(nums[p] or "")
+                                                        for p in ("MAJOR", "MINOR", "PATCH")),
                      version_string) is not None
     )
     c.check("X2-e5: CMake version is derived from ime/version.h",
@@ -1274,7 +1274,9 @@ def run(root: Path) -> int:
 
     # Only prose/history and the two release gates may quote a release tag.
     # Match the two harmful shapes: a tag literal and a bare FILEVERSION tuple.
-    release_literal = re.compile(r"\b(?:alpha|beta)\d+\.\d+\.\d+\b")
+    release_literal = re.compile(
+        r"\b(?:alpha|beta)\d+\.\d+\.\d+\b|"
+        r"\b(?:pipa|rubus)-(?:alpha|beta|v)\d+\.\d+\.\d+\b")
     comma4 = re.compile(r"(?<![\d.])\d,\d,\d,\d(?![\d.])")
     version_exempt = {
         "ime/version.h", "tools/check_release_version.py",

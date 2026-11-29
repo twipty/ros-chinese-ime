@@ -9,7 +9,12 @@ on:
     # Tag pushes build and then publish the release from the same artifacts.
     # Pushing the tag is the whole release act; there is no manual upload step
     # left that could attach a binary built from something other than the tag.
-    tags: ['alpha*', 'beta*', 'v*']
+    #
+    # Single repository, two product channels (owner 2026-11-29):
+    #   pipa-*   = 枇杷 / RosPinyin  (pinyin/ + ime/)
+    #   rubus-*  = 悬钩子 / RosXingMa (xingma/, independent top-level project)
+    # Each channel publishes only the assets its own build job produced.
+    tags: ['pipa-*', 'rubus-*']
   pull_request:
   workflow_dispatch:
 
@@ -75,6 +80,13 @@ jobs:
         # markdown but README.md, every file under docs/ is listed in its index,
         # and every relative link resolves.
         run: python3 tools/check_docs.py
+      - name: Icon assets consistency gate
+        # The 2026-11-29 icon switch drifted silently: ico/rospinyin.ico stayed
+        # on the old rose while ime/ + the b64 truth moved to the new badge,
+        # and the shape-code .rc had no OBJECT_DEPENDS on its ico. Both were
+        # invisible until the VM. Gate the checked-in assets here (Linux, no
+        # toolchain) so a half-applied swap fails the build instead.
+        run: python3 tools/check_icons.py
 
   windows-build:
     # MinGW-w64 i686, NOT MSVC. MSVC's CRT statically imports
@@ -191,6 +203,75 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  xingma-build:
+    # RosXingMa is an independent top-level CMake project: it compiles the
+    # shared framework sources by relative path but never edits them. Without
+    # this job a rubus-* tag would have nothing to publish. Kept separate from
+    # windows-build so a broken pinyin build cannot block the shape product.
+    name: MinGW i686 / RosXingMa (rosxingma.ime + installers)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW32
+          install: >-
+            mingw-w64-i686-binutils
+            mingw-w64-i686-gcc
+            mingw-w64-i686-cmake
+            mingw-w64-i686-ninja
+            mingw-w64-i686-python3
+      - name: Configure (independent top-level project)
+        # Python3 is optional for CMake itself, but pack_payload.py needs an
+        # interpreter to embed the four RCDATA payloads in setup-rosxingma.exe.
+        shell: msys2 {0}
+        run: cmake -S xingma -B build-xingma -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        shell: msys2 {0}
+        run: cmake --build build-xingma --parallel
+      - name: Verify PE imports (ReactOS 0.4.16 compatibility)
+        shell: msys2 {0}
+        run: |
+          set -eu
+          for f in build-xingma/rosxingma.ime \
+                   build-xingma/install-rosxingma.exe \
+                   build-xingma/rosxingma-table.exe \
+                   build-xingma/rosxingma-config.exe \
+                   build-xingma/setup-rosxingma.exe; do
+            test -f "$f"
+            echo "===== imports of $f ====="
+            objdump -p "$f" | sed -n '/The Import Tables/,$p'
+            if objdump -p "$f" | grep -Eqi 'InitializeCriticalSectionEx'; then
+              echo "FATAL: $f imports Vista+ kernel32!InitializeCriticalSectionEx"
+              exit 1
+            fi
+            if objdump -p "$f" | grep -Eqi 'vcruntime140|api-ms-win-crt|libstdc\+\+-6|libgcc_s|libwinpthread'; then
+              echo "FATAL: $f depends on a runtime DLL absent from bare ReactOS"
+              exit 1
+            fi
+          done
+      - name: Stage release assets
+        shell: msys2 {0}
+        run: |
+          set -eu
+          mkdir -p stage
+          cp build-xingma/rosxingma.ime \
+             build-xingma/install-rosxingma.exe \
+             build-xingma/rosxingma-table.exe \
+             build-xingma/rosxingma-config.exe \
+             build-xingma/setup-rosxingma.exe \
+             xingma/dist/RosXingMa-Pack-Shape86-v1.0.0.zip \
+             xingma/dist/RosXingMa-Pack-Shape98-v1.0.0.zip \
+             stage/
+          ls -l stage
+      - name: Upload RosXingMa assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: roxingma-m1-win32
+          path: stage/
+          if-no-files-found: error
+          retention-days: 30
+
   publish-artifacts-branch:
     # The sandbox has no GitHub token for artifact download, so CI commits
     # the binaries to a dedicated branch; the VM test loop reads them back
@@ -261,19 +342,19 @@ jobs:
           # Also removes non-fast-forward failures from concurrent runs.
           git push --force origin m1-artifacts
 
-  release:
-    # P2-1: pushing the tag *is* the release. The assets are the artifacts this
-    # very run produced, so "the published binary is the build of this tag" is
-    # enforced instead of remembered -- alpha0.0.2 shipped from a local build
-    # with the version resource still saying alpha0.0.1, and nothing noticed.
+  release-pipa:
+    # 枇杷 / RosPinyin channel. Pushing a pipa-* tag *is* the release: assets
+    # come from the artifacts this very run produced, so "published binary =
+    # build of this tag" is enforced instead of remembered (alpha0.0.2 once
+    # shipped with a stale version resource and nobody noticed).
     #
-    # The version gate compares three things: the tag name, ime/version.h, and
-    # FILEVERSION inside the built .ime. Bump ime/version.h in the commit you
-    # tag, and write docs/releases/<tag>.md before tagging (the gate requires it).
-    name: Publish release assets (tag)
+    # The version gate compares the tag, ime/version.h and the .ime's
+    # FILEVERSION. Bump the header and write docs/releases/pipa/<tag>.md
+    # in the commit you tag -- the gate refuses otherwise.
+    name: Publish pipa release (tag)
     runs-on: ubuntu-latest
     needs: [engine-smoke, windows-build]
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref_name, 'pipa-')
     permissions:
       contents: write
     env:
@@ -291,7 +372,7 @@ jobs:
           path: m2-stage
       - name: Version gate (tag == version.h == FILEVERSION of the artifact)
         run: python3 tools/check_release_version.py "$TAG" --binary stage/rospinyin.ime
-      - name: Assemble assets
+      - name: Assemble pipa assets
         run: |
           set -eu
           mkdir -p out
@@ -316,10 +397,9 @@ jobs:
         # and its assets replaced with --clobber.
         run: |
           set -eu
-          NOTES="docs/releases/${TAG}.md"
+          NOTES="docs/releases/pipa/${TAG}.md"
           PRE=""
-          # alpha*/beta* are prereleases; v* is the formal release line.
-          case "$TAG" in alpha* | beta*) PRE="--prerelease" ;; esac
+          case "$TAG" in *alpha* | *beta*) PRE="--prerelease" ;; esac
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --notes-file "$NOTES" $PRE
           else
@@ -328,9 +408,64 @@ jobs:
           fi
           gh release upload "$TAG" out/* --clobber
       - name: Verify the public assets byte-for-byte
-        # The same check that was done by hand for alpha0.0.2 (three files
-        # downloaded back through gh-proxy and compared). Automating it means a
-        # truncated upload can no longer be discovered by a user.
+        run: |
+          set -eu
+          gh release download "$TAG" --dir verify --clobber
+          cd verify && sha256sum -c SHA256SUMS.txt
+
+  release-rubus:
+    # 悬钩子 / RosXingMa channel. Deliberately independent from release-pipa:
+    # a broken pinyin build cannot hold a shape release, and vice versa. The
+    # two jobs share only the engine-smoke gate (framework is read-only
+    # shared code, so both lines must pass it).
+    name: Publish rubus release (tag)
+    runs-on: ubuntu-latest
+    needs: [engine-smoke, xingma-build]
+    if: startsWith(github.ref_name, 'rubus-')
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: roxingma-m1-win32
+          path: stage
+      - name: Version gate (tag == version.h == FILEVERSION of the artifact)
+        run: python3 tools/check_release_version.py "$TAG" --binary stage/rosxingma.ime
+      - name: Assemble rubus assets
+        run: |
+          set -eu
+          mkdir -p out
+          cp stage/rosxingma.ime stage/install-rosxingma.exe \
+             stage/rosxingma-table.exe stage/rosxingma-config.exe \
+             stage/setup-rosxingma.exe \
+             stage/RosXingMa-Pack-Shape86-v1.0.0.zip \
+             stage/RosXingMa-Pack-Shape98-v1.0.0.zip \
+             out/
+          printf 'tag: %s\nsource commit: %s\nworkflow run: %s\n' \
+            "$TAG" "$GITHUB_SHA" \
+            "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            > out/INFO.txt
+          cd out
+          sha256sum *.ime *.exe *.zip INFO.txt > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Publish
+        run: |
+          set -eu
+          NOTES="docs/releases/rubus/${TAG}.md"
+          PRE=""
+          case "$TAG" in *alpha* | *beta*) PRE="--prerelease" ;; esac
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file "$NOTES" $PRE
+          else
+            gh release create "$TAG" --verify-tag --title "$TAG" \
+              --notes-file "$NOTES" $PRE
+          fi
+          gh release upload "$TAG" out/* --clobber
+      - name: Verify the public assets byte-for-byte
         run: |
           set -eu
           gh release download "$TAG" --dir verify --clobber

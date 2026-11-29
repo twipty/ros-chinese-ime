@@ -20,13 +20,13 @@ RosPinyin 以独立 IMM32 输入法模块 `rospinyin.ime` 和码表 `rospinyin.d
 
 > M4 已落地（2026-11-26）：词库内嵌安装器（第 4 payload，因 windres O(n²) 拼接拆为 8 段 RCDATA，ID 104–111）+ 固定 SHA-256 校验 + 四类失败拒绝加载；宿主 24/24、`check_m1` 120/120，交叉编译新 GUI 3.44 MB。guest 实机截图待 owner 验收回填。
 
-> 杀毒误报：未签名安装器可能被 SmartScreen/杀软提示「未知发布者」。请用 `SHA256SUMS.txt` 核对下载文件，不要关闭杀软；详见 [alpha0.0.4 发布说明](docs/releases/alpha0.0.4.md)。
+> 杀毒误报：未签名安装器可能被 SmartScreen/杀软提示「未知发布者」。请用 `SHA256SUMS.txt` 核对下载文件，不要关闭杀软；详见 [alpha0.0.4 发布说明](docs/releases/pipa/alpha0.0.4.md)。
 
 ## Release
 
 - [全部版本](https://github.com/twipty/ros-chinese-ime/releases)
-- [v0.1.0 正式发布说明](docs/releases/v0.1.0.md)（tag 已推送；CI 正式 release 已生成，7 个资产）
-- [alpha0.0.4（GUI 安装器候选，已发布 prerelease）](docs/releases/alpha0.0.4.md)
-- [alpha0.0.3（2026-11-23）](https://github.com/twipty/ros-chinese-ime/releases/tag/alpha0.0.3) — [发布说明](docs/releases/alpha0.0.3.md)
-- [alpha0.0.2（2026-11-18）](https://github.com/twipty/ros-chinese-ime/releases/tag/alpha0.0.2) — [发布说明](docs/releases/alpha0.0.2.md)
+- [v0.1.0 正式发布说明](docs/releases/pipa/v0.1.0.md)（tag 已推送；CI 正式 release 已生成，7 个资产）
+- [alpha0.0.4（GUI 安装器候选，已发布 prerelease）](docs/releases/pipa/alpha0.0.4.md)
+- [alpha0.0.3（2026-11-23）](https://github.com/twipty/ros-chinese-ime/releases/tag/alpha0.0.3) — [发布说明](docs/releases/pipa/alpha0.0.3.md)
+- [alpha0.0.2（2026-11-18）](https://github.com/twipty/ros-chinese-ime/releases/tag/alpha0.0.2) — [发布说明](docs/releases/pipa/alpha0.0.2.md)
 - [alpha0.0.1（首个公开版，2026-11-17）](https://github.com/twipty/ros-chinese-ime/releases/tag/alpha0.0.1)

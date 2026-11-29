@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """建 annotated tag + GitHub release 并上传资产（只走 api.github.com / uploads.github.com）。
 
-**这不是首选路径**（2026-11-18 起）。正常发版 = 写好 `docs/releases/<tag>.md`、bump
-`ime/version.h`、push tag，由 CI 的 `release` job 用本次运行的产物发布并回验资产
-（见 HANDOVER §11.20）。本脚本保留为兜底：CI 不可用、或本机需要绕过 git push 建 tag 时用。
+**这不是首选路径**（2026-11-18 起）。正常发版 = 写好 `docs/releases/<product>/<tag>.md`、
+bump 对应产品的版本头、push tag，由 CI 的 `release-pipa` / `release-rubus` job
+用本次运行的产物发布并回验资产（见 HANDOVER §12）。本脚本保留为兜底：CI 不可用、
+或本机需要绕过 git push 建 tag 时用。
+
+tag 命名（单仓库双产品通道，owner 2026-11-29 定）：
+    pipa-<channel><X.Y.Z>   枇杷 / RosPinyin  -> ime/version.h
+    rubus-<channel><X.Y.Z>  悬钩子 / RosXingMa -> xingma/ime/version.h
+其中 <channel> 取 v（正式）、alpha / beta（预发布）。
 
 用途：本机 git push 走不通时（沙箱代理只放行 api.github.com），发版仍能完成。
 前置：① 目标 commit 已经在远端 main 上（用 tools/push_via_api.py 推）；
@@ -11,8 +17,8 @@
 
 用法：
     make_release.py <tag> <target_sha> <assets_dir> <notes_file> [--title T] [--final]
-    make_release.py alpha0.0.3 0e4fe1e... /path/to/assets /path/to/notes.md \
-                     --title "alpha0.0.3 — xxx"
+    make_release.py pipa-v0.1.2 0e4fe1e... /path/to/assets /path/to/notes.md \
+                     --title "枇杷 pipa-v0.1.2 — xxx"
 
 assets_dir 里的每个文件都会作为资产上传；同名资产已存在会失败，先删再跑。
 """

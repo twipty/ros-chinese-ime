@@ -24,7 +24,8 @@
     ROSPINYIN_VERSION_MAJOR, ROSPINYIN_VERSION_MINOR, \
     ROSPINYIN_VERSION_PATCH, ROSPINYIN_VERSION_BUILD
 
-// Must equal the release tag exactly, e.g. "alpha0.0.2".
-#define ROSPINYIN_VERSION_STRING "alpha0.1.2"
+// Must equal the release tag exactly, e.g. "pipa-v0.1.2" (formal) or
+// "pipa-alpha0.1.2" (prerelease). The product prefix is part of the value.
+#define ROSPINYIN_VERSION_STRING "pipa-v0.1.2"
 
 #endif  // ROSPINYIN_VERSION_H
