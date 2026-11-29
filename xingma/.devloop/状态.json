@@ -191,6 +191,11 @@
       "at": "2026-11-29 20:15:00",
       "stage": "S5",
       "note": "owner 确认 P3 里程碑五项验收（安装布局/无表不吞键/演示表输入与词组上屏/开始菜单工具/卸载保留用户数据）全部通过。P3 收口，发布首个里程碑 0.1.0；版本戳四处 + dist 同步，两遍干净构建 BYTE_IDENTICAL"
+    },
+    {
+      "at": "2026-11-29 20:45:00",
+      "stage": "S5",
+      "note": "发布单一 release Rubus-v0.1.0：先上传 86/98 两份 zip 与边车，再上传输入法五件产物 + SHA256SUMS + VERSION.txt；内置 86 包链接改为固定 release 资源（非 latest），两遍干净构建 BYTE_IDENTICAL，ctest 9/9，11/11 资源哈希一致；仅提交 xingma/ 并推送 main"
     }
   ],
   "open_items": [
@@ -201,6 +206,14 @@
     "shape86 单字版与不自动上屏版：按 owner 裁决以不同 PackId 码表实现，本轮不构建，后续独立发行"
   ],
   "created_at": "2026-11-29 00:05:00",
-  "updated_at": "2026-11-29 20:15:00",
-  "milestone": "0.1.0 — FIRST MILESTONE（P3 VM 五项验收通过 2026-11-29）"
+  "updated_at": "2026-11-29 20:45:00",
+  "milestone": "0.1.0 — FIRST MILESTONE（P3 VM 五项验收通过 2026-11-29）",
+  "release": {
+    "tag": "Rubus-v0.1.0",
+    "url": "https://github.com/twipty/ros-chinese-ime/releases/tag/Rubus-v0.1.0",
+    "commit": "9477946d9a4586299fd38f5ac5a95ccfef78e3b9",
+    "assets": 11,
+    "order": "86/98 data packs first, then IME artifacts",
+    "builtin_pack_url": "https://github.com/twipty/ros-chinese-ime/releases/download/Rubus-v0.1.0/RosXingMa-Pack-Shape86-v1.0.0.zip"
+  }
 }
