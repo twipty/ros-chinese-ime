@@ -4,6 +4,8 @@
 - 版本：v1.1（对应 `xingma/XINGMA-PLAN.md` 正式版 1.0 与 `shape.dat` v2；Rime 仅 PC 端脚本、fcitx 4 不支持）
 - 原则：**宽松识别、严格校验、绝不静默丢数据**。任何被跳过的行都必须能解释原因并导出。
 
+> **0.0.16 导入行为收紧（owner 裁决，L2）**：本规范第 2/3 节的规范 CSV/TSV **不再作为对外导入入口**。`rosxingma-table import` 与 GUI「导入码表」只接受 zip 数据包（`pack install`），且 `pack.ini` 必填头信息必须齐全，详见 `DATA-PACK-SPEC.md`。`libtableio` 的 CSV/TSV 解析能力保留，但仅用于数据包内部读取 `table.csv`，以及 P2 构建期链路测试。裸 csv/tsv/txt 与已解压目录导入均以退出码 6 拒绝。
+
 ---
 
 ## 1. 统一中间模型

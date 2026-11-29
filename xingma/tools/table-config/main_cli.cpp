@@ -6,6 +6,21 @@
 
 #include <windows.h>
 
+#if defined(__GNUC__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wtype-limits"
+#endif
+#define MINIZ_IMPLEMENTATION
+// The pack reader only uses in-memory zip APIs. Without these guards miniz
+// compiles its FILE* adapters, whose _wfopen_s entry point is absent from
+// ReactOS 0.4.x msvcrt.dll (L1-015).
+#define MINIZ_NO_STDIO
+#define MINIZ_NO_TIME
+#include "miniz.h"
+#if defined(__GNUC__)
+#pragma GCC diagnostic pop
+#endif
+
 #include <roxingma/data_pack.hpp>
 #include <roxingma/dat_writer.hpp>
 #include <roxingma/sha256.hpp>
@@ -51,7 +66,12 @@ std::wstring wide(const std::string& utf8) {
 }
 
 void say(const std::string& text) {
-    std::wprintf(L"%ls\n", wide(text).c_str());
+    // stdout may be a pipe (GUI capture). wprintf depends on the CRT locale and
+    // drops non-ASCII on ReactOS; write UTF-8 bytes directly so the GUI's
+    // CP_UTF8 decode and a terminal both render the full message.
+    std::fwrite(text.data(), 1, text.size(), stdout);
+    std::fputc('\n', stdout);
+    std::fflush(stdout);
 }
 
 bool read_file(const std::string& path, std::string& bytes) {
@@ -104,18 +124,88 @@ bool ensure_dir(const std::string& path) {
     return GetLastError() == ERROR_ALREADY_EXISTS;
 }
 
-std::string extension_of(const std::string& path) {
-    const std::size_t dot = path.find_last_of('.');
-    return dot == std::string::npos ? std::string() : path.substr(dot);
+// Read a zip data pack into a flat FileMap keyed by basename, matching the
+// layout verify_files() expects. Only safe, bounded entries are accepted.
+bool read_zip_files(const std::string& bytes, roxingma::pack::FileMap& files,
+                    std::string& error) {
+    mz_zip_archive zip{};
+    if (mz_zip_reader_init_mem(&zip, bytes.data(), bytes.size(), 0) == MZ_FALSE) {
+        error = "zip 无法解析";
+        return false;
+    }
+    bool ok = true;
+    const int count = static_cast<int>(mz_zip_reader_get_num_files(&zip));
+    if (count < 1 || count > 64) {
+        error = "zip 条目数异常";
+        ok = false;
+    }
+    for (int i = 0; ok && i < count; ++i) {
+        char raw[512] = {};
+        if (mz_zip_reader_get_filename(&zip, i, raw, sizeof(raw)) == MZ_FALSE) {
+            ok = false;
+            break;
+        }
+        const std::string name(raw);
+        const std::size_t slash = name.find_last_of("/\\");
+        const std::string base =
+            slash == std::string::npos ? name : name.substr(slash + 1);
+        if (base.empty() || base == "." || base == ".." ||
+            base.find("..") != std::string::npos || base.find(':') !=
+                                                         std::string::npos ||
+            name.find('\0') != std::string::npos) {
+            error = "zip 条目路径不安全: " + name;
+            ok = false;
+            break;
+        }
+        static const char* const kAllowed[] = {
+            "pack.ini", "LICENSE", "NOTICE.md", "SHA256SUMS", "table.csv"};
+        bool allowed = false;
+        for (const char* item : kAllowed) {
+            if (base == item) {
+                allowed = true;
+                break;
+            }
+        }
+        if (!allowed) {
+            error = "zip 含非预期条目: " + name;
+            ok = false;
+            break;
+        }
+        mz_zip_archive_file_stat stat{};
+        if (mz_zip_reader_file_stat(&zip, i, &stat) == MZ_FALSE ||
+            stat.m_uncomp_size == 0 || stat.m_uncomp_size > 32u * 1024u *
+                                                                   1024u) {
+            error = "zip 条目大小异常: " + base;
+            ok = false;
+            break;
+        }
+        std::string payload(static_cast<std::size_t>(stat.m_uncomp_size), '\0');
+        if (mz_zip_reader_extract_to_mem(&zip, i, payload.data(),
+                                         payload.size(), 0) == MZ_FALSE) {
+            error = "zip 解压失败: " + base;
+            ok = false;
+            break;
+        }
+        files.emplace_back(base, std::move(payload));
+    }
+    mz_zip_reader_end(&zip);
+    if (ok) {
+        for (const auto& item : files) {
+            if (item.first == "pack.ini" || item.first == "SHA256SUMS" ||
+                item.first == "LICENSE" || item.first == "NOTICE.md" ||
+                item.first == "table.csv") {
+                continue;
+            }
+            ok = false;
+            break;
+        }
+    }
+    return ok;
 }
 
 std::string basename_of(const std::string& path) {
     const std::size_t slash = path.find_last_of("\\/");
     return slash == std::string::npos ? path : path.substr(slash + 1);
-}
-
-const char* format_name(tableio::Format format) {
-    return format == tableio::Format::Tsv ? "tsv" : "csv";
 }
 
 std::string number(std::uint32_t value) {
@@ -125,8 +215,8 @@ std::string number(std::uint32_t value) {
 std::string usage() {
     return "用法：rosxingma-table <命令> [参数]\n"
            "  list                                  列出已登记表\n"
-           "  import <文件> [--name N] [--id ID] [--format auto|csv|tsv]\n"
-           "                [--dry-run] [--force] [--activate] [--keep-source]\n"
+           "  import <文件.zip> --accept-third-party-license\n"
+           "                                        导入 zip 数据包（= pack install）\n"
            "  activate <id> | --none                切换当前表（Revision++）\n"
            "  rename <id> <新名称>                  重命名\n"
            "  remove <id> [--force]                 移除登记（当前表需 --force）\n"
@@ -134,8 +224,9 @@ std::string usage() {
            "  diagnose                              环境与注册表诊断\n"
            "  scan                                  扫描未登记的 dat\n"
            "  export <id> --out <file>              码表反导出（P5 实现）\n"
-           "  pack install <目录> --accept-third-party-license\n"
+           "  pack install <文件.zip> --accept-third-party-license\n"
            "                                        导入数据包并自动设为当前表\n"
+           "注：csv/tsv/txt 裸码表与已解压目录均不再支持；包内头信息必须齐全。\n"
            "退出码：0 成功 / 1 用法 / 2 解析 / 3 校验 / 4 IO / 5 已存在 / "
            "6 格式不支持 / 7 权限";
 }
@@ -161,171 +252,46 @@ ExitCode cmd_list(Win32TableStore& store) {
     return ExitCode::Ok;
 }
 
+ExitCode cmd_pack_install(Win32TableStore& store, int argc, wchar_t** argv);
+
+// 0.0.16: bare CSV/TSV/TXT import is gone. The only import unit is a complete
+// zip data pack, validated by the shared pack installer (headers + hashes +
+// license consent). Keep `import` as an alias so existing scripts still work,
+// but it now delegates to exactly the same path as `pack install`.
 ExitCode cmd_import(Win32TableStore& store, int argc, wchar_t** argv,
                     int start) {
     if (start >= argc) return ExitCode::Usage;
-    std::string source = narrow(argv[start]);
-    std::string wanted_name;
-    std::string wanted_id;
-    std::string wanted_format;
-    bool dry_run = false;
-    bool force = false;
-    bool activate = false;
+    const std::string source = narrow(argv[start]);
 
+    bool accepted = false;
     for (int i = start + 1; i < argc; ++i) {
         const std::string arg = narrow(argv[i]);
-        const auto next = [&]() {
-            return i + 1 < argc ? narrow(argv[++i]) : std::string();
-        };
-        if (arg == "--name") wanted_name = next();
-        else if (arg == "--id") wanted_id = next();
-        else if (arg == "--format") wanted_format = next();
-        else if (arg == "--dry-run") dry_run = true;
-        else if (arg == "--force") force = true;
-        else if (arg == "--activate") activate = true;
-        else if (arg == "--keep-source") { /* accepted, source copy is opt-in */ }
+        if (arg == "--accept-third-party-license") accepted = true;
         else {
-            say("未知参数：" + arg);
+            say("未知参数：" + arg + "。import 现在仅接受 zip 数据包。");
             return ExitCode::Usage;
         }
     }
 
     std::string bytes;
-    if (!read_file(source, bytes)) {
-        say("读取源文件失败：" + source);
-        return ExitCode::Io;
+    const bool readable = read_file(source, bytes);
+    const std::string rejected = roxingma::pack::import_policy_reject(readable, bytes);
+    if (!rejected.empty()) {
+        say(rejected + " 文件：" + source);
+        return ExitCode::Format;
     }
 
-    tableio::Format format = tableio::Format::Csv;
-    if (!wanted_format.empty() && wanted_format != "auto") {
-        if (wanted_format == "csv") format = tableio::Format::Csv;
-        else if (wanted_format == "tsv") format = tableio::Format::Tsv;
-        else {
-            say("本轮仅支持 csv / tsv；其它格式在 P5 实现。");
-            return ExitCode::Format;
-        }
-    } else {
-        std::string hint;
-        format = tableio::detect_format(bytes, extension_of(source), hint);
-        if (format == tableio::Format::Unsupported) {
-            say(hint.empty() ? "格式不支持。" : hint);
-            return ExitCode::Format;
-        }
-    }
-
-    tableio::ParseOptions options;
-    if (!wanted_name.empty()) options.name = wanted_name;
-    const tableio::ParseResult parsed = tableio::parse(bytes, format, options);
-    if (!parsed.ok) {
-        say("解析失败：" + parsed.error);
-        return ExitCode::Parse;
-    }
-    const std::vector<tableio::RawEntry> entries =
-        tableio::normalize(parsed.entries);
-
-    tableio::DatOptions dat_options;
-    dat_options.name = options.name;
-    dat_options.alphabet = parsed.alphabet;
-    dat_options.max_code_len = parsed.max_code_len;
-    dat_options.source = basename_of(source);
-    const tableio::DatResult dat = tableio::build_dat(entries, dat_options);
-    if (!dat.ok) {
-        say("生成 dat 失败：" + dat.error);
-        return ExitCode::Verify;
-    }
-
-    const std::string sha = roxingma::sha256_hex(dat.bytes);
-    std::string id = wanted_id;
-    if (id.empty()) {
-        const std::string base = config::slugify(options.name) + "-" +
-                                 sha.substr(0, 4);
-        id = base;
-        TableRecord probe;
-        for (int suffix = 2; suffix <= 9 && store.load_table(id, probe);
-             ++suffix) {
-            id = base + "-" + std::to_string(suffix);
-        }
-    }
-    if (!config::valid_table_id(id)) {
-        say("表 id 不合法：" + id);
-        return ExitCode::Usage;
-    }
-    TableRecord existing;
-    if (store.load_table(id, existing) && !force) {
-        say("表已存在：" + id + "（用 --force 覆盖）");
-        return ExitCode::Exists;
-    }
-
-    if (dry_run) {
-        say(parsed.report());
-        say("id=" + id + " 字节=" + std::to_string(dat.bytes.size()) +
-            " sha256=" + sha);
-        return ExitCode::Ok;
-    }
-
-    std::string appdata;
-    if (!store.appdata_dir(appdata)) return ExitCode::Permission;
-    const std::string tables_dir = config::join_path(appdata, "tables");
-    const std::string reports_dir = config::join_path(appdata, "reports");
-    if (!ensure_dir(appdata) || !ensure_dir(tables_dir) ||
-        !ensure_dir(reports_dir)) {
-        return ExitCode::Permission;
-    }
-
-    const std::string path = config::dat_path(appdata, id);
-    const std::string temporary = path + ".tmp";
-    if (!write_file(temporary, dat.bytes) ||
-        !MoveFileExW(wide(temporary).c_str(), wide(path).c_str(),
-                     MOVEFILE_REPLACE_EXISTING)) {
-        return ExitCode::Io;
-    }
-
-    std::uint32_t max_order = 0;
-    for (const auto& other_id : store.list_ids()) {
-        TableRecord other;
-        if (store.load_table(other_id, other) && other.order > max_order) {
-            max_order = other.order;
-        }
-    }
-    std::set<std::string> distinct_codes;
-    for (const auto& entry : entries) distinct_codes.insert(entry.code);
-
-    TableRecord record;
-    record.id = id;
-    record.name = options.name;
-    record.path = path;
-    record.sha256 = sha;
-    record.entry_count = static_cast<std::uint32_t>(entries.size());
-    record.code_count = static_cast<std::uint32_t>(distinct_codes.size());
-    record.max_code_len = parsed.max_code_len;
-    record.alphabet = parsed.alphabet;
-    record.source_kind = "import";
-    record.source_format = wanted_format.empty() ? format_name(format)
-                                                 : wanted_format;
-    record.source_name = basename_of(source);
-    record.origin_path = source;
-    record.order = max_order + 1;
-    if (!store.save_table(record)) {
-        say("注册表写入失败，dat 已写入：" + path);
-        return ExitCode::Io;
-    }
-
-    (void)write_file(config::report_path(appdata, id), parsed.report());
-
-    if (activate) {
-        UserSettings settings;
-        (void)store.load_settings(settings);
-        const auto plan = config::plan_activation(settings, id);
-        settings.active_table = plan.active;
-        settings.revision = plan.revision;
-        if (!store.save_settings(settings)) {
-            say("切换当前表失败；码表已登记：" + id);
-            return ExitCode::Io;
-        }
-    }
-
-    say("导入完成：" + id + " -> " + path);
-    return ExitCode::Ok;
+    const std::wstring install = L"pack";
+    const std::wstring sub = L"install";
+    const std::wstring flag = L"--accept-third-party-license";
+    const std::wstring stable_source = wide(source);
+    wchar_t* forwarded[] = {
+        argv[0], const_cast<wchar_t*>(install.data()),
+        const_cast<wchar_t*>(sub.data()),
+        const_cast<wchar_t*>(stable_source.data()),
+        const_cast<wchar_t*>(flag.data()),
+    };
+    return cmd_pack_install(store, accepted ? 5 : 4, forwarded);
 }
 
 ExitCode cmd_activate(Win32TableStore& store, int argc, wchar_t** argv) {
@@ -383,8 +349,19 @@ ExitCode cmd_remove(Win32TableStore& store, int argc, wchar_t** argv) {
         say("当前生效的表不能直接移除；请先 activate 其它表或 --none。");
         return ExitCode::Verify;
     }
+    const bool was_active = settings.active_table == id;
     if (!record.path.empty()) (void)DeleteFileW(wide(record.path).c_str());
     if (!store.remove_table(id)) return ExitCode::Io;
+    if (was_active) {
+        // Removing the active table must not leave a dangling active id.
+        const auto plan = config::plan_activation(settings, std::string_view());
+        settings.active_table = plan.active;
+        settings.revision = plan.revision;
+        if (!store.save_settings(settings)) {
+            say("警告：表已移除但未能清空当前生效标记，请手动执行 activate --none");
+            return ExitCode::Io;
+        }
+    }
     say("已移除：" + id);
     return ExitCode::Ok;
 }
@@ -477,8 +454,35 @@ ExitCode cmd_pack_install(Win32TableStore& store, int argc, wchar_t** argv) {
                value.find('\\') == std::string::npos &&
                value.find("..") == std::string::npos;
     };
+    // 0.0.16: zip archive is the only import unit. Extracted directories are
+    // rejected so every import goes through one validated, hash-checked path.
+    std::string source_bytes;
+    const bool readable = read_file(dir, source_bytes);
+    const std::string rejected = roxingma::pack::import_policy_reject(readable, source_bytes);
+    if (!rejected.empty()) {
+        say(rejected + " 文件：" + dir);
+        return ExitCode::Format;
+    }
+    roxingma::pack::FileMap files;
+    std::string zip_error;
+    if (!read_zip_files(source_bytes, files, zip_error)) {
+        say("数据包读取失败: " + zip_error);
+        return ExitCode::Verify;
+    }
+
+    const auto file_bytes = [&](const std::string& name,
+                                std::string& bytes) -> bool {
+        for (const auto& item : files) {
+            if (item.first == name) {
+                bytes = item.second;
+                return true;
+            }
+        }
+        return false;
+    };
+
     std::string ini_bytes;
-    if (!read_file(config::join_path(dir, "pack.ini"), ini_bytes)) {
+    if (!file_bytes("pack.ini", ini_bytes)) {
         say("pack.ini missing");
         return ExitCode::Io;
     }
@@ -493,18 +497,6 @@ ExitCode cmd_pack_install(Win32TableStore& store, int argc, wchar_t** argv) {
         return ExitCode::Verify;
     }
 
-    roxingma::pack::FileMap files;
-    files.emplace_back("pack.ini", ini_bytes);
-    const std::vector<std::string> names = {
-        info.data_file, info.license_file, "NOTICE.md", "SHA256SUMS"};
-    for (const std::string& name : names) {
-        std::string bytes;
-        if (!read_file(config::join_path(dir, name), bytes)) {
-            say("pack file missing: " + name);
-            return ExitCode::Io;
-        }
-        files.emplace_back(name, bytes);
-    }
     const auto verified = roxingma::pack::verify_files(files, info);
     if (!verified.ok) {
         say("pack verify failed: " + verified.error);

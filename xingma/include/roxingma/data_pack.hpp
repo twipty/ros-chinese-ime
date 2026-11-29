@@ -48,5 +48,10 @@ struct VerifyResult {
 
 VerifyResult verify_files(const FileMap& files, const PackInfo& info);
 
+// Import source policy (0.0.16): only a complete zip data pack may be
+// imported. Bare CSV/TSV/TXT and extracted directories are rejected before
+// any parsing. Returns a user-facing reason, or empty when acceptable.
+std::string import_policy_reject(bool readable, const std::string& bytes);
+
 }  // namespace pack
 }  // namespace roxingma

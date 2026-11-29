@@ -307,28 +307,39 @@ void do_import() {
     OPENFILENAMEW options{};
     options.lStructSize = sizeof(options);
     options.hwndOwner = g_main;
+    // 0.0.16: zip data packs are the only import unit; pack.ini supplies the
+    // display name, so no manual name field is needed.
     options.lpstrFilter =
-        L"码表文件 (*.csv;*.tsv;*.txt)\0*.csv;*.tsv;*.txt\0"
+        L"码表数据包 (*.zip)\0*.zip\0"
         L"所有文件 (*.*)\0*.*\0\0";
     options.lpstrFile = file;
     options.nMaxFile = MAX_PATH;
     options.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST;
     if (!GetOpenFileNameW(&options)) return;
 
-    std::wstring name = file;
-    const std::size_t slash = name.find_last_of(L"\\/");
-    if (slash != std::wstring::npos) name = name.substr(slash + 1);
-    const std::size_t dot = name.find_last_of(L'.');
-    if (dot != std::wstring::npos) name = name.substr(0, dot);
-    if (!input_box(L"导入码表", name, name)) return;
-    if (name.empty()) {
-        set_status(L"码表名称不能为空。");
+    std::wstring path = file;
+    std::wstring lower_path = path;
+    for (wchar_t& ch : lower_path) {
+        if (ch >= L'A' && ch <= L'Z') ch = ch - L'A' + L'a';
+    }
+    if (lower_path.size() < 4 ||
+        lower_path.compare(lower_path.size() - 4, 4, L".zip") != 0) {
+        MessageBoxW(g_main,
+                    L"仅支持 zip 打包格式的码表；csv/tsv/txt 裸码表不再支持导入。",
+                    L"RosXingMa 码表管理", MB_OK | MB_ICONWARNING);
         return;
     }
-
-    const CliResult result = run_cli(L"import \"" + std::wstring(file) +
-                                     L"\" --name \"" + name +
-                                     L"\" --activate");
+    const std::wstring consent =
+        L"所选文件是第三方码表数据包。\n\n"
+        L"安装将校验包内 SHA-256、许可声明与全部头信息，并把该码表设为当前表。"
+        L"请确认您已阅读并接受数据包的第三方许可条款。\n\n"
+        L"是否继续安装？";
+    if (MessageBoxW(g_main, consent.c_str(), L"第三方码表授权",
+                    MB_YESNO | MB_ICONQUESTION) != IDYES) {
+        return;
+    }
+    const CliResult result = run_cli(L"pack install \"" + path +
+                                     L"\" --accept-third-party-license");
     show_result(L"导入", result);
     refresh_list();
 }
@@ -363,7 +374,7 @@ void do_remove() {
                     MB_YESNO | MB_ICONQUESTION) != IDYES) {
         return;
     }
-    show_result(L"移除", run_cli(L"remove " + wide(id)));
+    show_result(L"移除", run_cli(L"remove " + wide(id) + L" --force"));
     refresh_list();
 }
 

@@ -1,5 +1,5 @@
-RosXingMa VM acceptance build
-Version: 0.0.13 (pre-milestone; first milestone reserved as 0.1.0)
+RosXingMa release build — Rubus-v0.1.0
+Version: 0.1.0 (FIRST MILESTONE — P3 acceptance complete 2026-11-29)
 Built: 2026-11-29
 
 Contents:
@@ -9,24 +9,49 @@ Contents:
   rosxingma-table.exe                  table CLI (list/import/pack install/...)
   rosxingma-config.exe                 table GUI
   RosXingMa-Pack-Shape86-v1.0.0.zip   optional third-party 86 data pack
+  RosXingMa-Pack-Shape98-v1.0.0.zip   optional third-party 98 data pack
 
 Verification at build time:
+  0.1.0: local-first optional pack + msvcrt fix:
+    - setup enumerates *.zip in its own directory before any remote fetch;
+    - a zip is recognized only by SHA-256 matching the compiled whitelist;
+    - multiple distinct hashes are imported one by one; same-hash copies
+      are imported once (first occurrence wins);
+    - no match falls back to the remote URL (status bar note, no modal error);
+    - pack install receives the zip directly (L1-014: directory form has been
+      rejected since 0.0.16);
+    - L1-015: miniz compiled with MINIZ_NO_STDIO / MINIZ_NO_TIME so the
+      _wfopen_s entry point is no longer imported from msvcrt.dll.
+  0.0.16: import is zip-only with full header validation (L2 requirement change):
+    - bare csv/tsv/txt rejected with exit 6; extracted directories rejected;
+    - import <zip> is an alias of pack install <zip>;
+    - all 16 required pack.ini keys enforced, each missing key reported by name;
+    - AutoCommit is mandatory (legacy default of 0 removed);
+    - GUI import filter is *.zip only, name comes from pack.ini.
   L1-006: completion dialog asks reboot with cancellable countdown; installer closes itself.
   L1-007: table details now read the registry instead of clipped CLI pipe output.
   L1-008: rosingma-config.exe embedded as the 4th RCDATA payload.
-  0.0.13: optional 86 pack declares AutoCommit=1 in pack.ini; dat header carries four-code-unique auto commit.
+  0.0.15: config tool import/remove fixes (L1-012/L1-013):
+    - CLI stdout written as UTF-8 bytes (no pipe clipping);
+    - pack install accepts .zip (miniz in-memory, SHA256 verified, license consent);
+    - GUI import detects .zip and asks for third-party license consent;
+    - GUI remove passes --force; removing active table clears active_table + bumps revision.
+  0.0.14: completion dialog filters clipped [n/4] CLI lines (L1-010); DIB tray icon in IME (L1-011).
   auto_commit semantics (owner 2026-11-29 11:00): 0 = explicit pick only;
   1 = full code length + unique visible candidate (shape86 current build);
   2 = any-length unique (escape hatch, unchanged).
+  0.0.13: optional 86 pack declares AutoCommit=1 in pack.ini; dat header carries four-code-unique auto commit.
   ctest 9/9 passed; -Wall -Wextra clean; four artifacts byte-identical across
   two clean rebuilds; setup-rosxingma.exe is a Windows GUI subsystem binary
   depending only on system DLLs.
 
-VM-test-only override:
-  ROSXINGMA_PACK86_ZIP_URL was compiled as
-    http://192.168.56.1:8080/RosXingMa-Pack-Shape86-v1.0.0.zip
-  The checked-in source default remains the public GitHub release asset.
-  A release build MUST be reconfigured without this override.
+Release configuration:
+  ROSXINGMA_PACK86_ZIP_URL (fixed release asset, no `latest`):
+    https://github.com/twipty/ros-chinese-ime/releases/download/Rubus-v0.1.0/RosXingMa-Pack-Shape86-v1.0.0.zip
+  ROSXINGMA_PACK86_SHA256 (local-pack discovery whitelist):
+    3f0edf50f770c75391ef51b5640f6b3d251b4b4800c7007451ce92ad2d1f735c
+  Release tag: Rubus-v0.1.0 (single release: both data packs, then the IME).
+  No local VM HTTP override is baked into this build.
 
 Known limits:
   - VM acceptance itself is not performed by this build; run it on the guest.

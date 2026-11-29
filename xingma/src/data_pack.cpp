@@ -76,6 +76,10 @@ bool parse_pack_ini(std::string_view text, PackInfo& out, std::string* error) {
         if (!line.empty() && line.front() != ';' && line.front() != '#') {
             if (line.front() == '[' && line.back() == ']') {
                 section = lower(std::string_view(line).substr(1, line.size() - 2));
+                // Register the section even when empty: a section whose only
+                // key was removed must report that key as missing, not be
+                // misreported as a missing section.
+                (void)sections[section];
             } else {
                 const std::size_t equals = line.find('=');
                 if (equals != std::string::npos && !section.empty()) {
@@ -101,6 +105,35 @@ bool parse_pack_ini(std::string_view text, PackInfo& out, std::string* error) {
         sections.find("install") == sections.end()) {
         return fail(error, "pack.ini section missing");
     }
+
+    // Every key marked required in DATA-PACK-SPEC §3.2 must be present and
+    // non-empty. Report the exact qualified key so a user can fix the pack
+    // instead of guessing which field is missing.
+    static const char* const kRequiredKeys[] = {
+        "pack.FormatVersion",     "pack.PackId",
+        "pack.PackVersion",       "pack.DisplayName",
+        "license.License",        "license.LicenseFile",
+        "license.SourceUrl",      "license.Redistributable",
+        "license.Warranty",       "table.SourceFormat",
+        "table.DataFile",         "table.DataSha256",
+        "table.MaxCodeLen",       "table.Alphabet",
+        "table.AutoCommit",       "install.ConsentRequired",
+    };
+    for (const char* qualified : kRequiredKeys) {
+        const std::string key(qualified);
+        const std::size_t dot = key.find('.');
+        if (dot == std::string::npos) continue;
+        const std::string section = key.substr(0, dot);
+        const std::string name = key.substr(dot + 1);
+        if (get(section.c_str(), name.c_str()).empty()) {
+            if (error != nullptr) {
+                *error = std::string("pack.ini missing required key: ") +
+                         qualified;
+            }
+            return false;
+        }
+    }
+
     if (get("pack", "FormatVersion") != "1") {
         return fail(error, "pack.ini FormatVersion");
     }
@@ -152,9 +185,7 @@ bool parse_pack_ini(std::string_view text, PackInfo& out, std::string* error) {
         return fail(error, "pack.ini table parameters");
     }
     const std::string auto_commit = get("table", "AutoCommit");
-    if (auto_commit.empty()) {
-        out.auto_commit = 0;  // legacy packs: explicit pick only
-    } else if (auto_commit == "0" || auto_commit == "1" || auto_commit == "2") {
+    if (auto_commit == "0" || auto_commit == "1" || auto_commit == "2") {
         out.auto_commit = static_cast<std::uint8_t>(auto_commit.front() - '0');
     } else {
         return fail(error, "pack.ini AutoCommit");
@@ -265,6 +296,20 @@ VerifyResult verify_files(const FileMap& files, const PackInfo& info) {
     result.entry_count = entries.size();
     result.ok = true;
     return result;
+}
+
+std::string import_policy_reject(bool readable, const std::string& bytes) {
+    if (!readable) {
+        return "仅支持 zip 数据包；无法读取文件或路径为目录。";
+    }
+    const bool is_zip =
+        bytes.size() >= 4 && bytes[0] == 'P' && bytes[1] == 'K' &&
+        (bytes[2] == 3 || bytes[2] == 5 || bytes[2] == 7) &&
+        (bytes[3] == 4 || bytes[3] == 6 || bytes[3] == 8);
+    if (!is_zip) {
+        return "仅支持 zip 打包格式的码表；csv/tsv/txt 裸码表不再支持导入。";
+    }
+    return {};
 }
 
 }  // namespace pack

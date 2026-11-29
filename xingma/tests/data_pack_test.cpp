@@ -91,16 +91,67 @@ int main() {
               error == "pack.ini consent",
           "consent is mandatory");
 
-    PackInfo legacy;
-    check(parse_pack_ini(ini_text(roxingma::sha256_hex(csv), true, ""),
-                         legacy, &error) && legacy.auto_commit == 0,
-          "legacy pack without AutoCommit defaults to explicit pick");
+    PackInfo no_commit;
+    check(!parse_pack_ini(ini_text(roxingma::sha256_hex(csv), true, ""),
+                          no_commit, &error) &&
+              error == "pack.ini missing required key: table.AutoCommit",
+          "AutoCommit is mandatory (no legacy default)");
 
     PackInfo bad_commit;
     check(!parse_pack_ini(ini_text(roxingma::sha256_hex(csv), true, "3"),
                           bad_commit, &error) &&
               error == "pack.ini AutoCommit",
           "AutoCommit outside 0/1/2 rejected");
+
+    // Every key marked required in DATA-PACK-SPEC §3.2 must be present.
+    // Remove each one in turn and verify the exact qualified key is reported.
+    const std::string full_ini = ini_text(roxingma::sha256_hex(csv));
+    static const char* const kRequiredLines[] = {
+        "FormatVersion = 1", "PackId = demo-pack", "PackVersion = 1.0.0",
+        "DisplayName = Demo", "License = MIT", "LicenseFile = LICENSE",
+        "SourceUrl = https://example.invalid/", "Redistributable = yes",
+        "Warranty = none", "SourceFormat = csv", "DataFile = table.csv",
+        "MaxCodeLen = 4", "Alphabet = abcdefghijklmnopqrstuvwxy",
+        "AutoCommit = 1", "ConsentRequired = yes",
+    };
+    for (const char* line : kRequiredLines) {
+        // Delete the entire line (from its start through the newline) so a
+        // key that is a prefix of another value cannot mask the removal.
+        std::string reduced;
+        bool removed = false;
+        std::size_t cursor = 0;
+        while (cursor < full_ini.size()) {
+            const std::size_t end = full_ini.find('\n', cursor);
+            const std::size_t stop = end == std::string::npos
+                                         ? full_ini.size() : end + 1;
+            const std::string row = full_ini.substr(cursor, stop - cursor);
+            if (!removed && row == std::string(line) + "\n") {
+                removed = true;
+            } else {
+                reduced += row;
+            }
+            cursor = stop;
+        }
+        check(removed, "required line present");
+        if (!removed) continue;
+        PackInfo rejected;
+        check(!parse_pack_ini(reduced, rejected, &error) &&
+                  error.find("pack.ini missing required key: ") == 0,
+              "missing required key rejected");
+    }
+
+    // Import source policy: zip only; bare CSV/TSV and unreadable paths
+    // (directories or missing files) are rejected before any parsing.
+    using roxingma::pack::import_policy_reject;
+    check(import_policy_reject(true, std::string("PK\x03\x04rest")).empty(),
+          "zip magic accepted");
+    check(import_policy_reject(true, std::string("PK\x05\x06rest")).empty(),
+          "empty zip magic accepted");
+    check(!import_policy_reject(true, "code,text\na,A\n").empty(),
+          "bare CSV rejected");
+    check(!import_policy_reject(true, "a\tA\n").empty(), "bare TSV rejected");
+    check(!import_policy_reject(false, std::string("PK\x03\x04rest")).empty(),
+          "directory or missing path rejected");
 
     FileMap tampered = files;
     tampered[1].second += "zz,丁,70,single\n";

@@ -1,9 +1,9 @@
 {
   "scope": "xingma",
   "stage": "S5",
-  "round": "auto_commit 定义修订 + 随包 86 启用四码唯一自动上屏",
-  "version": "0.0.13",
-  "round_docs": "xingma/.devloop/rounds/0.0.13/",
+  "round": "P3 收口：0.0.17 验收 7 项 + P3 里程碑五项全通过，发布首个里程碑 0.1.0",
+  "version": "0.1.0",
+  "round_docs": "xingma/.devloop/rounds/0.0.17/（0.1.0 收口记录见本状态与 S5）",
   "version_scheme": "第一个里程碑=0.1.0，后续里程碑 0.2.0/0.3.0…；里程碑前每产生一个构建才发一版，从 0.0.1 起编（本轮 0.0.1）；里程碑内第二个点之后递增（0.1.1…）；无构建不定版本号；上限 guest 0.4.x",
   "boundary": "仅写 xingma/ 内文件；framework/、pinyin/、根构建与根文档只读；需要 framework 调整写 xingma/docs/glyph-tier/FRAMEWORK-REQ.md 缺口单后暂停",
   "history": [
@@ -146,17 +146,61 @@
       "at": "2026-11-29 11:10:00",
       "stage": "S5",
       "note": "0.0.13 完成：pack.ini 新增 AutoCommit 声明并写入 dat 头；86 包重建（CSV 未变、AutoCommit=1）；解析三态测试通过；ctest 9/9、零警告；引擎与 framework 零改动"
+    },
+    {
+      "at": "2026-11-29 12:12:00",
+      "stage": "S0",
+      "note": "owner 报 VM 完成弹窗仍显示 [1/4] 与托盘图标丢失；截图确认问题，代码核对发现 DIB ico 已落盘但未重建，完成弹窗仍拼接裸 [n/4]（L1-005 只修状态栏）"
+    },
+    {
+      "at": "2026-11-29 12:25:00",
+      "stage": "S5",
+      "note": "0.0.14 完成：L1-010 新增 visible_cli_output 过滤纯进度行，安装/卸载/状态三路径统一；L1-011 DIB ico 全量重建嵌入 .ime（85a9aac6… @1271112）；ctest 9/9、两轮干净重建 BYTE_IDENTICAL（setup ba824208…）、HTTP 8/8 哈希一致；VM 交互控制受 websockify 单客户端限制未完成实机复验，列 open_item"
+    },
+    {
+      "at": "2026-11-29 14:15:00",
+      "stage": "S0",
+      "note": "owner 报配置工具导入错误码6、移除失败；本机复现 zip import=Format(6)、中文被管道裁剪、remove 当前表=3"
+    },
+    {
+      "at": "2026-11-29 14:35:00",
+      "stage": "S5",
+      "note": "0.0.15 完成：say() UTF-8 直写；pack install 支持 zip（miniz+SHA256+授权门）；GUI zip 授权确认；remove --force + active_table 清理；ctest 9/9、两轮 BYTE_IDENTICAL、HTTP 8/8"
+    },
+    {
+      "at": "2026-11-29 15:20:00",
+      "stage": "S5",
+      "note": "0.0.16 完成：import/pack install 仅接受 zip（裸 csv/tsv/txt 与目录退出码 6）；16 个必填头信息逐键校验、AutoCommit 不再缺省；GUI 过滤器仅 *.zip；ctest 9/9、两遍干净构建 BYTE_IDENTICAL、CLI 四场景实测通过、xingma 外零改动"
+    },
+    {
+      "at": "2026-11-29 19:20:00",
+      "stage": "S5",
+      "note": "0.0.17 完成：setup 同目录枚举 *.zip 按内置 SHA-256 白名单识别，多哈希逐个导入、同哈希只导入一次、无匹配回退远端；修 L1-014（传目录被 0.0.16 拒绝）与 L1-015（miniz _wfopen_s 依赖，VM 截图确认）。ctest 9/9、两遍干净构建 BYTE_IDENTICAL、HTTP 7/7"
+    },
+    {
+      "at": "2026-11-29 19:40:00",
+      "stage": "S5",
+      "note": "owner VM 实机验收 5 项通过：①本地码表压缩包优先导入（含 L1-014 传 zip、L1-015 msvcrt 修复生效）；②唯一可见候选自动上屏（auto_commit=1）；③标点符号输入；④Enter 英文上屏；⑤[快]/[全] 字形切换。无新构建，版本仍 0.0.17"
+    },
+    {
+      "at": "2026-11-29 20:15:00",
+      "stage": "S5",
+      "note": "owner VM 补验两项通过：同目录多包按哈希去重（不同哈希逐个导入、同哈希副本只导入一次）；哈希不符的 zip 回退远端下载。0.0.17 的 7 项验收全部通过，L2 需求 + L1-014/015 闭环"
+    },
+    {
+      "at": "2026-11-29 20:15:00",
+      "stage": "S5",
+      "note": "owner 确认 P3 里程碑五项验收（安装布局/无表不吞键/演示表输入与词组上屏/开始菜单工具/卸载保留用户数据）全部通过。P3 收口，发布首个里程碑 0.1.0；版本戳四处 + dist 同步，两遍干净构建 BYTE_IDENTICAL"
     }
   ],
   "open_items": [
-    "P3 VM 五项验收（HTTP 服务 http://192.168.56.1:8080/ 已就绪，0.0.13 修复版（86 包启用四码唯一自动上屏），2026-11-29 11:10）：安装布局/无表不吞键/演示表输入与词组上屏/开始菜单工具/卸载保留用户数据（新增：双击 setup-rosxingma.exe 可完成安装；勾选附带 86 后 zip 拉取与自动激活）",
     "P4 深度项：ShapeStore LRU 上限 2 + 组合期 pending_revision 延迟换表",
     "P5 格式兼容：fcitx 5 / ibus-table / 反导出 export",
-    "发布前：在 tools/install-gui/pack_source.h 填实际 deflate zip 直链；发布说明注明 86 上游权利提示",
+    "发布前：填实际 deflate zip 直链；同步刷新 ROSXINGMA_PACK86_SHA256 并重编 setup；发布说明注明 86 上游权利提示",
     "P4 数据包升级：同 PackId 版本比较（当前 pack install 直接覆盖并激活）",
-    "shape86 单字版与不自动上屏版：按 owner 裁决以不同 PackId 码表实现，本轮不构建，后续独立发行",
-    "VM 验收包 0.0.13 已知限制（owner 2026-11-29 12:00 裁决暂不修复）：setup-rosxingma.exe 内嵌的 86 zip 地址为源码默认 GitHub 直链而非本地 HTTP——0.0.13 构建误传 -DROSXINGMA_PACK86_ZIP_URL_OVERRIDE，CMake 实际读取 -DROSXINGMA_PACK86_ZIP_URL（CMakeLists.txt:312）。HTTP 服务 http://192.168.56.1:8080/ 上 10 项文件均 HTTP 200 可手动下载；VM 内如需附带 86 表，须手动下载 zip 后经 roxingma-config.exe 导入。后续修复时用正确参数重构建并发新版本"
+    "shape86 单字版与不自动上屏版：按 owner 裁决以不同 PackId 码表实现，本轮不构建，后续独立发行"
   ],
   "created_at": "2026-11-29 00:05:00",
-  "updated_at": "2026-11-29 12:00:00"
+  "updated_at": "2026-11-29 20:15:00",
+  "milestone": "0.1.0 — FIRST MILESTONE（P3 VM 五项验收通过 2026-11-29）"
 }

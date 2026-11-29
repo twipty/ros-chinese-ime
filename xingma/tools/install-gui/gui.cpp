@@ -20,6 +20,7 @@
 #pragma GCC diagnostic pop
 
 #include <roxingma/install_gui_logic.hpp>
+#include <roxingma/sha256.hpp>
 
 #include "pack_source.h"
 #include "payload_blob.hpp"
@@ -27,6 +28,7 @@
 
 #include <cstdint>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace gui = roxingma::installer::gui;
@@ -69,10 +71,14 @@ const char kLicenseText[] =
     u8"可选码表数据包：每个数据包是独立授权单元，随包附 LICENSE 与 NOTICE，"
     u8"导入时须单独确认；本产品对第三方数据不作权利担保。\n"
     u8"用户自行导入的码表：不在 MIT 覆盖范围内，请自行确认授权依据。\n\n"
-    u8"默认不附带码表。若勾选附带安装，会在同意第三方许可后从远端获取 "
-    u8"86 版数据包；失败时给出下载页面，不做后台静默下载。\n";
+    u8"默认不附带码表。若勾选附带安装，会在同意第三方许可后优先使用安装器"
+    u8"同目录中哈希匹配的码表数据包，否则从远端获取 86 版数据包；"
+    u8"失败时给出下载页面，不做后台静默下载。\n";
 
 const char kWhatsNewText[] =
+    u8"0.0.17：附带码表优先用安装器同目录的哈希匹配副本（多个不同包逐个导入）；"
+    u8"修复配置工具在 ReactOS 上的 msvcrt 入口缺失。\n"
+    u8"0.0.16：导入仅接受 zip 数据包且头信息必须齐全。\n"
     u8"0.0.13：86 版数据包启用四码唯一自动上屏；版本戳更新。\n"
     u8"0.0.12：完成重启询问、详情修复、配置工具内嵌与新托盘图标。\n"
     u8"0.0.11：修复安装期重入与步骤中文提示。\n"
@@ -522,85 +528,108 @@ void show_pack_failure(const std::wstring& stage, int code) {
     }
 }
 
-bool extract_pack_zip(const std::wstring& zip_path,
-                      const std::wstring& destination) {
-    std::vector<unsigned char> archive_bytes;
-    if (!read_bytes(zip_path, archive_bytes)) return false;
-    mz_zip_archive zip{};
-    if (mz_zip_reader_init_mem(&zip, archive_bytes.data(),
-                               archive_bytes.size(), 0) == MZ_FALSE) {
-        return false;
+// 0.0.17: source selection is "same-directory whitelisted zip first, remote
+// otherwise". Hash comparison is the only discovery rule; file names are
+// irrelevant. The CLI keeps the single authoritative pack validation path.
+std::string narrow_ascii(const wchar_t* text) {
+    std::string out;
+    if (text == nullptr) return out;
+    for (const wchar_t* p = text; *p != L'\0'; ++p) {
+        out.push_back(static_cast<char>(*p & 0x7fu));  // digests are ASCII
     }
-    bool ok = true;
-    const int count = static_cast<int>(mz_zip_reader_get_num_files(&zip));
-    if (count < 1 || count > 64) ok = false;
-    for (int i = 0; ok && i < count; ++i) {
-        char raw_name[512] = {};
-        if (mz_zip_reader_get_filename(&zip, i, raw_name, sizeof(raw_name)) ==
-            MZ_FALSE) {
-            ok = false;
-            break;
-        }
-        const std::string name(raw_name);
-        if (!gui::pack_entry_allowed(name)) {
-            ok = false;
-            break;
-        }
-        mz_zip_archive_file_stat stat{};
-        if (mz_zip_reader_file_stat(&zip, i, &stat) == MZ_FALSE ||
-            stat.m_uncomp_size == 0 || stat.m_uncomp_size > 32u * 1024u * 1024u) {
-            ok = false;
-            break;
-        }
-        std::vector<unsigned char> payload(static_cast<std::size_t>(
-            stat.m_uncomp_size));
-        if (mz_zip_reader_extract_to_mem(&zip, i, payload.data(),
-                                         payload.size(), 0) == MZ_FALSE) {
-            ok = false;
-            break;
-        }
-        const std::size_t slash = name.find_last_of("/\\");
-        const std::string base =
-            slash == std::string::npos ? name : name.substr(slash + 1);
-        std::wstring target;
-        if (!path_join(destination, utf8_to_wide(base.c_str()).c_str(),
-                       target) ||
-            !write_bytes(target, payload.data(), payload.size())) {
-            ok = false;
-        }
-    }
-    mz_zip_reader_end(&zip);
-    return ok;
+    return out;
 }
 
-bool install_optional_pack() {
-    set_status(std::wstring(gui::pack_progress_message(1)));
-    std::wstring zip_path;
-    std::wstring pack_dir;
-    if (!path_join(g_temp_dir, L"shape86-pack.zip", zip_path) ||
-        !path_join(g_temp_dir, L"shape86-pack", pack_dir)) {
-        show_pack_failure(L"临时目录", 4);
-        return false;
-    }
-    (void)CreateDirectoryW(pack_dir.c_str(), nullptr);
-    const HRESULT downloaded = URLDownloadToFileW(
-        nullptr, ROSXINGMA_PACK86_ZIP_URL, zip_path.c_str(), 0, nullptr);
-    if (FAILED(downloaded)) {
-        show_pack_failure(L"下载", static_cast<int>(downloaded & 0xffff));
-        return false;
-    }
-    set_status(std::wstring(gui::pack_progress_message(2)));
-    if (!extract_pack_zip(zip_path, pack_dir)) {
-        show_pack_failure(L"解压", 3);
-        return false;
-    }
-    std::wstring arguments = L"pack install \"" + pack_dir +
-                             L"\" --accept-third-party-license";
-    set_status(std::wstring(gui::pack_progress_message(3)));
+bool module_directory(std::wstring& out) {
+    wchar_t path[MAX_PATH + 1] = {};
+    const DWORD used = GetModuleFileNameW(nullptr, path, MAX_PATH);
+    if (used == 0 || used >= MAX_PATH) return false;
+    const std::wstring full(path, used);
+    const std::size_t slash = full.find_last_of(L"\\/");
+    if (slash == std::wstring::npos) return false;
+    out = full.substr(0, slash);
+    return !out.empty();
+}
+
+bool find_local_packs(const std::wstring& dir,
+                      const std::vector<std::string>& whitelist,
+                      std::vector<gui::PackCandidate>& out) {
+    std::wstring pattern;
+    if (!path_join(dir, L"*.zip", pattern)) return false;
+    WIN32_FIND_DATAW found{};
+    const HANDLE handle = FindFirstFileW(pattern.c_str(), &found);
+    if (handle == INVALID_HANDLE_VALUE) return false;
+    do {
+        if (found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue;
+        std::wstring path;
+        if (!path_join(dir, found.cFileName, path)) continue;
+        std::vector<unsigned char> bytes;
+        if (!read_bytes(path, bytes) || bytes.empty()) continue;
+        const std::string digest = roxingma::sha256_hex(std::string_view(
+            reinterpret_cast<const char*>(bytes.data()), bytes.size()));
+        if (gui::pack_hash_allowed(digest, whitelist)) {
+            out.push_back({digest, path});
+        }
+    } while (FindNextFileW(handle, &found));
+    (void)FindClose(handle);
+    return true;
+}
+
+bool import_pack_zip(const std::wstring& zip_path) {
+    const std::wstring arguments =
+        L"pack install \"" + zip_path + L"\" --accept-third-party-license";
     const CliResult result = run_process(g_table_cli_path, arguments);
     if (result.code != 0) {
         show_pack_failure(L"导入", result.code);
         return false;
+    }
+    return true;
+}
+
+bool install_optional_pack() {
+    set_status(std::wstring(gui::pack_progress_message(1)));
+
+    std::wstring app_dir;
+    std::vector<gui::PackCandidate> local;
+    if (module_directory(app_dir)) {
+        const auto whitelist = gui::parse_sha256_whitelist(
+            narrow_ascii(ROSXINGMA_PACK86_SHA256_W));
+        (void)find_local_packs(app_dir, whitelist, local);
+    }
+    const auto unique = gui::unique_pack_candidates(local);
+
+    std::wstring zip_path;
+    if (unique.empty()) {
+        set_status(std::wstring(gui::pack_local_source_message(false, L"")));
+        if (!path_join(g_temp_dir, L"shape86-pack.zip", zip_path)) {
+            show_pack_failure(L"临时目录", 4);
+            return false;
+        }
+        const HRESULT downloaded = URLDownloadToFileW(
+            nullptr, ROSXINGMA_PACK86_ZIP_URL, zip_path.c_str(), 0, nullptr);
+        if (FAILED(downloaded)) {
+            show_pack_failure(L"下载", static_cast<int>(downloaded & 0xffff));
+            return false;
+        }
+    } else if (unique.size() == 1) {
+        const std::size_t slash = unique[0].file_name.find_last_of(L"\\/");
+        const std::wstring name =
+            slash == std::wstring::npos ? unique[0].file_name
+                                        : unique[0].file_name.substr(slash + 1);
+        set_status(gui::pack_local_source_message(true, name));
+    } else {
+        set_status(
+            gui::pack_local_candidates_message(static_cast<int>(unique.size())));
+    }
+
+    set_status(std::wstring(gui::pack_progress_message(2)));
+    set_status(std::wstring(gui::pack_progress_message(3)));
+    if (unique.empty()) {
+        if (!import_pack_zip(zip_path)) return false;
+    } else {
+        for (const gui::PackCandidate& pack : unique) {
+            if (!import_pack_zip(pack.file_name)) return false;
+        }
     }
     set_status(L"86 版码表已安装并设为当前表；请重启或重新登录。");
     return true;
@@ -762,7 +791,8 @@ void do_install() {
         run_process(g_cli_path, L"--install \"" + g_temp_dir + L"\"", true);
     const bool ok = result.code == 0;
     std::wstring message = gui::result_message(L"安装", ok, result.code);
-    if (!result.output.empty()) message += L"\n\n" + limit(result.output, 600);
+    const std::wstring detail = gui::visible_cli_output(result.output);
+    if (!detail.empty()) message += L"\n\n" + limit(detail, 600);
     if (ok) {
         if (g_pack_consent.ready()) {
             if (install_optional_pack()) {
@@ -808,7 +838,8 @@ void do_uninstall() {
     const bool ok = result.code == 0;
     set_status(gui::result_message(L"卸载", ok, result.code));
     std::wstring message = gui::result_message(L"卸载", ok, result.code);
-    if (!result.output.empty()) message += L"\n\n" + limit(result.output, 600);
+    const std::wstring detail = gui::visible_cli_output(result.output);
+    if (!detail.empty()) message += L"\n\n" + limit(detail, 600);
     if (ok) {
         message += g_delete_data ? L"\n\n用户码表已删除。"
                                  : L"\n\n用户码表已保留。";
@@ -824,9 +855,10 @@ void do_status() {
     if (!guard.started()) return;
     set_status(L"正在读取状态…");
     const CliResult result = run_cli(L"--status");
-    set_status(result.output.empty()
+    const std::wstring detail = gui::visible_cli_output(result.output);
+    set_status(detail.empty()
                    ? gui::result_message(L"状态", result.code == 0, result.code)
-                   : limit(result.output, 600));
+                   : limit(detail, 600));
 }
 
 inline gui::WindowTexts make_texts() {

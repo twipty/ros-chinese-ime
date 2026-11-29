@@ -26,10 +26,10 @@ bool contains(std::wstring_view haystack, std::wstring_view needle) {
 int main() {
     using namespace roxingma::installer::gui;
 
-    const auto texts = make_window_texts(L"0.0.13");
-    check(contains(texts.title, L"0.0.13"), "title carries version");
-    check(contains(texts.version_label, L"0.0.13"), "label carries version");
-    const auto narrow = make_window_texts("0.0.13");
+    const auto texts = make_window_texts(L"0.1.0");
+    check(contains(texts.title, L"0.1.0"), "title carries version");
+    check(contains(texts.version_label, L"0.1.0"), "label carries version");
+    const auto narrow = make_window_texts("0.1.0");
     check(narrow.title == texts.title, "narrow version yields same title");
     check(contains(texts.install_label, L"安装"), "install label");
     check(contains(texts.delete_data_label, L"默认不勾"),
@@ -67,8 +67,19 @@ int main() {
               "step message carries its number");
         check(message.size() > 12, "step message carries wording");
     }
-    check(contains(std::wstring(pack_progress_message(2)), L"解压"),
+    check(contains(std::wstring(pack_progress_message(2)), L"校验"),
           "pack progress carries wording");
+
+    const std::wstring clipped =
+        L"[1/4]\r\n[2/4]\r\n[3/4]\r\n[4/4]\r\n";
+    check(visible_cli_output(clipped).empty(),
+          "clipped step markers are not shown in the completion dialog");
+    const std::wstring mixed =
+        L"[1/4]\r\n安装失败：目标目录不可写\r\n[4/4]\r\n";
+    const std::wstring kept = visible_cli_output(mixed);
+    check(kept == L"安装失败：目标目录不可写",
+          "real CLI diagnostics survive marker filtering");
+    check(visible_cli_output(L"").empty(), "empty CLI output stays empty");
 
     BusyState busy;
     check(!busy.busy() && busy.begin() && busy.busy(), "busy starts");
@@ -96,6 +107,46 @@ int main() {
           "unknown and traversal entries rejected");
     check(contains(pack_failure_message(L"下载", 2), L"错误码 2"),
           "failure message carries stage and code");
+
+    // 0.1.0: SHA-256 whitelist decides whether a same-directory zip is the
+    // optional pack. No filesystem or Win32 dependency in this layer.
+    const std::string digest =
+        "3f0edf50f770c75391ef51b5640f6b3d251b4b4800c7007451ce92ad2d1f735c";
+    std::string upper = digest;
+    for (char& ch : upper) {
+        if (ch >= 'a' && ch <= 'f') ch = static_cast<char>(ch - 'a' + 'A');
+    }
+    const auto whitelist =
+        parse_sha256_whitelist(digest + "; " + upper + ";short;zzzz");
+    check(whitelist.size() == 2, "malformed whitelist entries are dropped");
+    check(pack_hash_allowed(digest, whitelist), "exact digest matches");
+    check(pack_hash_allowed(upper, whitelist),
+          "uppercase digest matches normalized whitelist");
+    check(!pack_hash_allowed(std::string(63, '0'), whitelist),
+          "wrong digest length rejected");
+    std::string wrong = digest;
+    wrong[0] = wrong[0] == '0' ? '1' : '0';
+    check(!pack_hash_allowed(wrong, whitelist), "different digest rejected");
+    check(parse_sha256_whitelist("").empty(), "empty whitelist stays empty");
+    check(contains(pack_local_source_message(true, L"my-pack.zip"), L"本地") &&
+              contains(pack_local_source_message(true, L"my-pack.zip"),
+                       L"my-pack.zip"),
+          "local hit names the source");
+    check(contains(pack_local_source_message(false, L""), L"远端"),
+          "fallback announces remote fetch");
+
+    const std::string other_digest(64, 'a');
+    std::vector<PackCandidate> found = {
+        {digest, L"first.zip"}, {digest, L"copy.zip"},
+        {other_digest, L"second.zip"}};
+    const auto unique = unique_pack_candidates(found);
+    check(unique.size() == 2, "same-hash copies collapse to one");
+    check(unique[0].file_name == L"first.zip", "first copy is kept");
+    check(unique[1].file_name == L"second.zip", "different hash is kept");
+    check(unique_pack_candidates({}).empty(), "no candidates stays empty");
+    check(contains(pack_local_candidates_message(3), L"3") &&
+              contains(pack_local_candidates_message(3), L"逐个导入"),
+          "multi-pack status announces the count");
 
     const auto both = evaluate_availability(true, true);
     check(both.install && both.uninstall && both.status,

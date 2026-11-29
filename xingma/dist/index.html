@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>RosXingMa 0.0.13 — VM 验收包</title>
+<title>RosXingMa 0.1.0 — 首个里程碑</title>
 <style>
 body { font-family: "Microsoft YaHei", sans-serif; max-width: 860px; margin: 40px auto; padding: 0 20px; line-height: 1.7; color: #222; }
 h1 { border-bottom: 2px solid #2a6; padding-bottom: 8px; }
@@ -15,14 +15,14 @@ a { color: #06c; }
 </style>
 </head>
 <body>
-<h1>RosXingMa 0.0.13 — VM 验收包</h1>
-<p>这是 0.0.13 构建的本机测试分发目录，供测试机（GuestOS）下载安装。随包 86 版（含词组）已启用「四码唯一自动上屏」：<code>pack.ini</code> 声明 <code>AutoCommit = 1</code>，安装时写入 dat 头。自动上屏策略由码表决定，<b>没有运行时开关</b>；单字版与不自动上屏版后续作为独立数据包发行。<b>正式发布前必须替换 86 数据包直链并重新构建。</b></p>
+<h1>RosXingMa 0.1.0 — 首个里程碑（P3 验收通过）</h1>
+<p>这是 0.1.0（首个里程碑）构建的本机测试分发目录，供测试机（GuestOS）下载安装。<b>P3 VM 五项验收（安装布局 / 无表不吞键 / 演示表输入与词组上屏 / 开始菜单拉起配置工具 / 卸载保留用户数据）已于 2026-11-29 全部通过。</b><b>附带码表本地优先</b>：安装器在远端拉取前枚举自身目录下的 <code>*.zip</code>，仅以 SHA-256 命中内置白名单者认定为码表包；多个不同哈希逐个导入，同一哈希的改名副本只导入一个；无匹配则回退远端。<b>修复两处回归</b>：L1-014 导入统一传 zip（0.0.16 收紧后传目录必然失败）；L1-015 配置工具去掉 miniz 的 <code>_wfopen_s</code> 运行时依赖（ReactOS msvcrt 缺该入口，VM 截图已确认）。<b>导入行为收紧</b>沿用 0.0.16：只接受 zip 数据包，16 个必填头信息齐全，<code>AutoCommit</code> 不可缺省。随包 86 版（含词组）启用「四码唯一自动上屏」，自动上屏策略由码表决定，<b>没有运行时开关</b>。<b>已发布为单一 release <a href="https://github.com/twipty/ros-chinese-ime/releases/tag/Rubus-v0.1.0">Rubus-v0.1.0</a></b>：内置 86 包地址固定指向该 release 的资源，不使用 <code>latest</code>。</p>
 
 <h2>安装方式（推荐）</h2>
 <ol>
   <li>下载 <a href="setup-rosxingma.exe">setup-rosxingma.exe</a>（自包含单文件，已内嵌 IME 与两个 CLI）。</li>
   <li>双击运行。<b>不勾选</b>任何码表选项时，行为与 0.0.7 一致：解压内嵌组件到私有临时目录，调用 CLI 安装。</li>
-  <li>如需附带 86 表：勾选「附带安装 86 版形码数据包」→ 阅读第三方许可原文（MIT + 上游权利提示）→ 独立勾选同意 → 自动从本服务器下载 zip、校验、导入并设为当前表。失败时只弹出发布页链接，不写任何状态。</li>
+  <li>如需附带 86 表：勾选「附带安装 86 版形码数据包」→ 阅读第三方许可原文（MIT + 上游权利提示）→ 独立勾选同意 → 自动从 GitHub release 下载 zip、校验、导入并设为当前表。失败时只弹出发布页链接，不写任何状态。</li>
 </ol>
 
 <h2>下载文件</h2>
@@ -31,10 +31,11 @@ a { color: #06c; }
 <tr><td><a href="setup-rosxingma.exe">setup-rosxingma.exe</a></td><td>自包含 GUI 安装器（推荐，单文件即可安装）</td></tr>
 <tr><td><a href="rosxingma.ime">rosxingma.ime</a></td><td>输入法模块（32 位 IME）</td></tr>
 <tr><td><a href="install-rosxingma.exe">install-rosxingma.exe</a></td><td>CLI 安装器（零码表，--install/--uninstall/--status）</td></tr>
-<tr><td><a href="rosxingma-table.exe">rosxingma-table.exe</a></td><td>码表管理 CLI（含 pack install）</td></tr>
-<tr><td><a href="rosxingma-config.exe">rosxingma-config.exe</a></td><td>码表管理 GUI（列表/导入/切换）</td></tr>
-<tr><td><a href="RosXingMa-Pack-Shape86-v1.0.0.zip">RosXingMa-Pack-Shape86-v1.0.0.zip</a></td><td>86 形码数据包（GUI 远端拉取源，也可手动导入）</td></tr>
-<tr><td><a href="SHA256SUMS">SHA256SUMS</a></td><td>以上文件校验值</td></tr>
+<tr><td><a href="rosxingma-table.exe">rosxingma-table.exe</a></td><td>码表管理 CLI（仅 zip 数据包导入）</td></tr>
+<tr><td><a href="rosxingma-config.exe">rosxingma-config.exe</a></td><td>码表管理 GUI（列表/zip 导入/切换）</td></tr>
+<tr><td><a href="RosXingMa-Pack-Shape86-v1.0.0.zip">RosXingMa-Pack-Shape86-v1.0.0.zip</a></td><td>86 形码数据包（GUI 远端拉取源，也可手动导入；AutoCommit=1）</td></tr>
+<tr><td><a href="RosXingMa-Pack-Shape98-v1.0.0.zip">RosXingMa-Pack-Shape98-v1.0.0.zip</a></td><td>98 形码数据包（Unlicense 源；需手动导入）</td></tr>
+<tr><td><a href="SHA256SUMS">SHA256SUMS</a></td><td>以上五件输入法产物校验值（码表包哈希见各自 .zip.sha256）</td></tr>
 </table>
 
 <h2>验收清单</h2>

@@ -209,9 +209,13 @@ if(WIN32)
         ime/rosxingma.def
         ime/rosxingma_res.rc
     )
-    # windres does not emit a header dependency for version.h.
+    # windres emits no dependency for version.h or the ICON path in the .rc.
+    # Without these, bumping version.h leaves the old FILEVERSION and swapping
+    # ime/rosxingma.ico (from ico/rosxingma.ico, see docs/icos/README.md)
+    # silently keeps the old tray badge until a full rebuild. Mirror the
+    # pinyin side (ime/CMakeLists.txt).
     set_source_files_properties(ime/rosxingma_res.rc PROPERTIES
-        OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/ime/version.h")
+        OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/ime/version.h;${CMAKE_CURRENT_SOURCE_DIR}/ime/rosxingma.ico")
     target_include_directories(rosxingma-ime PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/ime
         ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -251,7 +255,8 @@ if(WIN32)
     # CLI: registry-backed table management, console subsystem.
     add_executable(rosxingma-table tools/table-config/main_cli.cpp)
     target_include_directories(rosxingma-table PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include)
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/tools/install-gui)
     target_link_libraries(rosxingma-table PRIVATE
         roxingma-data-pack roxingma-table-io roxingma-shape-table
         roxingma-table-registry)
@@ -313,6 +318,13 @@ if(WIN32)
         string(REPLACE "\\" "\\\\" _pack_url_escaped "${ROSXINGMA_PACK86_ZIP_URL}")
         target_compile_definitions(setup-rosxingma PRIVATE
             "ROSXINGMA_PACK86_ZIP_URL_OVERRIDE=L\"${_pack_url_escaped}\"")
+    endif()
+    # 0.0.17: same-directory pack whitelist. Semicolons are escaped so a
+    # multi-hash CMake list reaches the compiler as one wide string literal.
+    if(ROSXINGMA_PACK86_SHA256)
+        string(REPLACE ";" "\\;" _pack_sha_escaped "${ROSXINGMA_PACK86_SHA256}")
+        target_compile_definitions(setup-rosxingma PRIVATE
+            "ROSXINGMA_PACK86_SHA256_W=L\"${_pack_sha_escaped}\"")
     endif()
     rospinyin_static_runtime(setup-rosxingma CXX)
     rospinyin_reproducible_pe(setup-rosxingma CXX)

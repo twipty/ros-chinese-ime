@@ -12,6 +12,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 // Single spelling of the payload name, reused by the adapter's file check.
 #define ROSXINGMA_IME_FILE_W L"rosxingma.ime"
@@ -88,7 +89,7 @@ inline std::wstring format_whatsnew(std::wstring_view body) {
 // into an acquisition entry point.
 inline std::wstring_view table_hint_message() noexcept {
     return L"码表提示：默认不附带码表。若需 86 版，请勾选下方的"
-           L"「附带安装 86 版形码数据包」，阅读并同意第三方许可后才会从远端获取。\n"
+           L"「附带安装 86 版形码数据包」，阅读并同意第三方许可后才会获取并安装。\n"
            L"不会后台静默下载，也不提供其它码表的下载入口。";
 }
 
@@ -110,7 +111,109 @@ private:
 
 inline std::wstring_view pack_hint_message() noexcept {
     return L"可选：附带安装 86 版形码数据包。勾选后会显示第三方许可与权利提示，"
-           L"同意后才从远端获取；获取失败会给出下载页面。";
+           L"同意后优先使用安装器同目录中哈希匹配的码表包，否则从远端获取；"
+           L"获取失败会给出下载页面。";
+}
+
+// --- 0.0.17: local pack discovery by SHA-256 whitelist -------------------
+// The whitelist is compiled into setup.exe (semicolon-separated 64-hex
+// digests). Parsing drops malformed entries and normalizes the rest so a
+// single spelling is compared at runtime. No filesystem access here: the
+// Win32 adapter enumerates *.zip and feeds each digest to pack_hash_allowed().
+inline std::vector<std::string> parse_sha256_whitelist(std::string_view spec) {
+    std::vector<std::string> out;
+    std::size_t start = 0;
+    while (start <= spec.size()) {
+        const std::size_t comma = spec.find(';', start);
+        const std::size_t stop =
+            comma == std::string_view::npos ? spec.size() : comma;
+        std::string_view item = spec.substr(start, stop - start);
+        while (!item.empty() && (item.front() == ' ' || item.front() == '\t')) {
+            item.remove_prefix(1);
+        }
+        while (!item.empty() && (item.back() == ' ' || item.back() == '\t')) {
+            item.remove_suffix(1);
+        }
+        if (item.size() == 64) {
+            std::string normalized;
+            normalized.reserve(64);
+            bool hex = true;
+            for (const char ch : item) {
+                const char lower =
+                    ch >= 'A' && ch <= 'F' ? static_cast<char>(ch - 'A' + 'a') : ch;
+                if ((lower >= '0' && lower <= '9') ||
+                    (lower >= 'a' && lower <= 'f')) {
+                    normalized.push_back(lower);
+                } else {
+                    hex = false;
+                    break;
+                }
+            }
+            if (hex) out.push_back(std::move(normalized));
+        }
+        if (comma == std::string_view::npos) break;
+        start = comma + 1;
+    }
+    return out;
+}
+
+inline bool pack_hash_allowed(std::string_view digest,
+                              const std::vector<std::string>& whitelist) noexcept {
+    if (digest.size() != 64) return false;
+    for (const std::string& allowed : whitelist) {
+        if (allowed.size() != 64) continue;
+        bool same = true;
+        for (std::size_t i = 0; i < 64; ++i) {
+            const char a = digest[i];
+            const char b = allowed[i];
+            const char la = a >= 'A' && a <= 'F' ? static_cast<char>(a - 'A' + 'a') : a;
+            const char lb = b >= 'A' && b <= 'F' ? static_cast<char>(b - 'A' + 'a') : b;
+            if (la != lb) {
+                same = false;
+                break;
+            }
+        }
+        if (same) return true;
+    }
+    return false;
+}
+
+inline std::wstring pack_local_source_message(bool local_hit,
+                                              std::wstring_view file_name) {
+    if (local_hit) {
+        return L"附带码表：使用同目录本地副本 " + std::wstring(file_name);
+    }
+    return L"附带码表：同目录无匹配副本，改从远端获取…";
+}
+
+struct PackCandidate {
+    std::string hash;       // normalized lowercase SHA-256
+    std::wstring file_name; // full path of the same-directory zip
+};
+
+// Multiple whitelist entries mean multiple distinct tables; import all of
+// them. Copies sharing one hash are the same table under another name, so
+// only the first occurrence is kept.
+inline std::vector<PackCandidate> unique_pack_candidates(
+    const std::vector<PackCandidate>& candidates) {
+    std::vector<PackCandidate> out;
+    for (const PackCandidate& candidate : candidates) {
+        if (candidate.hash.size() != 64) continue;
+        bool seen = false;
+        for (const PackCandidate& kept : out) {
+            if (kept.hash == candidate.hash) {
+                seen = true;
+                break;
+            }
+        }
+        if (!seen) out.push_back(candidate);
+    }
+    return out;
+}
+
+inline std::wstring pack_local_candidates_message(int count) {
+    return L"附带码表：同目录发现 " + std::to_wstring(count) +
+           L" 个匹配的数据包，将逐个导入。";
 }
 
 inline std::wstring pack_failure_message(std::wstring_view stage, int code) {
@@ -164,11 +267,42 @@ inline std::wstring install_step_message(int step) {
     }
 }
 
+// The completion dialog used to append raw CLI stdout, whose Chinese labels
+// are clipped by the MinGW CRT into bare "[n/4]" lines. Those lines carry no
+// information (the GUI already rendered the Chinese step text) and look like
+// an error to the user. Drop progress-marker-only lines, keep real text.
+inline std::wstring visible_cli_output(std::wstring_view output) {
+    std::wstring kept;
+    std::size_t start = 0;
+    while (start <= output.size()) {
+        const std::size_t end = output.find(L'\n', start);
+        const std::size_t stop = end == std::wstring_view::npos ? output.size() : end;
+        std::wstring_view line = output.substr(start, stop - start);
+        if (!line.empty() && line.back() == L'\r') line.remove_suffix(1);
+        if (parse_install_step(line) == 0) {
+            bool printable = false;
+            for (const wchar_t ch : line) {
+                if (ch != L' ' && ch != L'\t') {
+                    printable = true;
+                    break;
+                }
+            }
+            if (printable) {
+                if (!kept.empty()) kept += L'\n';
+                kept.append(line);
+            }
+        }
+        if (end == std::wstring_view::npos) break;
+        start = end + 1;
+    }
+    return kept;
+}
+
 inline std::wstring_view pack_progress_message(int step) noexcept {
     switch (step) {
-        case 1: return L"附带码表 1/3：正在下载数据包…";
-        case 2: return L"附带码表 2/3：正在校验并解压…";
-        case 3: return L"附带码表 3/3：正在导入并激活…";
+    case 1: return L"附带码表 1/3：正在获取数据包…";
+    case 2: return L"附带码表 2/3：正在校验数据包…";
+    case 3: return L"附带码表 3/3：正在导入并激活…";
         default: return L"正在处理附带码表…";
     }
 }
