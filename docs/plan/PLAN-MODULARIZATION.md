@@ -559,6 +559,8 @@ X3 就是那句宣称的验收场——**同进程加载两个 scheme，看窗�
 
 ### X4 前端抽象：只立门，不排期
 
+> 2026-11-29 补充：HaikuOS 已构成下表第一项触发条件（非 Win32 的第二前端消费者）。文件级改造清单、Haiku 机制映射与 A0–A4 门禁见 [PLATFORM-ABSTRACTION-PLAN.md](PLATFORM-ABSTRACTION-PLAN.md)。本文仍不冻结任何 ABI，X4 状态不变。
+
 什么时候才启动（**任一**触发，写死）：
 
 | 触发条件 | 为什么它能触发 |

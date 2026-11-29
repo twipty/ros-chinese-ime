@@ -7,7 +7,7 @@
 
 #include "key_translate.h"
 
-#include <imfw/key_char.hpp>
+#include "key_char_win32.hpp"
 #include <imfw/emit_text.hpp>
 
 #include <cstddef>
@@ -34,7 +34,8 @@ bool modifier_down(const BYTE* lpbKeyState, KeyIndex index, BYTE bit) {
            (lpbKeyState[static_cast<int>(index)] & bit) != 0;
 }
 
-// The vk -> char table moved to imfw/key_char.hpp (M3 shift fix). Besides
+// The vk -> char table lives in key_char_win32.hpp (M3 shift fix, A0-3 moved
+// it out of imfw-core). Besides
 // being Windows-free and host-testable, the important change is the shift
 // argument: the old signature could not express '?' (shift+/), '<' (shift+,)
 // or '^' (shift+6), so those keys produced ch=0 / the unshifted character and

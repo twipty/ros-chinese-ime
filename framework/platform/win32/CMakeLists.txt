@@ -22,6 +22,7 @@
 # scheme_reg*.cpp — see ime/CMakeLists.txt and samples/toy-scheme/.
 
 add_library(imfw-win32-imm32 STATIC
+    port_win32.cpp
     imm32/dllmain.cpp
     imm32/imm_entry.cpp
     imm32/key_translate.cpp

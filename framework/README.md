@@ -4,19 +4,28 @@
 
 2026-11-17 数据所有权下放（G2 终局形态）：**框架不再加载、持有或传递码表**。每个 Scheme 完全自管数据（拼音用 `imfw::CodeTable`、形码用 `ShapeStore`），`create_engine()` 无参；`CodeTable`/`dat_format.hpp` 作为**通用工具类**保留在框架中供各方案按需使用，但框架自身不实例化它们。
 
+2026-11-29 A0 平台抽象化预处理（HaikuOS 等第二平台的前置）：核心层摘掉 `<windows.h>` 与 Win32 VK 常量——新增 `port.hpp`（`Port`/`Mutex`/`TraceClock` 窄接口）、`u32_to_utf8()`、`to_utf16_units()`，VK 键码表移到 `platform/win32/imm32/key_char_win32.hpp`，`trace_stamp.hpp` 改为接收 `TraceClock`，UI 全局状态收进 `UiRuntime`/`UiFeedback` 上下文。Win32 行为契约不变，`tools/check_core.py` 新增 8 项核心跨平台断言，`check_m1.py` 仍是 Win32 平台闸门。详见 `docs/plan/PLATFORM-ABSTRACTION-PLAN.md`。
+
 ## 模块地图
 
 | 子目录 | 内容 | 平台 |
 |---|---|---|
-| `include/imfw/` | 引擎契约（`engine.hpp`：`Action/Candidate/Result/Engine`，`Result.segments` 携带切分视图，composition/segments 为 UTF-8）、通用码表**工具类**（`code_table.hpp` + `dat_format.hpp`，框架不实例化，供方案选用）、候选分页（`candidate_pager.hpp`）、**Scheme 插件接口**（`scheme.hpp`，含 `toolbar_state_label(open)`）、**键策略契约**（`host.hpp`：`KeyEvent`/`KeyResult`/`Host`，见下）、**键意图词汇**（`intent.hpp`：`IntentKind`/`Intent` + `route_key()`，`status: draft`）、会话状态（`session_state.hpp`）、上屏发射（`emit_text.hpp`：每 UTF-16 码单元一条 `WM_IME_CHAR`）、UTF-8 解码（`utf8.hpp`）、直通会话（`session.hpp`）、工具条文本（`toolbar_text.hpp`）、trace 时间戳（`trace_stamp.hpp`）、框架版本 | 纯 C++，Linux 可测 |
-| `src/` | 引擎 build id、`CodeTable`（dat 读取 + key 索引，工具类）、`CandidatePager`、`emit_text`（G1 多码点上屏，含非 BMP 代理对）、**`host_key`（键策略：`wants_key` 归属判定 + `handle_key` 按 Intent 分派）**、**`key_route`（X2-c：`route_key()` —— 一个键 = 一个 `Intent`，纯函数，不问 session/engine/host）**、`utf8`（G4 组合串 UTF-8 解码，坏字节按字节兜底）、**`toolbar_text`（工具条标题 = 标签 + 中英状态，可移植所以可测）** | 纯 C++，Linux 可测 |
-| `platform/win32/CMakeLists.txt` | 平台层的构建事实：两个静态库 `imfw-win32-imm32`（宿主 7 个 TU）与 `imfw-win32-ui`（窗口 5 个 TU）。两者**互为依赖**（宿主调 `Ui*`，窗口层读 `imfw::g_hInst`），CMake 允许 STATIC 成环，故两条 `target_link_libraries` 都写了。装配层 `ime/` 只 `target_link_libraries`，不再列平台源码 | Windows/ReactOS |
-| `platform/win32/imm32/` | IMM32 16 导出（`imm_entry.cpp`，X2-d 后 613→314 行：只有导出入口 + 唯一的激活序列 `activate_session()`）、`key_translate`（原生消息 ↔ `KeyEvent`、`KeyResult` → `TRANSMSGLIST`，含 `WM_IME_CHAR` 容量规则）、`win32_host`（`Win32Host`：`imfw::Host` 的 Win32 实现，键策略的平台半边）、`trace_line`（`ROSPINYIN_TRACE` 通道）、`dllmain`（M0 红线：只注册 UI 类）、UI server 窗口类、按 HIMC 的会话存储（含 `reload_sessions()` 热重载，重载前先调 `Scheme::reload_data()`） | Windows/ReactOS |
+| `include/imfw/` | 引擎契约（`engine.hpp`：`Action/Candidate/Result/Engine`，`Result.segments` 携带切分视图，composition/segments 为 UTF-8）、通用码表**工具类**（`code_table.hpp` + `dat_format.hpp`，框架不实例化，供方案选用）、候选分页（`candidate_pager.hpp`）、**Scheme 插件接口**（`scheme.hpp`，含 `toolbar_state_label(open)`）、**键策略契约**（`host.hpp`：`KeyEvent`/`KeyResult`/`Host`，见下）、**键意图词汇**（`intent.hpp`：`IntentKind`/`Intent` + `route_key()`，`status: draft`）、会话状态（`session_state.hpp`）、上屏发射（`emit_text.hpp`：核心侧纯 `to_utf16_units()`，Win32 每 UTF-16 码元一条 `WM_IME_CHAR`）、UTF-8 编解码（`utf8.hpp`：解码 + A0-5 新增 `u32_to_utf8()`）、直通会话（`session.hpp`）、工具条文本（`toolbar_text.hpp`）、**平台服务接口**（`port.hpp`：`Port`/`Mutex`/`TraceClock`/`log_line()`，A0-2 新增）、trace 时间戳（`trace_stamp.hpp`：A0-1 后接收 `TraceClock`，无 `<windows.h>`）、框架版本 | 纯 C++，Linux 可测 |
+| `src/` | 引擎 build id、`CodeTable`（dat 读取 + key 索引，工具类）、`CandidatePager`、`emit_text`（G1 多码点上屏，含非 BMP 代理对）、**`host_key`（键策略：`wants_key` 归属判定 + `handle_key` 按 Intent 分派）**、**`key_route`（X2-c：`route_key()` —— 一个键 = 一个 `Intent`，纯函数，不问 session/engine/host）**、`utf8`（G4 组合串 UTF-8 解码，坏字节按字节兜底；A0-5 `u32_to_utf8()`）、**`toolbar_text`（工具条标题 = 标签 + 中英状态，可移植所以可测）** | 纯 C++，Linux 可测 |
+| `platform/win32/CMakeLists.txt` | 平台层的构建事实：两个静态库 `imfw-win32-imm32`（宿主 8 个 TU，A0 新增 `port_win32.cpp`）与 `imfw-win32-ui`（窗口 5 个 TU）。两者**互为依赖**（宿主调 `Ui*`，窗口层读 `imfw::g_hInst`），CMake 允许 STATIC 成环，故两条 `target_link_libraries` 都写了。装配层 `ime/` 只 `target_link_libraries`，不再列平台源码 | Windows/ReactOS |
+| `platform/win32/imm32/` | IMM32 16 导出（`imm_entry.cpp`，X2-d 后 613→314 行：只有导出入口 + 唯一的激活序列 `activate_session()`）、`key_translate`（原生消息 ↔ `KeyEvent`、`KeyResult` → `TRANSMSGLIST`，含 `WM_IME_CHAR` 容量规则）、**`key_char_win32.hpp`**（A0-3：VK→字符表，从 `imfw-core` 移出的平台常量）、`win32_host`（`Win32Host`：`imfw::Host` 的 Win32 实现，键策略的平台半边）、`port_win32.cpp`（A0-2：`Port` 的 Win32 实现，`GetLocalTime`/`GetTickCount`/`CRITICAL_SECTION`）、`trace_line`（`ROSPINYIN_TRACE` 通道）、`dllmain`（M0 红线：只注册 UI 类）、UI server 窗口类、按 HIMC 的会话存储（含 `reload_sessions()` 热重载，重载前先调 `Scheme::reload_data()`） | Windows/ReactOS |
 | `platform/win32/ui/` | 窗口基类 + CJK 字体兜底链、组合串窗口（下划线按 UTF-8 切分宽度）、候选窗、**输入法工具条**（`toolbar.*`，右下角浮动、宽度实测、显示 `拼:开`/`拼:关`） | Windows/ReactOS |
 
 `platform/` 陈述事实而非意图：这部分代码就是 Win32 + IMM32，没有抽象层。
 将来真有第二个前端，它作为 `platform/` 下的**并列目录**加进来即可，旧名不用动
 （`docs/plan/PLAN-MODULARIZATION.md` §3 说明了为什么不用 `frontend/`）。
+
+A0 已把"第二个前端会撞墙"的那几处先挪开：核心层只剩纯 C++ 接口（`Port`、
+`TraceClock`、`to_utf16_units()`、`u32_to_utf8()`），平台常量（VK 表）与平台
+实现（`port_win32.cpp`）各归其位，UI 的 `g_stats`/`g_last_geometry` 收进
+`UiRuntime`/`UiFeedback` 上下文（A-P1-8 per-instance 隔离）。Win32 侧不改行为，
+`check_m1.py` 平台闸门与 `check_core.py` 核心闸门分别守两边。A1–A4（Haiku
+add-on 探针、数据接入、候选/上屏、构建分发）仍是待执行清单。
 
 ## Scheme 插件接口（复用缝）
 
@@ -87,7 +96,7 @@ Scheme* imfw::scheme_factory();                  // 由装配模块定义（ime/
 - `DllMain` 只注册 UI server 窗口类（M0 红线 #1）；`scheme_instance()` 在此只构造平凡静态对象——经注册表工厂构造，构造点仍是同一个函数内静态，装载期不做别的。
 - 引擎构造、窗口创建全部发生在第一次按键（`session_store`/`ime_ui` 的函数内静态）；数据加载是 Scheme 自己的事（拼音在其构造与 `reload_data()` 里，同样不在 DllMain）。
 - 锁一律用 Win32 `CRITICAL_SECTION`，禁止 `std::mutex`（MinGW POSIX 线程模型会把 `libwinpthread` 带进 PE，CI 导入表断言会拒绝）。
-- `tools/check_m1.py` 静态检查框架核心不含拼音知识，防止复用缝被悄悄污染。
+- `tools/check_m1.py` 静态检查 Win32 平台闸门（框架核心不含拼音知识、16 导出、UI 契约等），防止复用缝被悄悄污染；`tools/check_core.py` 静态检查 A0-7 核心跨平台契约（核心无 OS 头/VK 常量、Port/UTF-8 服务在核心、UI 状态在上下文对象），防止抽象化被回退。
 
 ## 与拼音插件的边界
 

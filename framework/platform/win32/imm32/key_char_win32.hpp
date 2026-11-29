@@ -8,6 +8,13 @@
 // unit-testable on Linux. The numeric vk values are Win32's, but no Windows
 // header is needed -- this is a data table, not a platform call.
 //
+// A0-3: moved here from framework/include/imfw/key_char.hpp. The VK table is
+// Win32-specific: Haiku's B_KEY_DOWN delivers UTF-8 bytes / raw_char and TSF
+// delivers characters, neither of which has a VK to look up. Keeping it in
+// the core include path invited other frontends to depend on Win32 constants.
+// This header itself stays OS-header-free so the host test can still exercise
+// the table via an explicit include path.
+//
 // US layout only. A user switching the system keyboard layout will get a
 // different shifted symbol; that is documented, not probed at runtime.
 

@@ -5,35 +5,41 @@
 //
 // Why two clocks per line instead of one:
 //   * wall clock (HH:MM:SS.mmm) is the only field that survives a reboot, and
-//     C:\rospinyin-trace.log is opened with OPEN_ALWAYS and never truncated —
-//     without it, lines from two separate boots are indistinguishable, and the
-//     log of a "before" run cannot be told apart from the "after" run;
+//     the trace log is opened with OPEN_ALWAYS and never truncated — without
+//     it, lines from two separate boots are indistinguishable;
 //   * the tick count (+Nms since boot) needs no date arithmetic and stays
-//     monotonic, so a delta between two lines is a subtraction. It is also the
-//     same clock imhost.exe writes in its own [tick] prefix, which is what
-//     lets a guest-side probe call be lined up with a line the .ime wrote.
+//     monotonic, so a delta between two lines is a subtraction. It is also
+//     the same clock the host probes write, which is what lets a guest-side
+//     probe call be lined up with a line the .ime wrote.
+//
+// A0-1: the formatter is now OS-free. It never calls GetLocalTime /
+// GetTickCount and never includes <windows.h>; the caller passes a TraceClock
+// that the platform's Port implementation filled. This is what lets a Haiku
+// trace build compile the public header at all. The log *path* is likewise a
+// platform decision (Port::log_line); kTracePath remains here only as the
+// historical default string that X2-e6 pinned as the single formatter's
+// companion, and Win32 clients still name it.
 //
 // No CRT: the format is a fixed width, so it is cheaper (and safer inside
 // DllMain) to place the digits by hand than to reach for sprintf. Header-only
-// and inline so every caller (dllmain.cpp, trace_line.cpp and the pinyin data
-// source) produces the same prefix without adding a source file to the .ime
-// build. As an imfw public header it is available to rospinyin-engine through
-// imfw-engine's PUBLIC include path: no engine -> platform/win32 edge (X2-e6).
+// and inline so every caller produces the same prefix without adding a source
+// file to the .ime build.
 #ifndef IMFW_TRACE_STAMP_HPP
 #define IMFW_TRACE_STAMP_HPP
 
-#if defined(ROSPINYIN_TRACE)
-
-#include <windows.h>
+#include <imfw/port.hpp>
 
 namespace imfw {
 namespace trace {
 
-// One definition for both translation units: DllMain (which answers "did the
-// .ime load at all") and the IMM32 entry points (which answer "did IMM32 start
-// calling us") must append to the same file, or the two halves of a bring-up
-// session cannot be read in order.
+// Historical default sink name. The value is data, not an OS call: a client
+// may pass its own path to Port::log_line. Kept under the public header so
+// the one-decimal-formatter contract (X2-d/X2-e6) has a single home. Outside
+// the guard on purpose: the Win32 Port implementation needs the name even in
+// a non-TRACE build, and a constexpr string has no OS dependency.
 constexpr char kTracePath[] = "C:\\rospinyin-trace.log";
+
+#if defined(ROSPINYIN_TRACE)
 
 // Room needed by stamp(): "[" + "HH:MM:SS.mmm" (12) + " +" (2) + up to
 // 10 digits + "ms]" (3) + " " (1) = 29. 32 keeps a byte of slack.
@@ -72,26 +78,27 @@ inline unsigned put_uint(char* out, unsigned len, unsigned cap,
     return len;
 }
 
-// Appends "[HH:MM:SS.mmm +Nms] " and returns the new length. When there is no
-// room the buffer is returned untouched, so a full line degrades to the old
-// "no stamp" shape instead of being written half a timestamp.
-inline unsigned stamp(char* out, unsigned len, unsigned cap) {
+// Appends "[HH:MM:SS.mmm +Nms] " from an explicit clock sample and returns
+// the new length. When there is no room the buffer is returned untouched, so
+// a full line degrades to the old "no stamp" shape instead of being written
+// half a timestamp. The two-argument overload used by Win32 callers fetches
+// the clock from the platform Port; core tests call the three-argument form
+// with a fixed TraceClock so the host suite never needs an OS.
+inline unsigned stamp(char* out, unsigned len, unsigned cap,
+                      const TraceClock& clock) {
     if (len + kStampRoom > cap) return len;
 
-    SYSTEMTIME now;
-    GetLocalTime(&now);
-
     out[len++] = '[';
-    len = put_two(out, len, now.wHour);
+    len = put_two(out, len, clock.hour);
     out[len++] = ':';
-    len = put_two(out, len, now.wMinute);
+    len = put_two(out, len, clock.minute);
     out[len++] = ':';
-    len = put_two(out, len, now.wSecond);
+    len = put_two(out, len, clock.second);
     out[len++] = '.';
-    len = put_three(out, len, now.wMilliseconds);
+    len = put_three(out, len, clock.milliseconds);
     out[len++] = ' ';
     out[len++] = '+';
-    len = put_uint(out, len, cap, static_cast<unsigned long>(GetTickCount()));
+    len = put_uint(out, len, cap, clock.ticks);
     out[len++] = 'm';
     out[len++] = 's';
     out[len++] = ']';
@@ -99,9 +106,13 @@ inline unsigned stamp(char* out, unsigned len, unsigned cap) {
     return len;
 }
 
-}  // namespace trace
-}  // namespace imfw
+inline unsigned stamp(char* out, unsigned len, unsigned cap) {
+    return stamp(out, len, cap, port().trace_clock());
+}
 
 #endif  // ROSPINYIN_TRACE
+
+}  // namespace trace
+}  // namespace imfw
 
 #endif  // IMFW_TRACE_STAMP_HPP

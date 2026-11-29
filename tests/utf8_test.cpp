@@ -94,6 +94,21 @@ int main() {
               "mixed decoding preserves ASCII runs");
     }
 
+    // A0-5: u32_to_utf8 round-trips every width and rejects non-scalars.
+    {
+        check(imfw::u32_to_utf8(U'A') == "A", "U+0041 encodes to 1 byte");
+        check(imfw::u32_to_utf8(U'é') == "\xC3\xA9", "U+00E9 encodes to 2 bytes");
+        check(imfw::u32_to_utf8(U'中') == "\xE4\xB8\xAD", "U+4E2D encodes to 3 bytes");
+        check(imfw::u32_to_utf8(U'\U00020BB7') == "\xF0\xA0\xAE\xB7",
+              "U+20BB7 encodes to 4 bytes");
+        check(imfw::u32_to_utf8(0xD800).empty(), "surrogate is rejected");
+        check(imfw::u32_to_utf8(0x110000).empty(), "out-of-range is rejected");
+        const std::string utf8 = imfw::u32_to_utf8(U'中');
+        check(imfw::utf8_to_wide(utf8).size() == 1 &&
+                  imfw::utf8_length(utf8) == 1,
+              "u32_to_utf8 output decodes back");
+    }
+
     if (failures == 0) {
         std::printf("utf8 contract OK\n");
         return 0;

@@ -127,6 +127,17 @@ int main() {
     }
 
     if (failures == 0) {
+        // A0-4: the platform-neutral conversion is the reusable core; the
+        // WM_IME_CHAR wrapper is built on top of it.
+        {
+            const std::u16string units = imfw::to_utf16_units(U"中A");
+            check(units.size() == 2 && units[0] == 0x4E2D && units[1] == U'A',
+                  "to_utf16_units maps BMP code points one-to-one");
+            const std::u16string pair = imfw::to_utf16_units(U"\U00020BB7");
+            check(pair.size() == 2 && pair[0] == 0xD842 && pair[1] == 0xDFB7,
+                  "to_utf16_units emits a surrogate pair for non-BMP");
+        }
+
         std::printf("emit_text contract OK\n");
         return 0;
     }

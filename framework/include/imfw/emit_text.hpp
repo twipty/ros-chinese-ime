@@ -8,6 +8,14 @@
 // code unit, so words commit whole and non-BMP characters survive as
 // surrogate pairs.
 //
+// A0-4 split: the *pure* part (UTF-32 -> UTF-16 code units) is now
+// to_utf16_units(), which any frontend can use — Haiku be:string and TSF
+// SetText need the same code units but not an IMM32 TRANSMESSAGE. The IMM32
+// slot struct + WM_IME_CHAR constants below are a data-only projection of
+// the Win32 contract kept here for the host-tested emit_text() helper; no
+// Windows header is involved. A second frontend calls to_utf16_units()
+// directly and never names TransMsgSlot.
+//
 // Windows-free on purpose: the UTF-16 conversion logic is exactly the part
 // that regressed historically, so it lives in imfw-engine and is unit-tested
 // on the Linux host like everything else in framework/src.
@@ -19,10 +27,16 @@
 
 namespace imfw {
 
+// A0-4: the platform-neutral conversion. One UTF-16 code unit per element;
+// non-BMP code points become a high + low surrogate pair. This is the value
+// Haiku (be:string) and TSF (SetText) consume.
+std::u16string to_utf16_units(const std::u32string& text);
+
 // Layout-compatible with the IMM32 TRANSMESSAGE
 //   {UINT uMsg; WPARAM wParam; LPARAM lParam;}
 // The host layer reinterpret_casts its real TRANSMESSAGE array here
 // (guarded by a static_assert) so no Windows header is needed to test.
+// A0-4: Win32-contract data; second frontends use to_utf16_units() instead.
 struct TransMsgSlot {
     std::uint32_t message;
     std::uintptr_t wparam;
@@ -39,6 +53,7 @@ constexpr std::uint32_t kMaxEmitMessages = 32;
 // unit (non-BMP code points become a high + low surrogate pair). Returns the
 // number of slots written; stops early (with everything written so far kept
 // well-formed — no dangling half surrogate) when capacity runs out.
+// Win32-only convenience wrapper; implemented via to_utf16_units().
 std::uint32_t emit_text(TransMsgSlot* slots, std::uint32_t capacity,
                         const std::u32string& text);
 

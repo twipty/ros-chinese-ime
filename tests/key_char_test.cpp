@@ -3,11 +3,13 @@
 //
 // M3 shift fix: the Win32 vk -> character mapping, as a Windows-free pure
 // function. key_translate.cpp itself cannot be host-tested (it includes
-// <windows.h>), so the entire 13-key x 2-state table lives here in imfw and
-// the platform layer only calls it. Without this test the shift semantics are
-// invisible to every build that does not boot ReactOS.
+// <windows.h>), so the entire 13-key x 2-state table lives in a header with
+// no OS includes and the platform layer only calls it. A0-3 moved that header
+// to platform/win32/imm32; the host test names it via an explicit include
+// path. Without this test the shift semantics are invisible to every build
+// that does not boot ReactOS.
 
-#include <imfw/key_char.hpp>
+#include <key_char_win32.hpp>
 
 #include <cstdio>
 

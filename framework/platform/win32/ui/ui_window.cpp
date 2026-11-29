@@ -87,18 +87,26 @@ private:
     std::set<std::wstring> seen_;
 };
 
-WindowRegistry& window_registry() {
-    static WindowRegistry instance;  // first use, never in DllMain
+// A0-6 (X3-b): the mutable per-process UI state lives in one context object
+// instead of two unrelated globals. Win32 still uses a single default
+// instance (an IME DLL is loaded once per process), so behaviour is unchanged;
+// a second frontend that hosts several sessions in one process can own one
+// UiRuntime per session instead of sharing these counters/registrations.
+struct UiRuntime {
+    WindowRegistry registry;  // constructed on first use, never in DllMain
+    UiStats stats;
+};
+
+UiRuntime& ui_runtime() {
+    static UiRuntime instance;
     return instance;
 }
 
-UiStats g_stats;
-
 }  // namespace
 
-UiStats ui_stats() { return g_stats; }
+UiStats ui_stats() { return ui_runtime().stats; }
 
-void note_invalidate() { ++g_stats.invalidates; }
+void note_invalidate() { ++ui_runtime().stats.invalidates; }
 
 HFONT CreateUiFont(int pixel_height) {
     for (const wchar_t* face : kFontFaces) {
@@ -129,7 +137,7 @@ bool RegisterUiWindowClass(HINSTANCE inst, const wchar_t* class_name) {
     if (inst == nullptr || class_name == nullptr || class_name[0] == L'\0') {
         return false;
     }
-    return window_registry().register_once(inst, class_name);
+    return ui_runtime().registry.register_once(inst, class_name);
 }
 
 UiWindow::~UiWindow() {
@@ -268,7 +276,7 @@ void UiWindow::show() {
     if (!visible_) {
         ShowWindow(hwnd_, SW_SHOWNOACTIVATE);
         visible_ = true;
-        ++g_stats.show_real;
+        ++ui_runtime().stats.show_real;
     }
 }
 
@@ -286,7 +294,7 @@ void UiWindow::move_to(int x, int y) {
 
 void UiWindow::apply_geometry(int x, int y, int width, int height) {
     if (hwnd_ == nullptr) return;
-    ++g_stats.place_calls;
+    ++ui_runtime().stats.place_calls;
 
     // P0-3: the composition window used to grow its cached width_/height_ but
     // never tell Win32, so "zhongguo" was clipped to the width measured for
@@ -307,7 +315,7 @@ void UiWindow::apply_geometry(int x, int y, int width, int height) {
     applied_h_ = height;
     width_ = width;
     height_ = height;
-    ++g_stats.place_changes;
+    ++ui_runtime().stats.place_changes;
 }
 
 UiWindow* UiWindow::from_handle(HWND hwnd) {

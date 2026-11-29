@@ -82,6 +82,10 @@ add_test(NAME punctuation COMMAND rospinyin-punctuation)
 # M3 shift fix: the vk -> char table as a Windows-free pure function. Without
 # this target the shift half of every punctuation key is untestable on Linux.
 add_executable(rospinyin-key-char key_char_test.cpp)
+# A0-3: the VK table is a Win32 platform header now; it stays OS-header-free
+# so this host test can still exercise it without any Windows SDK.
+target_include_directories(rospinyin-key-char PRIVATE
+    "${PROJECT_SOURCE_DIR}/framework/platform/win32/imm32")
 target_link_libraries(rospinyin-key-char PRIVATE imfw-engine)
 add_test(NAME key-char COMMAND rospinyin-key-char)
 

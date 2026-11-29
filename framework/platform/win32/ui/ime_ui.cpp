@@ -91,23 +91,34 @@ UiStore& store() {
     return instance;
 }
 
-// Written by place_windows(), read by the host trace (UiLastGeometry).
-UiGeometry g_last_geometry = {};
-int g_anchor_from_caret = 0;
+// A0-6 (X3-b): feedback state that the diagnostic trace reads back. Wrapped
+// in one context object so a second frontend hosting multiple sessions can
+// keep one snapshot per session instead of sharing mutable globals. Win32
+// keeps a single default instance: behaviour and the UiLastGeometry() contract
+// are unchanged.
+struct UiFeedback {
+    UiGeometry last_geometry = {};
+    int anchor_from_caret = 0;
+};
+
+UiFeedback& ui_feedback() {
+    static UiFeedback instance;
+    return instance;
+}
 
 POINT caret_anchor() {
     POINT pt{};
     const HWND focus = GetFocus();
     if (focus != nullptr && GetCaretPos(&pt)) {
         ClientToScreen(focus, &pt);
-        g_anchor_from_caret = 1;
+        ui_feedback().anchor_from_caret = 1;
         return pt;
     }
     // No focus or no caret: fall back to the mouse. Recorded because this is
     // the only way the popup can end up somewhere unrelated to the input
     // field, and a trace that cannot tell the two apart is useless when the
     // user reports "the box jumped".
-    g_anchor_from_caret = 0;
+    ui_feedback().anchor_from_caret = 0;
     pt.x = 0;
     pt.y = 0;
     GetCursorPos(&pt);
@@ -153,17 +164,17 @@ void place_windows(UiContext& ctx, const POINT& anchor) {
     ctx.candidates.apply_geometry(x, cand_y, ctx.candidates.width(),
                                   ctx.candidates.height());
 
-    g_last_geometry.comp_x = x;
-    g_last_geometry.comp_y = comp_y;
-    g_last_geometry.comp_w = ctx.composition.width();
-    g_last_geometry.comp_h = ctx.composition.height();
-    g_last_geometry.cand_x = x;
-    g_last_geometry.cand_y = cand_y;
-    g_last_geometry.cand_w = ctx.candidates.width();
-    g_last_geometry.cand_h = ctx.candidates.height();
-    g_last_geometry.anchor_x = anchor.x;
-    g_last_geometry.anchor_y = anchor.y;
-    g_last_geometry.anchor_from_caret = g_anchor_from_caret;
+    ui_feedback().last_geometry.comp_x = x;
+    ui_feedback().last_geometry.comp_y = comp_y;
+    ui_feedback().last_geometry.comp_w = ctx.composition.width();
+    ui_feedback().last_geometry.comp_h = ctx.composition.height();
+    ui_feedback().last_geometry.cand_x = x;
+    ui_feedback().last_geometry.cand_y = cand_y;
+    ui_feedback().last_geometry.cand_w = ctx.candidates.width();
+    ui_feedback().last_geometry.cand_h = ctx.candidates.height();
+    ui_feedback().last_geometry.anchor_x = anchor.x;
+    ui_feedback().last_geometry.anchor_y = anchor.y;
+    ui_feedback().last_geometry.anchor_from_caret = ui_feedback().anchor_from_caret;
 }
 
 }  // namespace
@@ -246,6 +257,6 @@ UiCounters UiCountersSnapshot() {
                       s.invalidates};
 }
 
-UiGeometry UiLastGeometry() { return g_last_geometry; }
+UiGeometry UiLastGeometry() { return ui_feedback().last_geometry; }
 
 }  // namespace imfw
