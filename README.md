@@ -1,32 +1,98 @@
-# RosPinyin
+# RosChineseIME
 
-ReactOS 的开源简体中文拼音输入法 · [文档地图](docs/README.md) · [项目总览](docs/projectoverall.md)
+ReactOS 中文输入法项目 · 单仓库双产品 · [文档地图](docs/README.md) · [项目总览](docs/projectoverall.md)
 
-## 项目介绍
+本仓库同时维护两条**独立发布**的产品线：**枇杷（pipa）** 全拼输入法与 **悬钩子（rubus）** 形码输入法。两者共用 `framework/` 的 IMM32 输入法框架，但各自拥有独立的引擎、码表、安装器、版本真值与发布通道。代码采用 MIT 许可证，数据与第三方组件授权见 `NOTICE.txt`。
 
-RosPinyin 以独立 IMM32 输入法模块 `rospinyin.ime` 和码表 `rospinyin.dat` 分发，在 ReactOS 0.4.16+（i386）上提供开箱即用的全拼中文输入，填补 CORE-19268 中「Chinese IME」的缺口。代码采用 MIT 许可证，数据与第三方组件的授权见 `NOTICE.txt`。产品形态固定为**独立第三方软件包**。
+## 产品一览
 
-当前主线能力：连续拼音输入、候选窗与翻页、空格/数字选字、`v` 键输入 `ü`、退格与 Esc 编辑、单独按 Shift 切换中英文、中文标点、`[快]/[全]` 字形模式，以及可选的 CC-CEDICT 词组库。0.4.16 i386 真机基础验收 15/15 通过；GUI 安装器在 stable + nightly 双平台完成安装/卸载验收。
+| | 枇杷 RosPinyin | 悬钩子 RosXingMa |
+| --- | --- | --- |
+| 输入方式 | 全拼（连续拼音、最长匹配回溯） | 形码（86 / 98 键，可选第三方码表包） |
+| 源码目录 | `pinyin/` + 装配层 `ime/` | `xingma/`（独立顶层 CMake 工程） |
+| IMM32 模块 | `rospinyin.ime` | `rosxingma.ime` |
+| 自包含 GUI 安装器 | `install-rospinyin-gui.exe` | `setup-rosxingma.exe` |
+| tag 前缀 | `pipa-` | `rubus-` |
+| 版本真值 | `ime/version.h` | `xingma/ime/version.h` |
+| 线上最新 release | `v0.1.0`（正式） | `Rubus-v0.1.0`（正式） |
 
-## 使用说明
+## 仓库结构
 
-1. 从 Release 下载 `install-rospinyin-gui.exe`（自包含，双击安装/卸载）；诊断时用 `install-rospinyin.exe /step1..4`。GUI 内嵌 `rospinyin.ime` + `rospinyin.dat`，运行 `/status` 可核对 HKL、载荷与字体状态。
-2. GUI 安装器只在 `ProductName == "ReactOS"` 时放行；Windows、`libernt` 等未登记平台会拒绝安装。Windows 真机只走 CLI `/step1../step4`。详见 [Windows GUI 兼容评估](docs/reviews/WINDOWS-GUI-COMPATIBILITY-ASSESSMENT.md)。
-3. 手工路径的系统目录是 `C:\ReactOS\system32`（不是 `C:\Windows\system32`）：把 `rospinyin.ime` 与 `rospinyin.dat` 放进去，注册布局后重启，用 `Alt+Shift` 切到「中文(简体) - RosPinyin」。
-4. 输入拼音：空格/数字选字，`=`/`.` 下一页、`-`/`,` 上一页，`v` 代替 `ü`，Backspace 回退，Esc 取消。单独按一下 `Shift` 切换中英文；`Shift+A` 仍是大写 A。
-5. **`[快]` / `[全]` 字形模式**：`[快]` 只显示系统保底字体可绘制的候选；`[全]` 显示全量候选并按码点平面切换文津三片字体渲染扩展区字形（候选窗与编码窗）。`Ctrl+Shift+G` 切换，仅对当前会话生效。**必须三字体齐备才能正常显示，缺少任意一个的后果不可预知**；请从[文津官方发布页](https://github.com/takushun-wu/WenJinMincho/releases/tag/v2.100)下载 TTF 7z 包，校验 SHA256 后安装 P0/P2/P3 三片并重启。该字体不随安装包或 Release 分发；安装器弹窗内写死的 `http://10.0.2.2:8000/...` 是 guest 测试地址，公网用户以官方发布页为准。
-6. **nightly（0.4.17-dev）Droid 字体**：nightly 移除了 `DroidSansFallback.ttf`，中文界面会显示 `?`。可选字体包的制作与安装见 [tools/droid-font-pack/README.md](tools/droid-font-pack/README.md)；原版字体哈希固定、不入库、不替换系统已有字体，`/status` 可查状态、`/u` 对称清理。0.4.16 stable 不需要。
-7. **词组库（M4，内嵌必装）**：`rospinyin-lexicon.dat` 由 CC-CEDICT 构建（CC-BY-SA），已内嵌 GUI/CLI 安装器并写入 `system32\`，按固定 SHA-256 校验。`nihao` 首选「你好」、`jisuanji` 首选「计算机」；词库缺失/损坏时 IME 拒绝加载（不产候选、不崩溃，v0.1 存量用户为破坏性升级）。构建、许可与部署见 [tools/mklex/README.md](tools/mklex/README.md)。
+| 路径 | 用途 |
+| --- | --- |
+| `framework/` | 共享 IMM32 框架（imfw）：引擎宿主、候选窗、工具条、Scheme 插件接口；**不含任何输入法知识** |
+| `pinyin/` | 枇杷拼音引擎插件：读音归一化、拼音切分、码表读取与 Scheme 实现 |
+| `ime/` | 枇杷装配层：`rospinyin.ime`、GUI/CLI 安装器、资源与版本头 |
+| `xingma/` | 悬钩子完整产品线：引擎、安装器、码表工具、数据包、独立文档与构建 |
+| `tools/` | 码表构建（`mkdat`、`mklex`）、发布门禁、API 推送等脚本 |
+| `ico/` | 两款输入法的图标资源（ICO 与 16/24/32/48/512 PNG），规格见 [图标说明](docs/icos/README.md) |
+| `docs/` | 唯一工程文档库：计划、交接、里程碑、评估与发版说明；索引见 [文档地图](docs/README.md) |
+| `tests/`、`samples/`、`vendor/`、`libernt/`、`m0/` | 宿主测试、示例、第三方参考、LiberNT 移植评估、VM 测试环境 |
 
-> M4 已落地（2026-11-26）：词库内嵌安装器（第 4 payload，因 windres O(n²) 拼接拆为 8 段 RCDATA，ID 104–111）+ 固定 SHA-256 校验 + 四类失败拒绝加载；宿主 24/24、`check_m1` 120/120，交叉编译新 GUI 3.44 MB。guest 实机截图待 owner 验收回填。
+---
 
-> 杀毒误报：未签名安装器可能被 SmartScreen/杀软提示「未知发布者」。请用 `SHA256SUMS.txt` 核对下载文件，不要关闭杀软；详见 [alpha0.0.4 发布说明](docs/releases/pipa/alpha0.0.4.md)。
+## 枇杷 RosPinyin（拼音）
 
-## Release
+ReactOS 0.4.16+（i386）上开箱即用的全拼中文输入，填补 CORE-19268 的「Chinese IME」缺口。0.4.16 i386 真机基础验收 15/15 通过，GUI 安装器在 stable + nightly 双平台完成安装/卸载验收。
 
-- [全部版本](https://github.com/twipty/ros-chinese-ime/releases)
-- [v0.1.0 正式发布说明](docs/releases/pipa/v0.1.0.md)（tag 已推送；CI 正式 release 已生成，7 个资产）
-- [alpha0.0.4（GUI 安装器候选，已发布 prerelease）](docs/releases/pipa/alpha0.0.4.md)
-- [alpha0.0.3（2026-11-23）](https://github.com/twipty/ros-chinese-ime/releases/tag/alpha0.0.3) — [发布说明](docs/releases/pipa/alpha0.0.3.md)
-- [alpha0.0.2（2026-11-18）](https://github.com/twipty/ros-chinese-ime/releases/tag/alpha0.0.2) — [发布说明](docs/releases/pipa/alpha0.0.2.md)
-- [alpha0.0.1（首个公开版，2026-11-17）](https://github.com/twipty/ros-chinese-ime/releases/tag/alpha0.0.1)
+**能力**：连续拼音输入、候选窗与翻页、空格/数字选字、`v` 键输入 `ü`、退格与 Esc 编辑、单独按 Shift 切换中英文、中文标点、`[快]/[全]` 字形模式，以及可选的 CC-CEDICT 词组库。词组库构建与许可见 [tools/mklex/README.md](tools/mklex/README.md)。
+
+**安装**：下载 `install-rospinyin-gui.exe` 双击安装/卸载，自包含 IME 与码表；诊断可用 `install-rospinyin.exe /step1..4`、`/status`。GUI 安装器只在 `ProductName == "ReactOS"` 时放行。手工路径为 `C:\ReactOS\system32`，放好 `rospinyin.ime` 与 `rospinyin.dat` 后重启，用 `Alt+Shift` 切到「中文(简体) - RosPinyin」。
+
+**输入**：空格/数字选字，`=`/`.` 下一页、`-`/`,` 上一页，`v` 代替 `ü`，Backspace 回退，Esc 取消；单独按一下 `Shift` 切换中英文（`Shift+A` 仍是大写 A）；`Ctrl+Shift+G` 切换 `[快]/[全]`。
+
+**字体依赖**：`[全]` 模式按码点平面使用文津明朝 P0/P2/P3 三片字体，**必须三片齐备**，缺少任意一个的显示后果不可预知；请从[文津官方发布页](https://github.com/takushun-wu/WenJinMincho/releases/tag/v2.100)下载并校验后安装，该字体不随安装包分发。nightly（0.4.17-dev）移除了 `DroidSansFallback.ttf`，可选字体包见 [tools/droid-font-pack/README.md](tools/droid-font-pack/README.md)；stable 0.4.16 不需要。
+
+> 未签名安装器可能被 SmartScreen/杀软提示「未知发布者」。请用 `SHA256SUMS.txt` 核对下载文件，不要关闭杀软；详见 [alpha0.0.4 发布说明](docs/releases/pipa/alpha0.0.4.md)。
+
+### 最新 Release
+
+- **正式版 [v0.1.0](https://github.com/twipty/ros-chinese-ime/releases/tag/v0.1.0)**（2026-11-26，7 个资产）— [发布说明](docs/releases/pipa/v0.1.0.md)
+- 预发布 [alpha0.1.1](https://github.com/twipty/ros-chinese-ime/releases/tag/alpha0.1.1)（2026-11-26，8 个资产，词组库内嵌必装）— [发布说明](docs/releases/pipa/alpha0.1.1.md)
+- 历史：[alpha0.0.4](docs/releases/pipa/alpha0.0.4.md) · [alpha0.0.3](docs/releases/pipa/alpha0.0.3.md) · [alpha0.0.2](docs/releases/pipa/alpha0.0.2.md) · [全部版本](https://github.com/twipty/ros-chinese-ime/releases)
+
+
+---
+
+## 悬钩子 RosXingMa（形码）
+
+形码家族的首个里程碑（0.1.0，2026-11-29 P3 VM 验收完成）。`xingma/` 是独立顶层 CMake 工程，可直接 `cmake -S xingma -B build-xingma` 构建，不进根构建图；整目录可删除且不牵动拼音。实施依据见 [xingma/README.md](xingma/README.md) 与 `xingma/XINGMA-PLAN.md`。
+
+**能力**：自定义导入字形输入法码表，可选第三方 86/98 键码表包（`RosXingMa-Pack-Shape86/98`）按编译进白名单的 SHA-256 校验后导入；配套码表管理 CLI `rosxingma-table.exe`（list / import / pack install 等）与配置 GUI `rosxingma-config.exe`。可按以上示例码表包的结构自建码表。后续将推出适用于其他输入法码表转换本输入法码表包的工具。
+
+**安装**：优先双击 `setup-rosxingma.exe`，安装包已内嵌 IME、两个 CLI 与配置 GUI。安装包先枚举同目录下的 `*.zip`，按白名单 SHA-256 校验后导入；未命中才回退发布页的固定 URL。CLI 路径见 [xingma/README.md](xingma/README.md)。
+
+
+### 最新 Release
+
+- **正式版 [Rubus-v0.1.0](https://github.com/twipty/ros-chinese-ime/releases/tag/Rubus-v0.1.0)**（2026-11-29，11 个资产，首个里程碑）— [发布说明](docs/releases/rubus/rubus-v0.1.0.md)
+
+> 该版本历史上以大写前缀 `Rubus-v0.1.0` 发布；自 2026-11-29 起形码通道统一使用小写 `rubus-`，后续 tag 形如 `rubus-v0.1.1`。
+
+---
+
+## 发版约定
+
+单仓库、双产品通道，由 CI 与版本门禁强制：
+
+| 家族 | 产品 | tag 格式 | 发布说明 |
+| --- | --- | --- | --- |
+| 枇杷 | RosPinyin | `pipa-<channel><X.Y.Z>` | `docs/releases/pipa/<tag>.md` |
+| 悬钩子 | RosXingMa | `rubus-<channel><X.Y.Z>` | `docs/releases/rubus/<tag>.md` |
+
+`<channel>` 取 `v`（正式）、`alpha` / `beta`（预发布）。先写发布说明并 bump 对应版本头，再打 tag；推送后由 CI 的 `release-pipa` / `release-rubus` 各自用同次构建的产物发布并回验 SHA-256。完整流程见 [HANDOVER §12](docs/handover/HANDOVER.md)。
+
+## 构建
+
+Windows 下以 MinGW-w64 i686 为主（避开 MSVC CRT 在 ReactOS 0.4.16 上的缺失符号）：
+
+```bash
+cmake --preset win32-mingw && cmake --build --preset win32-mingw --parallel
+cmake -S xingma -B build-xingma -G Ninja && cmake --build build-xingma --parallel
+```
+
+宿主侧测试：`cmake -S . -B build-host -G Ninja -DROSPINYIN_BUILD_TESTS=ON` 后运行 `ctest --test-dir build-host`。
+
+## 许可
+
+MIT（见 [LICENSE](LICENSE)）；码表、字体与第三方组件的分发授权见 [NOTICE.txt](NOTICE.txt)。
