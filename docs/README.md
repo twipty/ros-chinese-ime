@@ -47,6 +47,7 @@
 | [CROSSCUTTING-SCHEDULE.md](plan/CROSSCUTTING-SCHEDULE.md) | 非 xingma 横切与并行工作详表：K0 锚点、P1–P14 排期、G1–G7 门控、并行关系图与估时口径 |
 | [PLAN-MODULARIZATION.md](plan/PLAN-MODULARIZATION.md) | 框架抽取（引擎宿主 / UI / 工具条独立成可复用模块）的分步计划 |
 | [PLATFORM-ABSTRACTION-PLAN.md](plan/PLATFORM-ABSTRACTION-PLAN.md) | 面向 HaikuOS 等第二平台的 framework 抽象化改造清单：X4 触发判定、平台污染点、Haiku 机制映射、A0–A4 文件级修改与门禁 |
+| [HAIKU-IME-PLAN.md](plan/HAIKU-IME-PLAN.md) | HaikuOS 版输入法端到端计划：以 A0 为起点，补 A0.5（Scheme 的 IMM32 窗口类名契约收口）与 A5（配置/打包/发布），阶段 A1–A5、测试策略、V1–V8 验收序列与风险登记 |
 | [DAT-FORMAT-V2.md](plan/DAT-FORMAT-V2.md) | **码表 dat 统一格式 v2 冻结规范（拼音侧落地文本）**：80B 自描述头 / 24B 条目 / 16B 编码项 / `flags` bit1 = tier、v1 完全不兼容、拼音三条校验红线；上位文本见 `xingma/docs/glyph-tier/UNIFIED-DAT-FORMAT.md` |
 | [COMPATIBILITY-TEST-PLAN.md](plan/COMPATIBILITY-TEST-PLAN.md) | 兼容性与可用性测试计划：平台/应用控件/输入功能/数据字体/稳定性五轴用例，C0–C3 兼容性等级与 U0–U2 可用性等级，6081+6082 成对验收口径 |
 
