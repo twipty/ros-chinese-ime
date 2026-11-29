@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>RosXingMa 0.0.13 — VM 验收包</title>
+<style>
+body { font-family: "Microsoft YaHei", sans-serif; max-width: 860px; margin: 40px auto; padding: 0 20px; line-height: 1.7; color: #222; }
+h1 { border-bottom: 2px solid #2a6; padding-bottom: 8px; }
+code { background: #f2f2f2; padding: 2px 6px; border-radius: 3px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ccc; padding: 8px 10px; text-align: left; }
+th { background: #eef6f2; }
+.warn { background: #fff8e1; border-left: 4px solid #e8a; padding: 10px 14px; }
+a { color: #06c; }
+</style>
+</head>
+<body>
+<h1>RosXingMa 0.0.13 — VM 验收包</h1>
+<p>这是 0.0.13 构建的本机测试分发目录，供测试机（GuestOS）下载安装。随包 86 版（含词组）已启用「四码唯一自动上屏」：<code>pack.ini</code> 声明 <code>AutoCommit = 1</code>，安装时写入 dat 头。自动上屏策略由码表决定，<b>没有运行时开关</b>；单字版与不自动上屏版后续作为独立数据包发行。<b>正式发布前必须替换 86 数据包直链并重新构建。</b></p>
+
+<h2>安装方式（推荐）</h2>
+<ol>
+  <li>下载 <a href="setup-rosxingma.exe">setup-rosxingma.exe</a>（自包含单文件，已内嵌 IME 与两个 CLI）。</li>
+  <li>双击运行。<b>不勾选</b>任何码表选项时，行为与 0.0.7 一致：解压内嵌组件到私有临时目录，调用 CLI 安装。</li>
+  <li>如需附带 86 表：勾选「附带安装 86 版形码数据包」→ 阅读第三方许可原文（MIT + 上游权利提示）→ 独立勾选同意 → 自动从本服务器下载 zip、校验、导入并设为当前表。失败时只弹出发布页链接，不写任何状态。</li>
+</ol>
+
+<h2>下载文件</h2>
+<table>
+<tr><th>文件</th><th>用途</th></tr>
+<tr><td><a href="setup-rosxingma.exe">setup-rosxingma.exe</a></td><td>自包含 GUI 安装器（推荐，单文件即可安装）</td></tr>
+<tr><td><a href="rosxingma.ime">rosxingma.ime</a></td><td>输入法模块（32 位 IME）</td></tr>
+<tr><td><a href="install-rosxingma.exe">install-rosxingma.exe</a></td><td>CLI 安装器（零码表，--install/--uninstall/--status）</td></tr>
+<tr><td><a href="rosxingma-table.exe">rosxingma-table.exe</a></td><td>码表管理 CLI（含 pack install）</td></tr>
+<tr><td><a href="rosxingma-config.exe">rosxingma-config.exe</a></td><td>码表管理 GUI（列表/导入/切换）</td></tr>
+<tr><td><a href="RosXingMa-Pack-Shape86-v1.0.0.zip">RosXingMa-Pack-Shape86-v1.0.0.zip</a></td><td>86 形码数据包（GUI 远端拉取源，也可手动导入）</td></tr>
+<tr><td><a href="SHA256SUMS">SHA256SUMS</a></td><td>以上文件校验值</td></tr>
+</table>
+
+<h2>验收清单</h2>
+<ul>
+  <li>安装布局：IME 进入 system32，工具进入程序文件夹，开始菜单可见。</li>
+  <li>无表时不吞键；导入演示表后单字与 ≥2 字词组可上屏。</li>
+  <li>开始菜单可拉起码表配置工具。</li>
+  <li>卸载保留 %APPDATA% 用户数据。</li>
+  <li>勾选附带 86 表：协议窗原文展示、独立同意后 zip 下载成功、自动激活为当前表、Revision 递增。</li>
+</ul>
+
+<h2>校验</h2>
+<p>在测试机 PowerShell 中执行：<code>Get-FileHash .\setup-rosxingma.exe -Algorithm SHA256</code>，与 <a href="SHA256SUMS">SHA256SUMS</a> 比对。</p>
+
+<div class="warn">
+<b>合规提示：</b>86 码表为第三方 MIT 数据，更上游权利链有残余风险。安装器原文展示上游权利提示、不担保、可整体删除。CLI 安装器永不附带码表；98/新世纪与未授权来源不在本验收包内。
+</div>
+</body>
+</html>

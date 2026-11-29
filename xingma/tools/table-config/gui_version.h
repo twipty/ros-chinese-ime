@@ -1,0 +1,9 @@
+// RosXingMa - shape-code IME for ReactOS
+// SPDX-License-Identifier: MIT
+
+#ifndef ROSXINGMA_CONFIG_VERSION_H
+#define ROSXINGMA_CONFIG_VERSION_H
+
+#define ROSXINGMA_CONFIG_VERSION_STRING "0.0.13"
+
+#endif  // ROSXINGMA_CONFIG_VERSION_H

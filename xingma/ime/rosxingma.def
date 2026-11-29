@@ -1,0 +1,25 @@
+; RosXingMa - shape-code IME for ReactOS
+; SPDX-License-Identifier: MIT
+;
+; The 16 IMM32 IME exports. Names are fixed by IMM32, not by the product, so
+; this list matches the shared framework host exactly.
+
+LIBRARY ROSXINGMA
+
+EXPORTS
+    ImeConversionList
+    ImeConfigure
+    ImeDestroy
+    ImeEscape
+    ImeInquire
+    ImeProcessKey
+    ImeSelect
+    ImeSetActiveContext
+    ImeToAsciiEx
+    NotifyIME
+    ImeRegisterWord
+    ImeUnregisterWord
+    ImeGetRegisterWordStyle
+    ImeEnumRegisterWord
+    ImeSetCompositionString
+    ImeGetImeMenuItems

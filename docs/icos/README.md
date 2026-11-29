@@ -28,9 +28,23 @@
 ReactOS `kbswitch` 从 IME 模块提取第一个 `RT_GROUP_ICON` 作为布局徽标；单帧 16×16 正是
 这条链路原本假定的规格，不要改成多尺寸 ICO，否则托盘取到的帧顺序会变。
 
-本目录是新图标的提交位置，**不覆盖 `ime/rospinyin.ico`**。需要切换时，把
-`ico/rospinyin.ico` 拷到 `ime/` 同名文件再重建 IME；RoseXingma 的 ICO 待其 IME 模块接入
-资源脚本后按同样方式引用。
+切换状态（2026-11-29）：**RosePinyin 已切换到本目录的新图标**。`ico/rospinyin.ico`
+已拷到 `ime/rospinyin.ico`，并重生成 CI 真源 `ime/rospinyin.ico.b64`（三者解码一致）。
+新图标已随重建嵌入 `rospinyin.ime` 的 RT_ICON 资源。`ime/CMakeLists.txt` 已把 `.ico`
+列入 `.rc` 的 `OBJECT_DEPENDS`，今后换图标会触发增量重编，不再需要手动 touch `.rc`。
+
+**托盘兼容性修正（同日）**：首版交付的 ICO 用 PNG/Vista 压缩帧（812 B，16×16/32bpp）。
+6082 实机反馈切换与打字正常、但 kbswitch 托盘徽标为空。PNG 图标虽然自 ReactOS 0.4.16
+起受支持，但要经 `user32!LibPngExists()` 延迟加载 `libpng.dll` 才能解码；为消除这条
+运行时依赖，把同一份 `pinyin-tray-16.png` 像素重新编码为 DIB/BMP 帧（1150 B，与旧图标
+相同的 `BITMAPINFOHEADER` + BGRA + 全 0 AND 掩码结构），**逐像素零差异**。现
+`ico/rospinyin.ico` = `ime/rospinyin.ico` = b64 解码结果，SHA-256
+`6f06c51f37361e7e610f5cb4d4164a4b1c4d9bf4147d2f7400dcfd549d4666b0`。
+生成方式：见 `docs/icos/README.md` 的 DIB 结构说明；以后换图仍走同一编码，勿退回 PNG 帧。
+
+一般切换流程：把 `ico/rospinyin.ico` 拷到 `ime/` 同名文件，**并同步重生成
+`ime/rospinyin.ico.b64`**（CI 从 b64 解码覆盖 `.ico`，只改 ico 会被冲掉），再重建 IME。
+RoseXingma 的 ICO 待其 IME 模块接入资源脚本后按同样方式引用。
 
 ## 3. 图形与色值
 

@@ -28,7 +28,7 @@ from pathlib import Path
 REQUIRED = {
     "Pack": ["FormatVersion", "PackId", "PackVersion", "DisplayName"],
     "License": ["License", "LicenseFile", "SourceUrl", "Redistributable", "Warranty"],
-    "Table": ["SourceFormat", "DataFile", "DataSha256", "MaxCodeLen", "Alphabet"],
+    "Table": ["SourceFormat", "DataFile", "DataSha256", "MaxCodeLen", "Alphabet", "AutoCommit"],
     "Install": ["ConsentRequired"],
 }
 ALLOWED_LICENSES = {"MIT", "Unlicense"}
@@ -56,6 +56,12 @@ def read_ini(path: Path) -> configparser.ConfigParser:
     except configparser.Error as exc:
         die(f"清单解析失败 {path}: {exc}")
     return cp
+
+
+def check_auto_commit(cp):
+    value = cp.get("Table", "AutoCommit", fallback="").strip()
+    if value not in ("0", "1", "2"):
+        die(f"AutoCommit 必须为 0/1/2，实际为 {value!r}")
 
 
 def csv_stats(path: Path):
@@ -126,6 +132,7 @@ def cmd_build(args):
     extra = sorted(set(alphabet) - set(decl_alpha))
     if extra:
         die(f"数据含声明字母表外的字符: {''.join(extra)}")
+    check_auto_commit(cp_probe)
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -162,7 +169,9 @@ def cmd_build(args):
     print(f"  去重 {dups}  跳过 {rejected}  数据 sha256 {data_sha[:16]}…")
 
     if args.zip:
-        zpath = out_dir.with_suffix(".zip")
+        # 不能用 Path.with_suffix()：它会把版本末段 '-v1.0.0' 的 '.0' 当扩展名
+        # 替换成 '.zip'，产出 -v1.0.zip（丢了修订号）。直接拼接文件名。
+        zpath = Path(str(out_dir) + ".zip")
         with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as zf:
             for p in sorted(out_dir.rglob("*")):
                 if p.is_dir():
@@ -255,6 +264,9 @@ def cmd_verify(args):
     extra = sorted(set(alphabet) - set(cp.get("Table", "Alphabet")))
     if extra:
         problems.append(f"编码含声明外字符: {''.join(extra)}")
+    auto_commit = cp.get("Table", "AutoCommit", fallback="").strip()
+    if auto_commit not in ("0", "1", "2"):
+        problems.append(f"AutoCommit 必须为 0/1/2，实际为 {auto_commit!r}")
 
     expect = cp.get("Table", "EntryCountExpect", fallback="").strip()
     if expect.isdigit() and entries:

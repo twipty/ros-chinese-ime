@@ -19,6 +19,8 @@
 - 主安装包、安装向导**都不包含**数据包，也没有「一键获取」按钮；工具不内嵌下载地址。
 - 下载得到 `.zip`，解压后是一个目录；配置工具导入这个目录（或其中的 `pack.ini`）。
 
+> **0.0.10 owner 裁决（局部改写）**：shape86 数据包另可由 GUI 安装器在「默认不勾选 + 独立同意」后远端获取 zip 并自动安装激活；CLI 安装器不附带。包结构、LICENSE/NOTICE 独立授权单元、不担保、可整体删除的约束不变。
+
 ---
 
 ## 2. 包结构
@@ -88,6 +90,7 @@ RosXingMa-Pack-Shape86-v1.0.0/
 | `MaxCodeLen` | 是 | 1–8；与数据中实际最大码长冲突即**报错** |
 | `Alphabet` | 是 | 编码字母表（如 `abcdefghijklmnopqrstuvwxy`） |
 | `Wildcard` | 否 | 通配键；留空表示按「`z` 不在字母表中则 `z` 为通配」推导 |
+| `AutoCommit` | 是 | `0`/`1`/`2`，写入 dat 头的策略位（不是运行时开关）。`0`=用户必须选字确认才上屏（满码长唯一候选也不自动提交）；`1`=满码长且唯一可见候选自动上屏；`2`=任意长度唯一可见候选自动上屏（逃生口，导入时告警）。声明值，构建脚本只校验不改写；缺省旧包按 0 解析 |
 | `Columns` | 否 | 字段映射，如 `text,code,weight`；缺省按规范 CSV 列序 |
 
 #### `[Install]`
@@ -107,7 +110,8 @@ RosXingMa-Pack-Shape86-v1.0.0/
 2. `DataFile`/`LicenseFile` 为包内相对路径，且真实路径在包目录内（防目录穿越）。
 3. `table.csv`、`LICENSE`、`NOTICE.md` 的哈希与 `SHA256SUMS` 一致；`table.csv` 哈希与 `DataSha256` 一致。
 4. CSV 解析后：条目数 > 0；实际最大码长 ≤ `MaxCodeLen`；所有编码字符 ⊆ `Alphabet`。
-5. `Redistributable=yes`、`License` 在允许清单（`MIT`/`Unlicense`）内。
+5. `AutoCommit` 为 `0`/`1`/`2`；`pack install` 把它写入 dat 头，引擎据此决定自动上屏策略。
+6. `Redistributable=yes`、`License` 在允许清单（`MIT`/`Unlicense`）内。
 
 > `pack.ini` 自身不参与校验（无签名，自校验无意义）。因此**来源可信性靠 HTTPS 下载 + 用户可肉眼审查包内 CSV** 保证，这一点在 NOTICE 中如实说明，不宣称「已签名/已验证」。
 
@@ -148,6 +152,8 @@ EntryCountExpect = {{ENTRY_COUNT}}
 MaxCodeLen = 4
 Alphabet = abcdefghijklmnopqrstuvwxy
 Wildcard = z
+AutoCommit = 0
+AutoCommit = 1
 
 [Install]
 ActivateIfNone = yes
@@ -214,12 +220,13 @@ RetainSource = no
 ```
 xingma/tools/mkdat-shape/
   tables.toml        固定 URL + commit + sha256 + 转换规则（源数据不入库）
-  fetch_tables.py    下载并校验上游哈希            ← W5 待实现
-  make_pack.py       上游 CSV → 填充模板 → SHA256SUMS → zip   ← 已实现（本次）
-  build_packs.sh     一键全流程                  ← W5 待实现
+  fetch_tables.py    下载并校验上游哈希            ← 已实现（2026-11-29）
+  rime2csv.py        Rime dict.yaml → 规范 CSV     ← 已实现（在 tools/table-convert/）
+  make_pack.py       上游 CSV → 填充模板 → SHA256SUMS → zip   ← 已实现
+  build_packs.sh     一键全流程                  ← 已实现（2026-11-29）
 ```
 
-> `make_pack.py` 已可独立使用（`build` / `verify` 两个子命令），当前入参是**已转换好的规范 CSV**；上游下载与 Rime→CSV 转换两步在 W5 补齐。
+> 全链路已打通：`bash xingma/tools/mkdat-shape/build_packs.sh [--offline]` 依次完成 fetch → convert → build → verify。`make_pack.py` 仍可独立使用（`build` / `verify`），入参为规范 CSV。第一次构建需联网拉取上游（直连失败自动走 gh-proxy 中转），sha256 不符立即失败；`build/upstream/<id>/` 缓存命中后可 `--offline` 离线复现，两次构建字节一致。
 
 步骤：
 
@@ -281,7 +288,7 @@ dist/
 - [ ] 两次构建产物字节一致（CI）
 - [ ] 抽检 20 条编码 + 10 个简码/词组
 - [ ] zip 与 `.sha256` 一并上传，Release 说明中写明「第三方数据、不作担保」
-- [ ] 主安装包内**不含**该 zip，安装向导无下载入口
+- [ ] CLI 安装器内**不含**该 zip；GUI 仅在显式勾选并同意后提供 86 zip 的远端获取入口（0.0.10 裁决），失败只给发布页链接
 - [ ] 仓库中仅提交 `xingma/packs/<id>/{pack.ini.in,NOTICE.md,LICENSE}`；`table.csv` 与生成的 `pack.ini` 在 `.gitignore`
 
 ---
@@ -296,3 +303,5 @@ dist/
 | 新世纪码表 | ❌ | ❌ | 不分发 |
 
 一句话：**主包是 MIT 的软件，数据包是第三方数据；两者的授权单元严格分离，删除数据包不影响软件运行**（软件会退化为「无表」状态并给出提示）。
+
+0.0.10 起的 GUI 附带路径只是改变了获取方式，不改变上述授权分层：用户仍须显式同意第三方许可，且可随时整体删除数据包。

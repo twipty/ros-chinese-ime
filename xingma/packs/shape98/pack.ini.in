@@ -30,6 +30,7 @@ EntryCountExpect = {{ENTRY_COUNT}}
 MaxCodeLen = 4
 Alphabet = abcdefghijklmnopqrstuvwxy
 Wildcard = z
+AutoCommit = 0
 
 [Install]
 ActivateIfNone = yes

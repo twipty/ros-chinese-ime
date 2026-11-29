@@ -62,11 +62,13 @@ add_library(rospinyin-ime SHARED
     rospinyin.def
     rospinyin_res.rc)
 
-# windres does not emit a header dependency for #include "version.h". Without
-# this, bumping ime/version.h silently leaves the old FILEVERSION in the .ime
-# and the release gate fails only after a full rebuild.
+# windres emits no dependency for either #include "version.h" or the ICON
+# path in the .rc. Without these, bumping version.h leaves the old FILEVERSION
+# and swapping rospinyin.ico (from ico/rospinyin.ico, see docs/icos/README.md)
+# silently keeps the old tray badge in the .ime — both only surface after a
+# full rebuild. Listing both as OBJECT_DEPENDS makes incremental builds honest.
 set_source_files_properties(rospinyin_res.rc PROPERTIES
-    OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/version.h")
+    OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/version.h;${CMAKE_CURRENT_SOURCE_DIR}/rospinyin.ico")
 
 target_include_directories(rospinyin-ime PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"

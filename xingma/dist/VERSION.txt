@@ -1,0 +1,33 @@
+RosXingMa VM acceptance build
+Version: 0.0.13 (pre-milestone; first milestone reserved as 0.1.0)
+Built: 2026-11-29
+
+Contents:
+  setup-rosxingma.exe                 self-contained GUI installer (RCDATA payload + miniz)
+  rosxingma.ime                        IME module (32-bit)
+  install-rosxingma.exe               CLI installer (no table data)
+  rosxingma-table.exe                  table CLI (list/import/pack install/...)
+  rosxingma-config.exe                 table GUI
+  RosXingMa-Pack-Shape86-v1.0.0.zip   optional third-party 86 data pack
+
+Verification at build time:
+  L1-006: completion dialog asks reboot with cancellable countdown; installer closes itself.
+  L1-007: table details now read the registry instead of clipped CLI pipe output.
+  L1-008: rosingma-config.exe embedded as the 4th RCDATA payload.
+  0.0.13: optional 86 pack declares AutoCommit=1 in pack.ini; dat header carries four-code-unique auto commit.
+  auto_commit semantics (owner 2026-11-29 11:00): 0 = explicit pick only;
+  1 = full code length + unique visible candidate (shape86 current build);
+  2 = any-length unique (escape hatch, unchanged).
+  ctest 9/9 passed; -Wall -Wextra clean; four artifacts byte-identical across
+  two clean rebuilds; setup-rosxingma.exe is a Windows GUI subsystem binary
+  depending only on system DLLs.
+
+VM-test-only override:
+  ROSXINGMA_PACK86_ZIP_URL was compiled as
+    http://192.168.56.1:8080/RosXingMa-Pack-Shape86-v1.0.0.zip
+  The checked-in source default remains the public GitHub release asset.
+  A release build MUST be reconfigured without this override.
+
+Known limits:
+  - VM acceptance itself is not performed by this build; run it on the guest.
+  - P4 LRU / deferred table swap, P5 format compatibility remain open.

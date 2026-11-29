@@ -20,6 +20,8 @@
 | `docs/DATA-PACK-SPEC.md` | 可选数据包规范：`pack.ini` 字段、校验顺序、两份实际清单 | 已完成 |
 | `packs/` | 86/98 数据包的模板与许可（**不含码表数据**） | 已完成 |
 | `tools/mkdat-shape/make_pack.py` | 数据包构建/校验脚本（仅标准库） | 已完成，自测通过 |
+| `tools/install/`、`tools/install-gui/` | CLI 安装器 `install-rosxingma.exe` 与**自包含** GUI 安装器 `setup-rosxingma.exe`；后者把 IME/两个 CLI 压缩内嵌为 RCDATA、运行时解压到 `%TEMP%`；可选 86 zip 远端安装（勾选+同意后拉取、校验、自动激活，失败给发布页），CLI 安装器仍零码表 | CLI 0.0.6；GUI 0.0.10 已完成 |
+| `tools/table-config/`、`src/table_registry_win.cpp`、`src/data_pack.cpp` | 配置工具 CLI `rosxingma-table.exe`（含 `pack install <dir> --accept-third-party-license`）与 GUI `rosxingma-config.exe`，共用 HKCU 注册表后端；GUI 读注册表、写统一经 CLI | CLI 0.0.10 / GUI 0.0.9 已完成 |
 | `include/roxingma/`、`src/` | `shape_table`、`shape_session`、`shape_store`、`shape_scheme`、`shape_dat_format` | 待 P2（原 W1） |
 | `host/`、`res/` | `scheme_reg_shape`、`shape_dat_loader`、`shape_demo_table`、`rosxingma.def`、资源 | 待 P2/P3（原 W1/W2） |
 | `tools/table-io/`、`tools/table-config/`、`tools/table-convert/` | 格式读写库、配置工具 GUI/CLI、PC 端转换脚本 | 待 P2–P5（原 W1–W4） |
@@ -58,7 +60,8 @@ X1 目录归位已提交、X2-a0 `SchemeRegistry` 注入缝 + toy scheme 已落�
 ## 合规提醒
 
 - 本目录**不得**出现任何真实码表数据（`.csv`/`.txt`/`.dat` 中的字码对照）。
-  `packs/*/table.csv`、`packs/*/pack.ini` 均由构建生成且被 `.gitignore` 排除。
+  `packs/*/table.csv`、`packs/*/pack.ini` 均由构建生成且被 `.gitignore` 排除；
+  发行产物默认写 `xingma/dist/`（生成物、不入库），仓库 tracked 源码内仍无码表。
 - 测试 fixture 必须自造（假编码），不得截取真实码表片段。
 - `packs/` 下的 `LICENSE` 是上游许可**原文**，不要改写其内容。
 - 授权声明写在仓库根 `NOTICE.txt` 第 8 节（该节是形码专属内容，需保留）。
@@ -71,8 +74,8 @@ X1 目录归位已提交、X2-a0 `SchemeRegistry` 注入缝 + toy scheme 已落�
 # 构建并校验一个数据包（入参须是已转换好的规范 CSV）
 python3 xingma/tools/mkdat-shape/make_pack.py build \
   --pack xingma/packs/shape86 --csv build/shape86.csv \
-  --out dist/RosXingMa-Pack-Shape86 --version 1.0.0 --zip
+  --out xingma/dist/RosXingMa-Pack-Shape86 --version 1.0.0 --zip
 
 python3 xingma/tools/mkdat-shape/make_pack.py verify \
-  --dir dist/RosXingMa-Pack-Shape86
+  --dir xingma/dist/RosXingMa-Pack-Shape86
 ```

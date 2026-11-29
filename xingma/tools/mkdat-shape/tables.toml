@@ -1,0 +1,63 @@
+# RosXingMa 可选数据包 — 上游固定取证清单
+# 规范见 xingma/docs/DATA-PACK-SPEC.md 第 5/8 节。
+#
+# 原则：URL + commit + sha256 全部固定。fetch_tables.py 下载后校验 sha256，
+# 不匹配即失败退出，绝不「拉到什么用什么」。源数据不入库（gitignore 排除）。
+# 取证日期：2026-11-29（本机经 GitHub API tree 核对 commit 与 blob）。
+
+[settings]
+# 直连失败后的中转模板；{url} 替换为 raw.githubusercontent.com 原始 URL。
+mirror = "https://gh-proxy.com/{url}"
+timeout_sec = 90
+retry = 3
+# 下载缓存目录（相对仓库根），已存在且哈希匹配则跳过下载。
+upstream_dir = "build/upstream"
+
+# ---------------------------------------------------------------------------
+# 86 版：KyleBing/rime-wubi86-jidian，MIT（2026-10-29 改许可）
+# pack.ini.in SourceCommit = 4d08110b8080f6577dad733ada7e5ae5c5e878fd
+# 主表 import_tables 引用 user / user_hamster / extra 三个子表，必须一并抓取。
+# ---------------------------------------------------------------------------
+[[tables]]
+id = "shape86"
+repo = "KyleBing/rime-wubi86-jidian"
+commit = "4d08110b8080f6577dad733ada7e5ae5c5e878fd"
+source_format = "rime"
+main_dict = "wubi86_jidian.dict.yaml"
+
+[[tables.files]]
+path = "wubi86_jidian.dict.yaml"
+sha256 = "89df3685e4a0c3d319a1c56a3a64e3df4ee3bfa3ba3892a6dadc77b21c989c5b"
+size = 1320330
+
+[[tables.files]]
+path = "wubi86_jidian_user.dict.yaml"
+sha256 = "4b9b71d94870e800f137697a334c9eb30b4ecc2e4e5664e7f2b977b84f55e26e"
+size = 612
+
+[[tables.files]]
+path = "wubi86_jidian_user_hamster.dict.yaml"
+sha256 = "cb6e43ac457fc714258ba6f8092687350f90bf04950d3a8a75aba2db219494f6"
+size = 629
+
+[[tables.files]]
+path = "wubi86_jidian_extra.dict.yaml"
+sha256 = "3cf5f6110ab0df9157009bb88d3164c5405c970218e6888d08c5e67fc97a6e9c"
+size = 35303
+
+# ---------------------------------------------------------------------------
+# 98 版：yanhuacuo/98wubi-tables，Unlicense（作者本人 2024-01-20 加入）
+# pack.ini.in SourceCommit = 6b8b6fb9d3c34e0d5e3b17211e1f1c100e7eb697
+# 无 import_tables，单表即可。
+# ---------------------------------------------------------------------------
+[[tables]]
+id = "shape98"
+repo = "yanhuacuo/98wubi-tables"
+commit = "6b8b6fb9d3c34e0d5e3b17211e1f1c100e7eb697"
+source_format = "rime"
+main_dict = "wubi98_U.dict.yaml"
+
+[[tables.files]]
+path = "wubi98_U.dict.yaml"
+sha256 = "9caa135fbabcd5a83e4c42243aab7ac52409601f4d2ee7181ae5d45ca40cc027"
+size = 2567907

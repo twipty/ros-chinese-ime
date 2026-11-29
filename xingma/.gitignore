@@ -1,0 +1,9 @@
+# xingma 本地构建产物，不入库
+build/
+*.o
+*.obj
+*.exe
+*.a
+*.lib
+__pycache__/
+*.pyc

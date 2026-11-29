@@ -38,7 +38,9 @@
 
 RosXingMa 是一个**通用形码输入法**：用户导入任意「字母编码 → 汉字/词」的码表，即可用该方案打字。同一份引擎不作任何编码方案假设——字母表、最大码长、通配规则、是否有词，全部由表数据驱动，因此同一二进制可承载 86 版、98 版、新世纪版，也可承载郑码、仓颉、二笔等任意拉丁字母形码表。
 
-产品**不内置任何码表**。常见方案以「可选数据包」形式单独下载，或由用户从自有来源导入。
+产品**默认不内置任何码表**。常见方案以「可选数据包」形式单独下载，或由用户从自有来源导入。
+
+> **0.0.10 owner 裁决（局部改写发行口径）**：GUI 安装器提供默认不勾选的「附带安装 86 版形码数据包」选项；勾选后弹第三方许可窗、需独立同意，同意后才远端获取 zip 并校验、导入、自动激活。CLI 安装器永不附带码表；98/新世纪与其它码表仍无下载入口。上游权利提示原文展示，不担保。
 
 **一句话方案**：复用 ros-pinyin 已交付的 IMM32 框架（引擎契约、按键路由、候选分页、窗口、安装范式），形码侧只提供三件事——表容器、会话引擎、方案插件；码表以「不限数量的独立表」形式存放在用户目录，由独立配置工具导入与切换，切换靠「版本号自检 + 组合期延迟换表」热生效。
 
@@ -59,7 +61,7 @@ RosXingMa 是一个**通用形码输入法**：用户导入任意「字母编码
 - 不做拼音与形码混合输入，不做 `z` 键拼音反查。
 - **fcitx 4 永久不支持**：`.mb`（二进制与文本形态）与 `[CodeTable]` 配置一律拒绝，仅支持 fcitx 5 文本表。
 - `.scel`/`.qcel`、ibus `.db`、`.txt.bz2`、Rime `dict.yaml` 均**不在设备端解析**，只在 PC 端脚本处理。
-- 主安装包不含任何码表；新世纪版任何形式都不分发。
+- 默认无码表；GUI 显式勾选并同意后附带 shape86（0.0.10 裁决）；新世纪版任何形式都不分发。
 
 ### 1.4 关键决策
 
@@ -68,7 +70,7 @@ RosXingMa 是一个**通用形码输入法**：用户导入任意「字母编码
 | D1 | 产品形态 | 同仓库双 IME：`rosxingma.ime` 与 `rospinyin.ime` 并列，共用 `framework/` | 拼音零改动 |
 | D2 | 表数量模型 | 不限数量的独立表，不预设固定套数与占位 | 数据模型、切换、工具 |
 | D3 | 切换机制 | revision 自检 + 组合期延迟换表，热切换为主 | 会话与存储 |
-| D4 | 数据分发 | 主包零码表；86/98 单独发数据包；新世纪不发 | 合规、安装器 |
+| D4 | 数据分发 | 默认零码表；GUI 显式同意后附带 shape86；CLI 永远不带；98/新世纪单独发或不发 | 合规、安装器 |
 | D5 | 工具形态 | 独立 `rosxingma-config.exe` + `rosxingma-table.exe`，装程序文件夹 | 安装布局 |
 | D6 | Rime 支持边界 | 只给 PC 端脚本 `rime2csv.py`，设备端只识别并引导 | 导入管线 |
 | D7 | 编码方案归属 | 全部编码规则在导入/构建期展开进 dat，运行时只做前缀查表 | 引擎复杂度 |
@@ -92,7 +94,7 @@ RosXingMa 是一个**通用形码输入法**：用户导入任意「字母编码
 | 引擎构件 | `ShapeTable` / `ShapeSession` / `ShapeScheme` / `shape.dat`（magic `ROSSHDAT`） | 与具体方案解耦 |
 | 仓库目录 | `xingma/`；兄弟目录 `framework/`、`pinyin/` | 见 2.2 |
 | 数据包标识 | `PackId` = `shape86-jidian`、`shape98-tables` | 仓库只存模板与许可 |
-| 发布物 | `RosXingMa-Pack-Shape86-v1.0.0.zip` | 单独下载，不进主安装包 |
+| 发布物 | `RosXingMa-Pack-Shape86-v1.0.0.zip` | 单独下载，也可由 GUI 在同意后远端获取（0.0.10 裁决）；CLI 不内嵌 |
 
 ### 2.2 仓库布局与依赖方向
 
@@ -291,11 +293,11 @@ HKCU\SOFTWARE\RosXingMa\
 3. 空格、`1`–`9`、翻页键、退格、Esc 由框架处理，引擎不重复实现；引擎只负责 `feed` / `backspace` / `cancel` 的状态。
 4. 无候选且组合已达 `max_code_len`：按 `EmitRawOnNoMatch` 提交原文（`Action::Commit`），避免用户输入丢失。这是「空格上屏原文」的替代路径（见 G4；框架已保证无候选时空格/标点直达应用）。
 5. **唯一可见候选自动上屏**：过滤后**可见候选恰好 1 条**时，按码表头 `auto_commit` 决定是否直接提交：
-   - `auto_commit = 0`（默认）：不自动上屏，等用户按空格/数字。
-   - `auto_commit = 1`（推荐）：**仅在组合码长已达 `max_code_len`** 且唯一可见候选时提交。这是主流形码共识（极点/QQ/搜狗五笔「四码唯一上屏」、Rime `auto_select` + `max_code_length`、ibus-table `AUTO_COMMIT`）。
+   - `auto_commit = 0`（默认）：**用户必须选字确认才能上屏**——即使满码长且唯一可见候选也不自动提交，只能按空格/数字选字。随包 shape86 不自动上屏版即此值。
+   - `auto_commit = 1`（随包 shape86 当前版）：**仅在组合码长已达 `max_code_len`** 且唯一可见候选时提交。这是主流形码共识（极点/QQ/搜狗五笔「四码唯一上屏」、Rime `auto_select` + `max_code_length`、ibus-table `AUTO_COMMIT`）。
    - `auto_commit = 2`：任意长度的唯一可见候选都提交。**已决保留为显式逃生口（2026-11-20）**——仅供确认无更长前缀词条、明确需要「简码盲打」的表，由 `pack.ini` 显式声明且导入时给「可能吃掉续打」告警；默认仍为 0，不从源格式推断。形码编码是前缀树，短码唯一即上屏会吃掉续打（`q` 有简码即提交 → 用户永远打不出 `qr`），故不设默认。
    - 「唯一」必须按**过滤后可见候选**判定（即 `[快]` 模式下先剔除 `tier=1`（dat 位，需扩展字体），再数剩余条数），不是 Engine 原始候选数；这是 v1.2 的核心修正，避免把不可见字自动送进文档。dat 位 0=可见 → Candidate `glyph_visible=true`。
-   - 控制字段在**码表头**（`auto_commit`），不再用 HKCU 设置：与 `max_code_len`/`alphabet`/`wildcard` 一样属于码表作者声明的策略（`ibus-table` 的 `AUTO_COMMIT` / fcitx5 的 `AUTO_SELECT` 均为码表级字段）。
+   - 控制字段在**码表头**（`auto_commit`），不再用 HKCU 设置：与 `max_code_len`/`alphabet`/`wildcard` 一样属于码表作者声明的策略（`ibus-table` 的 `AUTO_COMMIT` / fcitx5 的 `AUTO_SELECT` 均为码表级字段）。数据包的 `pack.ini` 以 `[Table] AutoCommit` 声明，安装时写入 dat 头；**不提供运行时开关**，「词组/不自动上屏」差异由不同码表（不同 `PackId`）实现。
 6. 通配键：先按普通字母参与查表；P5（原 W4）实现运行时区间扫描（遍历前缀全部编码做后缀匹配），**不做构建期笛卡尔展开**。
 7. 上屏多字词依赖 G1；**G1 已在框架侧解决**（`imfw::emit_text`，见 3.4），`ShapeSession` 完整返回词的 `commit_text` 即可全量上屏，无需降级。
 
@@ -472,7 +474,7 @@ RosXingMa-Pack-Shape86-v1.0.0/
   SHA256SUMS    包内所有文件哈希
 ```
 
-- 分发：整体打包为 `.zip`；**工具不解析 zip**，导入时选择解压后的目录或其中的 `pack.ini`（选择器接受两者，也支持目录拖放）。理由是避免在 ReactOS 侧引入解压实现，代价只是「先解压」一步。
+- 分发：整体打包为 `.zip`。用户手动导入仍选择解压后的目录或 `pack.ini`；GUI 的远端附带路径复用 `tools/install-gui/miniz.h`（public domain，随拼音安装器已有）在内存中 ZIP 解压，不新增自研解析器、不写任意路径（0.0.10 裁决）。
 - 清单按 `[Pack]` / `[License]` / `[Table]` / `[Install]` 四段声明标识、版本、许可、`DataSha256`、`EntryCountExpect`、`MaxCodeLen`、`Alphabet`、`Wildcard`、`ConsentRequired` 等，全字段见 `docs/DATA-PACK-SPEC.md`。
 - **安装流程**：解析清单 → 校验路径（拒绝 `..` 与绝对路径）→ 校验 `SHA256SUMS` 与 `DataSha256` → 按声明值解析校验（与实际数据冲突即失败，**不静默覆盖**）→ 同意屏（显示名称、作者、许可、来源 URL、上游提示原文、「第三方数据不作权利担保」勾选）→ 写 dat 与注册表、留存 `LICENSE` → 按需设为当前表。
 - **升级/冲突/卸载**：同 `PackId` 更高版本 → 显示「可升级」并保留用户改过的名称与排序；同版本 → 提示已安装；同内容不同 `PackId` → 提示可能重复但允许并存；卸载删 dat、注册表项与许可留存，若为当前表须先改选。
@@ -490,12 +492,12 @@ RosXingMa-Pack-Shape86-v1.0.0/
 
 | 轨道 | 内容 | 约束 |
 |---|---|---|
-| A. 默认 | 只含 MIT 代码、格式规范、工具；不含任何码表；首启合规提示 | 用户导入自有码表 |
-| B. 可选数据包 | 86、98 各自单独下载、单独授权单元、单独署名 | 明示「第三方数据、不作权利担保」、可整体替换 |
+| A. 默认 | 只含 MIT 代码、格式规范、工具；默认无码表；首启合规提示 | 用户导入自有码表 |
+| B. 可选数据包 / GUI 附带 | 86 可单独下载，也可由 GUI 在显式同意后远端获取并自动激活；98 单独下载；单独署名 | 明示「第三方数据、不作权利担保」、可整体替换；86 上游权利瑕疵须原文披露 |
 
 **永不随包**：新世纪码表、字根键位图、助记口诀、原厂名称/图标/安装包资源、指向未授权码表的直链。
 
-**产品行为红线**：不自动下载、不在安装向导「一键获取」、不做「检测到无码表正在下载」；导入器保持中立（不内置、不推荐、不提供下载入口）；**仓库内测试 fixture 必须全部自造**，绝不放真实码表片段。
+**产品行为红线（0.0.10 局部修订）**：不做后台静默下载、不做「检测到无码表正在下载」、GUI 勾选项默认不勾选且需独立同意，**仅限 shape86**；CLI 安装器与导入器不内嵌、不推荐、不提供下载入口；失败只给发布页链接；**仓库内测试 fixture 必须全部自造**，绝不放真实码表片段。
 
 **授权分层**（已在 `NOTICE.txt` 第 8 节固化）：MIT 覆盖代码与格式规范；数据包各自独立授权；用户导入数据不在 MIT 覆盖范围。
 
@@ -568,7 +570,9 @@ xingma/tools/table-convert/{rime2csv.py,ibusdb2csv.py,bz2csv.py,
                             export_fcitx.py,export_ibus.py,README.md}
 xingma/tools/mkdat-shape/{CMakeLists.txt,mkdat_shape.cpp,tables.toml,
                           fetch_tables.py,build_packs.sh}
-xingma/tools/install/{CMakeLists.txt,install.cpp,resource.h,install.rc}   # 形码自带安装器
+xingma/tools/install/{install.cpp,resource.h,install.rc}                 # 形码自带 CLI 安装器
+xingma/tools/install-gui/{gui.cpp,version.h}                             # 独立 GUI 安装器（0.0.7 已交付）
+xingma/include/roxingma/install_gui_logic.hpp                            # GUI 的 Windows-free 决策层
 xingma/tools/{check_shape_dat.py,check_layout.py}
 xingma/tests/{shape_table_test,shape_session_test,shape_switch_test,
               table_io_test,pack_test}.cpp + CMakeLists.txt
@@ -654,7 +658,7 @@ xingma/tests/{shape_table_test,shape_session_test,shape_switch_test,
 | Q3 | 便携模式优先级 | P4（原 W3）必做 / 延至 P6（原 W5） | 影响工具参数与测试矩阵 |
 | Q4 | ~~是否请求框架开放 `ImeConfigure` 回调~~ | ~~请求（体验最佳） / 维持开始菜单入口~~ | **已决（2026-11-16）**：框架已开放 `Scheme::configure`，形码 P3/P4（原 W2/W3）接入，开始菜单入口保留为冗余 |
 | Q5 | ~~框架 G1 TRANSMSGLIST ABI 缺陷的修复时机~~（2026-11-17 审计新增，见 `docs/FRAMEWORK-AUDIT-2026-11-17.md` §2.1） | ~~框架侧立即修 / 与 W1 并行修 / W2 开工前修~~ | **已决**：框架侧 2026-11-17 修复并提交；2026-11-18 M2 VM 验收 15/15 通过；形码侧 P0.3 补一次自身词组用例即可 |
-| Q6 | ~~`auto_commit=2`（任意长度唯一可见候选上屏）是否保留~~（2026-11-20） | ~~保留为显式逃生口 / 彻底移除~~ | **已决（2026-11-20）**：保留。仅对确认无更长前缀词条的码表由 `pack.ini` 显式启用，导入时告警；默认 0，不从源格式推断。见本文 §5.1 规则 5 与 `docs/glyph-tier/FRAMEWORK-REQ.md` §11.4 |
+| Q6 | ~~`auto_commit=2`（任意长度唯一可见候选上屏）是否保留~~（2026-11-20） | ~~保留为显式逃生口 / 彻底移除~~ | **已决（2026-11-20）**：保留。仅对确认无更长前缀词条的码表由 `pack.ini` 显式启用，导入时告警；默认 0，不从源格式推断。见本文 §5.1 规则 5 与 `docs/glyph-tier/FRAMEWORK-REQ.md` §11.4。2026-11-29 owner 追加裁决：`auto_commit=0` 明确为「必须选字确认」，随包 shape86 当前版取 1；词组/自动上屏运行时开关不做，改由不同 `PackId` 的码表实现 |
 
 ---
 

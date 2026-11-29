@@ -1,0 +1,162 @@
+{
+  "scope": "xingma",
+  "stage": "S5",
+  "round": "auto_commit 定义修订 + 随包 86 启用四码唯一自动上屏",
+  "version": "0.0.13",
+  "round_docs": "xingma/.devloop/rounds/0.0.13/",
+  "version_scheme": "第一个里程碑=0.1.0，后续里程碑 0.2.0/0.3.0…；里程碑前每产生一个构建才发一版，从 0.0.1 起编（本轮 0.0.1）；里程碑内第二个点之后递增（0.1.1…）；无构建不定版本号；上限 guest 0.4.x",
+  "boundary": "仅写 xingma/ 内文件；framework/、pinyin/、根构建与根文档只读；需要 framework 调整写 xingma/docs/glyph-tier/FRAMEWORK-REQ.md 缺口单后暂停",
+  "history": [
+    {
+      "at": "2026-11-29 00:05:00",
+      "stage": "S0",
+      "note": "开轮：owner 裁决三项——范围=P2内核第一刀；边界=xingma 内重建 devloop/缺陷表；版本=P2=0.1.0 起算（此口径于 00:18 被 owner 修正，见下方记录）"
+    },
+    {
+      "at": "2026-11-29 00:26:00",
+      "stage": "S5",
+      "note": "P2 内核第一刀完成：ctest 2/2 全绿、零警告、xingma 外零改动、无 framework 缺口、无 L2 需求外溢"
+    },
+    {
+      "at": "2026-11-29 00:30:00",
+      "stage": "S5",
+      "note": "owner 调整版本管理：第一个里程碑才 0.1.0；里程碑前须有构建才发版本，首个版本 0.0.1。本轮已有构建产物，版本由 0.1.0 改判 0.0.1"
+    },
+    {
+      "at": "2026-11-29 00:31:00",
+      "stage": "S0",
+      "note": "开新一轮：P2 引擎层 ShapeSession，构建版本 0.0.2；Engine 契约只读引用 framework/include/imfw/engine.hpp，不触发 framework 缺口单"
+    },
+    {
+      "at": "2026-11-29 00:44:00",
+      "stage": "S5",
+      "note": "P2 引擎层完成：ShapeSession + ShapeTable 词查询扩展，ctest 3/3 全绿、零警告、xingma 外 tracked 零改动、无 framework 缺口、无 L2 外溢"
+    },
+    {
+      "at": "2026-11-29 01:12:00",
+      "stage": "S0",
+      "note": "开新一轮：P2 收口，构建版本 0.0.3；补齐 CSV/TSV→dat 链路并串起三项 P2 完成判据"
+    },
+    {
+      "at": "2026-11-29 01:29:00",
+      "stage": "S5",
+      "note": "P2 收口完成：ctest 4/4 全绿、CLI 产物与 Python 校验器交叉验证通过、两次构建字节一致；三项 P2 完成判据全部满足，xingma 外 tracked 零改动、无 framework 缺口、无 L2 外溢"
+    },
+    {
+      "at": "2026-11-29 01:35:00",
+      "stage": "S0",
+      "note": "开 P3 第一刀：ShapeScheme + ShapeStore + ShapeDatLoader，构建版本 0.0.4；只读复核 Scheme/Registry/Engine/punctuation 契约完整，无 framework 缺口；Win32 装配与安装器留后续刀"
+    },
+    {
+      "at": "2026-11-29 01:52:00",
+      "stage": "S5",
+      "note": "P3 第一刀完成：ShapeScheme + ShapeStore/ShapeDatLoader + blob 生命周期修复；ctest 5/5 全绿、零警告、xingma 外 tracked 零改动、无 framework 缺口、无 L2 外溢出"
+    },
+    {
+      "at": "2026-11-29 02:05:00",
+      "stage": "S0",
+      "note": "开 P3 第二刀：rosxingma.ime 装配，构建版本 0.0.5；framework 源按相对路径只读引用，注册表读取侧 seqlock，VM 真机项列待验收"
+    },
+    {
+      "at": "2026-11-29 02:32:00",
+      "stage": "S5",
+      "note": "P3 第二刀完成：rosxingma.ime 构建成功，16 导出、仅系统 DLL、PE 时间戳 0、两次构建字节一致；ctest 5/5、零警告、xingma 外 tracked 零改动；VM 真机项待验收"
+    },
+    {
+      "at": "2026-11-29 02:48:00",
+      "stage": "S0",
+      "note": "开 P3 第三刀：形码自带安装器（CLI + 步骤逻辑 + 开始菜单 + 卸载），构建版本 0.0.6；VM 真机项继续待验收"
+    },
+    {
+      "at": "2026-11-29 03:05:00",
+      "stage": "S5",
+      "note": "P3 本机收口完成：rosxingma.ime + 安装器 + Win32 数据源 + Scheme/Store；ctest 6/6 全绿、零警告、xingma 外 tracked 零改动、无 framework 缺口、无 L2 外溢；VM 五项判据待验收"
+    },
+    {
+      "at": "2026-11-29 03:10:00",
+      "stage": "S5",
+      "note": "重建 shape86/shape98 两张空码表：补齐 W5 工具链（tables.toml / fetch_tables.py / table-convert/rime2csv.py / build_packs.sh），按固定 commit 拉取上游并转换为 91462 / 109842 条规范 CSV，make_pack 构建并 verify 通过；抽检 20/20 与上游一致、两次构建字节一致；修复 make_pack.py zip 名丢修订号缺陷（L1-001）"
+    },
+    {
+      "at": "2026-11-29 03:15:00",
+      "stage": "S0",
+      "note": "开新一轮：图形化安装器 0.0.7；owner 裁决——新建独立 GUI exe / 参照 rospinyin GUI 安装器并增加静态码表安装提示 / 连 P4 配置工具一起（拆轮推进）"
+    },
+    {
+      "at": "2026-11-29 03:20:00",
+      "stage": "S5",
+      "note": "0.0.7 完成：setup-rosxingma.exe（WIN32 GUI、仅系统 DLL、两次构建字节一致）+ GUI 逻辑层测试；ctest 7/7、零警告、xingma 外 tracked 零改动、无 framework 缺口、无 L2 外溢；P4 配置工具下一轮"
+    },
+    {
+      "at": "2026-11-29 03:35:00",
+      "stage": "S0",
+      "note": "开 P4 第一刀：配置工具 CLI 与注册表模型，构建版本 0.0.8；export/pack 按阶段依赖后移"
+    },
+    {
+      "at": "2026-11-29 03:50:00",
+      "stage": "S5",
+      "note": "0.0.8 完成：rosxingma-table.exe（CUI、仅系统 DLL）+ HKCU 注册表后端 + SHA-256；ctest 8/8、零警告、只读冒烟通过、xingma 外 tracked 零改动、无 framework 缺口、无 L2 外溢"
+    },
+    {
+      "at": "2026-11-29 04:00:00",
+      "stage": "S0",
+      "note": "开 P4 第二刀：GUI 配置工具，构建版本 0.0.9；读直连注册表后端、写统一经 CLI"
+    },
+    {
+      "at": "2026-11-29 04:10:00",
+      "stage": "S5",
+      "note": "0.0.9 完成：rosxingma-config.exe（WIN32 GUI、仅系统 DLL）；ctest 8/8、零警告、三件产物全量重建字节一致；P4 深度项（LRU/延迟换表/pack）与 P3 VM 验收仍列遗留，0.1.0 不发布"
+    },
+    {
+      "at": "2026-11-29 02:18:00",
+      "stage": "S0",
+      "note": "开 L2 需求变更轮 0.0.10：owner 裁决发行时附带 shape86——GUI 勾选项 + 协议弹窗 + 同意后远端拉取 zip（仅 86）+ 自动安装并激活；CLI 安装器不带；产物写 xingma/dist。修复 L1-002 状态 JSON 分隔符。"
+    },
+    {
+      "at": "2026-11-29 02:40:00",
+      "stage": "S5",
+      "note": "0.0.10 完成：自包含 GUI（RCDATA 三 payload + miniz 解压）+ 可选 86 zip 远端安装 + pack install；ctest 9/9、零警告、四件产物全量重建字节一致、GUI 仅系统 DLL、xingma 外 tracked 零改动；86 MIT 残余风险已原文披露并保留显式同意门槛"
+    },
+    {
+      "at": "2026-11-29 08:45:00",
+      "stage": "S5",
+      "note": "0.0.10 VM 验收包就绪：5 件产物全量重建（版本头统一 0.0.10，L1-003 已登记）+ ctest 9/9；发布目录 xingma/dist/ 含自包含 setup、独立组件、86 zip、SHA256SUMS 与验收页；86 直链经 -DROSXINGMA_PACK86_ZIP_URL 编译期覆盖为本地 HTTP（源码默认仍 GitHub）；HTTP 服务 0.0.0.0:8080 已启动并验证局域网 HTTP 200，VM 内实机安装待测试机执行"
+    },
+    {
+      "at": "2026-11-29 09:55:00",
+      "stage": "S5",
+      "note": "0.0.11：修复两项 L1——安装期 BusyGuard + 全控件禁用 + 模态 owner 阻止重入；CLI 管道输出裁剪中文导致步骤只剩数字，改为 GUI 侧按 [n/4] 渲染中文文案（含附带码表 3/3）。ctest 9/9、零警告；版本头统一 0.0.11；VM 验收包需重新下载"
+    },
+    {
+      "at": "2026-11-29 10:30:00",
+      "stage": "S0",
+      "note": "开 0.0.12：owner 报告 VM 验收四项缺陷（重启询问/详情错误码/config 缺失/满长上屏），并要求确认 auto_commit 语义与使用新托盘图标"
+    },
+    {
+      "at": "2026-11-29 10:55:00",
+      "stage": "S5",
+      "note": "0.0.12 完成：L1-006 重启询问+可取消倒计时+自动退出；L1-007 详情直读注册表；L1-008 config 第 4 payload 内嵌；L1-009 新托盘图标强制重建并验证内嵌。owner 裁决 auto_commit=1『四码唯一才上屏』正确，86 包配置链改动全部回滚、引擎未动。ctest 9/9、零警告、五件产物全量重建字节一致、六件发布文件本地与 HTTP 哈希 6/6 一致；xingma 外 tracked 零改动"
+    },
+    {
+      "at": "2026-11-29 11:00:00",
+      "stage": "S0",
+      "note": "开 0.0.13：owner 修订 auto_commit 定义（0=必须选字确认、1=保持满长唯一行为），随包 shape86 取 1；词组/自动上屏运行时开关明确不做，改用不同码表实现，当前只发词组自动上屏版"
+    },
+    {
+      "at": "2026-11-29 11:10:00",
+      "stage": "S5",
+      "note": "0.0.13 完成：pack.ini 新增 AutoCommit 声明并写入 dat 头；86 包重建（CSV 未变、AutoCommit=1）；解析三态测试通过；ctest 9/9、零警告；引擎与 framework 零改动"
+    }
+  ],
+  "open_items": [
+    "P3 VM 五项验收（HTTP 服务 http://192.168.56.1:8080/ 已就绪，0.0.13 修复版（86 包启用四码唯一自动上屏），2026-11-29 11:10）：安装布局/无表不吞键/演示表输入与词组上屏/开始菜单工具/卸载保留用户数据（新增：双击 setup-rosxingma.exe 可完成安装；勾选附带 86 后 zip 拉取与自动激活）",
+    "P4 深度项：ShapeStore LRU 上限 2 + 组合期 pending_revision 延迟换表",
+    "P5 格式兼容：fcitx 5 / ibus-table / 反导出 export",
+    "发布前：在 tools/install-gui/pack_source.h 填实际 deflate zip 直链；发布说明注明 86 上游权利提示",
+    "P4 数据包升级：同 PackId 版本比较（当前 pack install 直接覆盖并激活）",
+    "shape86 单字版与不自动上屏版：按 owner 裁决以不同 PackId 码表实现，本轮不构建，后续独立发行",
+    "VM 验收包 0.0.13 已知限制（owner 2026-11-29 12:00 裁决暂不修复）：setup-rosxingma.exe 内嵌的 86 zip 地址为源码默认 GitHub 直链而非本地 HTTP——0.0.13 构建误传 -DROSXINGMA_PACK86_ZIP_URL_OVERRIDE，CMake 实际读取 -DROSXINGMA_PACK86_ZIP_URL（CMakeLists.txt:312）。HTTP 服务 http://192.168.56.1:8080/ 上 10 项文件均 HTTP 200 可手动下载；VM 内如需附带 86 表，须手动下载 zip 后经 roxingma-config.exe 导入。后续修复时用正确参数重构建并发新版本"
+  ],
+  "created_at": "2026-11-29 00:05:00",
+  "updated_at": "2026-11-29 12:00:00"
+}

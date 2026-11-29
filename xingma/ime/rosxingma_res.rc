@@ -1,0 +1,60 @@
+// RosXingMa - shape-code IME for ReactOS
+// SPDX-License-Identifier: MIT
+//
+// ImmLoadLayout checks: FILETYPE=VFT_DRV, FILESUBTYPE=VFT2_DRV_INPUTMETHOD,
+// Translation=0804/1200 (zh-CN / Unicode). The first translation entry also
+// decides the HKL slot that ImmInstallIMEW assigns.
+
+#include "resource.h"
+#include "version.h"
+#include <windows.h>
+#ifdef _MSC_VER
+#pragma code_page(65001)
+#endif
+
+// Self-made 16x16 icon shipped in xingma/ime, not the pinyin branding.
+IDI_ROSXINGMA ICON "rosxingma.ico"
+
+LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED
+
+1 VERSIONINFO
+FILEVERSION     ROSXINGMA_VERSION_COMMA
+PRODUCTVERSION  ROSXINGMA_VERSION_COMMA
+FILEFLAGSMASK   0x3fL
+FILEOS          0x40004L
+FILETYPE        0x3L
+FILESUBTYPE     0xBL
+{
+    BLOCK "StringFileInfo"
+    {
+        BLOCK "080404b0"
+        {
+            VALUE "CompanyName",      "RosXingMa contributors\0"
+            VALUE "FileDescription", "中文(简体) - RosXingMa\0"
+            VALUE "FileVersion",     ROSXINGMA_VERSION_STRING "\0"
+            VALUE "InternalName",    "rosxingma\0"
+            VALUE "LegalCopyright",  "Copyright (c) 2026 RosXingMa contributors. MIT.\0"
+            VALUE "OriginalFilename","rosxingma.ime\0"
+            VALUE "ProductName",     "RosXingMa\0"
+            VALUE "ProductVersion",  ROSXINGMA_VERSION_STRING "\0"
+        }
+    }
+    BLOCK "VarFileInfo"
+    {
+        VALUE "Translation", 0x804, 1200
+    }
+}
+
+STRINGTABLE
+{
+    IDS_LAYOUT_TEXT, "中文(简体) - RosXingMa"
+    IDS_IME_NAME,    "RosXingMa 形码输入法"
+}
+
+LANGUAGE LANG_ENGLISH, SUBLANG_DEFAULT
+
+STRINGTABLE
+{
+    IDS_LAYOUT_TEXT, "Chinese (Simplified) - RosXingMa"
+    IDS_IME_NAME,    "RosXingMa Shape IME"
+}
