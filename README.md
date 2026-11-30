@@ -35,11 +35,11 @@ ReactOS 中文输入法项目 · 单仓库双产品 · [文档地图](docs/READM
 
 ReactOS 0.4.16+（i386）上开箱即用的全拼中文输入，填补 CORE-19268 的「Chinese IME」缺口。0.4.16 i386 真机基础验收 15/15 通过，GUI 安装器在 stable + nightly 双平台完成安装/卸载验收。
 
-**能力**：连续拼音输入、候选窗与翻页、空格/数字选字、`v` 键输入 `ü`、退格与 Esc 编辑、单独按 Shift 切换中英文、中文标点、`[快]/[全]` 字形模式，以及可选的 CC-CEDICT 词组库。词组库构建与许可见 [tools/mklex/README.md](tools/mklex/README.md)。
+**能力**：连续拼音输入、候选窗与翻页、空格/数字选字、`v` 键输入 `ü`、退格与 Esc 编辑、单独按 Shift 切换中英文、中文标点、`[快]/[全]` 字形模式，以及可选的 CC-CEDICT 词组库。词组库构建与许可见 [tools/mklex/README.md](tools/mklex/README.md)。另支持连续拼音整句输入（`zhongwenshurufa` → 「中文输入法」）与用户自学习词库：同一音节串连续 3 次逐字选择后固化为整词候选，词库与整句开关存于独立文件、重启保留。
 
 **安装**：下载 `install-rospinyin-gui.exe` 双击安装/卸载，自包含 IME 与码表；诊断可用 `install-rospinyin.exe /step1..4`、`/status`。GUI 安装器只在 `ProductName == "ReactOS"` 时放行。手工路径为 `C:\ReactOS\system32`，放好 `rospinyin.ime` 与 `rospinyin.dat` 后重启，用 `Alt+Shift` 切到「中文(简体) - RosPinyin」。
 
-**输入**：空格/数字选字，`=`/`.` 下一页、`-`/`,` 上一页，`v` 代替 `ü`，Backspace 回退，Esc 取消；单独按一下 `Shift` 切换中英文（`Shift+A` 仍是大写 A）；`Ctrl+Shift+G` 切换 `[快]/[全]`。
+**输入**：空格/数字选字，`=`/`.` 下一页、`-`/`,` 上一页，`v` 代替 `ü`，Backspace 回退，Esc 取消；单独按一下 `Shift` 切换中英文（`Shift+A` 仍是大写 A）；`Ctrl+Shift+G` 切换 `[快]/[全]`；`Ctrl+Shift+S` 切换整句开/关（新装默认开，与 `[快]/[全]` 字形开关相互独立）。
 
 **字体依赖**：`[全]` 模式按码点平面使用文津明朝 P0/P2/P3 三片字体，**必须三片齐备**，缺少任意一个的显示后果不可预知；请从[文津官方发布页](https://github.com/takushun-wu/WenJinMincho/releases/tag/v2.100)下载并校验后安装，该字体不随安装包分发。nightly（0.4.17-dev）移除了 `DroidSansFallback.ttf`，可选字体包见 [tools/droid-font-pack/README.md](tools/droid-font-pack/README.md)；stable 0.4.16 不需要。
 
