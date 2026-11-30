@@ -31,10 +31,14 @@ SEAMS = (
         # S2 raised the cap 4 -> 5: Enter raw-commit adds one engine call site
         # (commit_raw()) beside cancel/backspace/commit_text/feed. Recording it
         # here instead of working around the counter keeps the seam visible.
+        # M5 raised the cap 5 -> 6: Ctrl+Shift+S adds set_sentence_enabled(),
+        # the sixth engine call in the policy. It is the same "policy tells
+        # the engine about a mode flip" seam as the existing mode toggles;
+        # recording the new call keeps the count honest.
         "engine",
         ("framework/src/host_key.cpp",),
         r"(?:state|session)\.engine->",
-        5,
+        6,
     ),
     (
         # M3 raised the cap 12 -> 15: punctuation() is a new Scheme policy call,

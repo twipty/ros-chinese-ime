@@ -10,6 +10,7 @@
 
 #include <imfw/code_table.hpp>
 #include <imfw/scheme.hpp>
+#include <rospinyin/user_lexicon.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -49,12 +50,25 @@ public:
     // swap is a single pointer write under the framework's session lock.
     void reload_data() const override;
 
+    // M5: whole-sentence switch, independent of [快]/[全]. Toggling persists
+    // to the config file and updates new engines; live sessions pick the new
+    // value up through Engine::set_sentence_enabled on the toggle keystroke.
+    bool sentence_enabled() const override;
+    void toggle_sentence_mode() const override;
+
 private:
     // Mutable: reload_data() is logically const for the framework (the
     // scheme's observable behaviour — what it feeds engines — stays the
     // same kind of table); the pointer swap replaces the generation.
     // Shared so in-flight sessions keep a valid table across reloads.
     mutable std::shared_ptr<const imfw::CodeTable> table_;
+    // M5: scheme-owned self-learning lexicon. Engines get a non-owning view
+    // (create_engine) so commits from any session accumulate into one word
+    // list. Unlike table_, it is NOT replaced by reload_data(): a config tool
+    // swapping the dat must not erase what the user has learned (S1 note).
+    // Loaded once at construction from the persisted blob (AC5).
+    mutable UserLexicon user_lexicon_;
+    mutable bool sentence_enabled_ = true;
 };
 
 }  // namespace rospinyin

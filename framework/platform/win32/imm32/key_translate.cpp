@@ -20,6 +20,7 @@ constexpr BYTE kCtrlBit = 0x80;
 constexpr BYTE kAltBit = 0x80;
 constexpr BYTE kShiftBit = 0x80;
 constexpr UINT kModeToggleVk = 'G';  // Ctrl+Shift+G -> [快]/[全]
+constexpr UINT kSentenceToggleVk = 'S';  // Ctrl+Shift+S -> whole-sentence on/off
 constexpr UINT kLanguageToggleVk = VK_SPACE;  // Ctrl+Shift+Space: reserved for fullwidth/halfwidth (no-op)
 
 // lParam bit 31 of WM_KEYDOWN/WM_KEYUP: 1 = the key is being released. The
@@ -64,7 +65,10 @@ KeyEvent key_event_from(UINT vk, unsigned long lParam,
     // or with plain Space (a selection key). Alt+Shift combos stay untouched.
     const bool language_toggle =
         vk == kLanguageToggleVk && ctrl && shift && !alt;
+    const bool sentence_toggle =
+        vk == kSentenceToggleVk && ctrl && shift && !alt;
     event.kind = mode_toggle ? KeyKind::ModeToggle
+                 : sentence_toggle ? KeyKind::SentenceToggle
                  : language_toggle ? KeyKind::LanguageToggle
                  : vk == VK_BACK     ? KeyKind::Backspace
                  : vk == VK_ESCAPE   ? KeyKind::Escape

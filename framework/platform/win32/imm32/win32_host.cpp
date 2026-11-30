@@ -17,6 +17,7 @@
 #include <imm.h>
 
 #include <imfw/utf8.hpp>
+#include <imfw/scheme.hpp>
 
 namespace imfw {
 namespace win32 {
@@ -73,6 +74,16 @@ void Win32Host::toggle_glyph_mode() {
     // [快]/[全] is visible in the toolbar, and the flip must be immediate --
     // the user is looking at the label when they press Ctrl+Shift+G.
     imfw::UiToolbarRefresh(hIMC_, state->full_glyph);
+}
+
+bool Win32Host::sentence_enabled() const {
+    return imfw::scheme_instance().sentence_enabled();
+}
+
+void Win32Host::toggle_sentence_mode() {
+    // The scheme owns the switch and its persisted config; the per-session
+    // engine copy was already flipped in the key policy (wants_key).
+    imfw::scheme_instance().toggle_sentence_mode();
 }
 
 void Win32Host::on_feed(char32_t input, const imfw::Result& result) {

@@ -12,6 +12,7 @@
 
 #include <imfw/code_table.hpp>
 #include <imfw/engine.hpp>
+#include <rospinyin/user_lexicon.hpp>
 
 #include <cstddef>
 #include <memory>
@@ -36,8 +37,16 @@ public:
     // Holds a shared reference: the owning PinyinScheme may rebuild its
     // table (reload_data) while old sessions from a previous generation
     // stay valid through the shared_ptr.
-    explicit PinyinSession(std::shared_ptr<const imfw::CodeTable> table)
-        : table_(std::move(table)) {}
+    //
+    // M5: `user` is a non-owning view of the scheme-owned self-learning
+    // lexicon (nullptr disables learning). `sentence` enables whole-sentence
+    // candidates and defaults ON per S0 ("默认开"). Legacy one-arg call sites
+    // keep their M2/M4 behaviour because the promotion guards require >=3
+    // syllables and a word-backed path; the only affected legacy case,
+    // "jisuanji", already offers the same text as its M4 word.
+    explicit PinyinSession(std::shared_ptr<const imfw::CodeTable> table,
+                           UserLexicon* user = nullptr, bool sentence = true)
+        : table_(std::move(table)), user_(user), sentence_(sentence) {}
 
     imfw::Result feed(char32_t codepoint) override;
     imfw::Result backspace() override;
@@ -47,6 +56,7 @@ public:
     // clear both buffers. The canonical lowercase composition_ is only used
     // for pinyin segmentation; it must not leak case into the candidate path.
     imfw::Result commit_raw() override;
+    void set_sentence_enabled(bool enabled) override { sentence_ = enabled; }
     void on_select(bool selected) override;
 
     const std::string& composition() const noexcept { return composition_; }
@@ -63,8 +73,17 @@ public:
 private:
     void recompute();
     imfw::Result commit(std::size_t index);
+    // M5: fold the just-committed (syllables -> text) pair into the pending
+    // learning window; when the composition closes, observe the whole run.
+    void learn_commit(const std::u32string& text, std::size_t consumed);
+    void reset_learning();
 
     std::shared_ptr<const imfw::CodeTable> table_;
+    UserLexicon* user_ = nullptr;
+    bool sentence_ = false;
+    // The current composition's committed run: "jinxiedai" -> "金蟹贷".
+    std::string pending_key_;
+    std::u32string pending_text_;
     std::string composition_;
     // Parallel to composition_: the code points as typed (uppercase and
     // apostrophes intact). Every buffer edit must update both.

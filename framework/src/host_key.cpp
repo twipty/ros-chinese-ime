@@ -168,6 +168,18 @@ bool wants_key(ImeSessionState& session, const KeyEvent& event, Host& host) {
         return true;  // claim it: the application must not also see Ctrl+Shift+G
     }
 
+    // M5: Ctrl+Shift+S flips the whole-sentence switch. Same double-path
+    // handling as ModeToggle: claimed before the is_open/modifier gates, and
+    // the engine is told the new value so live sessions take effect at once.
+    if (event.kind == KeyKind::SentenceToggle) {
+        session.sentence_enabled = !session.sentence_enabled;
+        if (session.engine != nullptr) {
+            session.engine->set_sentence_enabled(session.sentence_enabled);
+        }
+        host.toggle_sentence_mode();
+        return true;
+    }
+
     // M3 (owner decision 2026-11-23): Ctrl+Shift+Space is RESERVED for the
     // fullwidth/halfwidth switch. It is still recognised and claimed here so
     // Space never reaches the app as a selection, but it deliberately does NOT
@@ -234,6 +246,14 @@ KeyResult handle_key(ImeSessionState& session, const KeyEvent& event, Host& host
         session.pager.reset(
             renderable_candidates(host, session.raw_candidates));
         refresh_ui(host, session);
+        return {};
+    }
+
+    // M5 double path: ImeProcessKey claimed Ctrl+Shift+S in wants_key(), which
+    // already flipped the engine and the scheme's persisted config. IMM32
+    // then calls ImeToAsciiEx with the SAME key (no lParam); consume it here
+    // so 's' never reaches the pinyin engine as a typed letter.
+    if (event.kind == KeyKind::SentenceToggle) {
         return {};
     }
 

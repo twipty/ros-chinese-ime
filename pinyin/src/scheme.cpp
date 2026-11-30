@@ -167,11 +167,26 @@ constexpr wchar_t kUiServerClass[] = L"RosPinyinUISrv";
 static_assert(sizeof(kUiServerClass) / sizeof(wchar_t) - 1 <= 15,
               "UI server class name must fit IMEINFOEX.wszUIClass[16]");
 
+// The persistence hook is void-returning; the host API reports success as a
+// bool that the in-memory engine deliberately ignores (a failed write must
+// never abort typing on a read-only system directory).
+void persist_user_lexicon(const std::string& blob) {
+    (void)save_user_lexicon(blob);
+}
+
 }  // namespace
 
 // ---- identity and resources -------------------------------------------
 
-PinyinScheme::PinyinScheme() : table_(load_pinyin_table()) {}
+PinyinScheme::PinyinScheme() : table_(load_pinyin_table()) {
+    // M5: load the persisted self-learning lexicon and switch once. A
+    // damaged blob is rejected by UserLexicon::deserialize and we simply
+    // continue with an empty word list (AC4). The default switch is ON.
+    const std::string blob = load_user_lexicon();
+    if (!blob.empty()) user_lexicon_.deserialize(blob);
+    user_lexicon_.set_save_hook(&persist_user_lexicon);
+    sentence_enabled_ = load_sentence_enabled();
+}
 
 const wchar_t* PinyinScheme::ui_server_class() const {
     return kUiServerClass;
@@ -221,7 +236,8 @@ std::u32string PinyinScheme::punctuation(char32_t ch) const {
 // ---- engine -------------------------------------------------------------
 
 std::unique_ptr<imfw::Engine> PinyinScheme::create_engine() const {
-    return std::make_unique<PinyinSession>(table_);
+    return std::make_unique<PinyinSession>(table_, &user_lexicon_,
+                                           sentence_enabled_);
 }
 
 // ---- data ----------------------------------------------------------------
@@ -264,6 +280,13 @@ void load_builtin_table(imfw::CodeTable& out) {
 // old table alive for sessions from the previous generation.
 void PinyinScheme::reload_data() const {
     table_ = load_pinyin_table();
+}
+
+bool PinyinScheme::sentence_enabled() const { return sentence_enabled_; }
+
+void PinyinScheme::toggle_sentence_mode() const {
+    sentence_enabled_ = !sentence_enabled_;
+    save_sentence_enabled(sentence_enabled_);
 }
 
 }  // namespace rospinyin

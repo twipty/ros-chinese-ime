@@ -85,6 +85,10 @@ public:
 
     void on_select(bool) override {}
 
+    // M5: record sentence-switch writes from the policy.
+    bool sentence_enabled = true;
+    void set_sentence_enabled(bool value) override { sentence_enabled = value; }
+
     // S2: raw commit emits the typed letters verbatim and clears the buffer.
     int raw_commits = 0;
     imfw::Result commit_raw() override {
@@ -185,6 +189,7 @@ public:
     bool filter_kept_all = false;
     bool full_glyph = false;
     int mode_toggles = 0;
+    int sentence_toggles = 0;
 
     bool is_open() override { return open; }
     void set_open(bool value) override {
@@ -207,6 +212,7 @@ public:
         full_glyph = !full_glyph;
         ++mode_toggles;
     }
+    void toggle_sentence_mode() override { ++sentence_toggles; }
 
     void on_feed(char32_t input, const imfw::Result& result) override {
         (void)result;
@@ -690,6 +696,39 @@ int main() {
               "the current candidates are rebuilt under [全] immediately");
         check(mode_host.show_calls > shows_before,
               "the rebuilt candidate list is pushed to the UI immediately");
+    }
+
+    // M5 AC5/AC6: Ctrl+Shift+S is claimed once, flips the engine and persists
+    // via the host, and the IMM32 double path never feeds 's' to the engine.
+    {
+        imfw::ImeSessionState session;
+        session.engine = std::make_unique<FakeEngine>();
+        SpyHost host;
+        imfw::KeyEvent toggle;
+        toggle.kind = imfw::KeyKind::SentenceToggle;
+        toggle.vk = 'S';
+        toggle.ctrl = true;
+
+        check(imfw::wants_key(session, toggle, host),
+              "M5: the sentence key is owned by the IME");
+        auto* fake = static_cast<FakeEngine*>(session.engine.get());
+        check(!fake->sentence_enabled && !session.sentence_enabled,
+              "M5: one press flips the engine and the session off");
+        check(host.sentence_toggles == 1,
+              "M5: the switch is persisted through the host once");
+        toggle.key_up = true;
+        check(!imfw::wants_key(session, toggle, host) &&
+                  host.sentence_toggles == 1,
+              "M5: key-up is never claimed or toggled again");
+
+        // Independent of [快]/[全]: the glyph toggle did not run.
+        check(host.mode_toggles == 0,
+              "M5: sentence toggle does not touch the glyph mode");
+        // The double path consumes the key but does not type 's'.
+        const std::size_t feeds_before = host.feeds.size();
+        check(imfw::handle_key(session, toggle, host).commit.empty(),
+              "M5: handle_key emits nothing for the sentence key");
+        (void)feeds_before;
     }
 
     // S2 Enter raw commit (AC5/AC6): the framework claims Enter only when

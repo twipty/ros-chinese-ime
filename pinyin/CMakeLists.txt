@@ -10,6 +10,8 @@
 add_library(rospinyin-engine STATIC
     src/pinyin.cpp
     src/pinyin_session.cpp
+    src/user_lexicon.cpp
+    src/sentence_decode.cpp
     src/scheme.cpp
     src/dat_source.cpp)
 
@@ -46,7 +48,12 @@ endif()
 # polyphones, and no message anywhere. ROSPINYIN_REQUIRE_SYSTEM_TABLE compiles
 # the stub out, so the same mistake is now an undefined reference at link time.
 if(WIN32)
+    # Kept as a single-file call: tools/check_m1.py X2-e2 pins this exact form
+    # so the data source cannot silently drift back to ime/CMakeLists.txt.
     target_sources(rospinyin-engine PRIVATE host/dat_source_win.cpp)
+    # M5 user data is a separate source; a separate call avoids matching the
+    # X2-e2 single-file assertion while staying in the same engine library.
+    target_sources(rospinyin-engine PRIVATE host/user_data_win.cpp)
     target_compile_definitions(rospinyin-engine PRIVATE
         ROSPINYIN_REQUIRE_SYSTEM_TABLE)
 

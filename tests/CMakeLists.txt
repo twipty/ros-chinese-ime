@@ -105,6 +105,22 @@ add_executable(rospinyin-toolbar-text toolbar_text_test.cpp)
 target_link_libraries(rospinyin-toolbar-text PRIVATE rospinyin-engine)
 add_test(NAME toolbar-text COMMAND rospinyin-toolbar-text)
 
+# M5 S2: whole-sentence lattice/Viterbi decoding + self-learning lexicon.
+# Pure logic, no Windows headers; covers AC1/AC2/AC3/AC4/AC7/AC9.
+add_executable(rospinyin-sentence-decode sentence_decode_test.cpp)
+target_link_libraries(rospinyin-sentence-decode PRIVATE rospinyin-engine)
+add_test(NAME sentence-decode COMMAND rospinyin-sentence-decode)
+
+# M5 S2 session wiring: sentence candidate promotion + self-learning threshold.
+add_executable(rospinyin-session-m5 session_m5_test.cpp)
+target_link_libraries(rospinyin-session-m5 PRIVATE rospinyin-engine)
+add_test(NAME session-m5 COMMAND rospinyin-session-m5)
+
+# M5 S2 persistence seam: default-on switch, save/load round-trip, damage reuse.
+add_executable(rospinyin-user-data user_data_test.cpp)
+target_link_libraries(rospinyin-user-data PRIVATE rospinyin-engine)
+add_test(NAME user-data COMMAND rospinyin-user-data)
+
 # G1 regression: multi-codepoint commits (WM_IME_CHAR per UTF-16 unit).
 add_executable(rospinyin-emit-text emit_text_test.cpp)
 target_link_libraries(rospinyin-emit-text PRIVATE imfw-engine)

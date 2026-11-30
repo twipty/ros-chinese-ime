@@ -72,6 +72,10 @@ public:
     // unaffected; a stateful engine overrides it to emit its typed letters and
     // clear the composition. The host only calls this for the RawCommit intent.
     virtual Result commit_raw() { return Result{}; }
+    // M5: whole-sentence switch, toggled at runtime by the framework-owned
+    // hotkey. Default no-op so engines without sentence support are unaffected.
+    virtual void set_sentence_enabled(bool) {}
+
     // Called on ImeSelect / ImeSetActiveContext. Implementations must be
     // idempotent: IMM32 issues these repeatedly during layout switches.
     virtual void on_select(bool selected) = 0;

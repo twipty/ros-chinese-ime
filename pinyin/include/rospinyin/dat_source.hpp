@@ -26,6 +26,7 @@
 #include <imfw/code_table.hpp>
 
 #include <memory>
+#include <string>
 
 namespace rospinyin {
 
@@ -46,5 +47,21 @@ TablePtr load_system_table();
 
 // The scheme's load path: .dat first, builtin fallback otherwise.
 TablePtr load_pinyin_table();
+
+// M5 user data: two independent files in the M4 dat directory (no registry,
+// per S0). Both are scheme-owned, like the dat files. A missing/corrupt/
+// oversized file is a *silent* empty/default value, never a popup (AC4).
+//
+//   * load/save_user_lexicon() -- the self-learning word blob (UserLexicon
+//     serialize format). Stored as bytes to keep this header free of the
+//     user_lexicon dependency.
+//   * load/save_sentence_enabled() -- whole-sentence switch, default ON.
+//
+// Win32 implementation in pinyin/host/user_data_win.cpp (same weak-symbol
+// pattern as load_system_table()); non-Windows builds get the stub below.
+std::string load_user_lexicon();
+bool save_user_lexicon(const std::string& blob);
+bool load_sentence_enabled();
+bool save_sentence_enabled(bool enabled);
 
 }  // namespace rospinyin

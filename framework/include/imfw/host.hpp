@@ -44,6 +44,7 @@ enum class KeyKind : std::uint8_t {
     Escape,
     Shift,
     ModeToggle,     // Ctrl+Shift+G: flip [快]/[全], owned by the framework
+    SentenceToggle, // Ctrl+Shift+S: whole-sentence on/off, owned by framework
     LanguageToggle, // Ctrl+Shift+Space: backup hotkey for Chinese/English
                     // (the primary Ctrl+Space is unreliable — CORE-19455)
     Enter,          // VK_RETURN: raw-commit the typed letters mid-composition
@@ -109,6 +110,12 @@ public:
     // Host is an accessor, never the owner (FR-2/FR-5).
     virtual bool show_all_glyphs() const = 0;
     virtual void toggle_glyph_mode() = 0;
+
+    // M5: whole-sentence switch, independent of [快]/[全] (S0 "完全独立").
+    // Default no-op/ON so existing hosts and tests without sentence support
+    // keep their behaviour; the Win32 host writes the config via the scheme.
+    virtual bool sentence_enabled() const { return true; }
+    virtual void toggle_sentence_mode() {}
 
     // ---- diagnostics (optional) ------------------------------------------
     // The Win32 host writes these lines to C:\rospinyin-trace.log when

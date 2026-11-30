@@ -45,6 +45,10 @@ struct ImeSessionState {
     // [快] (false, default) vs [全] (true). Per-HIMC, reset when the session
     // is released; never persisted to registry, config or any other store.
     bool full_glyph = false;
+    // M5: whole-sentence switch. Loaded once from the scheme's persisted
+    // config at session creation; independent of full_glyph. Not reset per
+    // keystroke -- only the SentenceToggle hotkey flips it.
+    bool sentence_enabled = true;
     // M3: whether ASCII punctuation maps to fullwidth Chinese forms. Per-HIMC
     // and not persisted. Today it follows the Chinese/English flag exactly
     // (set_ime_open); the next milestone can give it an independent switch

@@ -3,6 +3,8 @@
 
 #include <rospinyin/pinyin_session.hpp>
 
+#include <rospinyin/sentence_decode.hpp>
+
 #include <algorithm>
 #include <map>
 
@@ -132,6 +134,24 @@ std::vector<std::string> completed_syllables(const std::string& text,
 
 }  // namespace
 
+void PinyinSession::reset_learning() {
+    pending_key_.clear();
+    pending_text_.clear();
+}
+
+void PinyinSession::learn_commit(const std::u32string& text,
+                                 std::size_t consumed) {
+    if (user_ == nullptr || !sentence_ || consumed == 0 ||
+        consumed > syllables_.size()) {
+        return;
+    }
+    // Accumulate the (syllables -> chosen characters) pairs of one continuous
+    // composition. jinxiedai converted one character at a time yields
+    // "jin"+"xie"+"dai" -> "金蟹贷", observed as one word when it closes.
+    for (std::size_t i = 0; i < consumed; ++i) pending_key_ += syllables_[i];
+    pending_text_ += text;
+}
+
 std::vector<std::string> segment_syllables(const std::string& letters,
                                            const imfw::CodeTable& table) {
     if (letters.empty()) return {};
@@ -169,6 +189,29 @@ void PinyinSession::recompute() {
     candidates_.clear();
     candidate_syllable_counts_.clear();
     if (syllables_.empty()) return;
+
+    // M5 whole-sentence promotion. Three guards keep this from disturbing the
+    // M2/M4 behaviour that existing callers rely on:
+    //   1. sentence mode enabled (default off for legacy one-arg sessions);
+    //   2. at least three syllables -- "zhongguo" stays a character path;
+    //   3. the winning path is word-backed, so a character-only "sentence"
+    //      cannot pre-empt the user's chance to build a word by self-learning.
+    // The composition must also end exactly at a syllable boundary (no half-
+    // typed tail), which completed_syllables() guarantees by construction.
+    if (sentence_ && syllables_.size() >= 3) {
+        const DecodedSentence decoded =
+            decode_sentence(syllables_, *table_, user_);
+        if (decoded.word_backed && !decoded.text.empty() &&
+            decoded.syllable_count == syllables_.size()) {
+            Candidate candidate;
+            candidate.text = decoded.text;
+            // Above the M4 word band (which tops out below 2,000,000).
+            candidate.score = 3000000;
+            candidate.glyph_visible = true;
+            candidates_.push_back(std::move(candidate));
+            candidate_syllable_counts_.push_back(syllables_.size());
+        }
+    }
 
     // M4: a whole-key word match outranks the single-character path. "nihao"
     // offers 你好 before 你; when the word is committed both syllables are
@@ -235,6 +278,7 @@ Result PinyinSession::commit_text(const std::u32string& text) {
     if (syllables_.empty()) {
         composition_.clear();
         raw_composition_.clear();
+        reset_learning();
     } else {
         // Pick up how many syllables this candidate covers. Words from the
         // optional lexicon consume their whole key; characters consume one.
@@ -246,6 +290,7 @@ Result PinyinSession::commit_text(const std::u32string& text) {
                 break;
             }
         }
+        learn_commit(text, consumed);
         // Walk the raw composition over `consumed` syllables so apostrophes
         // between them ("xi'an") are removed together with the letters.
         std::size_t cursor = 0;
@@ -276,6 +321,12 @@ Result PinyinSession::commit_text(const std::u32string& text) {
     }
 
     if (composition_.empty()) {
+        // One composition closed: fold the whole (syllables -> text) run into
+        // the lexicon. The threshold (3) lives in UserLexicon::observe.
+        if (user_ != nullptr && sentence_ && !pending_key_.empty()) {
+            user_->observe(pending_key_, pending_text_);
+        }
+        reset_learning();
         raw_composition_.clear();
         candidates_.clear();
         candidate_syllable_counts_.clear();
@@ -350,6 +401,7 @@ Result PinyinSession::commit_raw() {
     candidates_.clear();
     candidate_syllable_counts_.clear();
     syllables_.clear();
+    reset_learning();
     return result;
 }
 
@@ -358,6 +410,7 @@ Result PinyinSession::cancel() {
     raw_composition_.clear();
     candidates_.clear();
     syllables_.clear();
+    reset_learning();
     return Result{Action::Absorb, {}, {}, {}, {}};
 }
 
@@ -368,6 +421,7 @@ void PinyinSession::on_select(bool selected) {
         raw_composition_.clear();
         candidates_.clear();
         syllables_.clear();
+        reset_learning();
     }
 }
 

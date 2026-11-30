@@ -31,6 +31,29 @@ namespace rospinyin {
 RPY_WEAK TablePtr load_system_table() { return nullptr; }
 #endif
 
+// M5 user data stubs. Non-Windows builds (host tests, Linux CI) keep the
+// values in memory: a test can save then load to prove the wiring without a
+// filesystem. Real Win32 file I/O lives in host/user_data_win.cpp, which
+// defines these four strongly and compiles the weak ones out via the same
+// ROSPINYIN_REQUIRE_SYSTEM_TABLE flag pattern.
+#if !defined(ROSPINYIN_REQUIRE_SYSTEM_TABLE)
+namespace {
+std::string g_user_lexicon_blob;
+bool g_sentence_enabled = true;
+}  // namespace
+
+RPY_WEAK std::string load_user_lexicon() { return g_user_lexicon_blob; }
+RPY_WEAK bool save_user_lexicon(const std::string& blob) {
+    g_user_lexicon_blob = blob;
+    return true;
+}
+RPY_WEAK bool load_sentence_enabled() { return g_sentence_enabled; }
+RPY_WEAK bool save_sentence_enabled(bool enabled) {
+    g_sentence_enabled = enabled;
+    return true;
+}
+#endif
+
 TablePtr load_pinyin_table() {
     if (auto table = load_system_table()) return table;
 

@@ -155,6 +155,12 @@ public:
     // the new state up. The default is a no-op for schemes whose data cannot
     // change at runtime.
     virtual void reload_data() const {}
+
+    // M5: whole-sentence switch. Default ON/no-op keeps schemes without
+    // sentence support unaffected. PinyinScheme overrides to persist the
+    // flag in its independent config file (not the registry, not [快]/[全]).
+    virtual bool sentence_enabled() const { return true; }
+    virtual void toggle_sentence_mode() const {}
 };
 
 // The scheme this binary was assembled with, or the one a test installed
