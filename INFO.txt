@@ -1,2 +1,2 @@
-source commit: dee7bb816d661e7f59c27f66e32b71109fec0b54
-built: 2026-11-26T12:53:28Z
+source commit: 5adf4e8818f99f34b320c8be0e69547a0175b55b
+built: 2026-11-30T11:40:22Z
