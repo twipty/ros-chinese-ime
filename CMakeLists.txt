@@ -21,11 +21,15 @@ string(REGEX MATCH
     "#[ \t]*define[ \t]+ROSPINYIN_VERSION_STRING[ \t]+\"([^\"]+)\""
     _rpy_match "${_rpy_version_header}")
 set(_rpy_version_string "${CMAKE_MATCH_1}")
+# Dual-product naming (D11): the root build owns only the pipa channel, so the
+# string carries the product prefix, e.g. "pipa-v0.1.2". Keep this regex in
+# lockstep with check_m1.py's X2-e5 and check_release_version.py's TAG_RE:
+# a prefix-less or wrong-product string must still fail loudly here.
 if(NOT _rpy_version_string MATCHES
-        "^(alpha|beta|v)${_rpy_MAJOR}\\.${_rpy_MINOR}\\.${_rpy_PATCH}$")
+        "^pipa-(alpha|beta|v)${_rpy_MAJOR}\\.${_rpy_MINOR}\\.${_rpy_PATCH}$")
     message(FATAL_ERROR
         "ime/version.h: ROSPINYIN_VERSION_STRING '${_rpy_version_string}' "
-        "does not match ${_rpy_MAJOR}.${_rpy_MINOR}.${_rpy_PATCH}")
+        "does not match pipa-<alpha|beta|v>${_rpy_MAJOR}.${_rpy_MINOR}.${_rpy_PATCH}")
 endif()
 set(ROSPINYIN_PROJECT_VERSION "${_rpy_MAJOR}.${_rpy_MINOR}.${_rpy_PATCH}")
 project(RosPinyin VERSION ${ROSPINYIN_PROJECT_VERSION} LANGUAGES C CXX)
