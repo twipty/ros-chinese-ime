@@ -104,11 +104,16 @@ bool UserLexicon::observe(const std::string& key, const std::u32string& text) {
                 return false;
             }
             ++entry.count;
-            if (entry.count == kPromoteThreshold) {
-                ++promoted_;
-                if (save_hook_ != nullptr) save_hook_(serialize());
+            const bool promoted_now = entry.count == kPromoteThreshold;
+            if (promoted_now) ++promoted_;
+            // P2-2: persistence is not a one-shot event at the threshold.
+            // Every later observation of a promoted word changes its ranking
+            // weight, so the hook must write the current blob every time;
+            // otherwise a restart silently rolls the count back to 3.
+            if (entry.count >= kPromoteThreshold && save_hook_ != nullptr) {
+                save_hook_(serialize());
             }
-            return entry.count == kPromoteThreshold;
+            return promoted_now;
         }
     }
     if (entries_.size() >= kMaxWords) return false;

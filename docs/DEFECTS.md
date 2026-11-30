@@ -13,6 +13,9 @@ L1 仍须留最小验证证据（红绿测试或可复现步骤），但不开�
 | DEF-001 | 2026-11-27 | 新安装包「我已阅读并同意许可协议」复选框点击后完全无变化，安装按钮一直禁用 | L1 局部 | `tools/install-rospinyin/gui.cpp:673-676` 用 `BS_CHECKBOX`（手动切换），而 `WM_COMMAND` 分支（703-718）只 `BM_GETCHECK`、不回写 `BM_SETCHECK`，状态永远为未勾选 | `tools/install-rospinyin/gui_logic.hpp`（控件契约）、`tools/install-rospinyin/gui.cpp`（Win32 样式组装与状态同步）、`tests/installer_logic_test.cpp`（宿主测试）——均在 alpha0.1.2 安装器 S1 清单内 | 红：`cmake --build build-host-off --target rospinyin-installer-logic` 报 `agreement_control_spec 不是 gui 的成员`；绿：同命令编译通过后 `ctest` 两种配置各 24/24 通过；重建 EXE `05982db2…` / 3,649,382 B（后由 DEF-002 重建覆盖为 `7d167373…` / 3,556,710 B，复选框修复保留），`sha256sum -c` 6/6 成功；**owner 实机确认六项全通过**：选中→可安装、取消→不可安装、重选→可安装、Tab 聚焦+空格切换、连续/双击不反向、协议窗口开关不影响勾选，按钮门禁与状态文字同步 | 六项验收标准实机确认通过 |
 | DEF-002 | 2026-11-27 | 协议中文显示不全；NOTICE 仍有形码残留字样 | L1 局部 | **截图已确认**：中文全部渲染为空白/点/下划线，英文 ASCII 完整、文本连续、滚动正常 → guest 字体缺字（nightly 0.4.17-dev 缺 DroidSansFallback.ttf），**不是 EDIT 截断**；`NOTICE-pinyin.txt:6` 协议拆分时漏删 RosXingMa 那句 | `tools/install-rospinyin/NOTICE-pinyin.txt`（中英双语、删残留）、`tools/install-rospinyin/payload_base64.hpp`（重生成）——均在协议拆分 S1 清单内 | 双语标题存在、英文段全 ASCII、无 xingma/形码 字样；内嵌 NOTICE 与源文件 5,505 B 逐字节一致；`ctest` 两种配置各 24/24；重建 EXE `7d167373…` / 3,556,710 B，`sha256sum -c` 6/6，HTTP Content-Length 已更新；owner 截图来自**旧包**（仍见 `(RosXingMa)` 与 `—` 标题），新包待复验 | 根因已判读，双语规避已部署；实机复验并入下一阶段（仅影响安装器，不单设门） |
 | DEF-003 | 2026-11-27 | 用户可见 NOTICE 第 2 条提及 mzimeja 蓝本（含 GPLv3 版本边界），但该蓝本不分发、不链接、不构建 | L1 局部 | 协议拆分时把工程尽调文档 `vendor/LICENSE-NOTICE.txt` 的内容搬进了用户可见协议，未区分受众；M1 报告明确 `ime/` 代码从零写、蓝本只读参考，故对最终用户无授权告知义务，完整边界说明已在仓库内 `vendor/LICENSE-NOTICE.txt` | `tools/install-rospinyin/NOTICE-pinyin.txt`（删中英第 2 条并顺延编号）、`tools/install-rospinyin/payload_base64.hpp`（重生成）——均在协议拆分 S1 清单内；`NOTICE-xingma.txt` 核查后无此段，未改 | 静态校验：内嵌 NOTICE 与源文件 4,542 B 逐字节一致、无 mzimeja/xingma/形码、英文段纯 ASCII；四个 payload SHA-256 与 SHA256SUMS 一致。17:27 经 owner 授权后重建 EXE `6fc345865d24de5998d6c251ef23c49dc85d2861db2e29bed0166330e23b2adf` / 3,555,686 B，已覆盖 `m0/share` 并同步 SHA256SUMS 第 5 行；`sha256sum -c` 6/6、HTTP Content-Length 一致，两种配置 `ctest` 各 24/24 | 源、生成物与 EXE 已修正部署；实机复验并入下一阶段（仅影响安装器，不单设门） |
+| DEF-004 | 2026-11-30 | 用户词库写盘时崩溃/掉电会留下半截 `rospinyin-user.dat`，加载端 `read_blob()` 静默拒绝，用户已学词丢失 | L1 局部 | `pinyin/host/user_data_win.cpp` 的 `write_blob()` 直接对目标 `CreateFileW(..., CREATE_ALWAYS, ...)` 写入，非原子；写满前失败即覆盖有效旧文件 | `pinyin/host/user_data_win.cpp`（Win32 写路径）、`pinyin/include/rospinyin/dat_source.hpp` + `pinyin/src/dat_source.cpp`（Windows-free 临时路径策略，供宿主测试）、`tests/user_data_test.cpp`——均在 M5 功能影响模块/既有测试内 | 红：旧代码没有临时路径策略，新增 P2-1 断言先编译失败；绿：`rospinyin-user-data` 通过 3 项断言（`.tmp` 兄弟路径、不别名目标、同目录同卷）。Win32 侧 `WriteFile → FlushFileBuffers → CloseHandle → MoveFileExW(REPLACE_EXISTING｜WRITE_THROUGH)` 由 `build-cross` 编译覆盖 | 已修复，待提交 |
+| DEF-005 | 2026-11-30 | 自学习词达到阈值后继续选择，重启后 `count` 回退到 3；词还在，但排序精修丢失 | L1 局部 | `pinyin/src/user_lexicon.cpp::observe()` 仅在 `count == kPromoteThreshold` 时调用一次 `save_hook`，之后 `count` 继续涨却不再落盘 | `pinyin/src/user_lexicon.cpp`、`tests/user_data_test.cpp`——均在 M5 S1 清单内 | 红：临时回退旧 `user_lexicon.cpp` 后 `ctest -R '^user-data$'` 报 2 项 P2-2 失败；绿：恢复修复后通过，断言 blob 含 `5\tjinxiedai` 且重载 `count == 5` | 已修复，待提交 |
+| DEF-006 | 2026-11-30 | 极端反复选择同一用户词时，词权 `kUserBase + count*1000` 无限增长，可压过 M4 词典层 | L1 局部 | `pinyin/src/sentence_decode.cpp` 对用户词 `count` 不设上限；100 次与 100000 次选择的解码分数相差 30 倍 | `pinyin/src/sentence_decode.cpp`、`tests/sentence_decode_test.cpp`——均在 M5 S1 清单内 | 红：临时回退旧 `sentence_decode.cpp` 后 `ctest -R '^sentence-decode$'` 报 P2-3 失败；绿：恢复修复后 100 次与 100000 次选择得到相同 decode score，且仍解出「金蟹贷」 | 已修复，待提交 |
 
 ### DEF-001 详情
 
@@ -47,4 +50,39 @@ L1 仍须留最小验证证据（红绿测试或可复现步骤），但不开�
 - **初始交付边界（owner 16:37 指令）**：「把修改生成链上的 notice 修正，不重建 EXE，下次生成和重建时一并测试」。该边界在 17:27 被 owner「执行并提交，完成后推动下一阶段」追加授权取代，见下条。
 - **后续推进（2026-11-27 17:27）**：重建 `cmake --build build-cross --target install-rospinyin-gui`，新 EXE SHA256 `6fc345865d24de5998d6c251ef23c49dc85d2861db2e29bed0166330e23b2adf`、3,555,686 B；已覆盖 `m0/share/install-rospinyin-gui.exe`，SHA256SUMS 第 5 行同步；`sha256sum -c` 6/6，HTTP `Content-Length: 3555686` 与磁盘、下载流哈希三方一致。二进制内 `mzimeja` / `RosXingMa` / `xingma` / `形码` 均不存在，`[中文]` / `[English]` / `MIT License` 标记存在；`ctest` 两种配置各 24/24。
 - 2026-11-27 17:42 owner 裁决：DEF-002/003 的新包实机复验并入下一阶段（仅影响安装器），不单独设验证门、不阻塞 M5 计划检查。
+- **2026-11-30 20:09 C2 静态复验**：当前部署 GUI `b94be6ab…` 内嵌 NOTICE 4,542 B / SHA-256 `e54488e0…` 与 `NOTICE-pinyin.txt` 逐字节一致；内嵌 LICENSE 1,079 B / SHA-256 `504b5b71…` 与仓库根 `LICENSE` 逐字节一致；双语标题与 `[English]` 段存在，`mzimeja` / `RosXingMa` / `xingma` / `形码` 四类残留均为 0。结论：C2 静态判据通过（中文缺字按已知字体问题豁免），实机截图仍待 owner 回传。
+- **LICENSE 告知缺口同批修复**：CI `release-pipa` 的 assemble 现在 `cp LICENSE out/` 并把它写入 `SHA256SUMS.txt`；`docs/releases/pipa/pipa-v0.1.2.md` 资产表补 `LICENSE` 行；本地 `m0/share/LICENSE` 已就位，`sha256sum -c` 7/7。已发布 `pipa-v0.1.2` 补传 LICENSE、重传含 LICENSE 行的 SHA256SUMS（资产 8→9）、PATCH release notes 补 LICENSE 资产行，全量下载后 `sha256sum -c` 8/8 成功。
 - dev-loop：L1，未开轮次。
+
+### DEF-004 详情
+
+- 来源：M5 S5 人工审查第 1 项 P2（2026-11-30）；owner 19:56「启动D」授权按 L1 修复。
+- 旧行为：`write_blob()` 直接 `CreateFileW(target, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, ...)`；写到一半失败会截断目标。`load_user_lexicon()` 的 `read_blob()` 对半截 blob 走 `deserialize()` 失败 → 返回空串，用户已学词全部丢失且无提示。
+- 修复：`user_data_temp_path()` 生成同目录 `.tmp` 兄弟路径；`write_blob()` 写临时文件 → `FlushFileBuffers` → `CloseHandle` → `MoveFileExW(temp, target, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)`；任一步失败删临时文件并返回 false，旧目标保持不变。
+- 验证：宿主侧 `rospinyin-user-data` 新增 3 项断言（临时路径以 `.tmp` 结尾、不别名目标、与目标同目录同卷）；Win32 侧由 `build-cross` 完整编译链接覆盖（新 IME SHA256 `08e6976b4b3bdfa82242814ace88c8b932ccf312bd6942c829835b24f3558751`）。
+- 边界：本轮只改源码与宿主测试，**没有**重打包安装器/更新 `m0/share`/发布 tag；当前 `pipa-v0.1.2` 仍含旧 IME `2d009770…`。是否升版本重发由 owner 决定。
+- dev-loop：L1，未开轮次。
+
+### DEF-005 详情
+
+- 来源：M5 S5 人工审查第 2 项 P2（2026-11-30）；owner 19:56「启动D」授权按 L1 修复。
+- 旧行为：`UserLexicon::observe()` 在 `count == kPromoteThreshold` 时设置 `promoted_` 并调用一次 `save_hook`；之后 `count` 从 4 涨到 N 不再落盘，重启后排序权重回退到阈值。
+- 修复：每次已晋升词的 `count` 增长都调用 `save_hook_(serialize())`；`observe()` 的返回值仍只在晋升那一刻为 true，AC2 语义不变。
+- 验证：红绿实测——临时回退旧 `user_lexicon.cpp` 后 `ctest -R '^user-data$'` 报 2 项 P2-2 失败（`later observations refresh the persisted blob` / `final count survives a reload`）；恢复修复后通过，blob 含 `5\tjinxiedai` 且重载 `count == 5`。
+- dev-loop：L1，未开轮次。
+
+### DEF-006 详情
+
+- 来源：M5 S5 人工审查第 3 项 P2（2026-11-30）；owner 19:56「启动D」授权按 L1 修复。
+- 旧行为：`decode_sentence()` 的用户词分为 `kUserBase + count * 1000`，`count` 无上限；实测 100 次与 100000 次选择的 decode score 分别为 930 万与 3.09 亿（30 倍差），单个用户词可长期压过更长的 M4 路径。
+- 修复：新增 `kUserCountCap = 100`，计权时 `std::min(word.count, kUserCountCap)`；用户层仍按 S0 分层覆盖高于 M4 层，但不再无限增长。
+- 验证：红绿实测——临时回退旧 `sentence_decode.cpp` 后 `ctest -R '^sentence-decode$'` 报 P2-3 失败；恢复修复后 100 次与 100000 次选择得到相同 score，且仍解出「金蟹贷」。
+- dev-loop：L1，未开轮次。
+
+### D 批次统一回归（2026-11-30）
+
+- 两配置 ctest：`build` 27/27、`build-host-off` 27/27。
+- 静态门禁：`check_m1.py --root .` 120/120、`check_docs.py .` 7/7、`check_core.py --root .` 8/8、`check_icons.py --root .` 20/20。
+- CI 同款 Win32 语法桩 `g++ -fsyntax-only` 通过（含 `pinyin/host/dat_source_win.cpp`；`user_data_win.cpp` 不在该命令内，由 `build-cross` 覆盖）。
+- `cmake --build build-cross -j4` 成功；stdcall fixup 警告为既有现象。
+- 改动文件 8 个（+103/-11）；工作区产品文件仅这 8 个，`.devloop/` 历史工作数据保持未提交。

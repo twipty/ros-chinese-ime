@@ -62,16 +62,36 @@ bool write_blob(const wchar_t* filename, const std::string& blob) {
     if (blob.size() > kMaxBlobBytes) return false;
     const std::wstring path = user_data_path(filename);
     if (path.empty()) return false;
-    HANDLE file = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr,
+
+    // P2-1: never OPEN the live file for writing. Write a sibling temp file,
+    // flush it, then atomically replace the target. A crash/power loss while
+    // writing leaves the previous (valid) blob intact instead of a truncated
+    // one that load_user_lexicon()/read_blob() would silently discard.
+    const std::wstring temp_path = user_data_temp_path(path);
+    HANDLE file = CreateFileW(temp_path.c_str(), GENERIC_WRITE, 0, nullptr,
                               CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (file == INVALID_HANDLE_VALUE) return false;
+
     DWORD written = 0;
-    const BOOL ok =
-        blob.empty() || WriteFile(file, blob.data(),
-                                  static_cast<DWORD>(blob.size()), &written,
-                                  nullptr);
+    BOOL ok = blob.empty()
+                  ? TRUE
+                  : WriteFile(file, blob.data(),
+                              static_cast<DWORD>(blob.size()), &written,
+                              nullptr);
+    if (ok && !blob.empty() && written != blob.size()) ok = FALSE;
+    if (ok && !FlushFileBuffers(file)) ok = FALSE;
     CloseHandle(file);
-    return ok && (blob.empty() || written == blob.size());
+    if (!ok) {
+        DeleteFileW(temp_path.c_str());
+        return false;
+    }
+
+    if (!MoveFileExW(temp_path.c_str(), path.c_str(),
+                     MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+        DeleteFileW(temp_path.c_str());
+        return false;
+    }
+    return true;
 }
 
 }  // namespace

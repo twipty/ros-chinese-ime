@@ -25,6 +25,10 @@
 
 namespace rospinyin {
 
+std::wstring user_data_temp_path(const std::wstring& path) {
+    return path + L".tmp";
+}
+
 #if !defined(ROSPINYIN_REQUIRE_SYSTEM_TABLE)
 // Missing, unreadable or invalid .dat is not an error: the built-in table keeps
 // the IME usable on a bare installation (see dat_source.hpp).

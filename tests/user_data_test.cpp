@@ -55,12 +55,40 @@ int main() {
     check(restored.lookup("jinxiedai").size() == 1,
           "AC4: the persisted word survives a reload");
 
+    // P2-2: observing a promoted word again must refresh the persisted count.
+    // The old code fired save_hook only at count == 3, so a restart forgot the
+    // ranking refinements that made the word a stronger first choice.
+    lex.observe("jinxiedai", U"金蟹贷");
+    lex.observe("jinxiedai", U"金蟹贷");
+    const std::string refined = load_user_lexicon();
+    check(refined.find("5\tjinxiedai") != std::string::npos,
+          "P2-2: later observations refresh the persisted blob");
+    UserLexicon refined_restore;
+    check(refined_restore.deserialize(refined),
+          "P2-2: the refined blob is still valid");
+    const auto refined_words = refined_restore.lookup("jinxiedai");
+    check(refined_words.size() == 1 && refined_words[0].count == 5,
+          "P2-2: the final count survives a reload");
+
     // AC4: a corrupt blob is rejected and the caller keeps an empty lexicon.
     check(save_user_lexicon("garbage"), "AC4: writing a bad blob is allowed");
     UserLexicon damaged;
     check(!damaged.deserialize(load_user_lexicon()),
           "AC4: a corrupt blob is rejected");
     check(damaged.size() == 0, "AC4: rejection leaves an empty lexicon");
+
+    // P2-1: the atomic-write policy is host-testable even though the actual
+    // WriteFile/FlushFileBuffers/MoveFileExW sequence is Win32-only. The temp
+    // path must be a sibling (same directory = same volume) and never alias
+    // the live file, otherwise MoveFileExW(REPLACE_EXISTING) is not atomic.
+    const std::wstring live = L"C:\\ReactOS\\system32\\rospinyin-user.dat";
+    const std::wstring temp = user_data_temp_path(live);
+    check(temp == live + L".tmp",
+          "P2-1: user data writes go through a .tmp sibling");
+    check(temp != live, "P2-1: temp path never aliases the live file");
+    check(temp.substr(0, temp.find_last_of(L'\\')) ==
+              live.substr(0, live.find_last_of(L'\\')),
+          "P2-1: temp stays on the same volume for atomic replace");
 
     if (failures != 0) {
         std::fprintf(stderr, "%d user data test(s) failed\n", failures);

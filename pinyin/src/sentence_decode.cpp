@@ -26,6 +26,10 @@ constexpr std::size_t kMaxWordSyllables = 6;
 constexpr long long kUserBase = 3000000LL;
 constexpr long long kWordBase = 2000000LL;
 constexpr long long kCharBase = 1000000LL;
+// P2-3: the self-learned layer stays above M4 words by design (S0 分层覆盖),
+// but a single word must not accumulate unbounded weight from repeated choices.
+// Saturating the count contribution keeps long M4 paths competitive.
+constexpr std::uint32_t kUserCountCap = 100;
 
 long long rank_bonus(std::uint32_t rank) {
     if (rank == kUnknownRank || rank >= 100000u) return 0;
@@ -90,8 +94,10 @@ DecodedSentence decode_sentence(const std::vector<std::string>& syllables,
             // Layer 1: user lexicon (self-learned). Highest priority.
             if (user != nullptr) {
                 for (const auto& word : user->lookup(key)) {
+                    const std::uint32_t weight_count =
+                        std::min(word.count, kUserCountCap);
                     const long long score =
-                        kUserBase + static_cast<long long>(word.count) * 1000;
+                        kUserBase + static_cast<long long>(weight_count) * 1000;
                     const long long total = best[i] + score * weight;
                     if (total > best[j]) {
                         best[j] = total;

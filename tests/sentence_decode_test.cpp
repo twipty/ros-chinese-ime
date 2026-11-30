@@ -113,6 +113,25 @@ int main() {
     check(learned.text == U"金蟹贷",
           "AC2: a promoted user word wins the decode");
 
+    // P2-3: the count weight must saturate. Without a cap, 100000 selections
+    // produced a 30x larger score than 100 selections for the same word,
+    // letting one user entry dominate arbitrary M4 paths forever.
+    UserLexicon capped_user;
+    UserLexicon runaway_user;
+    for (int i = 0; i < 100; ++i) {
+        capped_user.observe("jinxiedai", U"金蟹贷");
+    }
+    for (int i = 0; i < 100000; ++i) {
+        runaway_user.observe("jinxiedai", U"金蟹贷");
+    }
+    const DecodedSentence capped = decode_sentence(jxd, table, &capped_user);
+    const DecodedSentence runaway =
+        decode_sentence(jxd, table, &runaway_user);
+    check(capped.text == U"金蟹贷" && runaway.text == U"金蟹贷",
+          "P2-3: both capped and repeated words still decode to the word");
+    check(capped.score == runaway.score,
+          "P2-3: repeated self-learning cannot grow the weight without bound");
+
     // ---- AC4: damaged / truncated / oversized data is silently discarded -
     UserLexicon broken;
     check(!broken.deserialize("this is not a lexicon"),

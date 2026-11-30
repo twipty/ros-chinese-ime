@@ -18,6 +18,7 @@ RosPinyin 是 ReactOS 平台的独立第三方中文输入法软件包。本文�
 | `rospinyin.ime` / `rospinyin.dat` | 输入法主体与 v2 单字码表，必须同源同版 |
 | `rospinyin-lexicon.dat` | CC-CEDICT 词组库，随安装器内嵌必装（单独提供仅作校验/离线用途） |
 | `rhash.exe` / `SHA256SUMS.txt` | 校验工具与本次 tag 的实际资产哈希 |
+| `LICENSE` | MIT 许可正文； NOTICE 第 1/5 条「见 LICENSE」所指文件，随包发布 |
 
 下载后先用 `SHA256SUMS.txt` 核对资产。GUI 安装器只在 ReactOS 上放行；Windows 真机请用 CLI `/step1..4`。
 

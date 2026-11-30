@@ -379,6 +379,8 @@ jobs:
           cp stage/rospinyin.ime stage/install-rospinyin.exe \
              stage/install-rospinyin-gui.exe stage/rhash.exe \
              m2-stage/rospinyin.dat out/
+          # NOTICE 第 1/5 条写「见 LICENSE」：随包发布文本，不能只嵌在 EXE 里。
+          cp LICENSE out/
           # M4: the word list is mandatory and is not stored in git as a
           # binary. Restore it byte-for-byte from the checked-in generated
           # payload header; the script pins size + SHA-256 before writing.
@@ -389,8 +391,8 @@ jobs:
             > out/INFO.txt
           cd out
           sha256sum rospinyin.ime rospinyin.dat rospinyin-lexicon.dat \
-            install-rospinyin.exe install-rospinyin-gui.exe rhash.exe INFO.txt \
-            > SHA256SUMS.txt
+            install-rospinyin.exe install-rospinyin-gui.exe rhash.exe \
+            LICENSE INFO.txt > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Publish
         # Re-runs are idempotent: an existing release gets its notes refreshed

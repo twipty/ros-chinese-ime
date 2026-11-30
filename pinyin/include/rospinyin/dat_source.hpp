@@ -64,4 +64,11 @@ bool save_user_lexicon(const std::string& blob);
 bool load_sentence_enabled();
 bool save_sentence_enabled(bool enabled);
 
+// Windows-free helper for the atomic user-data write policy: given the final
+// target path, return a sibling temporary path. The Win32 implementation in
+// user_data_win.cpp writes there first and then MoveFileExW-replaces the
+// target, so a crash mid-write cannot truncate the live file. Kept in this
+// header so the *policy* is host-testable; the Win32 calls themselves are not.
+std::wstring user_data_temp_path(const std::wstring& path);
+
 }  // namespace rospinyin
