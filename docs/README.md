@@ -113,6 +113,7 @@ tag 前缀决定说明所在目录，由 `tools/check_release_version.py` 强制
 | [v0.1.0.md](releases/pipa/v0.1.0.md) | v0.1 正式发布说明（已发布正式 release；仅含安装、使用与字体依赖） |
 | [alpha0.1.1.md](releases/pipa/alpha0.1.1.md) | alpha0.1.1 发布说明（M4 词组库内嵌必装 + SHA-256 双校验；CI 用它作为 release notes） |
 | [alpha0.1.2.md](releases/pipa/alpha0.1.2.md) | alpha0.1.2 发布说明（Enter 原文上屏；CI 用它作为 release notes） |
+| [pipa-v0.1.2.md](releases/pipa/pipa-v0.1.2.md) | v0.1.2 正式发布说明（M4 词组库内嵌必装 + M5 整句输入与自学习；6081/6082 双机实机验收通过） |
 
 #### rubus/ — 悬钩子（RosXingMa）
 
