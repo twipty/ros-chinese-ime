@@ -139,10 +139,7 @@ private:
 // imfw::Scheme, which is what the framework actually relies on).
 class FakeScheme final : public imfw::Scheme {
 public:
-    const wchar_t* ui_server_class() const override { return L"FakeUISrv"; }
-    const wchar_t* composition_class() const override { return L"FakeComp"; }
-    const wchar_t* candidate_class() const override { return L"FakeCand"; }
-    const wchar_t* toolbar_class() const override { return L"FakeBar"; }
+    // A0.5: no window-class overrides — those are Win32 assembly details.
     const wchar_t* toolbar_label() const override { return L"fake"; }
 
     char32_t input_char(std::uint32_t vk) const override {

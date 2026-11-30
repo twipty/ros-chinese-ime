@@ -45,10 +45,7 @@ public:
     TextScheme(const wchar_t* label, const wchar_t* open, const wchar_t* closed)
         : label_(label), open_(open), closed_(closed) {}
 
-    const wchar_t* ui_server_class() const override { return L"TextUi"; }
-    const wchar_t* composition_class() const override { return L"TextComp"; }
-    const wchar_t* candidate_class() const override { return L"TextCand"; }
-    const wchar_t* toolbar_class() const override { return L"TextBar"; }
+    // A0.5: no window-class overrides — those are Win32 assembly details.
     const wchar_t* toolbar_label() const override { return label_; }
     const wchar_t* toolbar_state_label(bool open) const override {
         return open ? open_ : closed_;
@@ -69,10 +66,7 @@ private:
 // A scheme that keeps the default toolbar_state_label(): no state to show.
 class StatelessScheme final : public imfw::Scheme {
 public:
-    const wchar_t* ui_server_class() const override { return L"StatelessUi"; }
-    const wchar_t* composition_class() const override { return L"StatelessComp"; }
-    const wchar_t* candidate_class() const override { return L"StatelessCand"; }
-    const wchar_t* toolbar_class() const override { return L"StatelessBar"; }
+    // A0.5: no window-class overrides — those are Win32 assembly details.
     const wchar_t* toolbar_label() const override { return L"형"; }
 
     char32_t input_char(std::uint32_t) const override { return 0; }

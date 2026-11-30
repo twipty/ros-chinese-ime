@@ -114,6 +114,32 @@ def run(root: Path) -> int:
             "to_utf16_units" in emit_h and emit_cpp.count("to_utf16_units(") >= 2,
             "emit_text() must delegate to the reusable conversion")
 
+    # A0.5-1: window-class names are IMM32 assembly details, not Scheme logic.
+    # A second frontend (Haiku BInputServerMethod) has no window classes, so
+    # none of the four may be pure virtual; each defaults to nullptr.
+    scheme_h = strip_comments(read(root, "framework/include/imfw/scheme.hpp"))
+    wclass_names = ["ui_server_class", "composition_class",
+                    "candidate_class", "toolbar_class"]
+    missing_defaults = [n for n in wclass_names
+                        if not re.search(r"virtual\s+const\s+wchar_t\*\s+" +
+                                         n + r"\s*\(\)\s*const\s*\{\s*return\s+nullptr;\s*\}",
+                                         scheme_h)]
+    c.check("A0.5: core Scheme has no mandatory window-class names",
+            not missing_defaults,
+            "not defaulted to nullptr: " + ", ".join(missing_defaults))
+
+    # A0.5-2: the Win32 assembly still requires all four names. It must assert
+    # non-null at load (ImeInquire) instead of passing nullptr into imm32.
+    entry = strip_comments(read(root, "framework/platform/win32/imm32/imm_entry.cpp"))
+    guard = re.search(r"bool\s+require_window_classes\s*\(\)\s*\{(.*?)\}",
+                      entry, re.S)
+    guard_body = guard.group(1) if guard else ""
+    unguarded = [n for n in wclass_names
+                 if n + "() != nullptr" not in guard_body]
+    c.check("A0.5: Win32 assembly asserts non-null window classes",
+            bool(guard) and not unguarded and "require_window_classes()" in entry,
+            "guard missing or unchecked: " + ", ".join(unguarded))
+
     # A0-6: mutable UI state is wrapped in explicit context objects, not
     # bare module-level g_* globals.
     ui = read(root, "framework/platform/win32/ui/ui_window.cpp")

@@ -117,10 +117,7 @@ private:
 // override them, not that it must).
 class SmokeScheme final : public imfw::Scheme {
 public:
-    const wchar_t* ui_server_class() const override { return L"SmokeUISrv"; }
-    const wchar_t* composition_class() const override { return L"SmokeComp"; }
-    const wchar_t* candidate_class() const override { return L"SmokeCand"; }
-    const wchar_t* toolbar_class() const override { return L"SmokeBar"; }
+    // A0.5: no window-class overrides — those are Win32 assembly details.
     const wchar_t* toolbar_label() const override { return L"smoke"; }
 
     char32_t input_char(std::uint32_t vk) const override {

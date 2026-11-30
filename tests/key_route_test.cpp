@@ -71,10 +71,7 @@ imfw::KeyEvent plain(std::uint32_t vk, char32_t ch = 0) {
 // of route_key().
 class ClassicScheme : public imfw::Scheme {
 public:
-    const wchar_t* ui_server_class() const override { return L"RouteUISrv"; }
-    const wchar_t* composition_class() const override { return L"RouteComp"; }
-    const wchar_t* candidate_class() const override { return L"RouteCand"; }
-    const wchar_t* toolbar_class() const override { return L"RouteBar"; }
+    // A0.5: no window-class overrides — those are Win32 assembly details.
     const wchar_t* toolbar_label() const override { return L"rt"; }
 
     char32_t input_char(std::uint32_t vk) const override {
@@ -97,10 +94,7 @@ public:
 // None for '1' can only come from the scheme.
 class CustomScheme final : public imfw::Scheme {
 public:
-    const wchar_t* ui_server_class() const override { return L"CustomUISrv"; }
-    const wchar_t* composition_class() const override { return L"CustomComp"; }
-    const wchar_t* candidate_class() const override { return L"CustomCand"; }
-    const wchar_t* toolbar_class() const override { return L"CustomBar"; }
+    // A0.5: no window-class overrides — those are Win32 assembly details.
     const wchar_t* toolbar_label() const override { return L"cu"; }
 
     char32_t input_char(std::uint32_t vk) const override {

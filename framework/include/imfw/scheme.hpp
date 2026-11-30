@@ -46,18 +46,29 @@ public:
     // framework-managed-table contract (xingma gap G2 sentinel), removed when
     // data ownership moved fully into the schemes.
 
-    // UI server window class returned by ImeInquire (IMM32 registers it).
-    // Hard limit: at most 15 characters. imm32 copies what ImeInquire returns
-    // into IMEINFOEX.wszUIClass[16] / IMEDPI.szUIClass[16] with StringCchCopyW
-    // and then looks the class up by the *truncated* name; a longer name makes
-    // GetClassInfoW fail and imm32 rejects the IME with fLoadFlag=1, which
-    // shows up only as "the IME never loads" (see PinyinScheme for the assert).
-    virtual const wchar_t* ui_server_class() const = 0;
-    // Window class names for the composition / candidate / toolbar windows.
+    // ---- IMM32 window-class names (Win32 assembly only) ------------------
+    // These four names are IMM32 *assembly* details, not input-method logic:
+    // ImeInquire hands ui_server_class() to imm32, which registers the class
+    // and builds composition / candidate / toolbar windows with the others.
+    // A non-Win32 frontend (e.g. a Haiku BInputServerMethod add-on) has no
+    // window classes at all, so the core contract no longer forces a Scheme to
+    // implement them. The default nullptr means "this scheme has no IMM32
+    // window classes"; the Win32 assembly asserts non-null before using them
+    // (see imm_entry.cpp / ui_server.cpp / ime_ui.cpp), so a Win32 Scheme that
+    // forgets to override fails loudly at load instead of passing nullptr to
+    // wcsncpy/RegisterClassExW.
+    //
+    // For a Win32 Scheme, ui_server_class() still has a hard limit of 15 chars:
+    // imm32 copies what ImeInquire returns into IMEINFOEX.wszUIClass[16] /
+    // IMEDPI.szUIClass[16] with StringCchCopyW and then looks the class up by
+    // the *truncated* name; a longer name makes GetClassInfoW fail and imm32
+    // rejects the IME with fLoadFlag=1, externally visible only as "the IME
+    // never loads" (see PinyinScheme for the static_assert).
+    virtual const wchar_t* ui_server_class() const { return nullptr; }
     // Per-IME names let two IME DLLs coexist in one process.
-    virtual const wchar_t* composition_class() const = 0;
-    virtual const wchar_t* candidate_class() const = 0;
-    virtual const wchar_t* toolbar_class() const = 0;
+    virtual const wchar_t* composition_class() const { return nullptr; }
+    virtual const wchar_t* candidate_class() const { return nullptr; }
+    virtual const wchar_t* toolbar_class() const { return nullptr; }
 
     // Short label shown in the toolbar while this IME is active ("拼"). This
     // names the *input method*, not its state: the state is the next virtual.

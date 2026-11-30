@@ -81,6 +81,24 @@ void AlignOpenStatus(rpimm::InputContext hIMC, ImeSessionState& state) {
         .s(" once=").d(state.open_initialized ? 1 : 0);
 }
 
+// A0.5: the core Scheme interface no longer forces window-class names — a
+// non-Win32 frontend (e.g. a Haiku BInputServerMethod add-on) has none. The
+// Win32 assembly still does: ImeInquire hands ui_server_class() to imm32 and
+// the composition/candidate/toolbar windows are registered with the other
+// three. Reject the IME at load time if any name is missing instead of passing
+// nullptr into wcsncpy/RegisterClassExW. A pure-virtual Scheme made that state
+// unreachable before; the default nullptr makes the Win32-only requirement an
+// explicit, local assertion instead of a hidden interface constraint.
+bool require_window_classes() {
+    const imfw::Scheme& scheme = imfw::scheme_instance();
+    const bool present = scheme.ui_server_class() != nullptr &&
+                         scheme.composition_class() != nullptr &&
+                         scheme.candidate_class() != nullptr &&
+                         scheme.toolbar_class() != nullptr;
+    IMFW_TRACE("winclasses present=").d(present);
+    return present;
+}
+
 // The single activation path (X2-d).
 //
 // ImeSelect and ImeSetActiveContext used to carry the same three steps in
@@ -125,6 +143,10 @@ BOOL WINAPI ImeInquire(rpimm::ImeInfo* lpIMEInfo, LPWSTR lpszClassName,
                        DWORD dwSystemInfoFlags) {
     IMFW_TRACE("inquire sysinfo=").h(dwSystemInfoFlags);
     if (!lpIMEInfo || !lpszClassName) return FALSE;
+    // A0.5: Win32 assembly owns the window-class requirement. Fail the load
+    // here (imm32 stamps fLoadFlag=1, "IME never loads") rather than letting a
+    // null class name reach imm32 / RegisterClassExW.
+    if (!require_window_classes()) return FALSE;
 
     lpIMEInfo->dwPrivateDataSize = 0;  // we keep state in session_store
     lpIMEInfo->fdwProperty = rpimm::kPropUnicode | rpimm::kPropAtCaret;
