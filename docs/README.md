@@ -15,7 +15,8 @@
 | 要动字体、字形、生僻字 | [font/](font/) 整个目录；**先看 [FONT-PLAN-REVIEW](font/FONT-PLAN-REVIEW.md)，那是裁决** |
 | 要动框架结构 / 想移植平台 | [reviews/](reviews/) |
 | 想验证"某个改动是否合规" | 跑 `python3 tools/check_m1.py`（Win32 平台契约闸门）+ `python3 tools/check_core.py`（A0-7 核心跨平台契约，8 项），不要靠读文档判断 |
-| 要接入 / 替换输入法图标 | [icos/README.md](icos/README.md)：两枚 ICO 的规格与六个 PNG 的场景用法 |
+| 要接入 / 替换输入法图标 | [icos/README.md](icos/README.md)：两枚 ICO 的规格与十个 PNG 的场景用法；UI 图标设计稿在 [icos/ui-icons/UI-ICON-SPEC.md](icos/ui-icons/UI-ICON-SPEC.md) |
+| 要改工具条 / 软键盘 / 设置界面 | [UI-ICON-REQUIREMENTS.md](plan/UI-ICON-REQUIREMENTS.md)：三块 UI 的图标清单、状态语义、全键盘布局与解耦裁定；设计稿对照见 [UI-ICON-SPEC.md](icos/ui-icons/UI-ICON-SPEC.md) |
 
 ## 2. 目录约定
 
@@ -27,7 +28,7 @@
 | `font/` | 字体与字形专题：评估、两个候选方案、裁决、落地计划 | 阶段内活、定案后只读 | 做 F 里程碑时整目录读 |
 | `reviews/` | 跨切面评估：框架路线、平台可移植性 | 只读 | 做架构或移植决策前 |
 | `releases/` | 两个产品通道各一子目录（`pipa/`、`rubus/`），每个 tag 一份说明 | 追加，**一个 tag 一个文件** | 由 CI 与版本门禁按 tag 前缀机器读取，不要改名或移动 |
-| `icos/` | 两款输入法图标的用法与规格说明 | 活文档，随图标替换更新 | 接入托盘 / 工具条 / 按钮图标前 |
+| `icos/` | 两款输入法图标的用法与规格说明，`ui-icons/` 存工具条/软键盘 UI 图标设计稿与源资产 | 活文档，随图标替换更新 | 接入托盘 / 工具条 / 按钮图标前 |
 
 ## 3. 文件索引（全量）
 
@@ -50,6 +51,7 @@
 | [HAIKU-IME-PLAN.md](plan/HAIKU-IME-PLAN.md) | HaikuOS 版输入法端到端计划：以 A0 为起点，补 A0.5（Scheme 的 IMM32 窗口类名契约收口）与 A5（配置/打包/发布），阶段 A1–A5、测试策略、V1–V8 验收序列与风险登记 |
 | [DAT-FORMAT-V2.md](plan/DAT-FORMAT-V2.md) | **码表 dat 统一格式 v2 冻结规范（拼音侧落地文本）**：80B 自描述头 / 24B 条目 / 16B 编码项 / `flags` bit1 = tier、v1 完全不兼容、拼音三条校验红线；上位文本见 `xingma/docs/glyph-tier/UNIFIED-DAT-FORMAT.md` |
 | [COMPATIBILITY-TEST-PLAN.md](plan/COMPATIBILITY-TEST-PLAN.md) | 兼容性与可用性测试计划：平台/应用控件/输入功能/数据字体/稳定性五轴用例，C0–C3 兼容性等级与 U0–U2 可用性等级，6081+6082 成对验收口径 |
+| [UI-ICON-REQUIREMENTS.md](plan/UI-ICON-REQUIREMENTS.md) | 工具条/软键盘/设置界面的图标与交互需求：7 枚工具条图标状态语义（含独立中英标点按钮）、搜狗式全键盘 13 页符号菜单、一键双符号、全半角与中英标点解耦裁定、设置去重清单 |
 
 ### handover/ — 交接与历史
 
@@ -126,6 +128,7 @@ tag 前缀决定说明所在目录，由 `tools/check_release_version.py` 强制
 | 文件 | 内容 |
 | --- | --- |
 | [README.md](icos/README.md) | `ico/` 目录两枚单帧 16×16 ICO 与十个 PNG（16/24/32/48/512）的清单、场景用法、色值与使用约束；含 2026-11-29 拼音枇杷 / 形码聚花果双切换、b64 真源与 DIB 帧候选稿 |
+| [ui-icons/UI-ICON-SPEC.md](icos/ui-icons/UI-ICON-SPEC.md) | 七枚工具条图标 + 软键盘标题栏图标的双产品设计稿：状态语义、18px 坐标、反色 SVG/⚙/⌨ 位图源资产与落地差异；总览图 `ui-icon-sheet.png` |
 
 ### 留在原处的子系统文档（不归 docs/）
 
