@@ -32,7 +32,7 @@ def find_repo_root():
 
 REPO = find_repo_root()
 SVG_DIR = os.path.join(ROOT, "svg")
-TRACE_DIR = os.path.join(HERE, "trace")
+TRACE_DIR = os.path.join(os.path.expanduser("~"), ".workbuddy", "tmp", "ui-icons-trace")
 INV_DIR = os.path.join(HERE, "inverted-bitmaps")
 KBD_DIR = os.path.join(HERE, "keyboard-bitmaps")
 GEAR_DIR = os.path.join(HERE, "gear-bitmaps")

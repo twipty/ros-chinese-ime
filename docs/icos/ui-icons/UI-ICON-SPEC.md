@@ -65,6 +65,7 @@
 - `_build/inverted-bitmaps/`：两份 16×16 透明位图，由 SVG 栅格化，落入 18 px 图标盒。
 - `_build/gear-bitmaps/`：两产品 18×18 `⚙` 位图；`_build/keyboard-bitmaps/`：两产品 × 两态 18×18 `⌨` 位图。
 - `_build/draw_ui_icons.py`：参数化生成脚本；`_build/validate.py`：尺寸、色值、SVG 与位图资产校验。
+  追踪用的中间 PGM 写在 `~/.workbuddy/tmp/ui-icons-trace/`，不入库。
 
 验收沿用需求 §4，另加：反色 SVG 主图标在 18 px 比直接缩放清晰且形状可辨、快/全两态同色且字号略缩、
 设置与键盘均为预栅格位图（键盘按下反色）、整句第三行两态同长。
