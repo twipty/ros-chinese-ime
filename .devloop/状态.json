@@ -2,99 +2,410 @@
   "stage": "S2",
   "history": [
     {
-      "at": "2026-11-23 15:40:49",
-      "stage": "S0",
-      "note": "新一轮：M3 中文体验补齐：中文标点、全角/半角、中英状态记忆、Shift 临时英文、Ctrl+Space 热键、状态提示"
+      "at": "2026-11-26 09:01:05",
+      "stage": "S6",
+      "note": ""
     },
     {
-      "at": "2026-11-23 16:15:06",
+      "at": "2026-11-26 09:01:27",
+      "stage": "S7",
+      "note": ""
+    },
+    {
+      "at": "2026-11-26 09:43:38",
+      "stage": "S7",
+      "note": "已提交并API推送 a73660fb8910f80354e3e34214613e9b3691dedc（本地 23589c4 经 API 重写 SHA），标签 v0.1.0 已推送；用户原话：收口提交"
+    },
+    {
+      "at": "2026-11-26 12:02:58",
+      "stage": "S0",
+      "note": "新一轮：M5 整句与自学习：Viterbi 整句解码 + 用户词典持久化（v0.2）"
+    },
+    {
+      "at": "2026-11-26 12:15:37",
+      "stage": "S0",
+      "note": "新一轮：M4 落地：打通词库部署链路，让 nihao→你好 在 guest 真可用"
+    },
+    {
+      "at": "2026-11-26 15:19:50",
       "stage": "S1",
       "note": ""
     },
     {
-      "at": "2026-11-23 16:27:29",
+      "at": "2026-11-26 18:32:39",
       "stage": "S2",
       "note": ""
     },
     {
-      "at": "2026-11-23 19:39:38",
+      "at": "2026-11-26 18:42:55",
       "stage": "S3",
       "note": ""
     },
     {
-      "at": "2026-11-23 19:54:00",
+      "at": "2026-11-26 18:44:00",
       "stage": "S4",
       "note": ""
     },
     {
-      "at": "2026-11-23 20:03:23",
+      "at": "2026-11-26 18:47:38",
       "stage": "S5",
       "note": ""
     },
     {
-      "at": "2026-11-23 20:08:58",
-      "stage": "S0",
+      "at": "2026-11-26 18:48:32",
+      "stage": "S6",
       "note": ""
     },
     {
-      "at": "2026-11-23 20:10:42",
-      "stage": "S1",
-      "note": ""
-    },
-    {
-      "at": "2026-11-23 20:26:31",
-      "stage": "S0",
-      "note": ""
-    },
-    {
-      "at": "2026-11-23 20:27:06",
-      "stage": "S1",
-      "note": ""
-    },
-    {
-      "at": "2026-11-23 20:29:30",
-      "stage": "S0",
-      "note": ""
-    },
-    {
-      "at": "2026-11-23 20:35:53",
-      "stage": "S2",
-      "note": ""
-    },
-    {
-      "at": "2026-11-23 21:33:49",
+      "at": "2026-11-26 18:48:46",
       "stage": "S7",
-      "note": "已本地提交 7c69b3c feat(ime): M3 中文标点收敛与键码映射；未推送（用户仅说提交）"
+      "note": ""
     },
     {
-      "at": "2026-11-23 22:12:43",
+      "at": "2026-11-26 20:30:56",
       "stage": "S0",
-      "note": "新一轮：自包含 GUI 安装器：内嵌 ime+dat，双击傻瓜式一键安装+卸载，红线不动（不写 Preload/不设默认 IME）"
+      "note": "新一轮：组合非空时按 Enter 以英文字母原文上屏（排在 M5 前）"
     },
     {
-      "at": "2026-11-23 22:26:32",
+      "at": "2026-11-26 20:42:49",
       "stage": "S1",
-      "note": "按用户指示：把 payload 压缩后资源内嵌的变体纳入 S1 三路线评估"
+      "note": ""
     },
     {
-      "at": "2026-11-23 22:33:20",
-      "stage": "S2",
-      "note": "选路线 C（压缩内嵌+miniz），CI/CD 改动已授权"
-    },
-    {
-      "at": "2026-11-23 22:55:09",
+      "at": "2026-11-26 22:34:23",
       "stage": "S2",
       "note": ""
     },
     {
-      "at": "2026-11-23 23:01:58",
+      "at": "2026-11-26 23:08:12",
+      "stage": "S3",
+      "note": ""
+    },
+    {
+      "at": "2026-11-26 23:34:48",
+      "stage": "S4",
+      "note": ""
+    },
+    {
+      "at": "2026-11-26 23:39:56",
+      "stage": "S5",
+      "note": ""
+    },
+    {
+      "at": "2026-11-27 08:38:59",
+      "stage": "S6",
+      "note": ""
+    },
+    {
+      "at": "2026-11-27 08:38:59",
+      "stage": "S7",
+      "note": ""
+    },
+    {
+      "at": "2026-11-27 08:42:04",
+      "stage": "S7",
+      "note": "已提交并 API 推送：本地 8bd8c58 → 远端 d668069（tree c5863e6，内容零差异），未打 tag"
+    },
+    {
+      "at": "2026-11-27 12:40:52",
+      "stage": "S0",
+      "note": "新一轮：安装器变更：显示版本号、协议勾选与查看、升级功能叙述、完成后自动重启选项"
+    },
+    {
+      "at": "2026-11-27 12:52:42",
+      "stage": "S1",
+      "note": ""
+    },
+    {
+      "at": "2026-11-27 12:58:36",
       "stage": "S2",
       "note": ""
+    },
+    {
+      "at": "2026-11-27 15:04:55",
+      "stage": "S3",
+      "note": ""
+    },
+    {
+      "at": "2026-11-27 15:09:11",
+      "stage": "S4",
+      "note": ""
+    },
+    {
+      "at": "2026-11-27 15:14:14",
+      "stage": "S5",
+      "note": ""
+    },
+    {
+      "at": "2026-11-27 15:15:39",
+      "stage": "S6",
+      "note": ""
+    },
+    {
+      "at": "2026-11-27 15:15:40",
+      "stage": "S7",
+      "note": ""
+    },
+    {
+      "at": "2026-11-27 15:25:16",
+      "stage": "S0",
+      "note": "新一轮：修复安装器许可协议复选框无法勾选"
+    },
+    {
+      "at": "2026-11-27 17:56:01",
+      "stage": "S0",
+      "note": "新一轮：M5 整句与自学习"
+    },
+    {
+      "at": "2026-11-27 18:05:50",
+      "stage": "S1",
+      "note": "S0 已确认，进入影响面与技术方案"
+    },
+    {
+      "at": "2026-11-27 18:08:52",
+      "stage": "S2",
+      "note": "S1 已确认，进入 TDD 实现"
+    },
+    {
+      "at": "2026-11-30 12:33:54",
+      "stage": "S3",
+      "note": ""
+    },
+    {
+      "at": "2026-11-30 12:38:03",
+      "stage": "S4",
+      "note": ""
+    },
+    {
+      "at": "2026-11-30 14:44:32",
+      "stage": "S5",
+      "note": ""
+    },
+    {
+      "at": "2026-11-30 15:25:45",
+      "stage": "S6",
+      "note": ""
+    },
+    {
+      "at": "2026-11-30 17:27:08",
+      "stage": "S7",
+      "note": ""
+    },
+    {
+      "at": "2026-11-30 21:07:02",
+      "stage": "S0",
+      "note": "新一轮：M6 设置 UI：模糊音/候选个数/翻页键位/中英切换键/热键标点习惯 + 设置持久化"
+    },
+    {
+      "at": "2026-11-30 21:51:37",
+      "stage": "S1",
+      "note": ""
+    },
+    {
+      "at": "2026-12-01 21:10:36",
+      "stage": "S0",
+      "note": "新一轮：软键盘中文页签名 + 打开时物理键符号直发 + 工具条拖拽（走devloop）"
+    },
+    {
+      "at": "2026-12-01 21:14:00",
+      "stage": "S1",
+      "note": "S0 已确认：13页原位改名/片假/可打印键直发/整条拖拽"
+    },
+    {
+      "at": "2026-12-01 21:18:00",
+      "stage": "S2",
+      "note": "S1 已确认，进入 TDD 实现"
     }
   ],
-  "open_items": [],
+  "open_items": [
+    {
+      "item": "C1 | framework/include/imfw/settings.hpp | 增 | 缺统一设置值对象，各开关散落无法一次读写",
+      "at": "2026-11-30 21:51:15",
+      "done": false
+    },
+    {
+      "item": "C2 | framework/src/settings.cpp | 增 | Settings 默认值与序列化需平台无关实现供宿主测",
+      "at": "2026-11-30 21:51:15",
+      "done": false
+    },
+    {
+      "item": "C3 | pinyin/include/rospinyin/settings_store.hpp | 增 | 需声明 load/save 弱符号缝供宿主替身",
+      "at": "2026-11-30 21:51:15",
+      "done": false
+    },
+    {
+      "item": "C4 | pinyin/host/settings_store_win.cpp | 增 | Win32 同目录读写须落 host 层不污染 framework",
+      "at": "2026-11-30 21:51:16",
+      "done": false
+    },
+    {
+      "item": "C5 | pinyin/src/dat_source.cpp | 改 | host-off 配置需内存替身否则链接失败",
+      "at": "2026-11-30 21:51:16",
+      "done": false
+    },
+    {
+      "item": "C6 | pinyin/include/rospinyin/dat_source.hpp | 改 | 声明新 weak 缝对齐 C4/C5 签名",
+      "at": "2026-11-30 21:51:16",
+      "done": false
+    },
+    {
+      "item": "C7 | pinyin/src/scheme.cpp | 改 | 未 override configure 致配置链路整体断开",
+      "at": "2026-11-30 21:51:16",
+      "done": false
+    },
+    {
+      "item": "C8 | pinyin/include/rospinyin/scheme.hpp | 改 | 声明 configure override 与设置成员",
+      "at": "2026-11-30 21:51:17",
+      "done": false
+    },
+    {
+      "item": "C9 | framework/include/imfw/scheme.hpp | 改 | 翻页键方案等需 scheme 虚函数承载",
+      "at": "2026-11-30 21:51:17",
+      "done": false
+    },
+    {
+      "item": "C10 | framework/platform/win32/imm32/session_store.cpp | 改 | reload 需重读设置且明确状态重置语义",
+      "at": "2026-11-30 21:51:17",
+      "done": false
+    },
+    {
+      "item": "C11 | framework/include/imfw/session_state.hpp | 改 | 缺独立全半角字段；sentence 硬编码 true 与 scheme 不一致",
+      "at": "2026-11-30 21:51:17",
+      "done": false
+    },
+    {
+      "item": "C12 | framework/include/imfw/candidate_pager.hpp | 改 | kPageSize=9 写死，候选数 3/5/9 无处配",
+      "at": "2026-11-30 21:51:17",
+      "done": false
+    },
+    {
+      "item": "C13 | framework/src/candidate_pager.cpp | 改 | 页大小算法需读实例成员而非常量",
+      "at": "2026-11-30 21:51:18",
+      "done": false
+    },
+    {
+      "item": "C14 | framework/src/host_key.cpp | 改 | LanguageToggle 当前 no-op，P2 需真正翻转全半角",
+      "at": "2026-11-30 21:51:18",
+      "done": false
+    },
+    {
+      "item": "C15 | framework/src/key_route.cpp | 改 | 翻页键方案需按设置解析",
+      "at": "2026-11-30 21:51:18",
+      "done": false
+    },
+    {
+      "item": "C16 | framework/include/imfw/punctuation.hpp | 改 | 强制英文标点需按设置切换标点表",
+      "at": "2026-11-30 21:51:18",
+      "done": false
+    },
+    {
+      "item": "C17 | framework/include/imfw/ui_backend.hpp | 增 | P9 S0 裁决提前落地 UI 抽象便于宿主测",
+      "at": "2026-11-30 21:51:18",
+      "done": false
+    },
+    {
+      "item": "C18 | framework/platform/win32/ui/ui_backend_win32.cpp | 增 | Win32 点击/菜单后端实现",
+      "at": "2026-11-30 21:51:19",
+      "done": false
+    },
+    {
+      "item": "C19 | framework/platform/win32/ui/ui_window.h | 改 | 需加 on_click 虚方法与命中测试",
+      "at": "2026-11-30 21:51:19",
+      "done": false
+    },
+    {
+      "item": "C20 | framework/platform/win32/ui/ui_window.cpp | 改 | wnd_proc 需分发鼠标消息与右键菜单",
+      "at": "2026-11-30 21:51:19",
+      "done": false
+    },
+    {
+      "item": "C21 | framework/platform/win32/ui/toolbar_window.h | 增 | 现有 toolbar 纯绘制，P9 需可点击常驻条",
+      "at": "2026-11-30 21:51:19",
+      "done": false
+    },
+    {
+      "item": "C22 | framework/platform/win32/ui/toolbar_window.cpp | 增 | 分按钮绘制/命中/宽度重算",
+      "at": "2026-11-30 21:51:20",
+      "done": false
+    },
+    {
+      "item": "C23 | framework/platform/win32/ui/soft_keyboard.h | 增 | 软键盘符号页窗口声明",
+      "at": "2026-11-30 21:51:20",
+      "done": false
+    },
+    {
+      "item": "C24 | framework/platform/win32/ui/soft_keyboard.cpp | 增 | 符号页窗口实现与 emit_text 上屏",
+      "at": "2026-11-30 21:51:20",
+      "done": false
+    },
+    {
+      "item": "C25 | framework/include/imfw/soft_keyboard_data.hpp | 增 | 符号页数据平台无关供宿主测",
+      "at": "2026-11-30 21:51:20",
+      "done": false
+    },
+    {
+      "item": "C26 | framework/platform/win32/ui/candidate_window.cpp | 改 | 候选窗横纵排/字号/颜色需按设置绘制",
+      "at": "2026-11-30 21:51:20",
+      "done": false
+    },
+    {
+      "item": "C27 | framework/src/toolbar_text.cpp | 改 | 工具栏需显示全半角段",
+      "at": "2026-11-30 21:51:21",
+      "done": false
+    },
+    {
+      "item": "C28 | framework/include/imfw/toolbar_text.hpp | 改 | 声明扩展的 toolbar_text 签名",
+      "at": "2026-11-30 21:51:21",
+      "done": false
+    },
+    {
+      "item": "C29 | framework/platform/win32/ui/settings_dialog.h | 增 | 设置对话框窗口声明三入口共用",
+      "at": "2026-11-30 21:51:21",
+      "done": false
+    },
+    {
+      "item": "C30 | framework/platform/win32/ui/settings_dialog.cpp | 增 | 对话框本体；8 项待排期禁用渲染",
+      "at": "2026-11-30 21:51:21",
+      "done": false
+    },
+    {
+      "item": "C31 | tools/install-rospinyin/install.cpp | 改 | 开始菜单快捷方式需安装器创建",
+      "at": "2026-11-30 21:51:22",
+      "done": false
+    },
+    {
+      "item": "C32 | tools/seams.py | 改 | 新增 Ui*/engine 调用点需提额登记非放宽",
+      "at": "2026-11-30 21:51:22",
+      "done": false
+    },
+    {
+      "item": "C33 | tests/settings_test.cpp | 增 | 配置往返/回退缺测试",
+      "at": "2026-11-30 21:51:22",
+      "done": false
+    },
+    {
+      "item": "C34 | tests/candidate_pager_test.cpp | 改 | 现断言钉死 9 条/页，改可配需同步",
+      "at": "2026-11-30 21:51:22",
+      "done": false
+    },
+    {
+      "item": "C35 | tests/host_key_test.cpp | 改 | LanguageToggle no-op 用例需改为全半角翻转",
+      "at": "2026-11-30 21:51:22",
+      "done": false
+    },
+    {
+      "item": "C36 | tests/toolbar_text_test.cpp | 改 | 工具栏新增全半角段需补断言",
+      "at": "2026-11-30 21:51:23",
+      "done": false
+    },
+    {
+      "item": "C37 | framework/platform/win32/imm32/imm_entry.cpp | 改 | 右键菜单/属性入口接线与 ImeGetImeMenuItems",
+      "at": "2026-11-30 21:51:23",
+      "done": false
+    }
+  ],
   "created_at": "2026-11-23 15:40:40",
-  "updated_at": "2026-11-23 23:01:59",
+  "updated_at": "2026-12-04 11:13:37",
   "rounds": [
     {
       "at": "2026-11-23 15:40:49",
@@ -105,8 +416,216 @@
       "at": "2026-11-23 22:12:43",
       "name": "自包含 GUI 安装器：内嵌 ime+dat，双击傻瓜式一键安装+卸载，红线不动（不写 Preload/不设默认 IME）",
       "items": []
+    },
+    {
+      "at": "2026-11-24 13:31:14",
+      "name": "[全] 模式扩展区字形渲染：候选窗按字体渲染生僻字，关闭装字体仍豆腐块的已知限制",
+      "items": []
+    },
+    {
+      "at": "2026-11-24 17:08:38",
+      "name": "补测收口：glyph-probe 两个测试点从未分配区改到已分配码点（U+2A700/U+2B740）",
+      "items": []
+    },
+    {
+      "at": "2026-11-24 17:28:03",
+      "name": "P1 实现：候选窗按码点平面分片自绘，[全] 模式显示文津扩展区字形",
+      "items": [
+        {
+          "item": "C1|tools/glyph-probe/glyph_probe.cpp|改|U+2A6E0→U+2A700",
+          "at": "2026-11-24 17:10:15",
+          "done": false
+        },
+        {
+          "item": "C2|tools/glyph-probe/glyph_probe.cpp|改|U+2B81E→U+2B740",
+          "at": "2026-11-24 17:10:15",
+          "done": false
+        },
+        {
+          "item": "C3,C4|tests/glyph_probe_logic_test.cpp|改|UTF-16向量同步",
+          "at": "2026-11-24 17:10:16",
+          "done": false
+        },
+        {
+          "item": "C5|docs/font/GLYPH-PROBE-GUEST-STEPS.md|改|判据文字同步",
+          "at": "2026-11-24 17:10:16",
+          "done": false
+        },
+        {
+          "item": "C6|m0/share/glyph-probe.exe|重建|含新常量表",
+          "at": "2026-11-24 17:10:16",
+          "done": false
+        }
+      ]
+    },
+    {
+      "at": "2026-11-26 12:02:58",
+      "name": "M5 整句与自学习：Viterbi 整句解码 + 用户词典持久化（v0.2）",
+      "items": []
+    },
+    {
+      "at": "2026-11-26 12:15:37",
+      "name": "M4 落地：打通词库部署链路，让 nihao→你好 在 guest 真可用",
+      "items": []
+    },
+    {
+      "at": "2026-11-26 20:30:56",
+      "name": "组合非空时按 Enter 以英文字母原文上屏（排在 M5 前）",
+      "items": [
+        {
+          "item": "C1 | tools/install-rospinyin/pack_payload.py | 改 | specs 加 LEX payload",
+          "at": "2026-11-26 15:29:13",
+          "done": false
+        },
+        {
+          "item": "C2 | tools/install-rospinyin/gui_res.rc | 改 | 加 LEX RCDATA",
+          "at": "2026-11-26 15:29:13",
+          "done": true
+        },
+        {
+          "item": "C3 | tools/install-rospinyin/payload_base64.hpp | 改 | 重新生成含词库常量",
+          "at": "2026-11-26 15:29:13",
+          "done": false
+        },
+        {
+          "item": "C4 | tools/install-rospinyin/install.cpp | 改 | step1 写词库+哈希/卸载/状态",
+          "at": "2026-11-26 15:29:14",
+          "done": false
+        },
+        {
+          "item": "C5 | tools/install-rospinyin/gui.cpp | 改 | 解压词库+重复检测",
+          "at": "2026-11-26 15:29:14",
+          "done": false
+        },
+        {
+          "item": "C6 | pinyin/include/rospinyin/lexicon_guard.hpp | 增 | 跨平台失败判定纯函数",
+          "at": "2026-11-26 15:29:14",
+          "done": false
+        },
+        {
+          "item": "C7 | pinyin/host/dat_source_win.cpp | 改 | 词库硬失败",
+          "at": "2026-11-26 15:29:15",
+          "done": false
+        },
+        {
+          "item": "C8 | pinyin/src/dat_source.cpp | 改 | Windows 不回退 builtin",
+          "at": "2026-11-26 15:29:15",
+          "done": false
+        },
+        {
+          "item": "C9 | tools/check_m1.py | 改 | RCDATA names 加 LEX",
+          "at": "2026-11-26 15:29:15",
+          "done": false
+        },
+        {
+          "item": "C10 | tests/installer_logic_test.cpp | 改 | 4 payload 校验",
+          "at": "2026-11-26 15:29:15",
+          "done": false
+        },
+        {
+          "item": "C11 | tests/lexicon_guard_test.cpp | 增 | 词库四态红灯",
+          "at": "2026-11-26 15:29:16",
+          "done": false
+        },
+        {
+          "item": "C12 | .github/workflows/ci.yml | 改 | release 加词库资产（高危）",
+          "at": "2026-11-26 15:29:16",
+          "done": false
+        },
+        {
+          "item": "C13 | tools/mklex/extract_payload.py | 增 | 从生成头还原词库",
+          "at": "2026-11-26 15:29:16",
+          "done": false
+        }
+      ]
+    },
+    {
+      "at": "2026-11-27 12:40:52",
+      "name": "安装器变更：显示版本号、协议勾选与查看、升级功能叙述、完成后自动重启选项",
+      "items": []
+    },
+    {
+      "at": "2026-11-27 15:25:16",
+      "name": "修复安装器许可协议复选框无法勾选",
+      "items": [
+        {
+          "item": "C1 | tools/install-rospinyin/gui_logic.hpp (新) | 增 | GUI 的版本/协议/重启/叙述逻辑抽出为 Windows-free 纯逻辑，宿主可测",
+          "at": "2026-11-27 12:53:36",
+          "done": false
+        },
+        {
+          "item": "C2 | tests/installer_logic_test.cpp | 改 | 新增 C1 逻辑的红灯断言，宿主唯一可测入口",
+          "at": "2026-11-27 12:53:37",
+          "done": false
+        },
+        {
+          "item": "C3 | tools/install-rospinyin/whatsnew.txt (新) | 增 | 叙述文本独立文件，发版只改文本不改代码",
+          "at": "2026-11-27 12:53:37",
+          "done": false
+        },
+        {
+          "item": "C4 | tools/install-rospinyin/gui_res.rc | 改 | whatsnew 内嵌为 RCDATA ID 112，自包含",
+          "at": "2026-11-27 12:53:37",
+          "done": false
+        },
+        {
+          "item": "C5 | tools/install-rospinyin/gui.cpp | 改 | 四项 UI 能力的 Win32 适配",
+          "at": "2026-11-27 12:53:38",
+          "done": false
+        },
+        {
+          "item": "C6 | tools/install-rospinyin/CMakeLists.txt | 改 | GUI target include ime/ 以读 version.h",
+          "at": "2026-11-27 12:53:38",
+          "done": false
+        },
+        {
+          "item": "C7 | docs/releases/alpha0.1.2.md | 改 | S4 文档同步：安装器新行为",
+          "at": "2026-11-27 12:53:38",
+          "done": false
+        },
+        {
+          "item": "C8 | docs/handover/HANDOVER.md | 改 | S4 文档同步：安装器界面与重启口径",
+          "at": "2026-11-27 12:53:39",
+          "done": false
+        },
+        {
+          "item": "C4.1 | tools/install-rospinyin/pack_payload.py | 改 | 发现 C4 遗漏：gui_res.rc 只能引用生成好的宏，需给生成器加 --whatsnew 参数输出 RCDATA 字节宏（owner 已授权补清单）",
+          "at": "2026-11-27 13:02:06",
+          "done": false
+        },
+        {
+          "item": "C12 | tools/install-rospinyin/NOTICE-pinyin.txt (新) | 增 | pinyin 独立协议：从 NOTICE.txt 删第6条字体占位+第8条xingma，UI 字体提示条保留",
+          "at": "2026-11-27 14:52:20",
+          "done": false
+        },
+        {
+          "item": "C13 | tools/install-rospinyin/NOTICE-xingma.txt (新) | 增 | xingma 独立协议：只留形码相关条款+通用条款，供未来 xingma 打包使用",
+          "at": "2026-11-27 14:52:21",
+          "done": false
+        },
+        {
+          "item": "C14 | tools/install-rospinyin/pack_payload.py | 改 | S2 修订：加 --product 参数按产品选 NOTICE（默认 pinyin），--notice 显式覆盖兼容 CI/诊断",
+          "at": "2026-11-27 14:52:21",
+          "done": false
+        }
+      ]
+    },
+    {
+      "at": "2026-11-27 17:56:01",
+      "name": "M5 整句与自学习",
+      "items": []
+    },
+    {
+      "at": "2026-11-30 21:07:02",
+      "name": "M6 设置 UI：模糊音/候选个数/翻页键位/中英切换键/热键标点习惯 + 设置持久化",
+      "items": []
+    },
+    {
+      "at": "2026-12-01 21:10:36",
+      "name": "软键盘中文页签名 + 符号直发态 + 工具条拖拽",
+      "items": []
     }
   ],
-  "round": "自包含 GUI 安装器：内嵌 ime+dat，双击傻瓜式一键安装+卸载，红线不动（不写 Preload/不设默认 IME）",
-  "note": "S2偏差已按用户裁决补入S1 v4：gui_res.rc + miniz.h"
+  "round": "软键盘中文页签名 + 符号直发态 + 工具条拖拽",
+  "note": "owner 2026-12-04：这周我来不及测了，先按这个状态同步远端，标记为未测试；R23 新包未测试，S2 仍待确认"
 }

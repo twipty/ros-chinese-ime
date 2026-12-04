@@ -19,6 +19,7 @@
 
 #include <imfw/host.hpp>
 
+#include <imfw/character_width.hpp>
 #include <imfw/intent.hpp>
 #include <imfw/scheme.hpp>
 
@@ -26,6 +27,17 @@
 
 namespace imfw {
 namespace {
+
+// The Win32 VK table only covers digits and OEM punctuation; a letter's
+// character comes from the Scheme alphabet (event.ch is 0 for A-Z). Both
+// halves of the English-mode fullwidth path must resolve the unit the same
+// way, or only digits get widened -- the 2026-12-02 "only numbers are fullwidth"
+// bug. No platform header is involved: the adapters fill event.ch / the
+// Scheme answers input_char().
+char32_t english_fullwidth_char(const KeyEvent& event, const Scheme& scheme) {
+    if (event.ch != 0) return event.ch;
+    return scheme.input_char(event.vk);
+}
 
 // Composition is UTF-8 (G4 connected conclusion: engines may show CJK in the
 // composition window, not just ASCII codes); the host converts it.
@@ -51,10 +63,11 @@ void finish_composition(Host& host, ImeSessionState& state) {
 void set_ime_open(Host& host, ImeSessionState& state, bool open) {
     if (open == host.is_open()) return;
     host.set_open(open);
-    // M3: fullwidth punctuation follows the Chinese/English state for now.
-    // The next milestone can decouple them by giving punctuation its own
-    // switch; the router already gates on this flag, not on fOpen directly.
-    state.punct_fullwidth = open;
+    // S2 R3: do NOT touch punct_fullwidth here. The Chinese/English language
+    // switch and the Chinese/English PUNCTUATION switch are separate controls:
+    // an English input session still uses the punctuation form the user chose.
+    // (Ownership still passes through wants_key's !is_open() gate, so English
+    // keys never produce Chinese punctuation regardless of this flag.)
     if (!open && state.composing) finish_composition(host, state);
 }
 
@@ -180,14 +193,30 @@ bool wants_key(ImeSessionState& session, const KeyEvent& event, Host& host) {
         return true;
     }
 
-    // M3 (owner decision 2026-11-23): Ctrl+Shift+Space is RESERVED for the
-    // fullwidth/halfwidth switch. It is still recognised and claimed here so
-    // Space never reaches the app as a selection, but it deliberately does NOT
-    // flip Chinese/English -- lone Shift already owns that, and the duplicate
-    // hotkey made the toolbar state ambiguous. Keeping the distinct KeyKind
-    // means the future switch gets a key without redoing this path.
+    // M6/P2 (owner 2026-11-30) + S2 R3 (owner 2026-12-01): Ctrl+Shift+Space is
+    // the CHARACTER WIDTH switch. It is claimed so Space never reaches the app
+    // as a selection, and it flips ONLY session.fullwidth -- not Chinese/English
+    // (lone Shift owns that) and not the punctuation-language gate. handle_key's
+    // LanguageToggle branch only consumes the IMM32 double path.
     if (event.kind == KeyKind::LanguageToggle) {
+        // 2026-12-02: width is per-session. A fresh session (or a session
+        // switch) always starts halfwidth; only this explicit toggle flips it.
+        session.fullwidth = !session.fullwidth;
         return true;
+    }
+
+    // R15 / 2026-12-02: in English mode a printable ASCII key would otherwise
+    // bypass the IME and reach the app halfwidth no matter what the toolbar
+    // says. ALL printable ASCII units are widened here -- letters, digits and
+    // punctuation. Letters are NOT in event.ch (the VK table covers digits and
+    // OEM punctuation only); pinyin letters come from Scheme::input_char().
+    // Reading only event.ch was why "only digits became fullwidth".
+    // One scheme query for the whole function: the width check and the
+    // Chinese-mode policy share it, so no extra scheme-policy seam is added.
+    const Scheme& scheme = scheme_instance();
+    if (!host.is_open() && session.fullwidth && !event.ctrl && !event.alt) {
+        const char32_t cp = english_fullwidth_char(event, scheme);
+        if (cp >= 0x20 && cp <= 0x7E) return true;
     }
 
     // Closed = English: every key belongs to the application. This is the whole
@@ -196,7 +225,6 @@ bool wants_key(ImeSessionState& session, const KeyEvent& event, Host& host) {
     if (!host.is_open()) return false;
     if (event.ctrl || event.alt) return false;
 
-    const Scheme& scheme = scheme_instance();
     const char32_t input = scheme.input_char(event.vk);
     if (input != 0 && scheme.is_input_char(input)) return true;
 
@@ -232,8 +260,16 @@ bool wants_key(ImeSessionState& session, const KeyEvent& event, Host& host) {
     return false;
 }
 
+// S2 R3: only the RawCommit (Enter -> typed letters verbatim) path applies the
+// character-width policy. Punctuation and candidate commits are deliberately
+// EXCLUDED: punctuation glyphs belong to the independent Chinese/English
+// punctuation switch (widening an English "," would cancel that choice), and
+// candidates are engine text (usually CJK) whose glyphs must not be rewritten.
 KeyResult handle_key(ImeSessionState& session, const KeyEvent& event, Host& host) {
     if (session.engine == nullptr) return {};
+    // Same single scheme query as wants_key(): the width path and route_key()
+    // share it, keeping the scheme-policy seam count unchanged.
+    const Scheme& scheme = scheme_instance();
 
     // IMM32 double path (Win32): ImeProcessKey first asks wants_key(), which
     // claims Ctrl+Shift+G, flips [快]/[全] and refreshes the toolbar. IMM32
@@ -266,13 +302,25 @@ KeyResult handle_key(ImeSessionState& session, const KeyEvent& event, Host& host
         return {};
     }
 
+    // R15 / 2026-12-02: the IMM32 double path for the English-mode printable
+    // above. wants_key() claimed the same resolved unit, so emit it widened.
+    // All printable ASCII (letters/digits/punctuation) is covered; Chinese
+    // punctuation in Chinese mode still belongs to the separate punctuation
+    // table and is never rewritten here.
+    if (!host.is_open() && session.fullwidth && !event.ctrl && !event.alt) {
+        const char32_t cp = english_fullwidth_char(event, scheme);
+        if (cp >= 0x20 && cp <= 0x7E) {
+            return {apply_character_width(std::u32string(1, cp), true)};
+        }
+    }
+
     // X2-c: "which key is this" has one owner (route_key, key_route.cpp);
     // "what to do about it" has another (the switch below). Note that this
     // function no longer touches `scheme`: both policy questions it used to
     // ask inline are asked once, in the router, where a test can answer them
     // without an engine or a host.
     const Intent intent =
-        route_key(scheme_instance(), event, session.composing);
+        route_key(scheme, event, session.composing);
 
     switch (intent.kind) {
     case IntentKind::Punctuation:
@@ -341,7 +389,12 @@ KeyResult handle_key(ImeSessionState& session, const KeyEvent& event, Host& host
         // commit from wants_key() itself, or the letters would be emitted
         // twice. apply_commit sees an empty remainder and closes the session.
         const Result result = session.engine->commit_raw();
-        return {apply_commit(host, session, result)};
+        // S2 R3: this is the ONE path that emits the user's literal ASCII
+        // letters, so it is the one place character width applies. Fullwidth
+        // turns "ni hao" into "ｎｉ　ｈａｏ"; halfwidth leaves it verbatim.
+        std::u32string text = apply_commit(host, session, result);
+        text = apply_character_width(text, session.fullwidth);
+        return {text};
     }
 
     case IntentKind::Input: {

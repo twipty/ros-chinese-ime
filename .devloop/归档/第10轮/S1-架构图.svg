@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 379" width="100%" style="max-width:780px;height:auto" role="img" aria-label="架构图">
+<defs><marker id="dl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748B"/></marker></defs>
+<path d="M132,68 L390,172" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M421,68 L390,94" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M390,146 L390,172" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M390,224 L246,250" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M680,51 L246,250" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M390,224 L535,250" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M246,302 L390,328" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="16" y="16" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="38" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">ime/version.h&lt;br/&gt;ROSPINYIN_V</text>
+<text x="132" y="55" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">ERSION_STRING</text>
+<rect x="303" y="16" width="237" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="421" y="38" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">whatsnew.txt (新)&lt;br/&gt;alpha0.1</text>
+<text x="421" y="55" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">.2 更新点</text>
+<rect x="596" y="16" width="168" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="680" y="38" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">LICENSE + NOTICE.txt</text>
+<rect x="274" y="94" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="390" y="116" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">gui_res.rc&lt;br/&gt;RCDATA: whatsn</text>
+<text x="390" y="133" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">ew</text>
+<rect x="271" y="172" width="238" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="390" y="194" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">gui_logic.hpp (新)&lt;br/&gt;版本字符</text>
+<text x="390" y="211" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">串 / 协议勾选状态&lt;br/&gt;重启决策 …</text>
+<rect x="129" y="250" width="235" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="246" y="272" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">gui.cpp&lt;br/&gt;标题+STATIC / chec</text>
+<text x="246" y="289" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">kbox+协议窗口&lt;br/&gt;倒计时窗口 /…</text>
+<rect x="420" y="250" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="535" y="272" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">installer_logic_test.cpp&lt;br/&gt;</text>
+<text x="535" y="289" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">宿主 ctest</text>
+<rect x="307" y="328" width="165" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="390" y="350" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">6081/6082 guest 截图</text>
+</svg>

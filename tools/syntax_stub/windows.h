@@ -38,9 +38,13 @@ using WPARAM   = std::uintptr_t;
 using LPARAM   = std::intptr_t;
 using LRESULT  = std::intptr_t;
 using LONG_PTR = std::intptr_t;
+using DWORD_PTR = std::uintptr_t;
+using UINT_PTR  = std::uintptr_t;
 using ATOM     = std::uint16_t;
 using COLORREF = DWORD;
 
+using VOID      = void;
+using INT_PTR   = std::intptr_t;
 using HANDLE    = void*;
 using HINSTANCE = void*;
 using HWND      = void*;
@@ -50,6 +54,7 @@ using HDC       = void*;
 using HICON     = void*;
 using HCURSOR   = void*;
 using HBRUSH    = void*;
+using HPEN      = void*;
 using HGDIOBJ   = void*;
 using HFONT     = void*;
 using HMENU     = void*;
@@ -89,6 +94,7 @@ using LPCSTR = const char*;
 
 // File I/O (imedat_loader.cpp).
 #define GENERIC_READ          0x80000000u
+#define GENERIC_WRITE         0x40000000u
 #define FILE_SHARE_READ       0x00000001u
 #define OPEN_EXISTING         3u
 #define FILE_ATTRIBUTE_NORMAL 0x00000080u
@@ -97,17 +103,44 @@ using LPCSTR = const char*;
 
 // Virtual keys used by imm_entry.cpp.
 #define VK_BACK        0x08
+#define VK_TAB         0x09
 #define VK_RETURN      0x0D
+#define VK_SHIFT       0x10
+#define VK_CONTROL     0x11
+#define VK_MENU        0x12
+#define VK_CAPITAL     0x14
 #define VK_ESCAPE      0x1B
 #define VK_SPACE       0x20
-#define VK_SHIFT       0x10
+#define VK_PRIOR       0x21
+#define VK_NEXT        0x22
+#define VK_END         0x23
+#define VK_HOME        0x24
+#define VK_LEFT        0x25
+#define VK_UP          0x26
+#define VK_RIGHT       0x27
+#define VK_DOWN        0x28
+#define VK_INSERT      0x2D
+#define VK_DELETE      0x2E
+#define VK_LSHIFT      0xA0
+#define VK_RSHIFT      0xA1
+#define VK_LCONTROL    0xA2
+#define VK_RCONTROL    0xA3
+#define VK_LMENU       0xA4
+#define VK_RMENU       0xA5
 #define VK_ADD         0x6B
 #define VK_SUBTRACT    0x6D
+#define VK_OEM_3       0xC0
+#define VK_OEM_4       0xDB
+#define VK_OEM_5       0xDC
+#define VK_OEM_6       0xDD
 #define VK_OEM_7       0xDE
+#define VK_OEM_1       0xBA
+#define VK_OEM_2       0xBF
 #define VK_OEM_PLUS    0xBB
 #define VK_OEM_COMMA   0xBC
 #define VK_OEM_MINUS   0xBD
 #define VK_OEM_PERIOD  0xBE
+#define KEYEVENTF_KEYUP 0x0002
 
 // Stock brushes handed to GetStockObject() (ui/*.cpp).
 #define WHITE_BRUSH   0
@@ -116,6 +149,7 @@ using LPCSTR = const char*;
 #define DKGRAY_BRUSH  3
 #define BLACK_BRUSH   4
 #define NULL_BRUSH    5
+#define PS_SOLID      0
 
 #define SM_CXSCREEN 0
 #define SM_CYSCREEN 1
@@ -140,9 +174,71 @@ using LPCSTR = const char*;
 #define SWP_NOACTIVATE     0x0010
 #define SWP_SHOWWINDOW     0x0040
 #define WM_PAINT           0x000F
+#define WM_CLOSE           0x0010
 #define WM_ERASEBKGND      0x0014
 #define WM_MOUSEACTIVATE   0x0021
+#define WM_LBUTTONDOWN     0x0201
+#define WM_LBUTTONUP       0x0202
+#define WM_RBUTTONDOWN     0x0204
+#define WM_RBUTTONUP       0x0205
+#define WM_MOUSEMOVE       0x0200
+#define WM_NCHITTEST       0x0084
+#define WM_NCLBUTTONDOWN   0x00A1
+#define WM_TIMER           0x0113
+#define WM_MOVE            0x0005
+#define WM_ENTERSIZEMOVE   0x0231
+#define WM_EXITSIZEMOVE    0x0232
+#define HTCLIENT           1
+#define HTCAPTION          2
+#define HTTRANSPARENT      (-1)
+#define WM_KEYDOWN         0x0100
+#define WM_CHAR            0x0102
+#define WM_COMMAND         0x0111
+#define WM_SETTEXT         0x000C
+#define WM_GETTEXT         0x000D
+#define WM_GETTEXTLENGTH   0x000E
+#define WM_SETCURSOR       0x0020
+#define WM_INITDIALOG      0x0110
 #define MA_NOACTIVATE      0x0004
+
+// M6/P9: standard controls + messages for the settings dialog and toolbar.
+#define BS_PUSHBUTTON      0x00000000L
+#define BS_CHECKBOX        0x00000002L
+#define BS_AUTOCHECKBOX    0x00000003L
+#define BS_DEFPUSHBUTTON   0x00000001L
+#define BS_GROUPBOX        0x00000007L
+#define SS_LEFT            0x00000000L
+#define ES_LEFT            0x00000000L
+#define ES_AUTOHSCROLL     0x00000080L
+#define CBS_DROPDOWNLIST   0x00000003L
+#define CBS_HASSTRINGS     0x00000200L
+#define WS_CHILD           0x40000000L
+#define WS_VISIBLE         0x10000000L
+#define WS_BORDER          0x00800000L
+#define WS_TABSTOP         0x00010000L
+#define WS_CAPTION         0x00C00000L
+#define WS_SYSMENU         0x00080000L
+#define WS_CLIPSIBLINGS    0x04000000L
+#define WS_OVERLAPPEDWINDOW 0x00CF0000L
+#define WS_EX_DLGMODALFRAME 0x00000001L
+#define CW_USEDEFAULT      ((int)0x80000000)
+#define SW_SHOW            5
+#define BN_CLICKED         0
+#define CBN_SELCHANGE      1
+#define CB_ADDSTRING       0x0143
+#define CB_SETCURSEL       0x014E
+#define CB_GETCURSEL       0x0147
+#define CB_GETLBTEXT       0x0148
+#define BM_SETCHECK        0x00F1
+#define BM_GETCHECK        0x00F0
+#define BST_UNCHECKED      0x0000
+#define BST_CHECKED        0x0001
+#define IDC_STATIC         (-1)
+#define MAKEWPARAM(l, h)   ((WPARAM)(((unsigned short)(l)) | ((WPARAM)(unsigned short)(h) << 16)))
+#define LOWORD(l)          ((WORD)((DWORD_PTR)(l) & 0xFFFF))
+#define HIWORD(l)          ((WORD)(((DWORD_PTR)(l) >> 16) & 0xFFFF))
+#define GET_X_LPARAM(l)    ((int)(short)LOWORD(l))
+#define GET_Y_LPARAM(l)    ((int)(short)HIWORD(l))
 #define TRANSPARENT        1
 #define FW_NORMAL          400
 #define DEFAULT_CHARSET    1
@@ -179,6 +275,27 @@ struct PAINTSTRUCT {
     BOOL  fRestore;
     BOOL  fIncUpdate;
     BYTE  rgbReserved[32];
+};
+
+struct MSG {
+    HWND    hwnd;
+    UINT    message;
+    WPARAM  wParam;
+    LPARAM  lParam;
+    DWORD   time;
+    POINT   pt;
+};
+
+struct CREATESTRUCTW {
+    LPVOID    lpCreateParams;
+    HINSTANCE hInstance;
+    HMENU     hMenu;
+    HWND      hwndParent;
+    int       cy, cx, y, x;
+    LONG      style;
+    LPCWSTR   lpszName;
+    LPCWSTR   lpszClass;
+    DWORD     dwExStyle;
 };
 
 struct CRITICAL_SECTION {
@@ -239,6 +356,7 @@ HWND WINAPI GetFocus(void);
 BOOL WINAPI GetCaretPos(POINT*);
 BOOL WINAPI GetCursorPos(POINT*);
 BOOL WINAPI ClientToScreen(HWND, POINT*);
+BOOL WINAPI ScreenToClient(HWND, POINT*);
 int  WINAPI GetSystemMetrics(int);
 
 // Window + GDI surface (ui/*.cpp).
@@ -261,12 +379,26 @@ HDC      WINAPI BeginPaint(HWND, PAINTSTRUCT*);
 BOOL     WINAPI EndPaint(HWND, const PAINTSTRUCT*);
 BOOL     WINAPI GetClientRect(HWND, RECT*);
 int      WINAPI FillRect(HDC, const RECT*, HBRUSH);
+HBRUSH   WINAPI CreateSolidBrush(COLORREF);
+HPEN     WINAPI CreatePen(int, int, COLORREF);
+BOOL     WINAPI Rectangle(HDC, int, int, int, int);
+BOOL     WINAPI Ellipse(HDC, int, int, int, int);
+BOOL     WINAPI MoveToEx(HDC, int, int, POINT*);
+BOOL     WINAPI LineTo(HDC, int, int);
 HGDIOBJ  WINAPI GetStockObject(int);
 int      WINAPI SetBkMode(HDC, int);
 COLORREF WINAPI SetTextColor(HDC, COLORREF);
 BOOL     WINAPI TextOutW(HDC, int, int, LPCWSTR, int);
 BOOL     WINAPI GetTextExtentPoint32W(HDC, LPCWSTR, int, SIZE*);
 BOOL     WINAPI InvalidateRect(HWND, const RECT*, BOOL);
+
+// Soft-keyboard: poll physical key state and send virtual key events for the
+// function keys. Values/behaviour are irrelevant to a syntax-only check.
+int      WINAPI GetKeyState(int);
+int      WINAPI GetAsyncKeyState(int);
+VOID     WINAPI keybd_event(BYTE, BYTE, DWORD, DWORD_PTR);
+UINT_PTR WINAPI SetTimer(HWND, UINT_PTR, UINT, void*);
+BOOL     WINAPI KillTimer(HWND, UINT_PTR);
 
 // Device contexts for GDI text measurement (toolbar width). The old glyph
 // probe is gone: visibility is a build-time tier bit in the dat now (FR-4).
@@ -275,6 +407,66 @@ BOOL     WINAPI DeleteDC(HDC);
 
 // Work area for the floating toolbar (ui/toolbar.cpp).
 BOOL     WINAPI SystemParametersInfoW(UINT, UINT, LPVOID, UINT);
+
+// M6/P9: dialogs, child controls and message passing (settings dialog,
+// toolbar/soft-keyboard buttons). Values/behaviour are irrelevant to a
+// syntax-only check; the real build uses <windows.h>.
+LRESULT  WINAPI SendMessageW(HWND, UINT, WPARAM, LPARAM);
+BOOL     WINAPI PostMessageW(HWND, UINT, WPARAM, LPARAM);
+int      WINAPI GetWindowTextW(HWND, LPWSTR, int);
+int      WINAPI GetDlgItemTextW(HWND, int, LPWSTR, int);
+BOOL     WINAPI SetDlgItemTextW(HWND, int, LPCWSTR);
+BOOL     WINAPI SetWindowTextW(HWND, LPCWSTR);
+BOOL     WINAPI AdjustWindowRectEx(RECT*, DWORD, BOOL, DWORD);
+HWND     WINAPI GetDlgItem(HWND, int);
+BOOL     WINAPI EnableWindow(HWND, BOOL);
+HWND     WINAPI SetFocus(HWND);
+BOOL     WINAPI MoveWindow(HWND, int, int, int, int, BOOL);
+HWND     WINAPI GetParent(HWND);
+BOOL     WINAPI IsWindowVisible(HWND);
+BOOL     WINAPI IsWindow(HWND);
+VOID     WINAPI GetWindowRect(HWND, RECT*);
+HWND     WINAPI SetCapture(HWND);
+BOOL     WINAPI ReleaseCapture(void);
+INT_PTR  WINAPI DialogBoxParamW(HINSTANCE, LPCWSTR, HWND,
+                                LRESULT (CALLBACK*)(HWND, UINT, WPARAM, LPARAM),
+                                LPARAM);
+BOOL     WINAPI EndDialog(HWND, INT_PTR);
+BOOL     WINAPI GetMessageW(MSG*, HWND, UINT, UINT);
+BOOL     WINAPI TranslateMessage(const MSG*);
+LRESULT  WINAPI DispatchMessageW(const MSG*);
+VOID     WINAPI PostQuitMessage(int);
+#define WM_QUIT 0x0012
+
+// Toolbar right-click menu (P9). Real values come from winuser.h.
+#define MF_STRING       0x00000000L
+#define MF_SEPARATOR    0x00000800L
+#define TPM_RETURNCMD   0x0100L
+HMENU    WINAPI CreatePopupMenu(void);
+BOOL     WINAPI AppendMenuW(HMENU, UINT, UINT_PTR, LPCWSTR);
+UINT     WINAPI TrackPopupMenu(HMENU, UINT, int, int, int, HWND, const RECT*);
+BOOL     WINAPI DestroyMenu(HMENU);
+
+// Start-menu shortcut + hidden settings host (M6 third entry).
+#define CREATE_ALWAYS   2u
+#define FILE_SHARE_WRITE 0x00000002u
+#define CREATE_NEW      1u
+#define OPEN_ALWAYS     4u
+#define TRUNCATE_EXISTING 5u
+#define FILE_END        2
+#define ERROR_FILE_NOT_FOUND 2u
+#define ERROR_NO_MORE_FILES  18u
+#define ERROR_INSUFFICIENT_BUFFER 122u
+#define FORMAT_MESSAGE_FROM_SYSTEM 0x00001000u
+#define FORMAT_MESSAGE_IGNORE_INSERTS 0x00000200u
+#define LANG_USER_DEFAULT 0x0400u
+#define FILE_ATTRIBUTE_DIRECTORY 0x00000010u
+DWORD    WINAPI GetEnvironmentVariableW(LPCWSTR, LPWSTR, DWORD);
+BOOL     WINAPI CreateDirectoryW(LPCWSTR, LPVOID);
+DWORD    WINAPI FormatMessageW(DWORD, LPCVOID, DWORD, DWORD, LPWSTR, DWORD, void*);
+DWORD    WINAPI SetFilePointer(HANDLE, LONG, LONG*, DWORD);
+BOOL     WINAPI WriteFile(HANDLE, LPCVOID, DWORD, DWORD*, LPVOID);
+BOOL     WINAPI FlushFileBuffers(HANDLE);
 
 LSTATUS WINAPI RegCreateKeyExW(HKEY, LPCWSTR, DWORD, LPWSTR, DWORD, REGSAM,
                                LPVOID, HKEY*, DWORD*);

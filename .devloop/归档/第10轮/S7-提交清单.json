@@ -1,0 +1,31 @@
+{
+  "generated_at": "2026-11-27 15:16:19",
+  "token": "6cee2878ed6e5fbe",
+  "message": "feat(installer): per-product license notices and UI consent flow",
+  "files": [
+    "docs/README.md",
+    "docs/handover/HANDOVER.md",
+    "docs/plan/COMPATIBILITY-TEST-PLAN.md",
+    "docs/plan/PLAN.md",
+    "docs/releases/alpha0.0.2.md",
+    "docs/releases/alpha0.0.3.md",
+    "docs/releases/alpha0.0.4.md",
+    "docs/releases/alpha0.1.1.md",
+    "docs/releases/alpha0.1.2.md",
+    "ime/version.h",
+    "tests/installer_logic_test.cpp",
+    "tools/install-rospinyin/CMakeLists.txt",
+    "tools/install-rospinyin/NOTICE-pinyin.txt",
+    "tools/install-rospinyin/NOTICE-xingma.txt",
+    "tools/install-rospinyin/gui.cpp",
+    "tools/install-rospinyin/gui_logic.hpp",
+    "tools/install-rospinyin/gui_res.rc",
+    "tools/install-rospinyin/pack_payload.py",
+    "tools/install-rospinyin/payload_base64.hpp",
+    "tools/install-rospinyin/whatsnew.txt"
+  ],
+  "major": true,
+  "suggested_tag": "",
+  "head": "d66806969c1e0a83fc8ab8f22cf0d0b1aa39f97f",
+  "worktree": "d198170198325f47"
+}

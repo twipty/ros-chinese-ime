@@ -1,7 +1,10 @@
 // RosPinyin - Simplified Chinese pinyin IME for ReactOS
 // SPDX-License-Identifier: MIT
 //
-// See candidate_window.h.
+// See candidate_window.h. M6 adds three settings-driven presentation details:
+// rows per page (horizontal = one row, vertical = one candidate per row),
+// font pixel height and text colour. Every one falls back to the pre-M6
+// rendering when it holds its default value.
 
 #include "candidate_window.h"
 
@@ -9,6 +12,7 @@
 
 #include <cstddef>
 #include <string>
+#include <vector>
 
 namespace imfw {
 namespace ui {
@@ -47,7 +51,8 @@ std::wstring small_number(std::size_t value) {
 }  // namespace
 
 void CandidateWindow::update(HINSTANCE inst, const wchar_t* class_name,
-                             const CandidatePager& pager, bool full_glyph) {
+                             const CandidatePager& pager, bool full_glyph,
+                             const Settings& settings) {
     if (pager.empty()) {
         lines_.clear();
         hide();
@@ -58,12 +63,24 @@ void CandidateWindow::update(HINSTANCE inst, const wchar_t* class_name,
     const Candidate* begin = pager.page_begin();
     const std::size_t count = pager.page_size();
     next.reserve(count + 1);
-    for (std::size_t i = 0; i < count; ++i) {
-        std::wstring line;
-        line.push_back(static_cast<wchar_t>(L'1' + i));
-        line += L". ";
-        line += utf32_to_wide(begin[i].text);
-        next.push_back(std::move(line));
+
+    if (settings.candidate_layout == CandidateLayout::Horizontal) {
+        std::wstring row;
+        for (std::size_t i = 0; i < count; ++i) {
+            if (!row.empty()) row += L"  ";
+            row.push_back(static_cast<wchar_t>(L'1' + i));
+            row += L". ";
+            row += utf32_to_wide(begin[i].text);
+        }
+        next.push_back(std::move(row));
+    } else {
+        for (std::size_t i = 0; i < count; ++i) {
+            std::wstring line;
+            line.push_back(static_cast<wchar_t>(L'1' + i));
+            line += L". ";
+            line += utf32_to_wide(begin[i].text);
+            next.push_back(std::move(line));
+        }
     }
 
     std::wstring footer = L"  -  ";
@@ -73,18 +90,32 @@ void CandidateWindow::update(HINSTANCE inst, const wchar_t* class_name,
     footer += L"  +";
     next.push_back(std::move(footer));
 
-    // Same dedupe as the composition window: an engine update that produces
-    // the identical page (key repeat, IMM32 re-entry) must not repaint. A
-    // [快]/[全] flip changes rendering without changing text, so it counts as
-    // a change too (otherwise Ctrl+Shift+G would not refresh the visible page).
-    const bool content_changed = next != lines_ || full_glyph != full_glyph_;
+    // Size 12pt -> the historical 16 px; keep the same floor for a corrupt
+    // settings blob that somehow bypassed Settings::deserialize().
+    const int font_height = static_cast<int>(settings.ui_font_size) + 4;
+    const std::size_t safe_height =
+        font_height >= 8 && font_height <= 128 ? static_cast<std::size_t>(font_height)
+                                               : 16;
+
+    // Same dedupe as before, now including the presentation settings: a
+    // [快]/[全] flip or a settings edit changes rendering without changing the
+    // candidate text, so it must count as a change too.
+    const bool content_changed = next != lines_ ||
+                                 full_glyph != full_glyph_ ||
+                                 settings.candidate_layout != layout_ ||
+                                 settings.candidate_color != text_color_ ||
+                                 safe_height != font_height_;
     lines_.swap(next);
     full_glyph_ = full_glyph;
+    layout_ = settings.candidate_layout;
+    text_color_ = settings.candidate_color;
+    font_height_ = safe_height;
 
     if (!ensure_created(inst, class_name, L"", 160,
                         static_cast<int>(lines_.size() * line_height_) + 8)) {
         return;
     }
+    set_font_pixel_height(static_cast<int>(font_height_));
 
     if (content_changed) {
         HDC dc = GetDC(hwnd_);
@@ -125,7 +156,11 @@ void CandidateWindow::on_paint(HDC dc, const RECT& client) {
     if (lines_.empty()) return;
 
     SetBkMode(dc, TRANSPARENT);
-    SetTextColor(dc, RGB(0, 0, 0));
+    const std::uint32_t c = text_color_;
+    const COLORREF color = c == 0
+                               ? RGB(0, 0, 0)
+                               : RGB((c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF);
+    SetTextColor(dc, color);
 
     int y = 4;
     for (const auto& line : lines_) {

@@ -63,6 +63,9 @@ int Toolbar::measure_width() const {
 
 void Toolbar::dock_bottom_right() {
     if (hwnd_ == nullptr) return;
+    // S2 R2: respect a position the user chose by dragging. move_to()/drag
+    // keep the window where it is; only the first (pre-drag) show docks.
+    if (user_positioned_) return;
 
     // U3 (2026-11-18 真机): dock inside the *work area*, not the screen rect.
     // The taskbar lies inside the screen but outside the work area, and on

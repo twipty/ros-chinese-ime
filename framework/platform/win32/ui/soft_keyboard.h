@@ -1,0 +1,117 @@
+// imfw — reusable IMM32 input-method framework for ReactOS
+// SPDX-License-Identifier: MIT
+// See LICENSE and NOTICE.txt at the repository root.
+//
+// M6/P9: the clickable soft keyboard. Page CONTENT comes from the platform-free
+// soft_keyboard_data.hpp; this window only draws the QWERTY outline, the
+// page tab strip and a close button, hit-tests clicks, and reports the chosen
+// text through an emit handler. Like the toolbar it never touches an IMM32
+// handle or a session itself.
+//
+// S2 R6–R10 (owner 2026-12-01 third rejection):
+//   * every one of the 57 keys is live: printable keys emit their (possibly
+//     case-folded) symbol, function keys send a real virtual key;
+//   * a short timer mirrors the physical Caps/Shift and pressed key onto the
+//     drawn keyboard, so hardware and software stay in sync.
+//
+// S2 R13 (owner 2026-12-01 fourth rejection): the earlier "title bar" was a
+// strip painted inside a WS_POPUP client area, so there was no real system
+// caption and no system close button. The window now uses WS_CAPTION |
+// WS_SYSMENU; the 13 page tabs occupy the top of the CLIENT area. A printable
+// physical key while the keyboard is visible commits the symbol shown under
+// that key on the selected page (R14).
+
+#pragma once
+
+#include "ui_window.h"
+
+#include "soft_keyboard_data.hpp"
+
+#include <windows.h>
+
+#include <string>
+
+namespace imfw {
+namespace ui {
+
+class SoftKeyboardWindow final : public UiWindow {
+public:
+    using EmitHandler = void (*)(void* context, const std::u32string& text);
+    using VisibilityHandler = void (*)(void* context);
+
+    void set_emit_handler(EmitHandler handler, void* context) noexcept {
+        handler_ = handler;
+        context_ = context;
+    }
+
+    // Called whenever the keyboard opens/closes so the toolbar keyboard icon
+    // can be refreshed immediately (including after the caption's X).
+    void set_visibility_handler(VisibilityHandler handler,
+                                void* context) noexcept {
+        visibility_handler_ = handler;
+        visibility_context_ = context;
+    }
+
+    // Create (lazily, never in DllMain) above the toolbar/work area and start
+    // the physical-key mirroring timer.
+    void show(HINSTANCE inst, const wchar_t* class_name);
+
+    // Stop the timer, hide the window. Replaces a bare hide() so a polling
+    // timer can never survive a toolbar/keyboard close.
+    void dismiss();
+
+    SoftKeyPage page() const noexcept { return page_; }
+
+    // R15: the toolbar's right-click category menu selects a page directly,
+    // whether the keyboard is already visible or is about to be opened.
+    void select_page(int page_index);
+
+    // R14: resolve a physical VK to the symbol currently shown under that key
+    // on the selected page. Ctrl/Alt, modifiers and function keys are not
+    // mapped (they must keep their normal IME/application behaviour).
+    bool symbol_for_vk(UINT vk, std::u32string* out) const;
+
+    // 2026-12-01 UI-ICON-SPEC.md: active tab colour comes from the assembled
+    // Scheme; default is RosePinyin #B80259.
+    void set_accent(COLORREF accent) noexcept {
+        accent_ = accent;
+        if (hwnd_ != nullptr) InvalidateRect(hwnd_, nullptr, TRUE);
+    }
+
+protected:
+    void on_paint(HDC dc, const RECT& client) override;
+    void on_click(int x, int y, bool right_button) override;
+    void on_user_move() override;
+    void on_timer(int id) override;
+    void on_close() override;
+
+private:
+    static constexpr int kPollTimerId = 1;
+
+    RECT slot_rect(std::size_t slot) const;
+    RECT tab_rect(int page_index) const;
+
+    bool hit_key(int x, int y, std::size_t* slot) const;
+    bool hit_tab(int x, int y, int* page_index) const;
+    void emit_slot(std::size_t slot);
+    void send_virtual_key(SoftKeyVirtualKey key);
+
+    void poll_physical_state();
+    SoftKeyCase current_case() const;
+    int physical_key_slot() const;
+
+    EmitHandler handler_ = nullptr;
+    void* context_ = nullptr;
+    VisibilityHandler visibility_handler_ = nullptr;
+    void* visibility_context_ = nullptr;
+    HINSTANCE inst_ = nullptr;
+    COLORREF accent_ = RGB(0xB8, 0x02, 0x59);
+    SoftKeyPage page_ = SoftKeyPage::Punctuation;
+    bool timer_running_ = false;
+    // Last mirrored state; -1 = no physical key currently held.
+    int pressed_slot_ = -1;
+    SoftKeyCase drawn_case_ = SoftKeyCase::Lower;
+};
+
+}  // namespace ui
+}  // namespace imfw

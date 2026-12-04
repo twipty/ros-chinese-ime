@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1144 223" width="100%" style="max-width:1144px;height:auto" role="img" aria-label="架构图">
+<defs><marker id="dl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748B"/></marker></defs>
+<path d="M254,112 L310,112" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M543,112 L599,81" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M836,81 L892,42" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M836,81 L892,112" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M543,112 L599,150" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M821,150 L892,181" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="16" y="86" width="238" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="135" y="108" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">unicode 15.1 已分配码点 U+2A700</text>
+<text x="135" y="124" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">/U+2B740</text>
+<rect x="310" y="86" width="234" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="426" y="108" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">kTestPoints 常量表 tools/glyph</text>
+<text x="426" y="124" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">-probe/glyph_probe.cpp</text>
+<rect x="599" y="55" width="238" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="718" y="77" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">encode_utf16 代理对 logic 头 不</text>
+<text x="718" y="94" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">变</text>
+<rect x="892" y="16" width="236" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="1010" y="38" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">宿主单测向量 tests/glyph_probe_</text>
+<text x="1010" y="55" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">logic_test.cpp</text>
+<rect x="892" y="94" width="205" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="995" y="116" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">离屏 TextOutW 像素判定 不变</text>
+<rect x="599" y="133" width="222" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="710" y="155" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">重建 glyph-probe.exe 静态链接</text>
+<rect x="892" y="155" width="232" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="1008" y="177" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">HTTP 部署 -&gt; guest 回传 -&gt; AC1</text>
+<text x="1008" y="194" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155"> 闭环</text>
+</svg>

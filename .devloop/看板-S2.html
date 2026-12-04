@@ -2,166 +2,401 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>S2 · 实现（TDD）</title><style>
-:root{--bg:#f7f8fa;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
---accent:#2563eb;--ok:#059669;--warn:#d97706;--bad:#dc2626;--code:#f3f4f6}
+:root{
+  --bg:#f5f6f8; --surface:#fff; --surface-2:#fafbfc;
+  --ink:#15181d; --ink-2:#3b424e; --ink-3:#5b6371;
+  --line:#e2e5ea; --line-2:#c9cfd9;
+  --accent:#1d4ed8; --accent-soft:#e9effc; --accent-line:#c4d3f7;
+  --ok:#05603a; --ok-soft:#e6f6ee; --ok-line:#b3e2c7;
+  --warn:#92400e; --warn-soft:#fdf4e3; --warn-line:#f0d5a8;
+  --bad:#9f1b12; --bad-soft:#fdecea; --bad-line:#f3c2bc;
+  --code-bg:#11151b; --code-ink:#e6e9ee;
+  --code-inline-bg:#eef1f5; --code-inline-ink:#2b3240; --row-alt:#fbfcfd;
+  --fs-h1:27px; --fs-h2:19px; --fs-h3:14px; --fs-body:14.5px;
+  --fs-sm:12.5px; --fs-xs:11.5px;
+  --sp-1:6px; --sp-2:10px; --sp-3:14px; --sp-4:20px; --sp-5:28px; --sp-6:40px;
+  --r-1:6px; --r-2:9px; --r-3:12px; --r-pill:999px; --max:1060px;
+  --font:-apple-system,"Segoe UI Variable Text","Segoe UI","Microsoft YaHei",
+    "PingFang SC","Hiragino Sans GB",sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SF Mono","Microsoft YaHei",monospace
+}
+html,body{overflow-x:clip}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);
-font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
-.wrap{max-width:1080px;margin:0 auto;padding:32px 24px 64px}
-header.top{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:24px}
-h1{font-size:26px;margin:0 0 6px;letter-spacing:.5px}
-.meta{color:var(--muted);font-size:13px}
-.meta span{margin-right:16px}
-.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;
-font-weight:600;border:1px solid transparent}
-.pill.ok{background:#ecfdf5;color:var(--ok);border-color:#a7f3d0}
-.pill.warn{background:#fffbeb;color:var(--warn);border-color:#fde68a}
-.pill.gray{background:#f3f4f6;color:var(--muted);border-color:var(--line)}
-.pill.bad{background:#fef2f2;color:var(--bad);border-color:#fecaca}
-.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;
-margin:0 0 28px}
-.gate{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.gate .st{font-size:12px;color:var(--muted);letter-spacing:1px}
-.gate .nm{font-size:14px;font-weight:600;margin:4px 0 8px}
-.gate .note{font-size:12px;color:var(--muted);margin-top:6px;
-overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stats{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 24px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;
-padding:12px 18px;min-width:110px}
-.stat b{display:block;font-size:22px;line-height:1.2}
-.stat span{font-size:12px;color:var(--muted)}
-section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;
-padding:24px 28px;margin-bottom:20px}
-section.card>h2{margin:0 0 4px;font-size:19px}
-section.card>.src{color:var(--muted);font-size:12px;margin-bottom:16px}
-h3{font-size:16px;margin:22px 0 8px;padding-left:10px;border-left:3px solid var(--accent)}
-h4,h5,h6{font-size:15px;margin:18px 0 6px}
-p{margin:8px 0}
-code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:13px;
-font-family:"Cascadia Mono",Consolas,monospace}
-pre.code{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:8px;
-overflow:auto;font-size:13px;line-height:1.6}
-pre.code code{background:none;color:inherit;padding:0}
-.nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:14px 0;
-font-size:13px;color:var(--muted)}
-.nav a{color:var(--accent);text-decoration:none;padding:3px 9px;border-radius:6px;
-background:#eff6ff;border:1px solid #bfdbfe}
-.nav a:hover{background:#dbeafe}
-figure.diagram{margin:14px 0;padding:14px;background:#fff;border:1px solid var(--line);
-border-radius:10px;overflow:auto}
-figure.diagram svg{display:block;margin:0 auto}
-figure.diagram details{margin-top:8px}
-figure.diagram summary{cursor:pointer;color:var(--muted);font-size:12px}
-figure.diagram pre.code{margin-top:8px}
-.table-wrap{overflow-x:auto;margin:12px 0}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
-th{background:#f9fafb;font-weight:600;white-space:nowrap}
-tbody tr:nth-child(even){background:#fcfcfd}
-blockquote{margin:12px 0;padding:10px 16px;background:#f9fafb;
-border-left:3px solid var(--accent);color:#374151;border-radius:0 6px 6px 0}
-hr{border:0;border-top:1px solid var(--line);margin:20px 0}
-ul,ol{margin:8px 0;padding-left:22px}
-li{margin:4px 0}
+body{margin:0;background:var(--bg);color:var(--ink-2);
+  font:var(--fs-body)/1.75 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,th,.gate .nm{color:var(--ink);overflow-wrap:break-word}
+.wrap{max-width:var(--max);margin:0 auto;padding:var(--sp-6) var(--sp-5) 64px}
+
+header.top{position:relative;padding:0 0 var(--sp-4);margin:0 0 var(--sp-4);
+  border-bottom:1px solid var(--line-2)}
+header.top::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--sp-6));
+  height:3px;background:var(--accent)}
+h1{font-size:var(--fs-h1);line-height:1.25;font-weight:650;letter-spacing:-.015em;
+  margin:0 0 var(--sp-1)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--ink-3);font-size:var(--fs-sm);
+  font-variant-numeric:tabular-nums}
+
+.pill{display:inline-block;padding:2px 9px;border-radius:var(--r-pill);
+  font-size:var(--fs-xs);font-weight:600;line-height:1.6;white-space:nowrap;
+  background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.pill.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok-line)}
+.pill.warn{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+.pill.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad-line)}
+.pill.gray{background:var(--surface-2);color:var(--ink-3);border-color:var(--line)}
+
+/* 阶段条：一整块面板 + 1px 分隔线，不做 8 张等高等宽的卡片 */
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:1px;
+  margin:0 0 var(--sp-5);background:var(--line);border:1px solid var(--line);
+  border-radius:var(--r-2);overflow:hidden}
+.gate{background:var(--surface);padding:var(--sp-3);min-width:0}
+.gate .st{font-family:var(--mono);font-size:var(--fs-xs);color:var(--ink-3);
+  letter-spacing:.02em;display:flex;gap:6px;align-items:baseline}
+.gate .st .rev{color:var(--line-2)}
+.gate .nm{font-size:13.5px;font-weight:600;line-height:1.45;margin:3px 0 var(--sp-2)}
+.gate .note{margin-top:var(--sp-1);font-size:var(--fs-xs);color:var(--ink-3);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 统计：一行数字，不套卡片 */
+.stats{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-5);margin:0 0 var(--sp-4);
+  padding:0 0 var(--sp-3);border-bottom:1px solid var(--line)}
+.stat{display:flex;align-items:baseline;gap:7px}
+.stat b{font-size:19px;line-height:1.2;color:var(--ink);font-weight:650;
+  font-variant-numeric:tabular-nums}
+.stat span{font-size:var(--fs-sm);color:var(--ink-3)}
+
+/* 报告块 */
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-3);
+  padding:var(--sp-5);margin-bottom:var(--sp-4)}
+section.card>h2{margin:0 0 3px;font-size:var(--fs-h2);line-height:1.35;font-weight:650;
+  letter-spacing:-.01em}
+section.card>.src{font-family:var(--mono);font-size:var(--fs-xs);color:var(--ink-3);
+  margin-bottom:var(--sp-4)}
+h3{font-size:var(--fs-h3);font-weight:650;margin:var(--sp-5) 0 var(--sp-1);
+  padding-left:9px;border-left:3px solid var(--accent-line)}
+h4,h5,h6{font-size:var(--fs-body);font-weight:600;margin:var(--sp-3) 0 var(--sp-1)}
+p{margin:var(--sp-1) 0}
+code{background:var(--code-inline-bg);padding:1px 5px;border-radius:4px;font-size:12.5px;
+  font-family:var(--mono);color:var(--code-inline-ink)}
+pre.code{background:var(--code-bg);color:var(--code-ink);padding:var(--sp-3) var(--sp-4);
+  border-radius:var(--r-1);overflow:auto;font-size:12.5px;line-height:1.65;
+  font-family:var(--mono)}
+pre.code code{background:none;color:inherit;padding:0;font-size:inherit}
+
+.nav{display:flex;flex-wrap:wrap;gap:var(--sp-1);align-items:center;margin:0 0 var(--sp-4);
+  font-size:var(--fs-sm);color:var(--ink-3)}
+.nav a{color:var(--ink-2);text-decoration:none;padding:3px 10px;border-radius:var(--r-pill);
+  background:var(--surface);border:1px solid var(--line)}
+.nav a:hover{border-color:var(--line-2);color:var(--ink);background:var(--surface-2)}
+
+figure.diagram{margin:var(--sp-3) 0;padding:var(--sp-3);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-2);overflow:auto}
+figure.diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}
+figure.diagram details{margin-top:var(--sp-1)}
+figure.diagram summary{cursor:pointer;color:var(--ink-3);font-size:var(--fs-xs)}
+figure.diagram pre.code{margin-top:var(--sp-2)}
+
+.table-wrap{overflow-x:auto;margin:var(--sp-3) 0;border:1px solid var(--line);
+  border-radius:var(--r-1)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.6}
+th,td{padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface-2);font-weight:600;white-space:nowrap;
+  border-bottom:1px solid var(--line-2)}
+td{border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:var(--row-alt)}
+
+blockquote{margin:var(--sp-3) 0;padding:var(--sp-2) var(--sp-4);background:var(--surface-2);
+  border-left:3px solid var(--accent-line);color:var(--ink-2);border-radius:0 var(--r-1) var(--r-1) 0}
+hr{border:0;border-top:1px solid var(--line);margin:var(--sp-4) 0}
+ul,ol{margin:var(--sp-1) 0;padding-left:22px}
+li{margin:3px 0}
 a{color:var(--accent)}
-.empty{color:var(--muted);font-style:italic}
-footer{color:var(--muted);font-size:12px;text-align:center;margin-top:32px}
+.empty{color:var(--ink-3);font-style:italic}
+footer{color:var(--ink-3);font-size:var(--fs-xs);text-align:center;
+  margin-top:var(--sp-6);padding-top:var(--sp-4);border-top:1px solid var(--line)}
+
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;
+  border-radius:4px}
+.nav a,.pill{transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+
+@media (max-width:820px){
+  .wrap{padding:var(--sp-4) var(--sp-3) var(--sp-5)}
+  header.top::before{top:calc(-1 * var(--sp-4))}
+  h1{font-size:22px}
+  section.card{padding:var(--sp-4)}
+  .gates{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  .gates{grid-template-columns:1fr}
+  .stats{gap:var(--sp-1) var(--sp-4)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
 </style></head>
 <body><div class="wrap">
 <header class="top">
   <h1>S2 · 实现（TDD）</h1>
   <div class="meta">
-    <span>dev-loop 1.14.0</span>
+    <span>dev-loop 1.16.0</span>
     <span>阶段 S2</span>
-    <span>轮次 自包含 GUI 安装器：内嵌 ime+dat，双击傻瓜式一键安装+卸载，红线不动（不写 Preload/不设默认 IME）</span>
-    
-    <span>生成于 2026-11-24 09:37:10</span>
-    
+    <span>轮次 软键盘中文页签名 + 符号直发态 + 工具条拖拽</span>
+
+    <span>生成于 2026-12-04 11:13:38</span>
+
   </div>
 </header>
-<div class="gates"><div class="gate"><div class="st">S2 · v2</div><div class="nm">实现（TDD）</div><span class="pill warn">待确认</span><div class="note" title="S2 v2：修复 GUI 客户区背景未绘制（WNDCLASS hbrBackground 缺失），guest before/after 截图闭合；ctest 21/21 与三项门禁复跑全绿">S2 v2：修复 GUI 客户区背景未绘制（WNDCLASS hbrBackground 缺失），guest before/after 截图闭合；ctest 21/21 与三项门禁复跑全绿</div></div></div>
-<div class="stats"><div class="stat"><b>2</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>0</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>0</b><span>未闭环项</span></div></div>
+<div class="gates"><div class="gate"><div class="st">S2<span class="rev">v13</span></div><div class="nm">实现（TDD）</div><span class="pill warn">待确认</span><div class="note" title="第 12 版后 owner 本周来不及实机：R23 新包（GUI 72ac0bcf / IME d9c5d5cc）标记未测试，按现状同步远端；S2 仍待确认，历史通过项保留">第 12 版后 owner 本周来不及实机：R23 新包（GUI 72ac0bcf / IME d9c5d5cc）标记未测试，按现状同步远端；S2 仍待确认，历史通过项保留</div></div></div>
+<div class="stats"><div class="stat"><b>2</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>0</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>37</b><span>未闭环项</span></div></div>
 <div class="nav"><a href="看板.html">← 看整本看板</a><span>本页只含 S2 阶段的报告</span></div>
 <section class="card" id="stage-S2"><h2>S2 · 实现（TDD）</h2><div class="src">.devloop/S2-实现.md</div><h2>S2 实现（TDD）</h2>
 <ul>
-<li>生成时间：2026-11-23 22:55:10</li>
+<li>生成时间：2026-11-30 21:59:35</li>
 <li>对比基线：HEAD</li>
-<li>本版：v2（S1 v4 已批准，含 <code>gui_res.rc</code> + <code>miniz.h</code> 两项偏差授权；2026-11-24 补 GUI 背景缺陷修复）</li>
 </ul>
 <h3>验收标准与测试映射</h3>
+<blockquote>一张表管两件事：每条验收标准落到哪个测试、红绿两次的输出各是什么。 红色证据写「先写测试、还没实现时」的输出；绿色证据写「实现完再跑」的输出。</blockquote>
 <div class="table-wrap"><table><thead><tr><th>#</th><th>验收标准</th><th>测试（文件::用例）</th><th>先红（失败输出摘要）</th><th>后绿（通过输出摘要）</th></tr></thead><tbody>
-<tr><td>AC1</td><td><strong>AC1</strong>：CMake <code>win32-mingw</code> preset 能编译出 <code>install-rospinyin-gui.exe</code>，CI Windows job 构建成功，产物上传为 release 资产。</td><td><code>cmake --build build-standalone --target install-rospinyin-gui</code> + CI 配置 <code>.github/workflows/ci.yml</code></td><td>NOT RUN（构建项，未单独制造红色；改动前没有该 target）</td><td>交叉构建成功，产物 <code>tools/install-rospinyin/install-rospinyin-gui.exe</code> 1,973,910 B；PE imports 仅 ADVAPI32/KERNEL32/msvcrt/USER32；CI 已加入 PE 校验、stage 与 release 资产</td></tr>
-<tr><td>AC2</td><td><strong>AC2</strong>：exe 内嵌 ime/dat 两个 RCDATA；释放到 <code>%TEMP%</code> 唯一子目录、校验后清理；字节与源一致。</td><td><code>tests/installer_logic_test.cpp::test_payload_blob</code> / <code>::test_embedded_payloads</code></td><td><code>fatal error: install_steps.hpp：没有那个文件或目录</code>（功能未实现，测试目标无法编译）</td><td><code>installer logic: all checks passed</code>；真实 zlib 流与两份内嵌 payload 均 inflate 成功、长度/CRC/消费字节匹配；payload 头两次生成 sha256 一致 <code>4a8f678b…8d367</code></td></tr>
-<tr><td>AC3</td><td><strong>AC3</strong>：GUI 有安装/卸载两按钮、分步进度、错误码提示、重复安装确认。</td><td><code>tests/installer_logic_test.cpp::test_install_steps</code>（进度与映射）+ <code>tools/install-rospinyin/gui.cpp</code>（按钮/确认框）</td><td>同上（缺少 <code>install_steps.hpp</code>，进度编排不可编译）；guest 截图另暴露窗口客户区不重绘、底层 Explorer/桌面透出</td><td>step1..4 进度逐条上报；错误码映射含重启/平台/损坏提示；GUI 按钮与确认框已编译进 exe；v2 设置 `CS_HREDRAW</td><td>CS_VREDRAW<code> 与 </code>COLOR_BTNFACE` 背景刷后 guest 截图显示实心背景</td></tr>
-<tr><td>AC4</td><td><strong>AC4</strong>：安装等价 step1..4；HKL 记录位置不变；不写 Preload、不设默认。</td><td><code>tests/installer_logic_test.cpp::test_install_steps</code> + <code>tools/check_m1.py</code></td><td>同上</td><td>step 序列与 <code>kInstallRegistryKey == L&quot;SOFTWARE\\RosPinyin\\Install&quot;</code> 断言通过；check_m1 111/111 全绿；GUI 不直接写注册表，只驱动 CLI</td></tr>
-<tr><td>AC5</td><td><strong>AC5</strong>：卸载等价 <code>/u</code>，删自身键与两 payload，不动其他布局。</td><td><code>tools/install-rospinyin/gui.cpp::do_uninstall</code>（调用 CLI <code>/u</code>）</td><td>NOT RUN（运行时卸载场景未单独制造红色）</td><td>代码路径已编译；CLI <code>/u</code> 行为未改；实机卸载待用户取证</td></tr>
-<tr><td>AC6</td><td><strong>AC6</strong>：guest 实机双击安装→截图 HKL/文件/Alt+Shift/中文标点→双击卸载→截图清理。</td><td>用户实机截图（未在宿主自动化）</td><td>NOT RUN（需要 guest 环境）</td><td><strong>待用户取证</strong>；本轮只完成代码与宿主/CI 验证</td></tr>
-<tr><td>AC7</td><td><strong>AC7</strong>：双配置 ctest、<code>check_m1.py</code>、<code>check_docs.py</code>、<code>seams.py</code> 全绿。</td><td><code>ctest --test-dir build-tdd</code> + 三项门禁</td><td>同上（新增 target 未实现时 ctest 无法纳入）</td><td>ctest 21/21；check_m1 111/111；check_docs 7/7；seams 全部在 cap</td></tr>
+<tr><td>AC1</td><td><strong>两配置 ctest + 四门禁全绿</strong>：默认与无内置表两配置 ctest 通过；<code>check_m1</code>/<code>check_docs</code>/<code>check_core</code>/<code>check_icons</code> 全绿；交叉编译通过。</td><td><code>ctest --test-dir build</code> / <code>build-host-off</code>；<code>tests/settings_test.cpp</code>、<code>tests/toolbar_state_test.cpp</code>、<code>tests/soft_keyboard_data_test.cpp</code>、<code>tests/ui_backend_test.cpp</code></td><td>首轮新测试落地时 <code>Settings</code>/<code>set_page_size</code>/<code>apply_settings_to_session</code> 不存在，编译失败；四门禁首轮 118/120。rework 后 <code>soft-key-data</code> 曾因槽位表注释末尾反斜杠吞掉 5 个槽位、以及 <code>-1</code> 被强转 <code>size_t</code> 的断言错误而红</td><td>两配置各 <strong>31/31</strong>；m1 120/120、docs 7/7、core 10/10、icons 20/20、seams 5/5 全 OK；MinGW 交叉编译 5/5 增量步完成</td></tr>
+<tr><td>AC2</td><td><strong>设置持久化往返</strong>：任一设置项修改后，重启 IME 上下文，配置从同目录文件回读且行为生效；配置缺失/损坏时静默回退默认值、不崩溃。</td><td><code>tests/settings_test.cpp::settings</code>（默认、serialize/deserialize、字段级回退、内存 blob、configure 重读、reload_data 重读、候选颜色往返）</td><td><code>PinyinScheme</code> 无 aggregate settings、<code>configure()</code> 默认拒绝、无持久化缝；测试目标 <code>rospinyin-settings</code> 不存在</td><td><code>ctest -R settings</code> 通过：5/9/3 候选、翻页键、强制英文标点、颜色 <code>0x00B80259</code> 往返；空 Blob/非法字段逐项回退默认值</td></tr>
+<tr><td>AC3</td><td><strong>即时生效</strong>：设置改完不需重登录，重启 IME 上下文即生效（PLAN 7.3）。</td><td><code>tests/candidate_pager_test.cpp::candidate-pager</code>、<code>tests/host_key_test.cpp::host-key</code>、<code>tests/toolbar_text_test.cpp::toolbar-text</code>、<code>tests/settings_test.cpp</code> 的 configure/reload 用例</td><td><code>CandidatePager</code> 无 <code>set_page_size()</code>；<code>LanguageToggle</code> 是 no-op；<code>force_english_punctuation</code> 未接 <code>punctuation()</code>；<code>apply_settings_to_session()</code> 不存在</td><td>3/5/9 页大小与非法值拒绝通过；全半角热键翻转且不切中英通过；<code>拼:开·中·全角[快]</code> 断言通过；configure 后会话重读设置通过</td></tr>
+<tr><td>AC4</td><td><strong>三入口可达</strong>：工具栏右键菜单、控制面板项、开始菜单三处均能打开设置对话框（ReactOS 侧入口可行性在 S1 验证）。</td><td><code>tests/scheme_test.cpp::scheme</code>（configure 接受）；CI 语法桩 + MinGW 交叉编译覆盖 <code>toolbar_window.cpp</code>/<code>soft_keyboard.cpp</code>/<code>settings_dialog*.cpp</code>/<code>install.cpp</code>；实机由 owner 操作</td><td><code>UiWindow</code> 无鼠标分发、<code>ImeConfigure</code> 无条件 FALSE、安装器无 <code>/settings</code> 与菜单项</td><td>三入口共用 <code>imfw::edit_settings()</code>：工具条右键菜单 → 对话框；<code>ImeConfigure</code> → <code>PinyinScheme::configure()</code> → 对话框；<code>/step5</code> 建开始菜单项 → <code>/settings</code> → <code>ImmConfigureIME</code>。控制面板项 S1 已判定 ReactOS CPL 不可行，按 S0 决策如实替代为开始菜单项</td></tr>
+<tr><td>AC5</td><td><strong>6081/6082 实机截图</strong>：owner 在新旧两机操作设置入口与关键项（至少一项持久化往返 + 一项即时生效视觉变化），截图存 <code>m0/vm/evidence/</code> 并判读通过。</td><td>人工验收：6081/6082 各自的工具条右键 → 设置、勾选后重启上下文、工具条与候选窗视觉对照、软键盘符号上屏</td><td>旧 IME 没有设置对话框/工具条按钮/软键盘，无法产生对应截图</td><td><strong>待 owner 操作</strong>：本阶段只交付可部署产物与操作步骤，不声称实机通过；S6 前补截图判读</td></tr>
+<tr><td>AC6</td><td><strong>重打包安装包</strong>：新 IME 编进 GUI/CLI 安装包，另起版本重发 Release（版本与 tag 口径按现有纪律；本项目版本号不得超过测试 guest 最大版本）。</td><td><code>cmake --build build-standalone</code> + <code>tools/install-rospinyin/pack_payload.py</code> + <code>sha256sum -c m0/share/SHA256SUMS.txt</code>；版本由 <code>ime/version.h</code> 与 guest ISO 上限门禁约束</td><td>交叉编译曾因 <code>GET_X_LPARAM</code>/<code>IDC_STATIC</code> 在真实 MinGW 头文件缺失而中断；旧 <code>payload_base64.hpp</code> 内嵌的是无 M6 UI 的旧 IME</td><td><strong>代码与测试包已重打包</strong>：<code>pack_payload.py</code> 内嵌新 IME <code>75853e8c…</code> / CLI <code>0110d9ca…</code>；新 GUI <code>3f511d9a…</code>（3,716,454 B）已部署到 <code>m0/share/</code>；<code>sha256sum -c</code> 7/7；从 HTTP 实下后解 RCDATA 101 得到同一 IME 哈希，版本仍为 <code>pipa-v0.1.2</code>；正式 Release/tag 未动，待 owner 授权</td></tr>
+<tr><td>AC7</td><td><strong>工具条图标化（owner rework 1/2）</strong>：参照 Windows 输入法工具条，用图标代替文字；缩短长度；<code>[快]/[全]</code>、<code>开/关</code>、<code>全角/半角</code> 合并进图标，按钮与图标合一。</td><td><code>tests/toolbar_state_test.cpp::toolbar-state</code>；<code>tools/check_m1.py</code> 状态指示器断言；CI 语法桩 + MinGW 交叉编译覆盖 <code>toolbar_window.cpp</code></td><td>旧实现画 <code>中英/全半/字形/整句/设置/键盘</code> 六个文字按钮，宽度 274 px，字幕另带状态；<code>toolbar-state</code> 测试目标与 <code>ToolbarState</code> 均不存在</td><td>六个纯 GDI 图标按钮，宽度 <strong>128 px</strong>（274→128）；<code>ToolbarState</code> 5 个状态位 + settings 动作位逐项断言通过；Win32 桥不再调用 <code>toolbar_text_with_mode_width()</code>，m1 新断言通过</td></tr>
+<tr><td>AC8</td><td><strong>软键盘全键盘布局（owner rework 3）</strong>：参照 Windows，用全键盘布局显示小键盘内容。</td><td><code>tests/soft_keyboard_data_test.cpp::soft-key-data</code>（48 槽位、5 行、每页符号唯一落键、逗号/α/空格语义槽位）；语法桩 + 交叉编译</td><td>旧实现是 8 列 × N 行的符号网格，无槽位表、无键盘轮廓；新断言首轮因注释末尾反斜杠吞掉 5 个槽位而红</td><td>48 槽位 / 5 行平台无关表；标点、希腊、PC 页按 Windows 习惯落键，假名/数学按行序；绘制与命中共用 <code>slot_rect()</code>，符号不重复、不越界</td></tr>
 </tbody></table></div>
 <h3>改动文件</h3>
 <ul>
-<li>新增：<code>tools/install-rospinyin/{platform_guard.hpp,install_steps.hpp,payload_blob.hpp,miniz.h,gui.cpp,gui_res.rc,pack_payload.py,payload_base64.hpp}</code>、<code>tests/installer_logic_test.cpp</code>、<code>docs/releases/alpha0.0.4.md</code>、<code>docs/reviews/GUI-INSTALLER-FP-AND-WINDOWS-GUARD.md</code>（共 11 个）</li>
-<li>修改：<code>.github/workflows/ci.yml</code>、<code>README.md</code>、<code>docs/README.md</code>、<code>docs/handover/CHANGELOG.md</code>、<code>docs/handover/HANDOVER.md</code>、<code>docs/plan/ROADMAP.md</code>、<code>ime/CMakeLists.txt</code>、<code>ime/version.h</code>、<code>tests/CMakeLists.txt</code>、<code>tools/check_m1.py</code>、<code>tools/install-rospinyin/CMakeLists.txt</code>（共 11 个）</li>
-<li>研发闭环产物：<code>.devloop/</code>（S1 v4、S2 报告、验证报告）</li>
+<li><code>.devloop/S0-确认单.md</code></li>
+<li><code>.devloop/S0-需求澄清.md</code></li>
+<li><code>.devloop/S1-影响面与方案.md</code></li>
+<li><code>.devloop/S1-架构图.svg</code></li>
+<li><code>.devloop/S1-确认单.md</code></li>
+<li><code>.devloop/S1-素材.md</code></li>
+<li><code>.devloop/S2-实现.md</code></li>
+<li><code>.devloop/S2-确认单.md</code></li>
+<li><code>.devloop/依赖图.json</code></li>
+<li><code>.devloop/依赖图.md</code></li>
+<li><code>.devloop/依赖图.mmd</code></li>
+<li><code>.devloop/历史版本/S0-v1.md</code></li>
+<li><code>.devloop/历史版本/S0-v2.md</code></li>
+<li><code>.devloop/历史版本/S1-v1.md</code></li>
+<li><code>.devloop/历史版本/S1-v2.md</code></li>
+<li><code>.devloop/历史版本/S2-v1.md</code></li>
+<li><code>.devloop/历史版本/S2-v2.md</code></li>
+<li><code>.devloop/历史版本/S2-v3.md</code></li>
+<li><code>.devloop/历史版本/S3-v1.md</code></li>
+<li><code>.devloop/历史版本/S3-v2.md</code></li>
+<li><code>.devloop/历史版本/S4-v1.md</code></li>
+<li><code>.devloop/历史版本/S5-v1.md</code></li>
+<li><code>.devloop/实现质量.json</code></li>
+<li><code>.devloop/实现质量.md</code></li>
+<li><code>.devloop/影响面.json</code></li>
+<li><code>.devloop/影响面.md</code></li>
+<li><code>.devloop/敏感文件预检.md</code></li>
+<li><code>.devloop/文档漂移.json</code></li>
+<li><code>.devloop/状态.json</code></li>
+<li><code>.devloop/看板-S0.html</code></li>
+<li><code>.devloop/看板-S1.html</code></li>
+<li><code>.devloop/看板-S2.html</code></li>
+<li><code>.devloop/看板-S3.html</code></li>
+<li><code>.devloop/看板-S4.html</code></li>
+<li><code>.devloop/看板-S5.html</code></li>
+<li><code>.devloop/看板-S6.html</code></li>
+<li><code>.devloop/看板.html</code></li>
+<li><code>.devloop/看板历史/看板-20261123-223839-069.html</code></li>
+<li><code>.devloop/看板历史/看板-20261123-224616-070.html</code></li>
+<li><code>.devloop/看板历史/看板-20261123-225509-071.html</code></li>
+<li><code>.devloop/看板历史/看板-20261123-225509-072.html</code></li>
+<li><code>.devloop/看板历史/看板-20261123-225510-073.html</code></li>
+<li><code>.devloop/看板历史/看板-20261123-230158-074.html</code></li>
+<li><code>.devloop/看板历史/看板-20261123-230158-075.html</code></li>
+<li><code>.devloop/看板历史/看板-20261123-230158-076.html</code></li>
+<li><code>.devloop/看板历史/看板-20261123-232204-077.html</code></li>
+<li><code>.devloop/看板历史/看板-20261124-093710-078.html</code></li>
+<li><code>.devloop/确认状态.md</code></li>
+<li><code>.devloop/确认记录.json</code></li>
+<li><code>.devloop/静态盲区.json</code></li>
+<li><code>.devloop/静态盲区.md</code></li>
+<li><code>.devloop/验证报告.md</code></li>
+<li><code>docs/plan/PLAN.md</code></li>
 </ul>
 <h3>测试结果</h3>
-<pre class="code"><code># 先红
-cmake --build build-tdd --target rospinyin-installer-logic -j2
-  -&gt; fatal error: install_steps.hpp：没有那个文件或目录
-
-# 后绿（单目标）
-cmake --build build-tdd --target rospinyin-installer-logic -j2
-  -&gt; installer logic: all checks passed
-
-# 全量 ctest
-ctest --test-dir build-tdd --output-on-failure -j2
-  -&gt; 100% tests passed out of 21
-
-# 静态门禁
-python3 tools/check_m1.py --root .            -&gt; 111/111
-python3 tools/check_docs.py .                 -&gt; 7/7
-python3 tools/seams.py --root .               -&gt; all seams within cap
-
-# 交叉构建与版本门
-cmake --build build-standalone -j2            -&gt; 全部目标成功
-objdump -p install-rospinyin-gui.exe          -&gt; 无 vcruntime/api-ms/libstdc/libgcc 依赖
-python3 tools/check_release_version.py alpha0.0.4 --binary build-standalone/ime/rospinyin.ime -&gt; release gate ok
-
-# 可复现性
-pack_payload.py 连跑两次 -&gt; payload_base64.hpp sha256 相同</code></pre>
-<h3>GUI 背景缺陷复核（2026-11-24 09:28–09:35）</h3>
-<ul>
-<li>用户反馈「安装 GUI 窗体背景显示有问题」；HMP <code>screendump</code> 证据：</li>
-<li>修复前：<code>m0/vm/evidence/gui-background-check-20261124-0928.png</code></li>
-</ul>
-<p>—— 客户区未重绘，底层 Explorer 工具栏与桌面图标从安装器窗口透出。</p>
-<ul>
-<li>根因：<code>WNDCLASSW</code> 未设置 <code>hbrBackground</code>，<code>DefWindowProc</code> 没有背景刷可擦除客户区；</li>
-</ul>
-<p><code>gui.cpp</code> v2 增加 <code>CS_HREDRAW | CS_VREDRAW</code> 与 <code>COLOR_BTNFACE + 1</code> 系统背景刷。</p>
-<ul>
-<li>修复后证据：<code>m0/vm/evidence/gui-bg-fixed-20261124.png</code></li>
-</ul>
-<p>—— 同一 guest 重新下载并运行，客户区为实心系统对话框底色，无透出。</p>
-<ul>
-<li>修复后 GUI：1,973,910 B，sha256 <code>43b283f10c2315396f5afa967aaebc81f310d891b26b62b7283be4c64e7a1089</code>；</li>
-</ul>
-<p>PE imports 仍仅 ADVAPI32/KERNEL32/msvcrt/USER32。</p>
-<ul>
-<li>已覆盖到 <code>m0/share/install-rospinyin-gui.exe</code>；HTTP <code>GET /install-rospinyin-gui.exe</code> 返回 200；</li>
-</ul>
-<p>guest <code>wget</code> 下载 1,973,910 bytes 与宿主一致。</p>
+<blockquote>全量命令与结果（不是只跑新加的那几个）。</blockquote>
+<div class="table-wrap"><table><thead><tr><th>命令</th><th>结果</th></tr></thead><tbody>
+<tr><td><code>cmake --build build -j4 &amp;&amp; ctest --test-dir build --output-on-failure</code></td><td>32/32 通过（R16–R18 中文页签/直发回归/整条拖拽后重跑）</td></tr>
+<tr><td><code>cmake --build build-host-off -j4 &amp;&amp; ctest --test-dir build-host-off --output-on-failure</code></td><td>32/32 通过（R16–R18 后重跑）</td></tr>
+<tr><td><code>python3 tools/check_m1.py</code></td><td>129/129 通过（新增 R16 中文页签两行、R17 直发回归、R18 阈值拖拽断言）</td></tr>
+<tr><td><code>python3 tools/check_docs.py .</code></td><td>7/7 通过</td></tr>
+<tr><td><code>python3 tools/check_core.py</code></td><td>10/10 通过</td></tr>
+<tr><td><code>python3 tools/check_icons.py</code></td><td>29/29 通过（新增 8 张工具条 PNG 的 SHA-256 钉）</td></tr>
+<tr><td><code>python3 tools/seams.py</code></td><td>engine 6/6、scheme-policy 15/15、ui-exit 15/15、imm32-abi 16/16、can-render 0/2；R14 新增单一 UI-exit 函数 <code>UiSoftKeySymbol()</code> 的两个调用点，cap 13→15 已在工具内记录理由</td></tr>
+<tr><td>CI 同款 <code>g++ -fsyntax-only -Itools/syntax_stub ...</code>（含 toolbar_window/soft_keyboard/settings_dialog 等 UI TU）</td><td>0 错误</td></tr>
+<tr><td><code>cmake --preset win32-mingw &amp;&amp; cmake --build --preset win32-mingw</code></td><td>22/22 步完成，0 错误</td></tr>
+<tr><td><code>cmake --preset win32-cross &amp;&amp; cmake --build build-cross -j4</code></td><td>全步完成，<code>ime/rospinyin.ime</code>（<code>7f575b73…</code>）与 <code>install-rospinyin.exe</code> 全部产出；仅有既有 stdcall fixup 链接警告</td></tr>
+<tr><td><code>python3 tools/install-rospinyin/pack_payload.py &amp;&amp; cmake --build build-cross --target install-rospinyin-gui -j4</code></td><td>新 IME/CLI 重打包，GUI 哈希 <code>2219a737…</code></td></tr>
+<tr><td><code>cd m0/share &amp;&amp; sha256sum -c SHA256SUMS.txt</code></td><td>7/7 成功；下载服务 <code>http://10.0.2.2:8000/</code> 已指向该目录</td></tr>
+<tr><td><code>zlib.compress(ime,9)</code> 在 GUI EXE 中逐字节定位</td><td>内嵌 IME <code>7f575b73…</code>，与 <code>m0/share/rospinyin.ime</code> 一致；DAT/CLI/LEX 同源打包；下载服务 SHA256 与本地一致</td></tr>
+<tr><td>UTF-16 字面量扫描 <code>m0/share/rospinyin.ime</code></td><td><code>pipa-v0.1.2</code>、<code>RosPinyinToolbar</code>、<code>RosPinyinSoftKey</code>、<code>RosPinyinSettingsDlg</code> 存在；<strong><code>RosPinyinSoftKeyMenu</code> 已不存在</strong>（R7 浮动页菜单移除）</td></tr>
+</tbody></table></div>
+<p>门禁口径的 narrowing 都写在工具里，不是放宽：<code>check_m1.py</code> 只给软键盘符号数据表及其测试豁免 kana 码点（仍查日语词）；rework 后状态指示器断言从「字幕文本」改为「Win32 桥必须经 <code>ToolbarState</code> 把 5 个状态位画进图标，且不得再调用字幕合成器」，红线从「有文字」换成「状态不丢」，并未放宽。</p>
 <h3>回访确认</h3>
-<p>已向用户提交自测清单，等待原话回复。尚未确认项：</p>
+<blockquote>实现完逐条问用户「这条满足了吗」，把他的原话记这里；不满足的打回重做。</blockquote>
 <ul>
-<li>guest 实机 GUI 背景显示：已由本轮 before/after 截图闭合；安装/卸载闭环（AC6）仍需用户截图 HKL、文件、Alt+Shift 切换、中文标点冒烟与卸载清理。</li>
-<li>Windows 真机路径：按定稿只走 CLI <code>/step1../step4</code>，GUI 应拒绝；需用户在 Windows 上确认提示文案。</li>
-<li>用户确认前本阶段不执行 <code>gate --stage S2 --approve</code>，不进入 S3。</li>
+<li>第一轮 owner 回访驳回原话：</li>
+<li><code>1.请参照其他windows平台的输入法工具条，使用图标代替文字；缩短工具条长度；</code></li>
+<li><code>2.原有状态指示器：【快/全】、【开/关】等合并入1的图标中，工具条按钮和图标合一</code></li>
+<li><code>3.小键盘参照windows,使用全键盘布局显示小键盘内容</code></li>
+<li>第一轮处理：<strong>打回重做已完成</strong>。工具条从 274 px 文字条改为 128 px 六个纯 GDI 图标；软键盘从 8 列网格改为全键盘轮廓。</li>
+<li>第二轮 owner 回访追加/驳回原话：</li>
+<li><code>追加：整理一份工具条、软键盘、设置界面的图标需求</code></li>
+<li><code>问题：1.软键盘布局仍然有问题；参考别的输入法</code>（附三张搜狗软键盘截图）</li>
+<li><code>2.工具条无法拖动；</code></li>
+<li><code>3.全半角与中英文标点概念混淆：全半角应该是切换后对英文字母、符号生效，控制输出为全/半角字符；中英文标点为之前版本已实现功能，控制输出的符号为中文或英文符号，这两个应该是独立的控制；</code></li>
+<li><code>4.工具条已经有的切换按钮，设置界面不需要再有相同作用的控制项；</code></li>
+<li>第二轮处理：<strong>打回重做已完成</strong>，裁定 R1–R5 与图标清单写入 <code>docs/plan/UI-ICON-REQUIREMENTS.md</code>：</li>
+<li>R1：软键盘改为 13 页编号菜单（1–9/0/A–C + 关闭）、57 槽位完整 QWERTY、标题栏键盘图标/关闭按钮、一键双符号（物理键位小字 + 当前页主符号）。绘制与命中共用 <code>slot_rect()</code>；所有页符号 100% 映射，无遗漏、无重复。</li>
+<li>R2：工具条 <code>WM_NCHITTEST</code> 背景返回 <code>HTCAPTION</code>，<code>WM_EXITSIZEMOVE</code> 置 <code>user_positioned_</code>，<code>dock_bottom_right()</code> 尊重用户位置。</li>
+<li>R3：<code>apply_character_width()</code> 只作用于 <code>RawCommit</code> 的 ASCII 原文；<code>punct_fullwidth</code> 只由 <code>force_english_punctuation</code> 派生，删除 <code>open &amp;&amp; fullwidth</code> 联动；设置对话框标点复选框改为「英文标点（不勾选＝中文标点）」。</li>
+<li>R4：设置对话框删除 <code>ID_FULLWIDTH</code> / <code>ID_SENTENCE</code>，不再出现与工具条按钮同作用的即时切换项。</li>
+<li>R5：图标需求文档已登记 <code>docs/README.md</code>，check_docs 7/7。</li>
+<li>第三轮 owner 回访（2026-12-01 16:44，附 PC 键盘底行错位截图）原话：</li>
+<li><code>1.软键盘应当所有显示的键按下去都有效；</code></li>
+<li><code>2.小键盘窗口用正常的标题栏和关闭按钮切换软键盘的按键放在标题栏之下，软键盘主体之上。</code></li>
+<li><code>3.小键盘中PC键盘的软键盘有问题，最下一行错位</code>（附实机截图）</li>
+<li><code>4.打开软键盘时，实体键盘按键和软键盘应该是对应的，并且切换大小写时，软键盘也应该相应切换英文、希腊、俄语的大小写；</code></li>
+<li><code>5.软键盘原始按键键名与软键盘当前键值的距离过近，需要增加距离并将键放大</code></li>
+<li>第三轮处理：<strong>打回重做已完成</strong>，裁定 R6–R10 同步进 <code>docs/plan/UI-ICON-REQUIREMENTS.md</code>：</li>
+<li>R6：数据层 48 个可打印槽位全部有字符（PC 页补齐 11 个标点空轮廓），9 个功能槽位经平台无关 <code>SoftKeyVirtualKey</code> → Win32 <code>keybd_event</code> 发真实按键；宿主测试逐槽位断言「符号或虚拟键必有其一」。</li>
+<li>R7：标题栏保留 Rose 徽标/键盘图标/× 关闭；13 页切换从浮动 <code>SoftKeyMenuWindow</code> 改为标题栏正下方的内嵌页签条（<code>tab_rect()</code> 与绘制共用，当前页玫红高亮）；IME 内 <code>RosPinyinSoftKeyMenu</code> 类名已消失。</li>
+<li>R8：五行槽位全部归一到 30 半-unit 右边界（旧为 30/27/29/27/30），底行 Ins/Del/空格/Esc 不再右突；宿主测试逐行断言右缘相同。</li>
+<li>R9：<code>SoftKeyPhysicalKey</code> 平台无关枚举 + Win32 VK 映射，60 ms 定时器轮询 60 个物理键高亮；Caps/Shift（XOR）决定大小写，<code>soft_key_case_text()</code> 覆盖拉丁/希腊/俄文三页的显示与发射。</li>
+<li>R10：half-unit 11→14、槽高 24→34、行距 28→39；物理键名玫红小字左上、当前页值黑色大字其下，纵向拉开约 13 px。</li>
+<li>第四轮 owner 回访（2026-12-01 17:49）原话：<code>请参照/home/twipty/WorkBuddy/2026-11-12-20-02-47/rose-im-brand/ui-icons/ 的图标，单独设置中英文标点切换按钮。改好后一起测</code></li>
+<li>第四轮处理：<strong>已完成</strong>，裁定 R11 同步进 <code>docs/plan/UI-ICON-REQUIREMENTS.md</code>：</li>
+<li>按 <code>rose-im-brand/ui-icons/UI-ICON-SPEC.md</code> 的七图标矩阵新增第 3 枚 <code>ToolbarIcon::Punctuation</code>，中文态玫红「。」圈+「，」水滴、英文态灰「,」+「.」；条宽 128→148 px；右键菜单同步加「中英标点」。</li>
+<li><code>imfw::Scheme</code> 新增 <code>toggle_punctuation_mode()</code>，<code>PinyinScheme</code> 翻转并持久化 <code>force_english_punctuation</code>；Win32 UI 桥同步 <code>session.punct_fullwidth = !english</code>，只改标点门控、不动 <code>fullwidth</code>。</li>
+<li>按 R4 去重，设置对话框删除 <code>ID_ENG_PUNCT</code>（原「英文标点（不勾选＝中文标点）」复选框）及其 <code>checked()</code> 辅助函数；<code>collect()</code> 保留传入值，不再写回标点字段。</li>
+<li><code>tests/toolbar_state_test.cpp</code> 从 6 图标扩到 7 并新增两开关互不联动断言；<code>tests/scheme_test.cpp</code> 新增持久化 round-trip；<code>check_m1.py</code> 新增 R11 接线断言（121/121）。</li>
+<li>第五轮 owner 回访（2026-12-01 20:05）原话：<code>有问题：你没有用最新的图标方案</code></li>
+<li>第五轮处理：<strong>打回重做已完成</strong>，裁定 R12 同步进 <code>docs/plan/UI-ICON-REQUIREMENTS.md</code>：</li>
+<li><code>tools/mk_ui_icon_raster.py</code> 把 <code>rose-im-brand/ui-icons/</code> 的 8 张设计 PNG（两产品 × 反色主图标/⚙/⌨ 两态）编成 <code>framework/platform/win32/ui/ui_icon_raster.hpp</code>（调色板+游程）；<code>toolbar_window.cpp</code> 运行时只 <code>CreateSolidBrush</code>+<code>FillRect</code>，不解码 PNG、不查字体。</li>
+<li>Open 开态改为产品徽章反色位图、关态墨色 <code>A</code>；Settings 改主题色 ⚙ 位图；Keyboard 改主题色 ⌨ 位图且按下反色；Glyph 改 13 px 主题色「快/全」文字；Width 默认半角新月；Sentence 两态第三行同长。花蕾/齿轮/键盘几何绘制全部删除。</li>
+<li><code>Scheme::accent_rgb()</code> 注入产品色（默认 <code>#B80259</code>），<code>ToolbarState::accent_rgb</code> 与 <code>SoftKeyboardWindow::set_accent()</code> 同步使用；当前页编号/名称用产品色（自绘假标题栏底色 <code>#E8E8E8</code> 已在 R13 删除）。</li>
+<li><code>Settings::fullwidth</code> / <code>ToolbarState::fullwidth</code> 默认改 <code>false</code>；<code>check_icons.py</code> 用 8 个 SHA-256 钉住品牌稿，<code>check_m1.py</code> 新增 R12 断言（122/122）；两配置 ctest 32/32、CI 语法桩、MinGW 两预设均通过。</li>
+<li>第六轮 owner 回访（2026-12-01 20:21）原话：<code>小键盘没有改成默认标题栏+页签，无法切换小键盘，物理键盘无法按小键盘符号上屏</code></li>
+<li>第六轮处理：<strong>R13/R14 已实现并重新打包</strong>：</li>
+<li><code>UiWindow::ensure_created()</code> 支持自定义 style/ex-style 与 <code>on_close()</code>；<code>WM_NCHITTEST</code> 未命中交还 <code>DefWindowProcW</code>，否则系统 <code>HTCLOSE</code> 永远拿不到。</li>
+<li>软键盘改 <code>WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_CLIPSIBLINGS</code> + <code>AdjustWindowRectEx</code>，自绘徽标/键盘标识/假 × 全删；13 页签移到客户区顶部并加当前页名称/样例行；<code>WM_CLOSE</code> 经 <code>dismiss()</code> 隐藏，可见性回调即时复位工具条键盘图标。</li>
+<li><code>SoftKeyboardWindow::symbol_for_vk()</code> + <code>UiSoftKeySymbol()</code> 接通 <code>ImeProcessKey</code>/<code>ImeToAsciiEx</code>：软键盘可见时可打印物理键直接上屏该键位当前页符号，Ctrl/Alt/修饰键/Space/功能键保持原行为。</li>
+<li><code>check_m1.py</code> 124/124（新增 R13/R14 断言）；<code>seams.py</code> ui-exit cap 13→15（一个新增 UI-exit 函数的两个调用点，理由写在工具注释）；两配置 ctest 32/32、CI 语法桩、交叉编译全绿。</li>
+<li>第七轮 owner 回访（2026-12-01 20:38，附 12 张搜狗软键盘参考图 + 一张实机截图）原话：<code>输入法工具条全/半角默认应为半角，并且全半角切换无效，输出都为半角。软键盘按钮右击应当可以选择软键盘的类别；小键盘按键区两端对齐，目前缺少符号的还蛮多的，请参考现有windows输入法的现有方案</code>；追加：<code>软键盘还是一样的问题</code>（截图标题栏仍有 R 徽标/页名，判为 R13 前旧包）。</li>
+<li>第七轮处理：<strong>R15 已实现并重新打包</strong>，裁定同步进 <code>docs/plan/UI-ICON-REQUIREMENTS.md</code>：</li>
+<li><code>Scheme::toggle_character_width()</code> / <code>Host::toggle_character_width()</code> 贯通按钮与 Ctrl+Shift+Space，写回 <code>Settings::fullwidth</code>；<code>wants_key()</code>/<code>handle_key()</code> 在英文态认领可打印 ASCII 并真实经 <code>apply_character_width()</code> 上屏，中文标点独占的 ASCII 标点仍不截走。默认半角不变。</li>
+<li><code>ToolbarWindow</code> 新增 <code>PageHandler</code>；右键第 7 枚 ⌨ 弹 13 类菜单，选中直接 <code>select_page()</code> 并以该页打开，左键仍只切可见性；<code>SoftKeyboardWindow::select_page()</code> 提为公共接口。</li>
+<li>13 个符号页全部扩到 48 条（填满全部可打印槽位），五行仍统一 30 半-unit；宿主测试新增「每页 48 键、每个可打印槽位有符号且功能键不重叠」断言。</li>
+<li><code>check_m1.py</code> 126/126、两配置 ctest 32/32、CI 语法桩、MinGW 两预设与交叉编译全绿；未提 seam 额度。</li>
+<li>第八轮 owner 回访（2026-12-01 21:10）原话：<code>软键盘页签不要用1-9+A-C，直接用：PC、希腊、俄文、平假、片甲、注音、拼音、数学、数字、序号、制表、特殊；小键盘打开时，输入法行为临时变为点按物理键盘，小键盘上对应的符号、其他语音字母等需要直接上屏；工具条增加可被拖拽的行为。走devloop</code></li>
+<li>第八轮处理：<strong>S0（第2版）确认「13页原位改名 / 片假 / 可打印键直发 / 整条任意位置拖拽」→ S1（第2版）确认 10 个改造点 → R16–R18 已实现并重新打包</strong>：</li>
+<li>R16：<code>soft_keyboard_data.hpp</code> 用 <code>kSoftKeyTabLabels</code> 单一中文短名表替代编号键；页序/页内容不动；<code>soft_key_page_name()</code> 同源；页签改居中两行 7+6，绘制与命中共用 <code>tab_rect()</code>；⌨ 右键菜单同源。</li>
+<li>R17：<code>UiSoftKeySymbol()</code> 物理键直发链路不变，补「每页每个可打印槽位有符号、功能键独占」回归断言；Space/功能键/Ctrl+Alt 保持原行为。</li>
+<li>R18：<code>UiWindow</code> 新增 opt-in 客户区拖拽（4 px 阈值 + <code>SetCapture</code>/<code>SetWindowPos</code>）；<code>ToolbarWindow</code> 整条开启，短按仍触发按钮，右键菜单不吞；移除背景 <code>HTCAPTION</code> 特例。</li>
+<li>红灯证据：改测试时 <code>soft_key_tab_label</code> / <code>draggable_by_client</code> / <code>kTabsPerRow</code> 尚未定义，编译失败；绿灯：两配置 ctest 32/32、<code>check_m1.py</code> 129/129、docs 7/7、core 10/10、icons 29/29、seams 全绿、语法桩 0 错、MinGW 两预设与交叉编译全绿，未提 seam 额度。</li>
 </ul>
-<h3>豁免</h3>
+<h4>2026-12-02 S2 待确认期间的架构归位返工</h4>
+<p>owner 原话：「检查改动范围，不适用非类 win 平台、或不适用拼音输入法的，按开发纪律移出抽象层」。审计依据：抽象层文件消费者统计（<code>soft_keyboard_data</code> / <code>toolbar_state</code> 只有 Win32 UI + 测试）、<code>check_m1.py</code> 已登记的 KANA 数据例外、以及 <code>PLATFORM-ABSTRACTION-PLAN.md</code> A0-3（VK 表移出核心）的既有纪律。</p>
+<div class="table-wrap"><table><thead><tr><th>越界项</th><th>原位置</th><th>归位后</th><th>依据</th></tr></thead><tbody>
+<tr><td>13 页符号表 + 48 槽位映射</td><td><code>framework/include/imfw/soft_keyboard_data.hpp</code></td><td><code>framework/platform/win32/ui/soft_keyboard_data.hpp</code></td><td>唯一产品消费者是 Win32 软键盘窗口；中文输入法符号集不是每个方案/第二前端都要实现的契约</td></tr>
+<tr><td>7 图标状态映射</td><td><code>framework/include/imfw/toolbar_state.hpp</code></td><td><code>framework/platform/win32/ui/toolbar_state.hpp</code></td><td>Win32 工具条表现层契约，含拼音 tier 的 <code>[快]/[全]</code> 状态位</td></tr>
+<tr><td><code>Scheme::accent_rgb()</code> 默认 <code>#B80259</code></td><td>抽象基类默认</td><td>默认中性 0；<code>#B80259</code> 归 <code>PinyinScheme::accent_rgb()</code> override</td><td>品牌色是方案属性；Win32 绘制层自带 <code>#808080</code> 兜底，未指定品牌的方案不会画黑</td></tr>
+<tr><td><code>toolbar_text_with_mode_width()</code></td><td>核心 <code>toolbar_text.hpp/.cpp</code></td><td>删除</td><td>无产品调用方，且把拼音 tier 的 <code>[快]/[全]</code> 拼进文本；<code>check_m1</code> 原本就禁止 Win32 桥调用它</td></tr>
+</tbody></table></div>
 <ul>
-<li>AC6 需要 guest 实机，宿主无法自动化；已标 NOT RUN 并列入回访清单，不视为通过。</li>
-<li>AC1 的 CI Windows job 尚未在 GitHub 上实际运行；本地交叉构建与 PE 导入核验已过，CI 运行结果待推送后确认。</li>
-</ul></section>
+<li>两份头沿用 A0-3 先例：保留 <code>namespace imfw</code>、无 OS 头，主机测试经显式 include path 覆盖；<code>check_m1.py</code> 的 KANA 例外路径、R12/R15 断言路径同步改到平台层。</li>
+<li>验证：两配置 ctest 32/32；<code>check_m1</code> 129/129、<code>check_core</code> 10/10、<code>check_docs</code> 7/7、<code>check_icons</code> 29/29、seams 全绿；CI 语法桩 0 错；<code>win32-mingw</code> 8/8、<code>build-cross</code> 全绿；发布门禁 <code>pipa-v0.1.2</code> 与 IME FILEVERSION 一致。</li>
+<li>重打包：IME <code>2afe900502e92fd1faa88ce155b9439e94e800c89b644a32fe29e48c38c6b2e4</code> / GUI <code>0a3ecee33acd5cbe3dc0d4d2573b031fbb5e7f2b5ebf5dcf6552dcda986fde4a</code>，内嵌压缩载荷逐字节命中，下载服务哈希一致。拼音方案实际注入的品牌色仍是 <code>#B80259</code>，Win32 实机外观预期不变。</li>
+</ul>
+<h4>2026-12-02 第 9 轮反馈（R19 / R20 / R21）</h4>
+<p>owner 六条反馈逐条处置：</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>反馈</th><th>处置</th></tr></thead><tbody>
+<tr><td>1</td><td>工具条拖动不跟手/闪烁/位置漂移，问是否有 OS 方法</td><td><strong>R19</strong>：<code>WM_LBUTTONDOWN</code> 发 <code>WM_NCLBUTTONDOWN + HTCAPTION</code>，移动交给 OS 系统标题栏拖动循环；<code>GetCursorPos</code> 屏幕坐标比较前后位移，短按（≤4 px）用按下前记录的客户区点分发点击。删除 <code>SetCapture</code>/<code>SetWindowPos</code> 客户区拖拽。owner 补充「如做不到整条任意可拖就在前端加拖动区」：本实现整条（含图标）可拖，暂不加把手，待实机确认</td></tr>
+<tr><td>2</td><td><code>&#x27;,./</code> 按键过窄，调至与字母键同宽</td><td><strong>R20</strong>：<code>; &#x27; , . /</code> 五个标点键 1→2 half-units；Caps 4→2、Shift 6→4、RShift 7→6 吸收差值；Enter 保持 6，五行仍 30 units。slot 索引/映射不变，只改 x/width</td></tr>
+<tr><td>3</td><td>页签与键区之间的标题去掉</td><td><strong>R20</strong>：删除 <code>soft_key_page_sample()</code> 绘制与页名行，<code>kTabStripHeight</code> 去掉额外 16 px；选中态只由高亮页签表达</td></tr>
+<tr><td>4</td><td>全/半角默认与切会话后都要半角，主动切换才全角</td><td><strong>R20</strong>：<code>ImeSessionState::fullwidth</code> 默认 false；<code>apply_settings_to_session()</code> 始终写 false（宽度不再持久化）；按钮与 Ctrl+Shift+Space 直接翻转会话状态。旧钩子和 Settings 字段保留兼容但不再决定会话初值</td></tr>
+<tr><td>5</td><td>切全角后只有数字全角，字母/符号仍半角</td><td><strong>R20</strong>：根因是 <code>key_char_win32.hpp</code> 只映射数字/OEM 标点，字母 <code>event.ch == 0</code>，英文态全角判断只看 <code>event.ch</code> 就只认领数字；旧标点排除条件又把符号挡掉。新增 <code>english_fullwidth_char()</code> 用 <code>Scheme::input_char()</code> 解析字母，并让全角覆盖所有 ASCII 可打印字符（中文态标点仍归标点表）</td></tr>
+<tr><td>6</td><td>软键盘按键映射不对，另一 agent 在整理正确表</td><td><strong>R21 待办</strong>：本轮不触碰映射数据，等 owner 通知后再改；复验步骤标明暂不按「映射正确」验收</td></tr>
+</tbody></table></div>
+<ul>
+<li>红绿证据：先改断言后改实现时 <code>host-key</code>/<code>character-width</code>/<code>ui-backend</code>/<code>m1-contract</code> 全红；定位到 <code>ImeSessionState::fullwidth</code> 字段本身默认 true（只改会话注入不够）。</li>
+<li><code>seams.py</code>：scheme-policy 15→16，理由写入工具注释——英文态字母需经 <code>Scheme::input_char()</code> 解析（新增一个调用点），两条路径共用同一 resolver，未删任何既有调用。</li>
+<li>验证：两配置 ctest 32/32；<code>check_m1</code> 130/130、<code>check_core</code> 10/10、<code>check_docs</code> 7/7、<code>check_icons</code> 29/29、seams 全绿；CI 语法桩 0 错；<code>win32-mingw</code> 4/4、<code>build-cross</code> 全绿；发布门禁 <code>pipa-v0.1.2</code> 与 IME FILEVERSION 一致。</li>
+<li>重打包：IME <code>454a6b98a439cf0d8c9f19683fed4d01235ee740d2735f89cb560fbef123485c</code> / GUI <code>d8bed1c5bcf75a586581c412b9306ad5101e2b17e5222011b0ae843ac4b5a12e</code>，内嵌压缩载荷逐字节命中，下载服务哈希一致。</li>
+</ul>
+<ul>
+<li>实机回填：R20 全/半角已由 owner 于 2026-12-03 验收（截图与判读见上文「R20 全/半角实机验收」）；R20 的键宽/去页名行、R19 拖动及其余 R6–R18 项目仍待 owner 按步骤补验或明示通过。</li>
+<li>实机回填：owner 2026-12-04 明示「已验收：部分按键过窄问题」，R20/R22 键宽项通过；同条反馈新增「第二排页签点不到」并按 R23 修复。</li>
+<li>仍待 owner：6081/6082 实机截图（AC5，按 R6–R23 逐条验证，步骤见 <code>m0/vm/evidence/M6-REWORK-GUEST-VERIFY-STEPS.md</code>，新 GUI <code>72ac0bcf…</code>、内嵌 IME <code>d9c5d5cc…</code>）与正式 Release/tag 授权（AC6 的发布部分）。S2 确认门保持待确认，不推进 S3。</li>
+</ul>
+<h3>追加：R20 全/半角实机验收（owner 2026-12-03）</h3>
+<p>owner 原话：<code>全半角已验收 @image#1:Clipboard_Screenshot.png</code></p>
+<p>证据归档：<code>m0/vm/evidence/m6-rework-pass/R20-fullwidth-halfwidth-20261203.png</code>，SHA256 <code>268da473d977819d080cde889d1176f111b02dc5bcdf4d2900b5547692a9be2e</code>；同目录 <code>SHA256SUMS.txt</code> 已登记。</p>
+<div class="table-wrap"><table><thead><tr><th>判读点</th><th>截图内容</th><th>结论</th></tr></thead><tbody>
+<tr><td>全角态</td><td>上排 <code>a b c d e f 1 2 3 4 5 6 - = ^ &lt; &gt; _</code> 各字符占位明显加宽</td><td>字母、数字、符号均进入全角输出，不再只有数字全角</td></tr>
+<tr><td>半角态</td><td>下排 <code>abcdef123456-=&lt;&gt;_</code> 连续紧凑</td><td>半角输出保持原宽度</td></tr>
+<tr><td>验收口径</td><td>owner 明示「全半角已验收」</td><td>R20 全/半角项通过；默认半角、切会话回到半角与标点独立按 owner 口述确认，不再要求补图</td></tr>
+</tbody></table></div>
+<p>边界：本截图只覆盖 R20 全/半角；R20 键宽、去页名行与 R19 拖动仍待对应截图或 owner 明示通过。R21 软键盘映射仍按待办处理，不因本图转为通过。</p>
+<h3>追加：R22 caps/enter 键宽微调（owner 2026-12-03）</h3>
+<p>owner 原话：<code>小键盘再微调：caps拉长，enter缩短</code></p>
+<p>调整前截图：<code>m0/vm/evidence/m6-rework-pass/R22-caps-enter-before-20261203.jpg</code>，SHA256 <code>cc00fdb6d9930c9e77117f25e8f9c1c912432c3810639d7fcfefac28a8d72f9d</code>；同目录 <code>SHA256SUMS.txt</code> 已登记。</p>
+<div class="table-wrap"><table><thead><tr><th>项</th><th>改动</th><th>契约</th></tr></thead><tbody>
+<tr><td>Caps（slot 28）</td><td>2 → 3 half-units</td><td>比字母键宽半格，仍不到两个字母键</td></tr>
+<tr><td>Enter（slot 40）</td><td>6 → 5 half-units</td><td>比上一版短半格</td></tr>
+<tr><td>可打印键</td><td>11 个键保持 2 half-units</td><td><code>; &#x27; , . /</code> 与字母键同宽不变</td></tr>
+<tr><td>行右缘</td><td>3 + 11×2 + 5 = 30</td><td>R8 五行齐平不变；slot 索引/映射不动（R21 数据到 R23 才重做）</td></tr>
+</tbody></table></div>
+<ul>
+<li>红绿证据：<code>tests/soft_keyboard_data_test.cpp</code> 新增 Caps=3 / Enter=5 断言；两配置 ctest 32/32 通过（含 <code>soft-key-data</code> 与 R8 行右缘断言）。</li>
+<li>门禁：<code>check_m1</code> 130/130、<code>check_core</code> 10/10、<code>check_docs</code> 7/7、<code>check_icons</code> 29/29、seams 全绿；CI 同款 Win32 语法桩 0 错；<code>build-cross</code> 全绿（仅既有 stdcall fixup 警告）。</li>
+<li>重打包：IME <code>5803374db5a0c0509b9cd16af31de11e8dd40e2d76959e122fa545bae7322e8b</code> / GUI <code>4875e1e02f0c85d6e2d45ec12e2dcaa97e999b2783c07c1309f84be7e03aac71</code>；<code>m0/share/SHA256SUMS.txt</code> 7/7 成功，<code>127.0.0.1:8000</code> 下载哈希一致，<code>check_m1</code> 的 GUI 内嵌载荷断言通过。（沙箱内 <code>10.0.2.2:8000</code> 不可达，guest 侧仍用原地址。）</li>
+<li>待 owner：安装新 GUI 后只看 PC 页第 3 行（Caps 变长、Enter 变短、五行右缘齐平）；R19 拖动、R20 去页名行仍按原状态推进。owner 2026-12-04 已确认「部分按键过窄问题」验收通过。</li>
+</ul>
+<h3>追加：R23 参照品A键面重做（owner 2026-12-04）</h3>
+<p>owner 原话：<code>已验收：部分按键过窄问题。新问题：第二排页签点不到。考虑后续新增更多的软键盘键面，请将软键盘窗口和按键等比例增加宽度。软键盘按“参照品A软键盘键面对照表.md”重新整理并实现，其中花体英文键面不做</code></p>
+<div class="table-wrap"><table><thead><tr><th>项</th><th>改动</th><th>契约</th></tr></thead><tbody>
+<tr><td>页集</td><td>13 → 25 页</td><td>13 张参照品A实拍页 + 12 张参考链接页；花体英文整页不实现</td></tr>
+<tr><td>键面数据</td><td>重做 <code>soft_keyboard_data.hpp</code></td><td>逐物理键按对照表录入；每页 48 个可打印槽，空键回落到物理字符，所有显示键仍可上屏</td></tr>
+<tr><td>双层字形</td><td>新增 <code>alt_label/alt_text</code></td><td>希腊/俄文、假名、数字序号、制表、中文数字、拉丁特殊等按对照表灰/黑或大小写两层显示与输出</td></tr>
+<tr><td>页签几何</td><td>7+6 → 5×5 网格</td><td><code>kTabsPerRow = 5</code>、<code>kTabRows</code> 由页数推导；<code>hit_tab()</code> 改为逐矩形命中，修复第二排点不到</td></tr>
+<tr><td>窗口/按键</td><td><code>kHalfUnit</code> 14 → 20</td><td>数据层仍 30 half-units，像素宽度等比放大 1.43×；键宽与窗口同步增宽，为更多页签预留空间</td></tr>
+</tbody></table></div>
+<ul>
+<li>红绿证据：<code>tests/soft_keyboard_data_test.cpp</code> 从 13 页断言扩到 25 页，新增希腊 <code>q=α</code>、中文数字 <code>1=壹/一</code>、拉丁特殊 <code>g=ẞ</code> 双层断言；两配置 ctest 各 32/32。</li>
+<li>门禁：<code>check_m1</code> 130/130（含 25 类菜单、5×5 网格、逐矩形命中）、<code>check_core</code> 10/10、<code>check_docs</code> 7/7、<code>check_icons</code> 29/29、seams 全绿；CI 同款 Win32 语法桩 0 错；<code>build-cross</code> 全绿（仅既有 stdcall fixup 警告）。</li>
+<li>重打包：IME <code>d9c5d5cc7c67743708d27e60931057602444a5d79c8c85b89bc91c35882c5502</code> / GUI <code>72ac0bcf8c543d23b06bb8e1f73dd88d633840b2f02b228cc5570ae054289263</code>；<code>m0/share/SHA256SUMS.txt</code> 7/7 成功，<code>127.0.0.1:8000</code> 下载哈希一致。</li>
+<li>待 owner：按 <code>M6-REWORK-GUEST-VERIFY-STEPS.md</code> R23 项验收 25 页签、第二排点击、等比宽度与抽样键值；R19 拖动、R20 去页名行仍待确认。</li>
+</ul>
+<h3>追加：同步远端状态（未测试，owner 2026-12-04）</h3>
+<p>owner 原话：<code>这周我来不及测了，先按这个状态同步远端，标记为未测试</code>。</p>
+<div class="table-wrap"><table><thead><tr><th>项</th><th>状态</th></tr></thead><tbody>
+<tr><td>R23 新包（GUI <code>72ac0bcf…</code> / IME <code>d9c5d5cc…</code>）</td><td><strong>未测试</strong>：只有静态门禁、双配置 ctest、语法桩与交叉构建证据；未做 6081/6082 实机复验</td></tr>
+<tr><td>历史已通过项</td><td>保留：横/纵排切换（owner 口述）、R20 全/半角（截图）、R22 部分按键过窄（owner 明示）</td></tr>
+<tr><td>待测试项</td><td>R19 拖动、R20 去页名行、R23 25 页签/第二排点击/等比宽度/抽样键值，以及整包回归与 Release/tag 授权</td></tr>
+<tr><td>dev-loop</td><td>S2 仍为待确认，确认门未推进；本次只做快照提交与远端同步，不宣称实机通过</td></tr>
+</tbody></table></div>
+<h3>追加：上一轮实机验证证据（owner 2026-12-01 补交）</h3>
+<p>owner 原话：<code>追加上一次验证通过内容：横/纵排验收：@image#1:Clipboard_Screenshot.png；整句：off @image#2:Clipboard_Screenshot-1.png，on @image#3:Clipboard_Screenshot-2.png；软键盘字符输入 @image#4:Clipboard_Screenshot-3.png</code></p>
+<p>四图归档于 <code>m0/vm/evidence/m6-prior-pass/</code>，SHA256 清单见同目录 <code>SHA256SUMS.txt</code>：</p>
+<div class="table-wrap"><table><thead><tr><th>图</th><th>判读</th><th>结论</th></tr></thead><tbody>
+<tr><td><code>01-layout-horizontal.jpg</code></td><td>Notepad 已上屏「整句输入现在是好的纵排输入没问题横排输入横排输入横排输入」；候选窗位于光标处，编码 <code>heng…shuru</code>，候选一行 9 项「1.横排输入 2.横 3.衡 4.恒 5.哼 6.亨 7.珩 8.桁 9.…」，翻页行 <code>- 1 /2 +</code></td><td>横排候选布局、翻页与连续上屏可用。<strong>owner 口述补确认</strong>：<code>01 横纵排我确认过了，功能没问题，截图我没截，切换正常</code> —— 横/纵排切换功能由 owner 实机确认通过，纵排截图未截，不再要求补图</td></tr>
+<tr><td><code>02-sentence-off.jpg</code></td><td>编码 <code>zheng…guanbi</code>，候选为单字序列「1.正 2.政 3.争 4.证 5.整 6.征 7.郑 8.症 9.挣」，翻页 <code>- 1 /6 +</code></td><td>整句 off 时按单字候选</td></tr>
+<tr><td><code>03-sentence-on.jpg</code></td><td>编码 <code>zheng…dakai</code>，首候选「1.政局大开」，其后为单字回退「2.正 3.政 4.争 …」</td><td>整句 on 时可输出跨音节词组</td></tr>
+<tr><td><code>04-softkey-kana.jpg</code></td><td>软键盘标题「假名」，顶部页签「标点 / 希腊 / 假名 / 数学 / 键盘」，5 行假名网格 + 底部空格键；Notepad 中出现假名串</td><td>初版软键盘字符可点击上屏</td></tr>
+</tbody></table></div>
+<p><strong>版本归属判定</strong>：04 图是 <strong>UI 驳回前的初版 5 页网格软键盘</strong>（页签式、无物理键位小字、非 QWERTY 轮廓），与本轮 R1 的 13 页 / 57 槽位搜狗式软键盘不一致；01–03 图也未出现本轮 148 px 七图标工具条。因此这四图登记为<strong>上一轮初版 P9 的功能验收证据</strong>，证明布局切换、整句开关、软键盘上屏等底层功能当时可用；<strong>不能充当本轮 R1–R4 重做的实机验收证据</strong>。</p>
+<p><strong>AC5 剩余项</strong>：横/纵排切换已由 owner 口述确认通过（见上表 01 行），整句 off/on 与初版软键盘字符上屏由 02/03/04 截图确认。第 9 轮 R20 的全/半角已由 owner 2026-12-03 明示验收并有截图；owner 2026-12-04 又确认「部分按键过窄问题」验收通过。第三轮 R6–R10、第四轮 R11、第五轮 R12、第六轮 R13/R14、第七轮 R15、第八轮 R16–R18、12-02 架构归位、第 9 轮 R19 与 R20 的去页名行、R22 Caps/Enter 微调、R23 25 页键面/页签修复仍待 owner 在 6081 安装新 GUI（<code>72ac0bcf…</code>）后按 <code>m0/vm/evidence/M6-REWORK-GUEST-VERIFY-STEPS.md</code> 逐条复验并截图。R21 映射待办已由 R23 数据重做覆盖，待实机抽验。不再要求补纵排截图。owner 20:44 截图里标题栏仍有 R 徽标/页名，判为旧包，不作为 R13 反证。</p>
+<h3>豁免</h3>
+<blockquote>纯文档/配置/样式改动可以申请豁免，写清理由；S3 审计会复核这条豁免。</blockquote></section>
 <footer>由 dev-loop 生成 · 报告只读，改动请在 .devloop/ 下的 Markdown 里做</footer>
 </div></body></html>

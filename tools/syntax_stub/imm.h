@@ -27,8 +27,13 @@
 // Opaque input-context handle. One pointer, exactly like rpimm::InputContext.
 using HIMC = HANDLE;
 
+// M6: client-side entry to ImeConfigure(), used by /settings and the start
+// menu shortcut. Value matches imm.h on ReactOS/Windows.
+#define IME_CONFIG_GENERAL 1
+
 extern "C" {
 HKL WINAPI ImmInstallIMEW(LPCWSTR lpszIMEFileName, LPCWSTR lpszLayoutText);
 BOOL WINAPI ImmGetOpenStatus(HIMC);
 BOOL WINAPI ImmSetOpenStatus(HIMC, BOOL);
+BOOL WINAPI ImmConfigureIME(HKL, HWND, DWORD, LPVOID);
 }

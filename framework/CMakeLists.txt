@@ -13,6 +13,8 @@ add_library(imfw-engine STATIC
     src/host_key.cpp
     src/key_route.cpp
     src/scheme_registry.cpp
+    src/settings.cpp
+    src/settings_ui.cpp
     src/toolbar_text.cpp
     src/utf8.cpp)
 
@@ -24,5 +26,8 @@ target_compile_features(imfw-engine PUBLIC cxx_std_17)
 # (X2-e1). Windows-only because it includes <windows.h>: the core above stays
 # buildable and testable on Linux CI.
 if(WIN32)
+    # The Win32 UI library defines imfw::edit_settings(); compile the core's
+    # no-dialog stub out so the two translation units cannot both define it.
+    target_compile_definitions(imfw-engine PUBLIC IMFW_HAS_WIN32_UI)
     add_subdirectory(platform/win32)
 endif()

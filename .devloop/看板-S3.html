@@ -2,287 +2,315 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>S3 · 变更审计</title><style>
-:root{--bg:#f7f8fa;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
---accent:#2563eb;--ok:#059669;--warn:#d97706;--bad:#dc2626;--code:#f3f4f6}
+:root{
+  --bg:#f5f6f8; --surface:#fff; --surface-2:#fafbfc;
+  --ink:#15181d; --ink-2:#3b424e; --ink-3:#5b6371;
+  --line:#e2e5ea; --line-2:#c9cfd9;
+  --accent:#1d4ed8; --accent-soft:#e9effc; --accent-line:#c4d3f7;
+  --ok:#05603a; --ok-soft:#e6f6ee; --ok-line:#b3e2c7;
+  --warn:#92400e; --warn-soft:#fdf4e3; --warn-line:#f0d5a8;
+  --bad:#9f1b12; --bad-soft:#fdecea; --bad-line:#f3c2bc;
+  --code-bg:#11151b; --code-ink:#e6e9ee;
+  --code-inline-bg:#eef1f5; --code-inline-ink:#2b3240; --row-alt:#fbfcfd;
+  --fs-h1:27px; --fs-h2:19px; --fs-h3:14px; --fs-body:14.5px;
+  --fs-sm:12.5px; --fs-xs:11.5px;
+  --sp-1:6px; --sp-2:10px; --sp-3:14px; --sp-4:20px; --sp-5:28px; --sp-6:40px;
+  --r-1:6px; --r-2:9px; --r-3:12px; --r-pill:999px; --max:1060px;
+  --font:-apple-system,"Segoe UI Variable Text","Segoe UI","Microsoft YaHei",
+    "PingFang SC","Hiragino Sans GB",sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SF Mono","Microsoft YaHei",monospace
+}
+html,body{overflow-x:clip}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);
-font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
-.wrap{max-width:1080px;margin:0 auto;padding:32px 24px 64px}
-header.top{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:24px}
-h1{font-size:26px;margin:0 0 6px;letter-spacing:.5px}
-.meta{color:var(--muted);font-size:13px}
-.meta span{margin-right:16px}
-.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;
-font-weight:600;border:1px solid transparent}
-.pill.ok{background:#ecfdf5;color:var(--ok);border-color:#a7f3d0}
-.pill.warn{background:#fffbeb;color:var(--warn);border-color:#fde68a}
-.pill.gray{background:#f3f4f6;color:var(--muted);border-color:var(--line)}
-.pill.bad{background:#fef2f2;color:var(--bad);border-color:#fecaca}
-.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;
-margin:0 0 28px}
-.gate{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.gate .st{font-size:12px;color:var(--muted);letter-spacing:1px}
-.gate .nm{font-size:14px;font-weight:600;margin:4px 0 8px}
-.gate .note{font-size:12px;color:var(--muted);margin-top:6px;
-overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stats{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 24px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;
-padding:12px 18px;min-width:110px}
-.stat b{display:block;font-size:22px;line-height:1.2}
-.stat span{font-size:12px;color:var(--muted)}
-section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;
-padding:24px 28px;margin-bottom:20px}
-section.card>h2{margin:0 0 4px;font-size:19px}
-section.card>.src{color:var(--muted);font-size:12px;margin-bottom:16px}
-h3{font-size:16px;margin:22px 0 8px;padding-left:10px;border-left:3px solid var(--accent)}
-h4,h5,h6{font-size:15px;margin:18px 0 6px}
-p{margin:8px 0}
-code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:13px;
-font-family:"Cascadia Mono",Consolas,monospace}
-pre.code{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:8px;
-overflow:auto;font-size:13px;line-height:1.6}
-pre.code code{background:none;color:inherit;padding:0}
-.nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:14px 0;
-font-size:13px;color:var(--muted)}
-.nav a{color:var(--accent);text-decoration:none;padding:3px 9px;border-radius:6px;
-background:#eff6ff;border:1px solid #bfdbfe}
-.nav a:hover{background:#dbeafe}
-figure.diagram{margin:14px 0;padding:14px;background:#fff;border:1px solid var(--line);
-border-radius:10px;overflow:auto}
-figure.diagram svg{display:block;margin:0 auto}
-figure.diagram details{margin-top:8px}
-figure.diagram summary{cursor:pointer;color:var(--muted);font-size:12px}
-figure.diagram pre.code{margin-top:8px}
-.table-wrap{overflow-x:auto;margin:12px 0}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
-th{background:#f9fafb;font-weight:600;white-space:nowrap}
-tbody tr:nth-child(even){background:#fcfcfd}
-blockquote{margin:12px 0;padding:10px 16px;background:#f9fafb;
-border-left:3px solid var(--accent);color:#374151;border-radius:0 6px 6px 0}
-hr{border:0;border-top:1px solid var(--line);margin:20px 0}
-ul,ol{margin:8px 0;padding-left:22px}
-li{margin:4px 0}
+body{margin:0;background:var(--bg);color:var(--ink-2);
+  font:var(--fs-body)/1.75 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,th,.gate .nm{color:var(--ink);overflow-wrap:break-word}
+.wrap{max-width:var(--max);margin:0 auto;padding:var(--sp-6) var(--sp-5) 64px}
+
+header.top{position:relative;padding:0 0 var(--sp-4);margin:0 0 var(--sp-4);
+  border-bottom:1px solid var(--line-2)}
+header.top::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--sp-6));
+  height:3px;background:var(--accent)}
+h1{font-size:var(--fs-h1);line-height:1.25;font-weight:650;letter-spacing:-.015em;
+  margin:0 0 var(--sp-1)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--ink-3);font-size:var(--fs-sm);
+  font-variant-numeric:tabular-nums}
+
+.pill{display:inline-block;padding:2px 9px;border-radius:var(--r-pill);
+  font-size:var(--fs-xs);font-weight:600;line-height:1.6;white-space:nowrap;
+  background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.pill.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok-line)}
+.pill.warn{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+.pill.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad-line)}
+.pill.gray{background:var(--surface-2);color:var(--ink-3);border-color:var(--line)}
+
+/* 阶段条：一整块面板 + 1px 分隔线，不做 8 张等高等宽的卡片 */
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:1px;
+  margin:0 0 var(--sp-5);background:var(--line);border:1px solid var(--line);
+  border-radius:var(--r-2);overflow:hidden}
+.gate{background:var(--surface);padding:var(--sp-3);min-width:0}
+.gate .st{font-family:var(--mono);font-size:var(--fs-xs);color:var(--ink-3);
+  letter-spacing:.02em;display:flex;gap:6px;align-items:baseline}
+.gate .st .rev{color:var(--line-2)}
+.gate .nm{font-size:13.5px;font-weight:600;line-height:1.45;margin:3px 0 var(--sp-2)}
+.gate .note{margin-top:var(--sp-1);font-size:var(--fs-xs);color:var(--ink-3);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 统计：一行数字，不套卡片 */
+.stats{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-5);margin:0 0 var(--sp-4);
+  padding:0 0 var(--sp-3);border-bottom:1px solid var(--line)}
+.stat{display:flex;align-items:baseline;gap:7px}
+.stat b{font-size:19px;line-height:1.2;color:var(--ink);font-weight:650;
+  font-variant-numeric:tabular-nums}
+.stat span{font-size:var(--fs-sm);color:var(--ink-3)}
+
+/* 报告块 */
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-3);
+  padding:var(--sp-5);margin-bottom:var(--sp-4)}
+section.card>h2{margin:0 0 3px;font-size:var(--fs-h2);line-height:1.35;font-weight:650;
+  letter-spacing:-.01em}
+section.card>.src{font-family:var(--mono);font-size:var(--fs-xs);color:var(--ink-3);
+  margin-bottom:var(--sp-4)}
+h3{font-size:var(--fs-h3);font-weight:650;margin:var(--sp-5) 0 var(--sp-1);
+  padding-left:9px;border-left:3px solid var(--accent-line)}
+h4,h5,h6{font-size:var(--fs-body);font-weight:600;margin:var(--sp-3) 0 var(--sp-1)}
+p{margin:var(--sp-1) 0}
+code{background:var(--code-inline-bg);padding:1px 5px;border-radius:4px;font-size:12.5px;
+  font-family:var(--mono);color:var(--code-inline-ink)}
+pre.code{background:var(--code-bg);color:var(--code-ink);padding:var(--sp-3) var(--sp-4);
+  border-radius:var(--r-1);overflow:auto;font-size:12.5px;line-height:1.65;
+  font-family:var(--mono)}
+pre.code code{background:none;color:inherit;padding:0;font-size:inherit}
+
+.nav{display:flex;flex-wrap:wrap;gap:var(--sp-1);align-items:center;margin:0 0 var(--sp-4);
+  font-size:var(--fs-sm);color:var(--ink-3)}
+.nav a{color:var(--ink-2);text-decoration:none;padding:3px 10px;border-radius:var(--r-pill);
+  background:var(--surface);border:1px solid var(--line)}
+.nav a:hover{border-color:var(--line-2);color:var(--ink);background:var(--surface-2)}
+
+figure.diagram{margin:var(--sp-3) 0;padding:var(--sp-3);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-2);overflow:auto}
+figure.diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}
+figure.diagram details{margin-top:var(--sp-1)}
+figure.diagram summary{cursor:pointer;color:var(--ink-3);font-size:var(--fs-xs)}
+figure.diagram pre.code{margin-top:var(--sp-2)}
+
+.table-wrap{overflow-x:auto;margin:var(--sp-3) 0;border:1px solid var(--line);
+  border-radius:var(--r-1)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.6}
+th,td{padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface-2);font-weight:600;white-space:nowrap;
+  border-bottom:1px solid var(--line-2)}
+td{border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:var(--row-alt)}
+
+blockquote{margin:var(--sp-3) 0;padding:var(--sp-2) var(--sp-4);background:var(--surface-2);
+  border-left:3px solid var(--accent-line);color:var(--ink-2);border-radius:0 var(--r-1) var(--r-1) 0}
+hr{border:0;border-top:1px solid var(--line);margin:var(--sp-4) 0}
+ul,ol{margin:var(--sp-1) 0;padding-left:22px}
+li{margin:3px 0}
 a{color:var(--accent)}
-.empty{color:var(--muted);font-style:italic}
-footer{color:var(--muted);font-size:12px;text-align:center;margin-top:32px}
+.empty{color:var(--ink-3);font-style:italic}
+footer{color:var(--ink-3);font-size:var(--fs-xs);text-align:center;
+  margin-top:var(--sp-6);padding-top:var(--sp-4);border-top:1px solid var(--line)}
+
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;
+  border-radius:4px}
+.nav a,.pill{transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+
+@media (max-width:820px){
+  .wrap{padding:var(--sp-4) var(--sp-3) var(--sp-5)}
+  header.top::before{top:calc(-1 * var(--sp-4))}
+  h1{font-size:22px}
+  section.card{padding:var(--sp-4)}
+  .gates{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  .gates{grid-template-columns:1fr}
+  .stats{gap:var(--sp-1) var(--sp-4)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
 </style></head>
 <body><div class="wrap">
 <header class="top">
   <h1>S3 · 变更审计</h1>
   <div class="meta">
-    <span>dev-loop 1.14.0</span>
+    <span>dev-loop 1.16.0</span>
     <span>阶段 S3</span>
-    <span>轮次 M3 中文体验补齐：中文标点、全角/半角、中英状态记忆、Shift 临时英文、Ctrl+Space 热键、状态提示</span>
-    
-    <span>生成于 2026-11-23 19:54:00</span>
-    
+    <span>轮次 M5 整句与自学习</span>
+
+    <span>生成于 2026-11-30 12:38:03</span>
+
   </div>
 </header>
-<div class="gates"><div class="gate"><div class="st">S3 · v2</div><div class="nm">变更审计</div><span class="pill ok">已确认</span><div class="note" title="S3 确认">S3 确认</div></div></div>
+<div class="gates"><div class="gate"><div class="st">S3<span class="rev">v2</span></div><div class="nm">变更审计</div><span class="pill ok">已确认</span><div class="note" title="确认">确认</div></div></div>
 <div class="stats"><div class="stat"><b>4</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>0</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>0</b><span>未闭环项</span></div></div>
 <div class="nav"><a href="看板.html">← 看整本看板</a><span>本页只含 S3 阶段的报告</span></div>
 <section class="card" id="stage-S3"><h2>S3 · 变更审计</h2><div class="src">.devloop/S3-变更审计.md</div><h2>S3 变更审计</h2>
 <ul>
-<li>生成时间：2026-11-23 19:39:39</li>
-<li>对比基线：HEAD</li>
+<li>生成时间：2026-11-30 12:34:11</li>
+<li>对比基线：HEAD~1</li>
 </ul>
 <h3>漏改</h3>
 <ul>
-<li><code>tests/host_smoke_test.cpp</code>　← S1 登记：tests/host_smoke_test.cpp</li>
+<li><code>framework/include/imfw/code_table.hpp</code>　← S1 登记：framework/include/imfw/code_table.hpp</li>
+<li><code>framework/src/code_table.cpp</code>　← S1 登记：framework/src/code_table.cpp</li>
+<li><code>pinyin/host/dat_source_win.cpp</code>　← S1 登记：pinyin/host/dat_source_win.cpp</li>
+<li><code>tests/pinyin_session_test.cpp</code>　← S1 登记：tests/pinyin_session_test.cpp</li>
 </ul>
 <h3>越界</h3>
 <ul>
-<li><code>framework/include/imfw/host.hpp</code> </li>
-<li><code>framework/include/imfw/session_state.hpp</code> </li>
-<li><code>framework/src/toolbar_text.cpp</code> </li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> </li>
-<li><code>pinyin/src/scheme.cpp</code> </li>
-<li><code>tests/toolbar_text_test.cpp</code> </li>
-<li><code>m0/vm/evidence/hash-dat-zoom.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/hash-ime-zoom.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-last2-zoom.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-punct-accept-20261123-1934.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-punct-accept-6lines.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-punct-accept-lines.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-punct-accept-small.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-punct-accept-status.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-punct-issue-20261123-174617.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-punct-issue-20261123-174617.ppm</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-punct-release-install-20261123-1900.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-punct-release-install-half.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-punct-release-install-hash.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-reboot-boot-small.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-reboot-boot.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-shift-probe-crop.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-shift-probe-current.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-shift-probe-lines-20261123-1758.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-shift-probe-lines-crop.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-shift-probe-lines-crop2.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-step1-20261123-173024.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-step1-20261123-173024.ppm</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-step1-dat-hash-zoom.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-step1-hash-dat-zoom.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-step1-hash-ime-zoom.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/m3-step1-ime-hash-zoom.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/page-issue-20261123-142436.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/page-issue-20261123-142436.ppm</code> （新增文件）</li>
-<li><code>m0/vm/evidence/probe-L2.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/probe-L3.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/probe-L4.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/probe-L5.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/probe-L6.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/reboot-20261123-142149.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/reboot-20261123-142149.ppm</code> （新增文件）</li>
-<li><code>m0/vm/evidence/reboot-m3-20261123-173307.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/reboot-m3-20261123-173307.ppm</code> （新增文件）</li>
-<li><code>m0/vm/evidence/reboot-m3-tray-wide.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/reboot-m3-tray.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/reboot-newdat-20261123-151215.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/reboot-newdat-20261123-151215.ppm</code> （新增文件）</li>
-<li><code>m0/vm/evidence/reboot-newdat-tray.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/step1-hash-mid.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/step1-hash-zoom.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/step1-newdat-20261123-150851.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/step1-newdat-20261123-150851.ppm</code> （新增文件）</li>
-<li><code>m0/vm/evidence/step1-newdat-hash-zoom.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/step1-rhash-20261123-141815.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/step1-rhash-20261123-141815.ppm</code> （新增文件）</li>
-<li><code>m0/vm/evidence/step1-rhash-crop.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/verify-allpass-20261123-152048.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/verify-allpass-20261123-152048.ppm</code> （新增文件）</li>
-<li><code>m0/vm/evidence/verify-allpass-cand.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/verify-allpass-status.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/verify-allpass-tray.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/verify-item2-20261123-152300.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/verify-item2-20261123-152300.ppm</code> （新增文件）</li>
-<li><code>m0/vm/evidence/verify-item2-cand.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/verify-item2-status-tight.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/verify-item2-status-wide.png</code> （新增文件）</li>
-<li><code>m0/vm/evidence/verify-item2-status.png</code> （新增文件）</li>
-<li><code>m0/vm/vnc_key.py</code> （新增文件）</li>
-<li><code>tools/workarea_probe/dat_probe.c</code> （新增文件）</li>
-<li><code>tools/workarea_probe/hit_probe.c</code> （新增文件）</li>
-<li><code>tools/workarea_probe/ime_reg_probe.c</code> （新增文件）</li>
-<li><code>tools/workarea_probe/toggle_probe.c</code> （新增文件）</li>
-<li><code>tools/workarea_probe/wintree_probe.c</code> （新增文件）</li>
-<li><code>tools/workarea_probe/workarea_probe.c</code> （新增文件）</li>
+<li><code>.devloop/S1-架构图.svg</code> </li>
+<li><code>.devloop/依赖图.json</code> </li>
+<li><code>.devloop/依赖图.mmd</code> </li>
+<li><code>.devloop/实现质量.json</code> </li>
+<li><code>.devloop/影响面.json</code> </li>
+<li><code>.devloop/文档漂移.json</code> </li>
+<li><code>.devloop/状态.json</code> </li>
+<li><code>.devloop/看板-S0.html</code> </li>
+<li><code>.devloop/看板-S1.html</code> </li>
+<li><code>.devloop/看板-S2.html</code> </li>
+<li><code>.devloop/看板-S3.html</code> </li>
+<li><code>.devloop/看板-S4.html</code> </li>
+<li><code>.devloop/看板-S5.html</code> </li>
+<li><code>.devloop/看板-S6.html</code> </li>
+<li><code>.devloop/看板.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261123-223839-069.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261123-224616-070.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261123-225509-071.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261123-225509-072.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261123-225510-073.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261123-230158-074.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261123-230158-075.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261123-230158-076.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261123-232204-077.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261124-093710-078.html</code> </li>
+<li><code>.devloop/确认记录.json</code> </li>
+<li><code>.devloop/静态盲区.json</code> </li>
+<li><code>framework/include/imfw/engine.hpp</code> </li>
+<li><code>framework/include/imfw/scheme.hpp</code> </li>
+<li><code>framework/platform/win32/imm32/key_translate.cpp</code> </li>
+<li><code>framework/platform/win32/imm32/win32_host.h</code> </li>
+<li><code>framework/src/host_key.cpp</code> </li>
+<li><code>pinyin/CMakeLists.txt</code> </li>
+<li><code>pinyin/host/user_data_win.cpp</code> （新增文件）</li>
+<li><code>pinyin/include/rospinyin/dat_source.hpp</code> </li>
+<li><code>pinyin/include/rospinyin/sentence_decode.hpp</code> （新增文件）</li>
+<li><code>pinyin/include/rospinyin/user_lexicon.hpp</code> （新增文件）</li>
+<li><code>pinyin/src/dat_source.cpp</code> </li>
+<li><code>pinyin/src/sentence_decode.cpp</code> （新增文件）</li>
+<li><code>pinyin/src/user_lexicon.cpp</code> （新增文件）</li>
+<li><code>tests/CMakeLists.txt</code> （S2 新增测试：属预期，确认后标 SKIPPED 即可）</li>
+<li><code>tests/host_key_test.cpp</code> （S2 新增测试：属预期，确认后标 SKIPPED 即可）</li>
+<li><code>tests/sentence_decode_test.cpp</code> （新增文件）（S2 新增测试：属预期，确认后标 SKIPPED 即可）</li>
+<li><code>tests/session_m5_test.cpp</code> （新增文件）（S2 新增测试：属预期，确认后标 SKIPPED 即可）</li>
+<li><code>tests/user_data_test.cpp</code> （新增文件）（S2 新增测试：属预期，确认后标 SKIPPED 即可）</li>
+<li><code>tools/seams.py</code></li>
 </ul>
 <h3>动作不符</h3>
 <p>无</p>
 <h3>一致</h3>
 <ul>
-<li><code>framework/include/imfw/intent.hpp</code>（M）</li>
-<li><code>framework/include/imfw/key_char.hpp</code>（A）</li>
-<li><code>framework/include/imfw/punctuation.hpp</code>（A）</li>
-<li><code>framework/include/imfw/scheme.hpp</code>（M）</li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code>（M）</li>
-<li><code>framework/platform/win32/imm32/key_translate.cpp</code>（M）</li>
-<li><code>framework/src/host_key.cpp</code>（M）</li>
-<li><code>framework/src/key_route.cpp</code>（M）</li>
-<li><code>tests/CMakeLists.txt</code>（M）</li>
-<li><code>tests/host_key_test.cpp</code>（M）</li>
-<li><code>tests/key_char_test.cpp</code>（A）</li>
-<li><code>tests/key_route_test.cpp</code>（M）</li>
-<li><code>tests/punctuation_test.cpp</code>（A）</li>
-<li><code>tests/scheme_test.cpp</code>（M）</li>
-<li><code>tools/check_m1.py</code>（M）</li>
-<li><code>tools/seams.py</code>（M）</li>
+<li><code>framework/include/imfw/host.hpp</code>（M）</li>
+<li><code>framework/include/imfw/session_state.hpp</code>（M）</li>
+<li><code>framework/platform/win32/imm32/win32_host.cpp</code>（M）</li>
+<li><code>pinyin/include/rospinyin/pinyin_session.hpp</code>（M）</li>
+<li><code>pinyin/include/rospinyin/scheme.hpp</code>（M）</li>
+<li><code>pinyin/src/pinyin_session.cpp</code>（M）</li>
+<li><code>pinyin/src/scheme.cpp</code>（M）</li>
 </ul>
 <blockquote>漏改不等于必须改：确认后可以把该项标为 SKIPPED 并写明原因。</blockquote>
 <h3>实现质量</h3>
 <ul>
-<li>生成时间：2026-11-23 19:39:39</li>
-<li>对比基线：HEAD</li>
-<li>改动文件：31 个，新增 1234 行</li>
-<li>结果：<strong>P0 0 / P1 5 / P2 1</strong></li>
+<li>生成时间：2026-11-30 12:34:11</li>
+<li>对比基线：HEAD~1</li>
+<li>改动文件：67 个，新增 15628 行</li>
+<li>结果：<strong>P0 0 / P1 0 / P2 0</strong></li>
 </ul>
-<div class="table-wrap"><table><thead><tr><th>级别</th><th>类别</th><th>位置</th><th>问题</th><th>怎么改</th></tr></thead><tbody>
-<tr><td>P1</td><td>硬编码地址</td><td><code>m0/vm/vnc_key.py:17</code></td><td>本地地址进代码，换环境就连不上</td><td>改为配置项，默认值在示例配置里给</td></tr>
-<tr><td>P1</td><td>阻塞等待</td><td><code>m0/vm/vnc_key.py:70</code></td><td>靠 sleep 等结果，机器慢就失败、机器快就浪费</td><td>改轮询 + 超时，或直接同步调用</td></tr>
-<tr><td>P1</td><td>阻塞等待</td><td><code>m0/vm/vnc_key.py:72</code></td><td>靠 sleep 等结果，机器慢就失败、机器快就浪费</td><td>改轮询 + 超时，或直接同步调用</td></tr>
-<tr><td>P1</td><td>阻塞等待</td><td><code>m0/vm/vnc_key.py:130</code></td><td>靠 sleep 等结果，机器慢就失败、机器快就浪费</td><td>改轮询 + 超时，或直接同步调用</td></tr>
-<tr><td>P1</td><td>阻塞等待</td><td><code>m0/vm/vnc_key.py:133</code></td><td>靠 sleep 等结果，机器慢就失败、机器快就浪费</td><td>改轮询 + 超时，或直接同步调用</td></tr>
-<tr><td>P2</td><td>命令行输出</td><td><code>m0/vm/vnc_key.py:108</code></td><td>该文件是命令行入口，print 就是它的输出通道（3 处）</td><td>确认这是面向用户的输出；库函数里仍应走日志</td></tr>
-</tbody></table></div>
-<h4>P1（本次改完，或写明豁免理由）</h4>
-<h5>DBG-03 硬编码地址 — <code>m0/vm/vnc_key.py:17</code></h5>
-<pre class="code"><code>HOST, PORT = &quot;127.0.0.1&quot;, 5901</code></pre>
-<ul>
-<li>为什么：本地地址进代码，换环境就连不上</li>
-<li>怎么改：改为配置项，默认值在示例配置里给</li>
-</ul>
-<h5>DBG-07 阻塞等待 — <code>m0/vm/vnc_key.py:70</code></h5>
-<pre class="code"><code>time.sleep(0.02)</code></pre>
-<ul>
-<li>为什么：靠 sleep 等结果，机器慢就失败、机器快就浪费</li>
-<li>怎么改：改轮询 + 超时，或直接同步调用</li>
-</ul>
-<h5>DBG-07 阻塞等待 — <code>m0/vm/vnc_key.py:72</code></h5>
-<pre class="code"><code>time.sleep(0.03)</code></pre>
-<ul>
-<li>为什么：靠 sleep 等结果，机器慢就失败、机器快就浪费</li>
-<li>怎么改：改轮询 + 超时，或直接同步调用</li>
-</ul>
-<h5>DBG-07 阻塞等待 — <code>m0/vm/vnc_key.py:130</code></h5>
-<pre class="code"><code>time.sleep(0.02)</code></pre>
-<ul>
-<li>为什么：靠 sleep 等结果，机器慢就失败、机器快就浪费</li>
-<li>怎么改：改轮询 + 超时，或直接同步调用</li>
-</ul>
-<h5>DBG-07 阻塞等待 — <code>m0/vm/vnc_key.py:133</code></h5>
-<pre class="code"><code>time.sleep(0.03)</code></pre>
-<ul>
-<li>为什么：靠 sleep 等结果，机器慢就失败、机器快就浪费</li>
-<li>怎么改：改轮询 + 超时，或直接同步调用</li>
-</ul>
-<h4>P2（可排期）</h4>
-<h5>DBG-01 命令行输出 — <code>m0/vm/vnc_key.py:108</code></h5>
-<pre class="code"><code>共 3 处，起于：`print(__doc__)`</code></pre>
-<ul>
-<li>为什么：该文件是命令行入口，print 就是它的输出通道（3 处）</li>
-<li>怎么改：确认这是面向用户的输出；库函数里仍应走日志</li>
-</ul>
-<blockquote>P0 不允许豁免。P1/P2 要豁免，就在 S3 报告里逐条写理由，别默默放过。</blockquote>
-<h3>人工复核结论（2026-11-23 19:45）</h3>
-<blockquote>自动脚本拿「本轮 S1 清单（21 个代码/文档文件）」对比「工作区全量 diff」， 工作区实际含 M3 第一批 + 本轮 shift 修复两批未提交改动，加取证脚本与截图， 故报出 1 漏改 / 74 越界 / P1 5 项。逐类人工核实如下，<strong>无真实代码缺陷</strong>。</blockquote>
-<h4>漏改 1 项 → SKIPPED</h4>
-<ul>
-<li><code>tests/host_smoke_test.cpp</code>：S1 C14 登记「按 A 解绑改 LanguageToggle 断言」，但该文件</li>
-</ul>
-<p><code>grep -c LanguageToggle == 0</code>，中英切换用的是 lone Shift（<code>shift_event</code> at :361-362）， 本轮把 Ctrl+Shift+Space 解绑为 no-op 对它无影响。清单登记过宽，标 SKIPPED。 该文件已有断言在 run 中全绿（host-key 20/20 内）。</p>
-<h4>越界 74 项 → 分两类，均为清单口径差异</h4>
-<ul>
-<li><strong>68 项取证产物</strong>：<code>m0/vm/evidence/<em>.png|</em>.ppm</code>（安装 hash、重启、六键验收截图）、</li>
-</ul>
-<p><code>m0/vm/vnc_key.py</code>（VNC 手打注入脚本）、<code>tools/workarea_probe/*.c</code>（M0 期工作区探针）。 这些是验证工具与证据，非产品代码，本就不进 S1 源码清单。</p>
-<ul>
-<li><strong>6 项 M3 第一批代码</strong>：<code>host.hpp</code>（LanguageToggle 枚举）、<code>session_state.hpp</code>（punct_fullwidth）、</li>
-</ul>
-<p><code>toolbar_text.cpp</code> + <code>toolbar_text_test.cpp</code>（中英态显示）、<code>pinyin/scheme.hpp</code> + <code>scheme.cpp</code> （punctuation 转发）。它们是上一批已实现、CHANGELOG 已记录、本轮 20/20 测试依赖的改动； 本轮 S1 清单只列 shift 修复触及的文件，未重列第一批，属口径差异。 其中 <code>pinyin/src/scheme.cpp</code> 本轮确有签名调整（char32_t → u32string），diff 与第一批合并显示。</p>
-<h4>实现质量 P1 5 项 + P2 1 项 → 全部豁免（取证脚本）</h4>
-<ul>
-<li>全部落在 <code>m0/vm/vnc_key.py</code>（VNC 注入诊断脚本，非发布代码）：</li>
-<li>DBG-03 硬编码 <code>127.0.0.1:5901</code>：脚本只在本机 HMP/VNC 取证用，非产品配置，豁免。</li>
-<li>DBG-07 <code>sleep(0.02/0.03)</code> × 4：VNC 键注入需要帧间节流，非业务阻塞等待，豁免。</li>
-<li>DBG-01 <code>print</code> × 3：命令行脚本的输出通道，豁免。</li>
-</ul>
-<h4>静态盲区 1 处 → 误报，无需改</h4>
-<ul>
-<li><code>tests/host_key_test.cpp:309 FakeEngine* engine_ptr = engine.get();</code> 被工具当成「动态路由/URL」，</li>
-</ul>
-<p>实际是单测里持有 fake 引擎裸指针，无 URL、无路由语义。人工确认为误报。</p>
+<p>没有命中任何实现质量规则。</p>
+<blockquote>这只说明没有常见硬伤，不等于实现没问题——设计、命名、边界条件仍要人看。</blockquote>
 <h3>静态盲区</h3>
 <ul>
-<li>生成时间：2026-11-23 19:39:39</li>
-<li>检查文件：92 个</li>
-<li>盲区：1 处，涉及 1 类</li>
+<li>生成时间：2026-11-30 12:34:11</li>
+<li>检查文件：79 个</li>
+<li>盲区：7 处，涉及 1 类</li>
 </ul>
 <blockquote>以下位置<strong>静态分析看不见调用关系</strong>，必须人工确认，别把脚本结果当完整影响面。</blockquote>
-<h4>动态路由（1 处）</h4>
+<h4>动态路由（7 处）</h4>
 <p>为什么看不见：路由路径不是字面量，运行期才确定</p>
 <div class="table-wrap"><table><thead><tr><th>位置</th><th>代码</th><th>要确认什么</th></tr></thead><tbody>
-<tr><td><code>tests/host_key_test.cpp:309</code></td><td><code>FakeEngine* engine_ptr = engine.get();</code></td><td>人工核对最终 URL 并补进契约清单</td></tr>
-</tbody></table></div></section>
+<tr><td><code>pinyin/host/user_data_win.cpp:45</code></td><td><code>CloseHandle(file);</code></td><td>人工核对最终 URL 并补进契约清单</td></tr>
+<tr><td><code>pinyin/host/user_data_win.cpp:49</code></td><td><code>CloseHandle(file);</code></td><td>人工核对最终 URL 并补进契约清单</td></tr>
+<tr><td><code>pinyin/host/user_data_win.cpp:55</code></td><td><code>CloseHandle(file);</code></td><td>人工核对最终 URL 并补进契约清单</td></tr>
+<tr><td><code>pinyin/host/user_data_win.cpp:73</code></td><td><code>CloseHandle(file);</code></td><td>人工核对最终 URL 并补进契约清单</td></tr>
+<tr><td><code>tests/host_key_test.cpp:336</code></td><td><code>FakeEngine* engine_ptr = engine.get();</code></td><td>人工核对最终 URL 并补进契约清单</td></tr>
+<tr><td><code>tests/host_key_test.cpp:714</code></td><td><code>auto* fake = static_cast&lt;FakeEngine*&gt;(session.engine.get());</code></td><td>人工核对最终 URL 并补进契约清单</td></tr>
+<tr><td><code>tests/host_key_test.cpp:755</code></td><td><code>FakeEngine* fake = static_cast&lt;FakeEngine*&gt;(session.engine.get());</code></td><td>人工核对最终 URL 并补进契约清单</td></tr>
+</tbody></table></div>
+<h3>业务 UI</h3>
+<ul>
+<li>检查文件：18 个前端文件</li>
+<li>结果：<strong>P0 0 / P1 0 / P2 11</strong></li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>级别</th><th>规则</th><th>位置</th><th>问题</th><th>怎么改</th></tr></thead><tbody>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S0.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S1.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-08 内联 style 过多</td><td><code>.devloop/看板-S1.html</code>:176</td><td>&lt;figure class=&quot;diagram&quot;&gt;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 557 755&quot; widt</td><td>收敛到 class 或组件样式；一次性的布局微调可以留</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S2.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S3.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S4.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S5.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S6.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-08 内联 style 过多</td><td><code>.devloop/看板.html</code>:228</td><td>&lt;figure class=&quot;diagram&quot;&gt;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 557 755&quot; widt</td><td>收敛到 class 或组件样式；一次性的布局微调可以留</td></tr>
+<tr><td>P2</td><td>UI-08 内联 style 过多</td><td><code>.devloop/看板.html</code>:959</td><td>&lt;figure class=&quot;diagram&quot;&gt;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 2209 2407&quot; wi</td><td>收敛到 class 或组件样式；一次性的布局微调可以留</td></tr>
+</tbody></table></div>
+<h4>为什么这些算问题</h4>
+<ul>
+<li><strong>UI-14 间距没有节奏</strong>：13/17/21 这种间距混着来，肉眼会觉得「说不上哪不对但就是别扭」</li>
+<li><strong>UI-08 内联 style 过多</strong>：样式散在标签上，改主题时找不到、也没法复用</li>
+</ul>
+<h3>人工判定（基线校正与结论）</h3>
+<h4>基线校正</h4>
+<ul>
+<li>脚本因 <code>state.open_items</code> 为空，回退用 <strong>S1 gate 登记的 11 文件</strong>做计划基线（<code>代码对账.md</code> 已注明 <code>plan_source</code>），而本次真正的实施清单是 <strong>S2 确认单的 26 文件</strong>，且已由 owner 确认（原话「确认，进S3」）。</li>
+<li>以 S2 清单为基线重跑对账：实际 diff 27 文件，<strong>26/26 完全一致，0 漏改、0 业务越界</strong>（唯一差异是 <code>docs/DEFECTS.md</code>，见下）。</li>
+<li>因此脚本报的「漏改 4 / 越界 46」全部是基线错配的假阳性。</li>
+</ul>
+<h4>漏改判定（4 项 → 均 SKIPPED）</h4>
+<div class="table-wrap"><table><thead><tr><th>文件</th><th>判定</th><th>理由</th></tr></thead><tbody>
+<tr><td><code>framework/include/imfw/code_table.hpp</code></td><td>SKIPPED</td><td>S1 早期预判码表可能要改；S2 定稿走「pinyin 纯逻辑解码」路线，整句与自学习全落在 <code>sentence_decode</code> / <code>user_lexicon</code>，码表 v2 冻结不动（S2-实现.md：dat v2 与 M4 lexicon.dat 只读、未触碰）</td></tr>
+<tr><td><code>framework/src/code_table.cpp</code></td><td>SKIPPED</td><td>同上，码表实现层未改动</td></tr>
+<tr><td><code>pinyin/host/dat_source_win.cpp</code></td><td>SKIPPED</td><td>S1 想在原文件加持久化；S2 改为新建 <code>pinyin/host/user_data_win.cpp</code> 单独承载用户词库与开关配置，职责更清晰，已在 S1 实现流程第 3 步与 S2 确认单覆盖</td></tr>
+<tr><td><code>tests/pinyin_session_test.cpp</code></td><td>SKIPPED</td><td>S1 想在旧测试扩展；S2 改为新建 <code>tests/session_m5_test.cpp</code> 专测 M5（AC1/AC2），旧测试保持不变以避免回归污染</td></tr>
+</tbody></table></div>
+<p>以上 4 项均属 S1→S2 的方案细化（S1 预判落点 → S2 实现时换了更合适的文件），非漏改；S2 报告实现说明第 1–5 条已记录这些点，并经 owner 确认。</p>
+<h4>越界判定（脚本 46 项 → 真实业务越界 0）</h4>
+<ul>
+<li><code>.devloop/**</code> 共 27 项：dev-loop 工作数据（看板 / 报告 / 画像 / 确认记录），按项目惯例不入库、不入对账 → SKIPPED。</li>
+<li>S2 清单内业务文件 19 项：基线错配的假阳性，实际一致。</li>
+<li><code>docs/DEFECTS.md</code>：唯一真实 diff 外文件，是上一笔 L1 缺陷的状态文字同步（owner 17:42 裁决「实机复验并入下一阶段，不单设门」），属文档项 → 归 S4 判定，本阶段不改。</li>
+</ul>
+<h4>动作不符</h4>
+<p>无。</p>
+<h4>实现质量</h4>
+<p>P0 0 / P1 0 / P2 0。脚本扫 67 文件 +15628 行（多数为 <code>.devloop</code> 工作数据）；26 个业务文件 +1233 行无命中。</p>
+<h4>静态盲区复核（7 处 → 均误报，无新增）</h4>
+<p>脚本把 <code>CloseHandle(file)</code>（<code>user_data_win.cpp:45/49/55/73</code>）与 <code>FakeEngine*</code> 指针转换（<code>host_key_test.cpp:336/714/755</code>）误报为「动态路由」。逐一核对：</p>
+<ul>
+<li><code>CloseHandle</code> 是 Win32 句柄关闭的标准配对，路径由 <code>CreateFileW</code> 字面量决定，非运行期路由；</li>
+<li><code>FakeEngine*</code> 是测试内的 <code>static_cast</code> 向下转型，非路由；</li>
+<li>S1 已列的 5 处同类误报也在 S1 方案里标注过（S1-影响面与方案.md 第 73 行），本轮无新增盲区。</li>
+</ul>
+<h4>业务 UI（P2 11 项 → SKIPPED）</h4>
+<p>全部命中 <code>.devloop/看板*.html</code>（dev-loop 自动生成的报告页面），非产品 UI 代码，不属本次 M5 改动范围。</p>
+<h4>门禁结论</h4>
+<ul>
+<li>P0 漏改 0、P0 质量问题 0 → <strong>可进入 S4</strong>。</li>
+<li>待 S4 判定 <code>docs/DEFECTS.md</code>：L1 文字已同步，无新增文档需求。</li>
+</ul></section>
 <footer>由 dev-loop 生成 · 报告只读，改动请在 .devloop/ 下的 Markdown 里做</footer>
 </div></body></html>

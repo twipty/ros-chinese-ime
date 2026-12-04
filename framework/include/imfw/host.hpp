@@ -117,6 +117,12 @@ public:
     virtual bool sentence_enabled() const { return true; }
     virtual void toggle_sentence_mode() {}
 
+    // R15: character width is persisted by the scheme but flipped from the
+    // key policy. Route it through Host like the sentence switch so the
+    // policy layer never has to reach scheme_instance() itself. Returns the
+    // NEW width value; the default no-op keeps non-persisting hosts stable.
+    virtual bool toggle_character_width() { return true; }
+
     // ---- diagnostics (optional) ------------------------------------------
     // The Win32 host writes these lines to C:\rospinyin-trace.log when
     // ROSPINYIN_TRACE is defined; tests leave the defaults alone. They exist as

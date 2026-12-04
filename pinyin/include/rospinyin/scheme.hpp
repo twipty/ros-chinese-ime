@@ -38,6 +38,9 @@ public:
     // M3: Chinese punctuation is a language fact shared by every Chinese
     // scheme -> forward to the ONE framework table, never build a private one.
     std::u32string punctuation(char32_t ch) const override;
+    // M6: which key pair pages is a user setting. Both the router and the
+    // ownership gate ask this one hook, so filtering here keeps them in sync.
+    int page_key(char32_t ch) const override;
 
     // ---- engine ----
     std::unique_ptr<imfw::Engine> create_engine() const override;
@@ -56,6 +59,22 @@ public:
     bool sentence_enabled() const override;
     void toggle_sentence_mode() const override;
 
+    // ---- M6 settings ------------------------------------------------------
+    // The single settings snapshot. configure()/reload_data() re-read it from
+    // the store; new engines and sessions are built from it, so a settings
+    // change takes effect after reload_sessions() without re-login (AC3).
+    imfw::Settings settings() const override;
+    bool configure(void* parent) const override;
+    // R11: dedicated toolbar/com-menu punctuation-language toggle. Persists
+    // the whole Settings blob (a failed write never blocks typing) and
+    // returns the new force_english_punctuation value.
+    bool toggle_punctuation_mode() const override;
+    // R15: flip and persist `Settings::fullwidth`, returning the new value.
+    bool toggle_character_width() const override;
+    // R12: RosePinyin brand accent #B80259. The framework default is neutral
+    // (0); the colour belongs to the scheme that owns the brand.
+    std::uint32_t accent_rgb() const noexcept override;
+
 private:
     // Mutable: reload_data() is logically const for the framework (the
     // scheme's observable behaviour — what it feeds engines — stays the
@@ -68,7 +87,11 @@ private:
     // swapping the dat must not erase what the user has learned (S1 note).
     // Loaded once at construction from the persisted blob (AC5).
     mutable UserLexicon user_lexicon_;
-    mutable bool sentence_enabled_ = true;
+    // M6: the aggregate settings are the ONE source of truth — including the
+    // whole-sentence flag (sentence_enabled()/toggle_sentence_mode() now read
+    // and write settings_.sentence_enabled). Mutable for the logically-const
+    // configure/reload hooks that refresh it from the store.
+    mutable imfw::Settings settings_;
 };
 
 }  // namespace rospinyin

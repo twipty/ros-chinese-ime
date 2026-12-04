@@ -1,0 +1,102 @@
+{
+  "generated_at": "2026-11-26 15:24:49",
+  "root": "/home/twipty/WorkBuddy/2026-11-12-20-02-47/ros-pinyin",
+  "is_git": true,
+  "total_files": 1892,
+  "code_files": 255,
+  "languages": [
+    {
+      "lang": "C++",
+      "files": 92
+    },
+    {
+      "lang": "JavaScript",
+      "files": 74
+    },
+    {
+      "lang": "TypeScript",
+      "files": 24
+    },
+    {
+      "lang": "Python",
+      "files": 23
+    },
+    {
+      "lang": "C/C++",
+      "files": 16
+    },
+    {
+      "lang": "C",
+      "files": 14
+    }
+  ],
+  "commands": {},
+  "docs": [
+    "CMakeLists.txt",
+    "NOTICE.txt",
+    "README.md",
+    "docs/README.md",
+    "docs/font/FONT-BUNDLING-ASSESSMENT.md",
+    "docs/font/FONT-PLAN-REVIEW.md",
+    "docs/font/FULL-GLYPH-COVERAGE-PLAN.md",
+    "docs/font/GLYPH-PROBE-GUEST-STEPS.md",
+    "docs/font/MINIMAL-FONT-SET-PLAN.md",
+    "docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md",
+    "docs/handover/CHANGELOG.md",
+    "docs/handover/HANDOVER.md",
+    "docs/icos/README.md",
+    "docs/milestones/M0-REDLINE-REVIEW.md",
+    "docs/milestones/M0-REPORT.md",
+    "docs/milestones/M1-REPORT.md",
+    "docs/milestones/m2/M2-ACCEPTANCE.md",
+    "docs/milestones/m2/M2-DATA-PLAN.md",
+    "docs/milestones/m2/M2-EXIT-GAP.md",
+    "docs/milestones/m2/M2-REMAINING.md",
+    "docs/milestones/m2/M2-REPORT.md",
+    "docs/plan/CROSSCUTTING-SCHEDULE.md",
+    "docs/plan/DAT-FORMAT-V2.md",
+    "docs/plan/PLAN-MODULARIZATION.md",
+    "docs/plan/PLAN.md",
+    "docs/plan/ROADMAP.md",
+    "docs/projectoverall.md",
+    "docs/releases/alpha0.0.2.md",
+    "docs/releases/alpha0.0.3.md",
+    "docs/releases/alpha0.0.4.md",
+    "docs/releases/v0.1.0.md",
+    "docs/reviews/ARCH-AUDIT-VERIFICATION.md",
+    "docs/reviews/FRAMEWORK-ROUTE-A-REVIEW.md",
+    "docs/reviews/GUI-INSTALLER-FP-AND-WINDOWS-GUARD.md",
+    "docs/reviews/PORTABILITY-UPSTREAM-64BIT-ARM64.md",
+    "docs/reviews/WINDOWS-GUI-COMPATIBILITY-ASSESSMENT.md"
+  ],
+  "root_docs": [
+    "README.md"
+  ],
+  "entrypoints": [
+    "m0/vm/noVNC-1.5.0/package.json"
+  ],
+  "test_dirs": [
+    "build-host-off/Testing/Temporary",
+    "build-host-off/Testing/Temporary/LastTestRun",
+    "build-host-off/tests",
+    "build-host-off/tests/CMakeFiles",
+    "build-host-off/tests/CMakeFiles/rospinyin-builtin-gate.dir",
+    "build-host-off/tests/CMakeFiles/rospinyin-candidate-pager.dir",
+    "build-host-off/tests/CMakeFiles/rospinyin-code-table.dir",
+    "build-host-off/tests/CMakeFiles/rospinyin-emit-text.dir",
+    "build-host-off/tests/CMakeFiles/rospinyin-glyph-plane.dir",
+    "build-host-off/tests/CMakeFiles/rospinyin-glyph-probe-logic.dir",
+    "build-host-off/tests/CMakeFiles/rospinyin-host-key.dir",
+    "build-host-off/tests/CMakeFiles/rospinyin-host-smoke.dir"
+  ],
+  "git": {
+    "branch": "main",
+    "head": "d6a03d4",
+    "dirty_files": 79,
+    "recent_commits": [
+      "d6a03d4 2026-11-26 chore: 收口 v0.1.0 文档口径与多 VM 启动参数",
+      "93e75f9 2026-11-26 feat: v0.1.0 正式版收口（P2/P3/M4、词组库与 DOC 清理）",
+      "a73660f 2026-11-26 feat(p1): [全]模式候选窗/编码窗按码点平面分片渲染文津字形"
+    ]
+  }
+}

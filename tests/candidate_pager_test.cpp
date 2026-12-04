@@ -107,6 +107,38 @@ int main() {
           pager.page_size() == 3,
           "reset returns to the first page");
 
+    // M6: the candidate count is configurable (3 / 5 / 9) through Settings.
+    // Page size is an instance member, not the hardcoded kPageSize, so a
+    // session built from a dialog edit pages correctly. Invalid sizes are
+    // rejected, leaving the current page size intact (a corrupt setting can
+    // never make select() read past the vector).
+    CandidatePager configurable;
+    check(configurable.page_size_limit() == 9, "default page size limit is 9");
+    check(configurable.set_page_size(3), "page size 3 is accepted");
+    check(configurable.page_size_limit() == 3, "page size limit becomes 3");
+    configurable.reset(make_candidates(20));
+    check(configurable.page_count() == 7, "20 candidates / 3 = 7 pages");
+    check(configurable.page_size() == 3, "first page has 3 candidates");
+    check(configurable.select(2) != nullptr && configurable.select(3) == nullptr,
+          "only digits 0..2 are valid at page size 3");
+    check(configurable.next_page() && configurable.page_size() == 3,
+          "page size persists across page turns");
+    check(configurable.set_page_size(5), "page size 5 is accepted");
+    check(configurable.page_size_limit() == 5, "limit becomes 5");
+    check(configurable.set_page_size(9), "page size 9 is accepted");
+    check(configurable.page_size_limit() == 9, "limit becomes 9");
+    // Invalid values are rejected; the old value survives.
+    check(!configurable.set_page_size(0) && !configurable.set_page_size(4) &&
+              !configurable.set_page_size(10),
+          "invalid page sizes are rejected");
+    check(configurable.page_size_limit() == 9, "rejected size leaves limit intact");
+    // Changing the size repositions the page but never invalidates it.
+    configurable.reset(make_candidates(20));
+    check(configurable.next_page(), "on page 2");
+    configurable.set_page_size(3);
+    check(configurable.page() < configurable.page_count(),
+          "page stays valid after a size change");
+
     if (failures != 0) {
         std::fprintf(stderr, "%d candidate pager test(s) failed\n", failures);
         return 1;

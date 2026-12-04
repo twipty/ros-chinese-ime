@@ -56,6 +56,16 @@ JAPANESE_WORDS = [
     "mzimeja", "MZ-IME", "Katayama", "片山",
     "Hiragana", "Katakana", "Roma-ji", "日本語", "カタカナ",
 ]
+# M6/P9 registered exception: the soft-keyboard SYMBOL DATA deliberately
+# includes a kana page (owner-approved P9 feature), but it contains no
+# Japanese input logic, no kana-to-Hanzi mapping and no Japanese identifiers.
+# Only the kana-codepoint half of the check is skipped, for the data table and
+# its one test; the Japanese-word check still applies to them and to every
+# other source file.
+KANA_DATA_FILES = {
+    "framework/platform/win32/ui/soft_keyboard_data.hpp",
+    "tests/soft_keyboard_data_test.cpp",  # pins the same data table, no logic
+}
 LAYOUT_TEXT = "中文(简体) - RosPinyin"
 
 
@@ -229,7 +239,8 @@ def run(root: Path) -> int:
     for p in source_files:
         text = p.read_text(encoding="utf-8")
         hits = [w for w in JAPANESE_WORDS if w in text]
-        if kana.search(text):
+        rel = str(p.relative_to(root))
+        if kana.search(text) and rel not in KANA_DATA_FILES:
             hits.append("kana characters")
         if hits:
             residue.append(f"{p.relative_to(root)}: {', '.join(hits)}")
@@ -653,13 +664,174 @@ def run(root: Path) -> int:
         read(root, "framework/platform/win32/ui/ime_ui.cpp"))
     entry_win32 = strip_cpp_comments(
         read(root, "framework/platform/win32/imm32/imm_entry.cpp"))
-    c.check("状态指示器: the toolbar caption carries fOpen + glyph mode",
-            "imfw::toolbar_text_with_mode(scheme, ime_open, full_glyph)" in ime_ui_win32 and
+    soft_key_win32 = strip_cpp_comments(
+        read(root, "framework/platform/win32/ui/soft_keyboard.cpp"))
+    ui_window_win32 = strip_cpp_comments(
+        read(root, "framework/platform/win32/ui/ui_window.cpp"))
+    ime_ui_bridge = strip_cpp_comments(
+        read(root, "framework/platform/win32/imm32/ime_ui.h"))
+    # M6/P9 S2 owner rework: the text caption is gone. All six state bits
+    # (open, fullwidth, punctuation language, glyph tier, sentence, soft-key
+    # visibility) are painted INTO the seven icons through the platform-free
+    # ToolbarState mapping. The old caption composer must not be used by the
+    # Win32 bridge any more.
+    c.check("状态指示器: Win32 工具条图标承载 fOpen+全半角+中英标点+快全+整句状态",
+            "ctx.toolbar.set_state(icons)" in ime_ui_win32 and
+            "const ToolbarState icons{" in ime_ui_win32 and
+            "toolbar_text_with_mode_width" not in read(
+                root, "framework/include/imfw/toolbar_text.hpp") and
+            "toolbar_text_with_mode_width" not in read(
+                root, "framework/src/toolbar_text.cpp") and
             "scheme.toolbar_label()" not in ime_ui_win32 and
+            "add_test(NAME toolbar-state" in read(root, "tests/CMakeLists.txt") and
             "add_test(NAME toolbar-text" in read(root, "tests/CMakeLists.txt"))
+    # R11: the punctuation button is a SEPARATE persisted control. Pin both
+    # halves: the toolbar dispatches its own action, the UI bridge routes it
+    # through the scheme (which owns the settings blob) and updates the live
+    # session gate; the settings dialog must NOT duplicate the control.
+    toolbar_window_win32 = strip_cpp_comments(
+        read(root, "framework/platform/win32/ui/toolbar_window.cpp"))
+    settings_dialog_win32 = strip_cpp_comments(
+        read(root, "framework/platform/win32/ui/settings_dialog.cpp"))
+    c.check("R11: 独立中英标点按钮接线且不改字符宽度",
+            "case ui::ToolbarAction::TogglePunctuation:" in ime_ui_win32 and
+            "scheme_instance().toggle_punctuation_mode()" in ime_ui_win32 and
+            "state->punct_fullwidth = !english" in ime_ui_win32 and
+            "ToolbarIcon::Punctuation" in toolbar_window_win32 and
+            "draw_punctuation(dc, kit, x, y, active_[i])" in toolbar_window_win32 and
+            "ID_ENG_PUNCT" not in settings_dialog_win32 and
+            "bool toggle_punctuation_mode() const" in read(
+                root, "pinyin/include/rospinyin/scheme.hpp"))
     c.check("状态指示器: the key path syncs the toolbar (per message + after Shift)",
             entry_win32.count("imfw::UiToolbarSetOpen(") >= 2,
             f"call sites={entry_win32.count('imfw::UiToolbarSetOpen(')}")
+
+    # 2026-12-01 UI-ICON-SPEC.md adjustment (R12): the four design-time PNGs
+    # are compiled into ui_icon_raster.hpp and blitted as spans; Glyph is
+    # themed text, not the old flower petals. The accent comes from Scheme.
+    toolbar_state_hdr = read(root,
+        "framework/platform/win32/ui/toolbar_state.hpp")
+    scheme_hdr = read(root, "framework/include/imfw/scheme.hpp")
+    c.check("R12: 最新图标方案落地（反色主图标/⚙/⌨ 位图 + 文字快全 + 注入主题色）",
+            '#include "ui_icon_raster.hpp"' in toolbar_window_win32 and
+            toolbar_window_win32.count("draw_raster(dc, raster_for(") >= 3 and
+            "draw_glyph_text(dc, kit.accent()" in toolbar_window_win32 and
+            "petals" not in toolbar_window_win32 and
+            "bool fullwidth = false" in toolbar_state_hdr and
+            "std::uint32_t accent_rgb = 0" in toolbar_state_hdr and
+            "virtual std::uint32_t accent_rgb() const noexcept { return 0; }"
+                in scheme_hdr and
+            "std::uint32_t PinyinScheme::accent_rgb()" in
+                read(root, "pinyin/src/scheme.cpp"))
+
+    # R13 (owner 2026-12-01): the previous "title bar" was painted inside a
+    # WS_POPUP client area, so there was no native caption/close button and no
+    # way to switch/close the keyboard. Require the real caption, the client
+    # tab strip and a WM_CLOSE path that hides rather than destroys.
+    c.check("R13: 软键盘用系统标题栏+关闭按钮（页签在客户区顶部）",
+            "WS_CAPTION | WS_SYSMENU" in soft_key_win32 and
+            "AdjustWindowRectEx(" in soft_key_win32 and
+            "void SoftKeyboardWindow::on_close()" in soft_key_win32 and
+            "kTitleHeight" not in soft_key_win32 and
+            "close_rect" not in soft_key_win32 and
+            "case WM_CLOSE:" in ui_window_win32 and
+            "DefWindowProcW(hwnd, msg, wp, lp);" in ui_window_win32)
+
+    # R14: a visible soft keyboard maps physical printable keys to the symbol
+    # under them on the selected page. Both halves must exist: claiming the
+    # key in ImeProcessKey and emitting the symbol in ImeToAsciiEx.
+    c.check("R14: 物理键直接上屏当前页软键盘符号",
+            "bool SoftKeyboardWindow::symbol_for_vk(" in soft_key_win32 and
+            "bool UiSoftKeySymbol(" in ime_ui_bridge and
+            "bool UiSoftKeySymbol(" in ime_ui_win32 and
+            entry_win32.count("imfw::UiSoftKeySymbol(") == 2 and
+            "emit_commit(lpTransMsgList, soft_symbol)" in entry_win32)
+
+    # R15 (owner 2026-12-01): "全半角切换无效" had two causes -- the toolbar
+    # toggle never persisted, and English-mode ASCII bypassed the IME entirely.
+    # 2026-12-02: width is PER-SESSION. New sessions are always halfwidth,
+    # only the toolbar button / Ctrl+Shift+Space flips them, and English mode
+    # widens every printable ASCII unit (letters come from Scheme::input_char,
+    # not from event.ch -- reading only event.ch widened digits only).
+    host_key_src = strip_cpp_comments(read(root, "framework/src/host_key.cpp"))
+    session_state_hdr = read(root, "framework/include/imfw/session_state.hpp")
+    settings_hdr = read(root, "framework/include/imfw/settings.hpp")
+    c.check("R15/R19: 会话级半角默认 + 全角覆盖字母/数字/符号",
+            "bool fullwidth = false" in settings_hdr and
+            "bool fullwidth = false" in toolbar_state_hdr and
+            "session.fullwidth = false;" in session_state_hdr and
+            "session.fullwidth = !session.fullwidth;" in host_key_src and
+            "state->fullwidth = !state->fullwidth;" in ime_ui_win32 and
+            "char32_t english_fullwidth_char(" in host_key_src and
+            "!host.is_open() && session.fullwidth" in host_key_src and
+            "apply_character_width(std::u32string(1, cp), true)"
+                in host_key_src)
+
+    # R15/R23: right-clicking the keyboard icon opens a 25-category menu, and
+    # every symbol page fills all 48 printable slots instead of blank keys.
+    toolbar_window_hdr = read(root,
+        "framework/platform/win32/ui/toolbar_window.h")
+    soft_key_data = read(root,
+        "framework/platform/win32/ui/soft_keyboard_data.hpp")
+    soft_key_data_test = read(root, "tests/soft_keyboard_data_test.cpp")
+    c.check("R15/R23: 软键盘按钮右键选 25 类且每页填满 48 键",
+            "using PageHandler" in toolbar_window_hdr and
+            "kPageCommandBase" in toolbar_window_win32 and
+            "soft_key_tab_label(i)" in toolbar_window_win32 and
+            "set_page_handler(&on_toolbar_select_page" in ime_ui_win32 and
+            "ctx->keyboard.select_page(page_index)" in ime_ui_win32 and
+            "void SoftKeyboardWindow::select_page(" in soft_key_win32 and
+            "every symbol page now fills all 48 printable slots" in soft_key_data and
+            "each page fills all 48 printable keys" in soft_key_data_test)
+
+    # R16/R18/R23: Chinese page labels replace 1..9/A..C in one data table,
+    # 25 tabs render as a centred 5×5 grid, and the WHOLE toolbar is draggable
+    # with a click/drag threshold instead of a 4 px HTCAPTION grip.
+    ui_window_hdr = read(root, "framework/platform/win32/ui/ui_window.h")
+    ui_window_src = strip_cpp_comments(
+        read(root, "framework/platform/win32/ui/ui_window.cpp"))
+    c.check("R16/R23: 25 页签改中文短名且 5×5 网格共用绘制/命中",
+            "kSoftKeyTabLabels" in soft_key_data and
+            "soft_key_tab_label(" in soft_key_data and
+            "kSoftKeyMenuKeys" not in soft_key_data and
+            "soft_key_menu_key" not in soft_key_data and
+            "kTabsPerRow = 5" in soft_key_win32 and
+            "kTabRows = (kSoftKeyPageCount + kTabsPerRow - 1) / kTabsPerRow"
+                in soft_key_win32 and
+            "x >= cell.left && x < cell.right && y >= cell.top"
+                in soft_key_win32 and
+            "soft_key_tab_label(i)" in soft_key_win32 and
+            "tab label matches the Chinese short name" in soft_key_data_test)
+    c.check("R17: 软键盘可见时物理键直发当前页符号（回归钉死）",
+            "bool SoftKeyboardWindow::symbol_for_vk(" in soft_key_win32 and
+            entry_win32.count("imfw::UiSoftKeySymbol(") == 2 and
+            "emit_commit(lpTransMsgList, soft_symbol)" in entry_win32 and
+            "every printable key has a symbol on every page" in soft_key_data_test)
+    # R19 (2026-12-02): the R18 client-area SetCapture/SetWindowPos loop was
+    # replaced by the OS caption drag. Pin that the system owns the move (no
+    # manual SetWindowPos in the mouse path) while a short press still clicks.
+    c.check("R18/R19: 工具条整条 OS 原生拖拽（跟手/不闪烁/短按不误触）",
+            "virtual bool draggable_by_client()" in ui_window_hdr and
+            "bool draggable_by_client() const override { return true; }"
+                in toolbar_window_hdr and
+            "SendMessageW(hwnd, WM_NCLBUTTONDOWN," in ui_window_src and
+            "static_cast<WPARAM>(HTCAPTION)" in ui_window_src and
+            "GetCursorPos(&down)" in ui_window_src and
+            "GetCursorPos(&up)" in ui_window_src and
+            "kClickSlop = 4" in ui_window_src and
+            "case WM_MOUSEMOVE:" not in ui_window_src and
+            "SetCapture(hwnd_)" not in ui_window_src and
+            "on_hit_test" not in toolbar_window_win32)
+
+    # R19 (2026-12-02): the page-name/sample line between tabs and keys is
+    # gone, and '; ' , . / are as wide as a letter key (row-3 Shift absorbs
+    # their widening; every row still spans 30 half-units).
+    c.check("R19: 软键盘去页名行 + 标点键与字母同宽",
+            "kTabStripHeight = kTabTop + kTabRows * kTabHeight"
+                in soft_key_win32 and
+            "soft_key_page_sample(page_)" not in soft_key_win32 and
+            "{3,18,2},{3,20,2},{3,22,2},{3,24,6}" in soft_key_data and
+            "punctuation key is as wide as a letter key" in soft_key_data_test)
 
     # FR-3/FR-4: the runtime glyph probe is gone. Both halves must hold -- the
     # Host interface no longer offers per-codepoint probing, and the Win32 UI

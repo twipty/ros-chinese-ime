@@ -105,6 +105,15 @@ add_executable(rospinyin-toolbar-text toolbar_text_test.cpp)
 target_link_libraries(rospinyin-toolbar-text PRIVATE rospinyin-engine)
 add_test(NAME toolbar-text COMMAND rospinyin-toolbar-text)
 
+# M6/P9 S2 rework: the icon toolbar state is a Win32 UI-layer contract. A0-3
+# pattern: the header stays OS-free, so the host pins it via an explicit path
+# without pulling any GDI type into the test.
+add_executable(rospinyin-toolbar-state toolbar_state_test.cpp)
+target_include_directories(rospinyin-toolbar-state PRIVATE
+    "${PROJECT_SOURCE_DIR}/framework/platform/win32/ui")
+target_link_libraries(rospinyin-toolbar-state PRIVATE imfw-engine)
+add_test(NAME toolbar-state COMMAND rospinyin-toolbar-state)
+
 # M5 S2: whole-sentence lattice/Viterbi decoding + self-learning lexicon.
 # Pure logic, no Windows headers; covers AC1/AC2/AC3/AC4/AC7/AC9.
 add_executable(rospinyin-sentence-decode sentence_decode_test.cpp)
@@ -120,6 +129,35 @@ add_test(NAME session-m5 COMMAND rospinyin-session-m5)
 add_executable(rospinyin-user-data user_data_test.cpp)
 target_link_libraries(rospinyin-user-data PRIVATE rospinyin-engine)
 add_test(NAME user-data COMMAND rospinyin-user-data)
+
+# M6 S2: unified Settings value object + persistence seam. Windows-free pure
+# logic (defaults, serialize/deserialize, field-level fallback, in-memory seam)
+# so the settings dialog's data contract is fully host-tested.
+add_executable(rospinyin-settings settings_test.cpp)
+target_link_libraries(rospinyin-settings PRIVATE rospinyin-engine)
+add_test(NAME settings COMMAND rospinyin-settings)
+
+# M6/P9 S2: soft-keyboard symbol pages belong to the Win32 UI layer (the one
+# consumer), but the table itself is OS-header-free. A0-3 pattern: the host
+# pins the page set/contents through an explicit include path, no library link.
+add_executable(rospinyin-soft-key-data soft_keyboard_data_test.cpp)
+target_include_directories(rospinyin-soft-key-data PRIVATE
+    "${PROJECT_SOURCE_DIR}/framework/platform/win32/ui")
+target_link_libraries(rospinyin-soft-key-data PRIVATE imfw-engine)
+add_test(NAME soft-key-data COMMAND rospinyin-soft-key-data)
+
+# M6 S2 R3: full/halfwidth is a character-width control independent of the
+# Chinese-vs-English punctuation gate. Header-only conversion + session
+# derivation, pinned on the host without any Windows header.
+add_executable(rospinyin-character-width character_width_test.cpp)
+target_link_libraries(rospinyin-character-width PRIVATE imfw-engine)
+add_test(NAME character-width COMMAND rospinyin-character-width)
+
+# A3-2/P9 S2: the narrow UI backend interface, host-implementable with a
+# recording fake (proves no OS type leaked into core).
+add_executable(rospinyin-ui-backend ui_backend_test.cpp)
+target_link_libraries(rospinyin-ui-backend PRIVATE imfw-engine)
+add_test(NAME ui-backend COMMAND rospinyin-ui-backend)
 
 # G1 regression: multi-codepoint commits (WM_IME_CHAR per UTF-16 unit).
 add_executable(rospinyin-emit-text emit_text_test.cpp)

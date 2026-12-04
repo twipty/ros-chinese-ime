@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-11-30 17:28:01",
+  "token": "7312f423bc48ea02",
+  "message": "docs(m5): 同步整句输入与自学习词库的用户文档\n\n- README 补整句输入、自学习词库、Ctrl+Shift+S 开关\n- ROADMAP/HANDOVER 更正整句开关口径（默认开、热键、独立文件）\n- CHANGELOG 未发布段新增 M5 小节",
+  "files": [
+    "README.md",
+    "docs/handover/CHANGELOG.md",
+    "docs/handover/HANDOVER.md",
+    "docs/plan/ROADMAP.md"
+  ],
+  "major": true,
+  "suggested_tag": "v0.0.1",
+  "head": "d3f611d0ff98900553da19e9561b4793e7c3e032",
+  "worktree": "f3594e02a9c4e563"
+}

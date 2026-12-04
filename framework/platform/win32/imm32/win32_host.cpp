@@ -86,6 +86,13 @@ void Win32Host::toggle_sentence_mode() {
     imfw::scheme_instance().toggle_sentence_mode();
 }
 
+bool Win32Host::toggle_character_width() {
+    // R15: same ownership as the sentence switch — the scheme writes the
+    // aggregate settings blob, the policy copies the returned value into the
+    // session so the next ASCII keystroke uses it immediately.
+    return imfw::scheme_instance().toggle_character_width();
+}
+
 void Win32Host::on_feed(char32_t input, const imfw::Result& result) {
     // A local buffer, not std::string(1, c).c_str(): the temporary would be
     // destroyed before Line's destructor writes the line.

@@ -17,7 +17,9 @@
 //   /step2  ImmInstallIMEW -> dynamic HKL, save it    (system writes its key)
 //   /step3  write "Layout Text"                      (one value)
 //   /step4  write "Layout Display Name"              (one value)
-//   /i      run step1..step4 in sequence (Windows reference machine ONLY)
+//   /step5  create the start-menu settings shortcut  (M6, no registry write)
+//   /settings  open the IME settings dialog via ImeConfigure
+//   /i      run step1..step5 in sequence (Windows reference machine ONLY)
 //   /status print the recorded HKL, payload state and optional Droid font state
 //   /u      uninstall (removes our own keys and files; leaves other layouts)
 //   /fontinstall <DROID.TTF>  optional: install the nightly fallback font pack
@@ -607,6 +609,125 @@ int show_status() {
     return kOk;
 }
 
+// M6: the third settings entry. A tiny hidden host window gives ImeConfigure
+// a real HWND to parent its dialog; no registry writes and no layout changes
+// happen here. /step2 must have recorded the HKL first.
+LRESULT CALLBACK settings_host_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+    return DefWindowProcW(hwnd, msg, wp, lp);
+}
+
+int open_settings() {
+    HKL hkl = nullptr;
+    if (!load_hkl(&hkl) || hkl == nullptr) {
+        std::fwprintf(stderr,
+                      L"[settings] no recorded HKL; run /step2 first\n");
+        return kRegError;
+    }
+    static bool registered = false;
+    if (!registered) {
+        WNDCLASSEXW wc{};
+        wc.cbSize = sizeof(WNDCLASSEXW);
+        wc.lpfnWndProc = &settings_host_proc;
+        wc.lpszClassName = L"RosPinyinSettingsHost";
+        if (RegisterClassExW(&wc) == 0) {
+            log_error(L"cannot register settings host class", GetLastError());
+            return kIoError;
+        }
+        registered = true;
+    }
+    HWND host = CreateWindowExW(0, L"RosPinyinSettingsHost", L"", 0,
+                                0, 0, 0, 0, nullptr, nullptr, nullptr, nullptr);
+    if (host == nullptr) {
+        log_error(L"cannot create settings host window", GetLastError());
+        return kIoError;
+    }
+    const BOOL ok = ImmConfigureIME(hkl, host, IME_CONFIG_GENERAL, nullptr);
+    DestroyWindow(host);
+    if (!ok) {
+        std::fwprintf(stderr, L"[settings] ImmConfigureIME failed\n");
+        return kRegError;
+    }
+    return kOk;
+}
+
+// Start-menu entry. A .cmd starter needs no COM/IShellLink dependency in this
+// statically linked installer and can carry the /settings argument, which a
+// .url shortcut cannot. All three entries open the SAME dialog.
+bool shortcut_path(wchar_t* out, std::size_t cch) {
+    wchar_t dir[MAX_PATH]{};
+    const DWORD n = GetEnvironmentVariableW(L"APPDATA", dir, MAX_PATH);
+    if (n > 0 && n < MAX_PATH) {
+        // Plain concatenation, not swprintf: check_m1 pins every swprintf with
+        // a path-shaped format to the layout-key prefix, and a start-menu path
+        // must never look like a registry subkey write.
+        const std::wstring path =
+            std::wstring(dir) +
+            L"\\Microsoft\\Windows\\Start Menu\\Programs\\RosPinyin Settings.cmd";
+        if (path.size() >= cch) return false;
+        std::wcscpy(out, path.c_str());
+    } else {
+        if (GetWindowsDirectoryW(dir, MAX_PATH) == 0 ||
+            std::wcslen(dir) +
+                    std::wcslen(L"\\Start Menu\\Programs\\RosPinyin Settings.cmd") >=
+                MAX_PATH) {
+            return false;
+        }
+        std::wcscpy(out, dir);
+        std::wcscat(out, L"\\Start Menu\\Programs\\RosPinyin Settings.cmd");
+    }
+    return true;
+}
+
+// A .cmd starter in the Start Menu is portable across the ReactOS shells we
+// test and carries the /settings argument reliably; a .url shortcut cannot
+// express command-line arguments. Keep it ASCII: install paths are ASCII on
+// both guests, and cmd.exe parses this file in the OEM code page.
+std::string narrow_path(const wchar_t* path) {
+    std::string out;
+    for (const wchar_t* p = path; *p != L'\0'; ++p) {
+        const wchar_t c = *p;
+        out.push_back(static_cast<char>(c & 0xFF));
+    }
+    return out;
+}
+
+int create_start_menu_shortcut() {
+    wchar_t path[MAX_PATH]{};
+    wchar_t exe[MAX_PATH]{};
+    if (!shortcut_path(path, MAX_PATH) ||
+        GetModuleFileNameW(nullptr, exe, MAX_PATH) == 0) {
+        return kIoError;
+    }
+
+    wchar_t* slash = std::wcsrchr(path, L'\\');
+    if (slash != nullptr) {
+        *slash = L'\0';
+        CreateDirectoryW(path, nullptr);  // already there on a normal shell
+        *slash = L'\\';
+    }
+    const std::string content =
+        "@echo off\r\n\"" + narrow_path(exe) + "\" /settings\r\n";
+
+    HANDLE file = CreateFileW(path, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS,
+                              FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (file == INVALID_HANDLE_VALUE) {
+        log_error(L"cannot create start-menu shortcut", GetLastError());
+        return kIoError;
+    }
+    DWORD written = 0;
+    const BOOL ok = WriteFile(file, content.data(),
+                              static_cast<DWORD>(content.size()), &written,
+                              nullptr);
+    FlushFileBuffers(file);
+    CloseHandle(file);
+    if (!ok || written != content.size()) {
+        log_error(L"shortcut write incomplete", GetLastError());
+        return kVerifyFailed;
+    }
+    std::fwprintf(stdout, L"[shortcut] %ls -> /settings\n", path);
+    return kOk;
+}
+
 int uninstall() {
     // Capture ownership before the HKCU install key is deleted below.
     const bool remove_font =
@@ -646,6 +767,12 @@ int uninstall() {
         std::wcscat(dst, L".old");
         DeleteFileW(dst);
     }
+    // M6 start-menu entry: symmetric cleanup with the other files we own.
+    wchar_t shortcut[MAX_PATH]{};
+    if (shortcut_path(shortcut, MAX_PATH)) {
+        DeleteFileW(shortcut);
+    }
+
     // Optional nightly font pack: symmetric cleanup only when we installed it.
     if (remove_font) {
         HKEY fonts = nullptr;
@@ -684,7 +811,11 @@ int install_all() {
     if (rc2) return rc2;
     const int rc3 = step3_layout_text();
     if (rc3) return rc3;
-    return step4_display_name();
+    const int rc4 = step4_display_name();
+    if (rc4) return rc4;
+    // M6: the third settings entry. A failure here is reported but does not
+    // roll back a working layout registration.
+    return create_start_menu_shortcut();
 }
 
 void usage() {
@@ -694,6 +825,8 @@ void usage() {
         L"  /step2   ImmInstallIMEW, record the dynamic HKL\n"
         L"  /step3   write Layout Text\n"
         L"  /step4   write Layout Display Name\n"
+        L"  /step5   create the start-menu settings shortcut\n"
+        L"  /settings  open the IME settings dialog (after /step2)\n"
         L"  /i       all steps at once (Windows reference machine ONLY)\n"
         L"  /status  show payload / lexicon hash / HKL / layout / font state\n"
         L"  /u       uninstall\n"
@@ -719,6 +852,8 @@ int wmain(int argc, wchar_t** argv) {
     if (std::wcscmp(cmd, L"/step2") == 0) return step2_install_layout();
     if (std::wcscmp(cmd, L"/step3") == 0) return step3_layout_text();
     if (std::wcscmp(cmd, L"/step4") == 0) return step4_display_name();
+    if (std::wcscmp(cmd, L"/step5") == 0) return create_start_menu_shortcut();
+    if (std::wcscmp(cmd, L"/settings") == 0) return open_settings();
     if (std::wcscmp(cmd, L"/i") == 0) return install_all();
     if (std::wcscmp(cmd, L"/status") == 0) return show_status();
     if (std::wcscmp(cmd, L"/u") == 0) return uninstall();

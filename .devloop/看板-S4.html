@@ -2,564 +2,472 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>S4 · 文档同步</title><style>
-:root{--bg:#f7f8fa;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
---accent:#2563eb;--ok:#059669;--warn:#d97706;--bad:#dc2626;--code:#f3f4f6}
+:root{
+  --bg:#f5f6f8; --surface:#fff; --surface-2:#fafbfc;
+  --ink:#15181d; --ink-2:#3b424e; --ink-3:#5b6371;
+  --line:#e2e5ea; --line-2:#c9cfd9;
+  --accent:#1d4ed8; --accent-soft:#e9effc; --accent-line:#c4d3f7;
+  --ok:#05603a; --ok-soft:#e6f6ee; --ok-line:#b3e2c7;
+  --warn:#92400e; --warn-soft:#fdf4e3; --warn-line:#f0d5a8;
+  --bad:#9f1b12; --bad-soft:#fdecea; --bad-line:#f3c2bc;
+  --code-bg:#11151b; --code-ink:#e6e9ee;
+  --code-inline-bg:#eef1f5; --code-inline-ink:#2b3240; --row-alt:#fbfcfd;
+  --fs-h1:27px; --fs-h2:19px; --fs-h3:14px; --fs-body:14.5px;
+  --fs-sm:12.5px; --fs-xs:11.5px;
+  --sp-1:6px; --sp-2:10px; --sp-3:14px; --sp-4:20px; --sp-5:28px; --sp-6:40px;
+  --r-1:6px; --r-2:9px; --r-3:12px; --r-pill:999px; --max:1060px;
+  --font:-apple-system,"Segoe UI Variable Text","Segoe UI","Microsoft YaHei",
+    "PingFang SC","Hiragino Sans GB",sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SF Mono","Microsoft YaHei",monospace
+}
+html,body{overflow-x:clip}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);
-font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
-.wrap{max-width:1080px;margin:0 auto;padding:32px 24px 64px}
-header.top{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:24px}
-h1{font-size:26px;margin:0 0 6px;letter-spacing:.5px}
-.meta{color:var(--muted);font-size:13px}
-.meta span{margin-right:16px}
-.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;
-font-weight:600;border:1px solid transparent}
-.pill.ok{background:#ecfdf5;color:var(--ok);border-color:#a7f3d0}
-.pill.warn{background:#fffbeb;color:var(--warn);border-color:#fde68a}
-.pill.gray{background:#f3f4f6;color:var(--muted);border-color:var(--line)}
-.pill.bad{background:#fef2f2;color:var(--bad);border-color:#fecaca}
-.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;
-margin:0 0 28px}
-.gate{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.gate .st{font-size:12px;color:var(--muted);letter-spacing:1px}
-.gate .nm{font-size:14px;font-weight:600;margin:4px 0 8px}
-.gate .note{font-size:12px;color:var(--muted);margin-top:6px;
-overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stats{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 24px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;
-padding:12px 18px;min-width:110px}
-.stat b{display:block;font-size:22px;line-height:1.2}
-.stat span{font-size:12px;color:var(--muted)}
-section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;
-padding:24px 28px;margin-bottom:20px}
-section.card>h2{margin:0 0 4px;font-size:19px}
-section.card>.src{color:var(--muted);font-size:12px;margin-bottom:16px}
-h3{font-size:16px;margin:22px 0 8px;padding-left:10px;border-left:3px solid var(--accent)}
-h4,h5,h6{font-size:15px;margin:18px 0 6px}
-p{margin:8px 0}
-code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:13px;
-font-family:"Cascadia Mono",Consolas,monospace}
-pre.code{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:8px;
-overflow:auto;font-size:13px;line-height:1.6}
-pre.code code{background:none;color:inherit;padding:0}
-.nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:14px 0;
-font-size:13px;color:var(--muted)}
-.nav a{color:var(--accent);text-decoration:none;padding:3px 9px;border-radius:6px;
-background:#eff6ff;border:1px solid #bfdbfe}
-.nav a:hover{background:#dbeafe}
-figure.diagram{margin:14px 0;padding:14px;background:#fff;border:1px solid var(--line);
-border-radius:10px;overflow:auto}
-figure.diagram svg{display:block;margin:0 auto}
-figure.diagram details{margin-top:8px}
-figure.diagram summary{cursor:pointer;color:var(--muted);font-size:12px}
-figure.diagram pre.code{margin-top:8px}
-.table-wrap{overflow-x:auto;margin:12px 0}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
-th{background:#f9fafb;font-weight:600;white-space:nowrap}
-tbody tr:nth-child(even){background:#fcfcfd}
-blockquote{margin:12px 0;padding:10px 16px;background:#f9fafb;
-border-left:3px solid var(--accent);color:#374151;border-radius:0 6px 6px 0}
-hr{border:0;border-top:1px solid var(--line);margin:20px 0}
-ul,ol{margin:8px 0;padding-left:22px}
-li{margin:4px 0}
+body{margin:0;background:var(--bg);color:var(--ink-2);
+  font:var(--fs-body)/1.75 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,th,.gate .nm{color:var(--ink);overflow-wrap:break-word}
+.wrap{max-width:var(--max);margin:0 auto;padding:var(--sp-6) var(--sp-5) 64px}
+
+header.top{position:relative;padding:0 0 var(--sp-4);margin:0 0 var(--sp-4);
+  border-bottom:1px solid var(--line-2)}
+header.top::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--sp-6));
+  height:3px;background:var(--accent)}
+h1{font-size:var(--fs-h1);line-height:1.25;font-weight:650;letter-spacing:-.015em;
+  margin:0 0 var(--sp-1)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--ink-3);font-size:var(--fs-sm);
+  font-variant-numeric:tabular-nums}
+
+.pill{display:inline-block;padding:2px 9px;border-radius:var(--r-pill);
+  font-size:var(--fs-xs);font-weight:600;line-height:1.6;white-space:nowrap;
+  background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.pill.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok-line)}
+.pill.warn{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+.pill.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad-line)}
+.pill.gray{background:var(--surface-2);color:var(--ink-3);border-color:var(--line)}
+
+/* 阶段条：一整块面板 + 1px 分隔线，不做 8 张等高等宽的卡片 */
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:1px;
+  margin:0 0 var(--sp-5);background:var(--line);border:1px solid var(--line);
+  border-radius:var(--r-2);overflow:hidden}
+.gate{background:var(--surface);padding:var(--sp-3);min-width:0}
+.gate .st{font-family:var(--mono);font-size:var(--fs-xs);color:var(--ink-3);
+  letter-spacing:.02em;display:flex;gap:6px;align-items:baseline}
+.gate .st .rev{color:var(--line-2)}
+.gate .nm{font-size:13.5px;font-weight:600;line-height:1.45;margin:3px 0 var(--sp-2)}
+.gate .note{margin-top:var(--sp-1);font-size:var(--fs-xs);color:var(--ink-3);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 统计：一行数字，不套卡片 */
+.stats{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-5);margin:0 0 var(--sp-4);
+  padding:0 0 var(--sp-3);border-bottom:1px solid var(--line)}
+.stat{display:flex;align-items:baseline;gap:7px}
+.stat b{font-size:19px;line-height:1.2;color:var(--ink);font-weight:650;
+  font-variant-numeric:tabular-nums}
+.stat span{font-size:var(--fs-sm);color:var(--ink-3)}
+
+/* 报告块 */
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-3);
+  padding:var(--sp-5);margin-bottom:var(--sp-4)}
+section.card>h2{margin:0 0 3px;font-size:var(--fs-h2);line-height:1.35;font-weight:650;
+  letter-spacing:-.01em}
+section.card>.src{font-family:var(--mono);font-size:var(--fs-xs);color:var(--ink-3);
+  margin-bottom:var(--sp-4)}
+h3{font-size:var(--fs-h3);font-weight:650;margin:var(--sp-5) 0 var(--sp-1);
+  padding-left:9px;border-left:3px solid var(--accent-line)}
+h4,h5,h6{font-size:var(--fs-body);font-weight:600;margin:var(--sp-3) 0 var(--sp-1)}
+p{margin:var(--sp-1) 0}
+code{background:var(--code-inline-bg);padding:1px 5px;border-radius:4px;font-size:12.5px;
+  font-family:var(--mono);color:var(--code-inline-ink)}
+pre.code{background:var(--code-bg);color:var(--code-ink);padding:var(--sp-3) var(--sp-4);
+  border-radius:var(--r-1);overflow:auto;font-size:12.5px;line-height:1.65;
+  font-family:var(--mono)}
+pre.code code{background:none;color:inherit;padding:0;font-size:inherit}
+
+.nav{display:flex;flex-wrap:wrap;gap:var(--sp-1);align-items:center;margin:0 0 var(--sp-4);
+  font-size:var(--fs-sm);color:var(--ink-3)}
+.nav a{color:var(--ink-2);text-decoration:none;padding:3px 10px;border-radius:var(--r-pill);
+  background:var(--surface);border:1px solid var(--line)}
+.nav a:hover{border-color:var(--line-2);color:var(--ink);background:var(--surface-2)}
+
+figure.diagram{margin:var(--sp-3) 0;padding:var(--sp-3);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-2);overflow:auto}
+figure.diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}
+figure.diagram details{margin-top:var(--sp-1)}
+figure.diagram summary{cursor:pointer;color:var(--ink-3);font-size:var(--fs-xs)}
+figure.diagram pre.code{margin-top:var(--sp-2)}
+
+.table-wrap{overflow-x:auto;margin:var(--sp-3) 0;border:1px solid var(--line);
+  border-radius:var(--r-1)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.6}
+th,td{padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface-2);font-weight:600;white-space:nowrap;
+  border-bottom:1px solid var(--line-2)}
+td{border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:var(--row-alt)}
+
+blockquote{margin:var(--sp-3) 0;padding:var(--sp-2) var(--sp-4);background:var(--surface-2);
+  border-left:3px solid var(--accent-line);color:var(--ink-2);border-radius:0 var(--r-1) var(--r-1) 0}
+hr{border:0;border-top:1px solid var(--line);margin:var(--sp-4) 0}
+ul,ol{margin:var(--sp-1) 0;padding-left:22px}
+li{margin:3px 0}
 a{color:var(--accent)}
-.empty{color:var(--muted);font-style:italic}
-footer{color:var(--muted);font-size:12px;text-align:center;margin-top:32px}
+.empty{color:var(--ink-3);font-style:italic}
+footer{color:var(--ink-3);font-size:var(--fs-xs);text-align:center;
+  margin-top:var(--sp-6);padding-top:var(--sp-4);border-top:1px solid var(--line)}
+
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;
+  border-radius:4px}
+.nav a,.pill{transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+
+@media (max-width:820px){
+  .wrap{padding:var(--sp-4) var(--sp-3) var(--sp-5)}
+  header.top::before{top:calc(-1 * var(--sp-4))}
+  h1{font-size:22px}
+  section.card{padding:var(--sp-4)}
+  .gates{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  .gates{grid-template-columns:1fr}
+  .stats{gap:var(--sp-1) var(--sp-4)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
 </style></head>
 <body><div class="wrap">
 <header class="top">
   <h1>S4 · 文档同步</h1>
   <div class="meta">
-    <span>dev-loop 1.14.0</span>
-    <span>阶段 S2</span>
-    <span>轮次 M3 中文体验补齐：中文标点、全角/半角、中英状态记忆、Shift 临时英文、Ctrl+Space 热键、状态提示</span>
-    
-    <span>生成于 2026-11-23 21:30:19</span>
-    
+    <span>dev-loop 1.16.0</span>
+    <span>阶段 S4</span>
+    <span>轮次 M5 整句与自学习</span>
+
+    <span>生成于 2026-11-30 14:44:32</span>
+
   </div>
 </header>
-<div class="gates"><div class="gate"><div class="st">S4 · v2</div><div class="nm">文档同步</div><span class="pill ok">已确认</span><div class="note" title="确认并提交">确认并提交</div></div></div>
+<div class="gates"><div class="gate"><div class="st">S4<span class="rev">v1</span></div><div class="nm">文档同步</div><span class="pill ok">已确认</span><div class="note" title="确认">确认</div></div></div>
 <div class="stats"><div class="stat"><b>5</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>0</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>0</b><span>未闭环项</span></div></div>
 <div class="nav"><a href="看板.html">← 看整本看板</a><span>本页只含 S4 阶段的报告</span></div>
 <section class="card" id="stage-S4"><h2>S4 · 文档同步</h2><div class="src">.devloop/S4-文档同步.md</div><h2>S4 文档同步（脚本初稿）</h2>
 <ul>
-<li>生成时间：2026-11-23 19:54:02</li>
+<li>生成时间：2026-11-30 12:38:13</li>
 </ul>
 <h3>文档现状</h3>
 <h2>文档漂移报告</h2>
 <ul>
-<li>生成时间：2026-11-23 19:54:02</li>
-<li>扫描文档：173 个</li>
-<li>疑似失配：1707 条</li>
+<li>生成时间：2026-11-30 12:38:13</li>
+<li>扫描文档：36 个</li>
+<li>疑似失配：1145 条</li>
 </ul>
 <h3>本次改动涉及的文档（需人工确认是否更新）</h3>
 <ul>
-<li><code>docs/handover/CHANGELOG.md</code> ← <code>README.md</code></li>
-<li><code>docs/handover/CHANGELOG.md</code> ← <code>xingma/docs/glyph-tier/FRAMEWORK-REQ.md</code></li>
-<li><code>docs/handover/CHANGELOG.md</code> ← <code>docs/README.md</code></li>
-<li><code>docs/handover/CHANGELOG.md</code> ← <code>docs/handover/HANDOVER.md</code></li>
-<li><code>docs/handover/CHANGELOG.md</code> ← <code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></li>
-<li><code>docs/plan/ROADMAP.md</code> ← <code>xingma/docs/phase0/PHASE0-PLAN.md</code></li>
-<li><code>docs/plan/ROADMAP.md</code> ← <code>xingma/archive/XINGMA-PLAN-v2.3-DRAFT.md</code></li>
-<li><code>docs/plan/ROADMAP.md</code> ← <code>docs/README.md</code></li>
-<li><code>docs/plan/ROADMAP.md</code> ← <code>docs/plan/PLAN.md</code></li>
-<li><code>docs/plan/ROADMAP.md</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
-<li><code>docs/plan/ROADMAP.md</code> ← <code>docs/plan/DAT-FORMAT-V2.md</code></li>
-<li><code>docs/plan/ROADMAP.md</code> ← <code>docs/handover/CHANGELOG.md</code></li>
-<li><code>docs/plan/ROADMAP.md</code> ← <code>docs/handover/HANDOVER.md</code></li>
-<li><code>docs/plan/ROADMAP.md</code> ← <code>docs/milestones/M0-REPORT.md</code></li>
-<li><code>docs/plan/ROADMAP.md</code> ← <code>docs/milestones/M0-REDLINE-REVIEW.md</code></li>
-<li><code>docs/plan/ROADMAP.md</code> ← <code>docs/milestones/m2/M2-EXIT-GAP.md</code></li>
-<li><code>docs/plan/ROADMAP.md</code> ← <code>docs/milestones/m2/M2-REMAINING.md</code></li>
-<li><code>docs/plan/ROADMAP.md</code> ← <code>docs/milestones/m2/M2-REPORT.md</code></li>
-<li><code>docs/plan/ROADMAP.md</code> ← <code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></li>
-<li><code>docs/plan/ROADMAP.md</code> ← <code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></li>
-<li><code>docs/plan/ROADMAP.md</code> ← <code>docs/font/FONT-PLAN-REVIEW.md</code></li>
-<li><code>docs/plan/ROADMAP.md</code> ← <code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></li>
-<li><code>docs/plan/ROADMAP.md</code> ← <code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></li>
-<li><code>docs/plan/ROADMAP.md</code> ← <code>docs/reviews/FRAMEWORK-ROUTE-A-REVIEW.md</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>README.md</code></li>
+<li><code>.devloop/S2-实现.md</code> ← <code>docs/plan/CROSSCUTTING-SCHEDULE.md</code></li>
+<li><code>docs/DEFECTS.md</code> ← <code>docs/README.md</code></li>
+<li><code>framework/include/imfw/engine.hpp</code> ← <code>CMakeLists.txt</code></li>
+<li><code>framework/include/imfw/engine.hpp</code> ← <code>NOTICE.txt</code></li>
+<li><code>framework/include/imfw/engine.hpp</code> ← <code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></li>
+<li><code>framework/include/imfw/engine.hpp</code> ← <code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></li>
+<li><code>framework/include/imfw/engine.hpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>framework/include/imfw/engine.hpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>framework/include/imfw/engine.hpp</code> ← <code>docs/icos/README.md</code></li>
+<li><code>framework/include/imfw/engine.hpp</code> ← <code>docs/milestones/M0-REPORT.md</code></li>
+<li><code>framework/include/imfw/engine.hpp</code> ← <code>docs/milestones/M1-REPORT.md</code></li>
+<li><code>framework/include/imfw/engine.hpp</code> ← <code>docs/milestones/m2/M2-DATA-PLAN.md</code></li>
+<li><code>framework/include/imfw/engine.hpp</code> ← <code>docs/milestones/m2/M2-REMAINING.md</code></li>
+<li><code>framework/include/imfw/engine.hpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>framework/include/imfw/engine.hpp</code> ← <code>docs/plan/PLAN.md</code></li>
+<li><code>framework/include/imfw/engine.hpp</code> ← <code>docs/projectoverall.md</code></li>
+<li><code>framework/include/imfw/engine.hpp</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
+<li><code>framework/include/imfw/engine.hpp</code> ← <code>docs/reviews/FRAMEWORK-ROUTE-A-REVIEW.md</code></li>
+<li><code>framework/include/imfw/engine.hpp</code> ← <code>docs/reviews/PORTABILITY-UPSTREAM-64BIT-ARM64.md</code></li>
 <li><code>framework/include/imfw/host.hpp</code> ← <code>CMakeLists.txt</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>m0/vm/noVNC-1.5.0/docs/EMBEDDING.md</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>ime/CMakeLists.txt</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>tests/CMakeLists.txt</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>xingma/XINGMA-PLAN.md</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>xingma/README.md</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>xingma/docs/FRAMEWORK-AUDIT-2026-11-17.md</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>xingma/docs/phase0/PHASE0-PLAN.md</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>xingma/docs/glyph-tier/FRAMEWORK-REQ.md</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>xingma/docs/glyph-tier/GLYPH-TIER-PLAN.md</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>xingma/archive/XINGMA-PLAN-v2.3-DRAFT.md</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>framework/CMakeLists.txt</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>framework/README.md</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>framework/platform/win32/CMakeLists.txt</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>pinyin/README.md</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>pinyin/CMakeLists.txt</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>libernt/PORTABILITY-ASSESSMENT.md</code></li>
+<li><code>framework/include/imfw/host.hpp</code> ← <code>README.md</code></li>
 <li><code>framework/include/imfw/host.hpp</code> ← <code>docs/README.md</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>docs/plan/PLAN.md</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>docs/plan/ROADMAP.md</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>docs/plan/DAT-FORMAT-V2.md</code></li>
 <li><code>framework/include/imfw/host.hpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
 <li><code>framework/include/imfw/host.hpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
 <li><code>framework/include/imfw/host.hpp</code> ← <code>docs/milestones/M0-REDLINE-REVIEW.md</code></li>
 <li><code>framework/include/imfw/host.hpp</code> ← <code>docs/milestones/M1-REPORT.md</code></li>
 <li><code>framework/include/imfw/host.hpp</code> ← <code>docs/milestones/m2/M2-DATA-PLAN.md</code></li>
 <li><code>framework/include/imfw/host.hpp</code> ← <code>docs/milestones/m2/M2-REMAINING.md</code></li>
+<li><code>framework/include/imfw/host.hpp</code> ← <code>docs/plan/DAT-FORMAT-V2.md</code></li>
+<li><code>framework/include/imfw/host.hpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>framework/include/imfw/host.hpp</code> ← <code>docs/plan/PLAN.md</code></li>
+<li><code>framework/include/imfw/host.hpp</code> ← <code>docs/plan/ROADMAP.md</code></li>
+<li><code>framework/include/imfw/host.hpp</code> ← <code>docs/projectoverall.md</code></li>
+<li><code>framework/include/imfw/host.hpp</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
 <li><code>framework/include/imfw/host.hpp</code> ← <code>docs/reviews/FRAMEWORK-ROUTE-A-REVIEW.md</code></li>
 <li><code>framework/include/imfw/host.hpp</code> ← <code>docs/reviews/PORTABILITY-UPSTREAM-64BIT-ARM64.md</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>build-tdd/CMakeFiles/TargetDirectories.txt</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>build-tdd/Testing/Temporary/CTestCostData.txt</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>build-host-off/CMakeCache.txt</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>build-host-off/CMakeFiles/TargetDirectories.txt</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>build-host-off/tests/CMakeFiles/rospinyin-host-key.dir/link.txt</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>build-host-off/tests/CMakeFiles/rospinyin-host-smoke.dir/link.txt</code></li>
-<li><code>framework/include/imfw/host.hpp</code> ← <code>build-host-off/Testing/Temporary/CTestCostData.txt</code></li>
-<li><code>framework/include/imfw/intent.hpp</code> ← <code>m0/vm/noVNC-1.5.0/LICENSE.txt</code></li>
-<li><code>framework/include/imfw/intent.hpp</code> ← <code>framework/README.md</code></li>
-<li><code>framework/include/imfw/intent.hpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
-<li><code>framework/include/imfw/intent.hpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
-<li><code>framework/include/imfw/intent.hpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>README.md</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>ime/CMakeLists.txt</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>tests/CMakeLists.txt</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>xingma/XINGMA-PLAN.md</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>xingma/README.md</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>xingma/docs/FRAMEWORK-AUDIT-2026-11-17.md</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>xingma/docs/phase0/PHASE0-PLAN.md</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>xingma/docs/glyph-tier/FRAMEWORK-REQ.md</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>xingma/docs/glyph-tier/GLYPH-TIER-PLAN.md</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>xingma/docs/glyph-tier/UNIFIED-DAT-FORMAT.md</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>xingma/archive/XINGMA-PLAN-v2.3-DRAFT.md</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>framework/README.md</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>framework/platform/win32/CMakeLists.txt</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>pinyin/README.md</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>pinyin/CMakeLists.txt</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>docs/plan/PLAN.md</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>docs/plan/ROADMAP.md</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>docs/plan/DAT-FORMAT-V2.md</code></li>
+<li><code>framework/include/imfw/scheme.hpp</code> ← <code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></li>
 <li><code>framework/include/imfw/scheme.hpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
 <li><code>framework/include/imfw/scheme.hpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
 <li><code>framework/include/imfw/scheme.hpp</code> ← <code>docs/milestones/m2/M2-DATA-PLAN.md</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>docs/reviews/FRAMEWORK-ROUTE-A-REVIEW.md</code></li>
+<li><code>framework/include/imfw/scheme.hpp</code> ← <code>docs/plan/CROSSCUTTING-SCHEDULE.md</code></li>
+<li><code>framework/include/imfw/scheme.hpp</code> ← <code>docs/plan/DAT-FORMAT-V2.md</code></li>
+<li><code>framework/include/imfw/scheme.hpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>framework/include/imfw/scheme.hpp</code> ← <code>docs/plan/PLAN.md</code></li>
+<li><code>framework/include/imfw/scheme.hpp</code> ← <code>docs/plan/ROADMAP.md</code></li>
+<li><code>framework/include/imfw/scheme.hpp</code> ← <code>docs/projectoverall.md</code></li>
 <li><code>framework/include/imfw/scheme.hpp</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>samples/README.md</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>build-standalone/CMakeCache.txt</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>build-tdd/CMakeFiles/TargetDirectories.txt</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>build-tdd/Testing/Temporary/CTestCostData.txt</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>build-host-off/CMakeFiles/TargetDirectories.txt</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>build-host-off/pinyin/CMakeFiles/rospinyin-engine.dir/link.txt</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>build-host-off/tests/CMakeFiles/rospinyin-scheme.dir/link.txt</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>build-host-off/tests/CMakeFiles/rospinyin-scheme-registry.dir/link.txt</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>build-host-off/tests/CMakeFiles/rospinyin-toy-scheme.dir/link.txt</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>build-host-off/Testing/Temporary/CTestCostData.txt</code></li>
-<li><code>framework/include/imfw/scheme.hpp</code> ← <code>build-cross/CMakeCache.txt</code></li>
-<li><code>framework/include/imfw/session_state.hpp</code> ← <code>xingma/docs/glyph-tier/FRAMEWORK-REQ.md</code></li>
-<li><code>framework/include/imfw/session_state.hpp</code> ← <code>framework/README.md</code></li>
+<li><code>framework/include/imfw/scheme.hpp</code> ← <code>docs/reviews/FRAMEWORK-ROUTE-A-REVIEW.md</code></li>
 <li><code>framework/include/imfw/session_state.hpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
 <li><code>framework/include/imfw/session_state.hpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>README.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>xingma/XINGMA-PLAN.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>xingma/docs/FRAMEWORK-AUDIT-2026-11-17.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>xingma/docs/phase0/PHASE0-PLAN.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>xingma/docs/glyph-tier/FRAMEWORK-REQ.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>xingma/docs/glyph-tier/GLYPH-TIER-PLAN.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>xingma/archive/XINGMA-PLAN-v2.3-DRAFT.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>framework/README.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>framework/platform/win32/CMakeLists.txt</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>libernt/PORTABILITY-ASSESSMENT.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>docs/plan/ROADMAP.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>docs/milestones/M1-REPORT.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>docs/milestones/m2/M2-DATA-PLAN.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>docs/milestones/m2/M2-REMAINING.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>docs/reviews/FRAMEWORK-ROUTE-A-REVIEW.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>docs/reviews/PORTABILITY-UPSTREAM-64BIT-ARM64.md</code></li>
-<li><code>framework/platform/win32/imm32/imm_entry.cpp</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
-<li><code>framework/platform/win32/imm32/key_translate.cpp</code> ← <code>xingma/docs/phase0/PHASE0-PLAN.md</code></li>
-<li><code>framework/platform/win32/imm32/key_translate.cpp</code> ← <code>framework/README.md</code></li>
-<li><code>framework/platform/win32/imm32/key_translate.cpp</code> ← <code>framework/platform/win32/CMakeLists.txt</code></li>
-<li><code>framework/platform/win32/imm32/key_translate.cpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
 <li><code>framework/platform/win32/imm32/key_translate.cpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
 <li><code>framework/platform/win32/imm32/key_translate.cpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
-<li><code>framework/src/host_key.cpp</code> ← <code>xingma/docs/phase0/PHASE0-PLAN.md</code></li>
-<li><code>framework/src/host_key.cpp</code> ← <code>xingma/docs/glyph-tier/FRAMEWORK-REQ.md</code></li>
-<li><code>framework/src/host_key.cpp</code> ← <code>xingma/docs/glyph-tier/GLYPH-TIER-PLAN.md</code></li>
-<li><code>framework/src/host_key.cpp</code> ← <code>framework/CMakeLists.txt</code></li>
-<li><code>framework/src/host_key.cpp</code> ← <code>framework/README.md</code></li>
-<li><code>framework/src/host_key.cpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>framework/platform/win32/imm32/key_translate.cpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>framework/platform/win32/imm32/win32_host.cpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>framework/platform/win32/imm32/win32_host.cpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>framework/platform/win32/imm32/win32_host.cpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>framework/platform/win32/imm32/win32_host.h</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>framework/platform/win32/imm32/win32_host.h</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>framework/platform/win32/imm32/win32_host.h</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
 <li><code>framework/src/host_key.cpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
 <li><code>framework/src/host_key.cpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
-<li><code>framework/src/host_key.cpp</code> ← <code>build-host-off/framework/CMakeFiles/imfw-engine.dir/link.txt</code></li>
-<li><code>framework/src/key_route.cpp</code> ← <code>framework/CMakeLists.txt</code></li>
-<li><code>framework/src/key_route.cpp</code> ← <code>framework/README.md</code></li>
-<li><code>framework/src/key_route.cpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
-<li><code>framework/src/key_route.cpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
-<li><code>framework/src/key_route.cpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
-<li><code>framework/src/key_route.cpp</code> ← <code>docs/reviews/FRAMEWORK-ROUTE-A-REVIEW.md</code></li>
-<li><code>framework/src/key_route.cpp</code> ← <code>build-host-off/framework/CMakeFiles/imfw-engine.dir/link.txt</code></li>
-<li><code>framework/src/toolbar_text.cpp</code> ← <code>tests/CMakeLists.txt</code></li>
-<li><code>framework/src/toolbar_text.cpp</code> ← <code>framework/CMakeLists.txt</code></li>
-<li><code>framework/src/toolbar_text.cpp</code> ← <code>framework/README.md</code></li>
-<li><code>framework/src/toolbar_text.cpp</code> ← <code>docs/plan/PLAN.md</code></li>
-<li><code>framework/src/toolbar_text.cpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
-<li><code>framework/src/toolbar_text.cpp</code> ← <code>docs/plan/ROADMAP.md</code></li>
-<li><code>framework/src/toolbar_text.cpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
-<li><code>framework/src/toolbar_text.cpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
-<li><code>framework/src/toolbar_text.cpp</code> ← <code>build-host-off/framework/CMakeFiles/imfw-engine.dir/link.txt</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>README.md</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>ime/CMakeLists.txt</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>tests/CMakeLists.txt</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>xingma/XINGMA-PLAN.md</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>xingma/README.md</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>xingma/docs/FRAMEWORK-AUDIT-2026-11-17.md</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>xingma/docs/phase0/PHASE0-PLAN.md</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>xingma/docs/glyph-tier/FRAMEWORK-REQ.md</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>xingma/docs/glyph-tier/GLYPH-TIER-PLAN.md</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>xingma/docs/glyph-tier/UNIFIED-DAT-FORMAT.md</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>xingma/archive/XINGMA-PLAN-v2.3-DRAFT.md</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>framework/README.md</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>framework/platform/win32/CMakeLists.txt</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>pinyin/README.md</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>pinyin/CMakeLists.txt</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>docs/plan/PLAN.md</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>docs/plan/ROADMAP.md</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>docs/plan/DAT-FORMAT-V2.md</code></li>
+<li><code>framework/src/host_key.cpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>pinyin/CMakeLists.txt</code> ← <code>docs/README.md</code></li>
+<li><code>pinyin/CMakeLists.txt</code> ← <code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></li>
+<li><code>pinyin/CMakeLists.txt</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>pinyin/CMakeLists.txt</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>pinyin/CMakeLists.txt</code> ← <code>docs/icos/README.md</code></li>
+<li><code>pinyin/CMakeLists.txt</code> ← <code>docs/milestones/M0-REPORT.md</code></li>
+<li><code>pinyin/CMakeLists.txt</code> ← <code>docs/milestones/M1-REPORT.md</code></li>
+<li><code>pinyin/CMakeLists.txt</code> ← <code>docs/milestones/m2/M2-DATA-PLAN.md</code></li>
+<li><code>pinyin/CMakeLists.txt</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>pinyin/CMakeLists.txt</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
+<li><code>pinyin/CMakeLists.txt</code> ← <code>docs/reviews/PORTABILITY-UPSTREAM-64BIT-ARM64.md</code></li>
+<li><code>pinyin/include/rospinyin/dat_source.hpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>pinyin/include/rospinyin/dat_source.hpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>pinyin/include/rospinyin/dat_source.hpp</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
+<li><code>pinyin/include/rospinyin/dat_source.hpp</code> ← <code>docs/reviews/PORTABILITY-UPSTREAM-64BIT-ARM64.md</code></li>
+<li><code>pinyin/include/rospinyin/pinyin_session.hpp</code> ← <code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></li>
+<li><code>pinyin/include/rospinyin/pinyin_session.hpp</code> ← <code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></li>
+<li><code>pinyin/include/rospinyin/pinyin_session.hpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>pinyin/include/rospinyin/pinyin_session.hpp</code> ← <code>docs/milestones/m2/M2-DATA-PLAN.md</code></li>
+<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></li>
 <li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
 <li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
 <li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>docs/milestones/m2/M2-DATA-PLAN.md</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>docs/reviews/FRAMEWORK-ROUTE-A-REVIEW.md</code></li>
+<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>docs/plan/CROSSCUTTING-SCHEDULE.md</code></li>
+<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>docs/plan/DAT-FORMAT-V2.md</code></li>
+<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>docs/plan/PLAN.md</code></li>
+<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>docs/plan/ROADMAP.md</code></li>
+<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>docs/projectoverall.md</code></li>
 <li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>samples/README.md</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>build-standalone/CMakeCache.txt</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>build-tdd/CMakeFiles/TargetDirectories.txt</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>build-tdd/Testing/Temporary/CTestCostData.txt</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>build-host-off/CMakeFiles/TargetDirectories.txt</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>build-host-off/pinyin/CMakeFiles/rospinyin-engine.dir/link.txt</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>build-host-off/tests/CMakeFiles/rospinyin-scheme.dir/link.txt</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>build-host-off/tests/CMakeFiles/rospinyin-scheme-registry.dir/link.txt</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>build-host-off/tests/CMakeFiles/rospinyin-toy-scheme.dir/link.txt</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>build-host-off/Testing/Temporary/CTestCostData.txt</code></li>
-<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>build-cross/CMakeCache.txt</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>README.md</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>ime/CMakeLists.txt</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>tests/CMakeLists.txt</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>xingma/XINGMA-PLAN.md</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>xingma/README.md</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>xingma/docs/FRAMEWORK-AUDIT-2026-11-17.md</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>xingma/docs/phase0/PHASE0-PLAN.md</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>xingma/docs/glyph-tier/FRAMEWORK-REQ.md</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>xingma/docs/glyph-tier/GLYPH-TIER-PLAN.md</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>xingma/docs/glyph-tier/UNIFIED-DAT-FORMAT.md</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>xingma/archive/XINGMA-PLAN-v2.3-DRAFT.md</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>framework/README.md</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>framework/platform/win32/CMakeLists.txt</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>pinyin/README.md</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>pinyin/CMakeLists.txt</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>docs/plan/PLAN.md</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>docs/plan/ROADMAP.md</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>docs/plan/DAT-FORMAT-V2.md</code></li>
+<li><code>pinyin/include/rospinyin/scheme.hpp</code> ← <code>docs/reviews/FRAMEWORK-ROUTE-A-REVIEW.md</code></li>
+<li><code>pinyin/src/dat_source.cpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>pinyin/src/dat_source.cpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>pinyin/src/dat_source.cpp</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
+<li><code>pinyin/src/dat_source.cpp</code> ← <code>docs/reviews/PORTABILITY-UPSTREAM-64BIT-ARM64.md</code></li>
+<li><code>pinyin/src/pinyin_session.cpp</code> ← <code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></li>
+<li><code>pinyin/src/pinyin_session.cpp</code> ← <code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></li>
+<li><code>pinyin/src/pinyin_session.cpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>pinyin/src/pinyin_session.cpp</code> ← <code>docs/milestones/m2/M2-DATA-PLAN.md</code></li>
+<li><code>pinyin/src/scheme.cpp</code> ← <code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></li>
 <li><code>pinyin/src/scheme.cpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
 <li><code>pinyin/src/scheme.cpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
 <li><code>pinyin/src/scheme.cpp</code> ← <code>docs/milestones/m2/M2-DATA-PLAN.md</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>docs/reviews/FRAMEWORK-ROUTE-A-REVIEW.md</code></li>
+<li><code>pinyin/src/scheme.cpp</code> ← <code>docs/plan/CROSSCUTTING-SCHEDULE.md</code></li>
+<li><code>pinyin/src/scheme.cpp</code> ← <code>docs/plan/DAT-FORMAT-V2.md</code></li>
+<li><code>pinyin/src/scheme.cpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>pinyin/src/scheme.cpp</code> ← <code>docs/plan/PLAN.md</code></li>
+<li><code>pinyin/src/scheme.cpp</code> ← <code>docs/plan/ROADMAP.md</code></li>
+<li><code>pinyin/src/scheme.cpp</code> ← <code>docs/projectoverall.md</code></li>
 <li><code>pinyin/src/scheme.cpp</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>samples/README.md</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>build-standalone/CMakeCache.txt</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>build-tdd/CMakeFiles/TargetDirectories.txt</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>build-tdd/Testing/Temporary/CTestCostData.txt</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>build-host-off/CMakeFiles/TargetDirectories.txt</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>build-host-off/pinyin/CMakeFiles/rospinyin-engine.dir/link.txt</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>build-host-off/tests/CMakeFiles/rospinyin-scheme.dir/link.txt</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>build-host-off/tests/CMakeFiles/rospinyin-scheme-registry.dir/link.txt</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>build-host-off/tests/CMakeFiles/rospinyin-toy-scheme.dir/link.txt</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>build-host-off/Testing/Temporary/CTestCostData.txt</code></li>
-<li><code>pinyin/src/scheme.cpp</code> ← <code>build-cross/CMakeCache.txt</code></li>
-<li><code>tests/CMakeLists.txt</code> ← <code>ime/CMakeLists.txt</code></li>
-<li><code>tests/CMakeLists.txt</code> ← <code>xingma/XINGMA-PLAN.md</code></li>
-<li><code>tests/CMakeLists.txt</code> ← <code>xingma/README.md</code></li>
-<li><code>tests/CMakeLists.txt</code> ← <code>xingma/docs/phase0/PHASE0-PLAN.md</code></li>
-<li><code>tests/CMakeLists.txt</code> ← <code>xingma/archive/XINGMA-PLAN-v2.3-DRAFT.md</code></li>
-<li><code>tests/CMakeLists.txt</code> ← <code>framework/README.md</code></li>
-<li><code>tests/CMakeLists.txt</code> ← <code>framework/platform/win32/CMakeLists.txt</code></li>
-<li><code>tests/CMakeLists.txt</code> ← <code>pinyin/CMakeLists.txt</code></li>
-<li><code>tests/CMakeLists.txt</code> ← <code>libernt/PORTABILITY-ASSESSMENT.md</code></li>
+<li><code>pinyin/src/scheme.cpp</code> ← <code>docs/reviews/FRAMEWORK-ROUTE-A-REVIEW.md</code></li>
 <li><code>tests/CMakeLists.txt</code> ← <code>docs/README.md</code></li>
-<li><code>tests/CMakeLists.txt</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>tests/CMakeLists.txt</code> ← <code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></li>
 <li><code>tests/CMakeLists.txt</code> ← <code>docs/handover/CHANGELOG.md</code></li>
 <li><code>tests/CMakeLists.txt</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>tests/CMakeLists.txt</code> ← <code>docs/icos/README.md</code></li>
 <li><code>tests/CMakeLists.txt</code> ← <code>docs/milestones/M0-REPORT.md</code></li>
 <li><code>tests/CMakeLists.txt</code> ← <code>docs/milestones/M1-REPORT.md</code></li>
 <li><code>tests/CMakeLists.txt</code> ← <code>docs/milestones/m2/M2-DATA-PLAN.md</code></li>
-<li><code>tests/CMakeLists.txt</code> ← <code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></li>
-<li><code>tests/CMakeLists.txt</code> ← <code>docs/reviews/PORTABILITY-UPSTREAM-64BIT-ARM64.md</code></li>
+<li><code>tests/CMakeLists.txt</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
 <li><code>tests/CMakeLists.txt</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
-<li><code>tests/CMakeLists.txt</code> ← <code>build-standalone/CMakeCache.txt</code></li>
-<li><code>tests/CMakeLists.txt</code> ← <code>build-tdd/CMakeCache.txt</code></li>
-<li><code>tests/CMakeLists.txt</code> ← <code>build-host-off/CMakeCache.txt</code></li>
-<li><code>tests/CMakeLists.txt</code> ← <code>build-cross/CMakeCache.txt</code></li>
-<li><code>tests/host_key_test.cpp</code> ← <code>tests/CMakeLists.txt</code></li>
-<li><code>tests/host_key_test.cpp</code> ← <code>xingma/docs/glyph-tier/FRAMEWORK-REQ.md</code></li>
-<li><code>tests/host_key_test.cpp</code> ← <code>framework/README.md</code></li>
-<li><code>tests/host_key_test.cpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>tests/CMakeLists.txt</code> ← <code>docs/reviews/PORTABILITY-UPSTREAM-64BIT-ARM64.md</code></li>
 <li><code>tests/host_key_test.cpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
 <li><code>tests/host_key_test.cpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
-<li><code>tests/host_key_test.cpp</code> ← <code>build-host-off/tests/CMakeFiles/rospinyin-host-key.dir/link.txt</code></li>
-<li><code>tests/key_route_test.cpp</code> ← <code>tests/CMakeLists.txt</code></li>
-<li><code>tests/key_route_test.cpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
-<li><code>tests/key_route_test.cpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
-<li><code>tests/key_route_test.cpp</code> ← <code>build-host-off/tests/CMakeFiles/rospinyin-key-route.dir/link.txt</code></li>
-<li><code>tests/scheme_test.cpp</code> ← <code>tests/CMakeLists.txt</code></li>
-<li><code>tests/scheme_test.cpp</code> ← <code>build-host-off/tests/CMakeFiles/rospinyin-scheme.dir/link.txt</code></li>
-<li><code>tests/toolbar_text_test.cpp</code> ← <code>tests/CMakeLists.txt</code></li>
-<li><code>tests/toolbar_text_test.cpp</code> ← <code>docs/plan/PLAN.md</code></li>
-<li><code>tests/toolbar_text_test.cpp</code> ← <code>docs/plan/ROADMAP.md</code></li>
-<li><code>tests/toolbar_text_test.cpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
-<li><code>tests/toolbar_text_test.cpp</code> ← <code>build-host-off/tests/CMakeFiles/rospinyin-toolbar-text.dir/link.txt</code></li>
-<li><code>tools/check_m1.py</code> ← <code>README.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>m0/vm/PRELOAD-PROBE.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>tests/CMakeLists.txt</code></li>
-<li><code>tools/check_m1.py</code> ← <code>xingma/XINGMA-PLAN.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>xingma/README.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>xingma/docs/FRAMEWORK-AUDIT-2026-11-17.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>xingma/docs/phase0/PHASE0-PLAN.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>xingma/docs/glyph-tier/FRAMEWORK-REQ.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>xingma/docs/glyph-tier/GLYPH-TIER-PLAN.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>xingma/archive/XINGMA-PLAN-v2.3-DRAFT.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>framework/README.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>libernt/PORTABILITY-ASSESSMENT.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>docs/README.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>docs/plan/PLAN.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>docs/plan/ROADMAP.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>docs/handover/CHANGELOG.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>docs/handover/HANDOVER.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>docs/milestones/M0-REDLINE-REVIEW.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>docs/milestones/M1-REPORT.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>docs/milestones/m2/M2-DATA-PLAN.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>docs/milestones/m2/M2-EXIT-GAP.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>docs/milestones/m2/M2-REMAINING.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>docs/milestones/m2/M2-REPORT.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>docs/font/FONT-PLAN-REVIEW.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>docs/reviews/FRAMEWORK-ROUTE-A-REVIEW.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
-<li><code>tools/check_m1.py</code> ← <code>docs/releases/alpha0.0.2.md</code></li>
-<li><code>tools/seams.py</code> ← <code>docs/plan/PLAN.md</code></li>
-<li><code>tools/seams.py</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
-<li><code>tools/seams.py</code> ← <code>docs/plan/ROADMAP.md</code></li>
+<li><code>tests/host_key_test.cpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
 <li><code>tools/seams.py</code> ← <code>docs/handover/CHANGELOG.md</code></li>
 <li><code>tools/seams.py</code> ← <code>docs/handover/HANDOVER.md</code></li>
-<li><code>framework/include/imfw/key_char.hpp</code> ← <code>docs/plan/ROADMAP.md</code></li>
-<li><code>framework/include/imfw/key_char.hpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
-<li><code>framework/include/imfw/punctuation.hpp</code> ← <code>tests/CMakeLists.txt</code></li>
-<li><code>framework/include/imfw/punctuation.hpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
-<li><code>framework/include/imfw/punctuation.hpp</code> ← <code>build-tdd/CMakeFiles/TargetDirectories.txt</code></li>
-<li><code>framework/include/imfw/punctuation.hpp</code> ← <code>build-tdd/Testing/Temporary/CTestCostData.txt</code></li>
-<li><code>framework/include/imfw/punctuation.hpp</code> ← <code>build-host-off/CMakeFiles/TargetDirectories.txt</code></li>
-<li><code>framework/include/imfw/punctuation.hpp</code> ← <code>build-host-off/tests/CMakeFiles/rospinyin-punctuation.dir/link.txt</code></li>
-<li><code>framework/include/imfw/punctuation.hpp</code> ← <code>build-host-off/Testing/Temporary/CTestCostData.txt</code></li>
-<li><code>tests/key_char_test.cpp</code> ← <code>tests/CMakeLists.txt</code></li>
-<li><code>tests/key_char_test.cpp</code> ← <code>build-host-off/tests/CMakeFiles/rospinyin-key-char.dir/link.txt</code></li>
-<li><code>tests/punctuation_test.cpp</code> ← <code>tests/CMakeLists.txt</code></li>
-<li><code>tests/punctuation_test.cpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
-<li><code>tests/punctuation_test.cpp</code> ← <code>build-host-off/tests/CMakeFiles/rospinyin-punctuation.dir/link.txt</code></li>
+<li><code>tools/seams.py</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>tools/seams.py</code> ← <code>docs/plan/PLAN.md</code></li>
+<li><code>tools/seams.py</code> ← <code>docs/plan/ROADMAP.md</code></li>
 </ul>
 <h3>失配明细</h3>
 <div class="table-wrap"><table><thead><tr><th>文档</th><th>行</th><th>类型</th><th>内容</th><th>问题</th></tr></thead><tbody>
-<tr><td><code>README.md</code></td><td>13</td><td>symbol</td><td><code>userinit</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>README.md</code></td><td>49</td><td>path</td><td><code>modules/optional</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>README.md</code></td><td>111</td><td>path</td><td><code>system32\mzimeja.ime</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>README.md</code></td><td>111</td><td>path</td><td><code>m0/vm/logs/bsod*</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>README.md</code></td><td>116</td><td>symbol</td><td><code>RegisterClassEx</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>README.md</code></td><td>121</td><td>symbol</td><td><code>KLF_ACTIVATE</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>README.md</code></td><td>124</td><td>path</td><td><code>zlb\x1a</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>README.md</code></td><td>128</td><td>path</td><td><code>/u</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>README.md</code></td><td>135</td><td>symbol</td><td><code>fbc986d71</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>README.md</code></td><td>139</td><td>symbol</td><td><code>VK_KANJI</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>README.md</code></td><td>150</td><td>path</td><td><code>/step1</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>README.md</code></td><td>150</td><td>path</td><td><code>/step4</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>README.md</code></td><td>150</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>README.md</code></td><td>151</td><td>path</td><td><code>engine/include/rospinyin/engine.hpp</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>README.md</code></td><td>151</td><td>path</td><td><code>ui/</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>README.md</code></td><td>160</td><td>path</td><td><code>ime/imm_entry.cpp</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>README.md</code></td><td>161</td><td>path</td><td><code>nv/lv/lve/nve</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>README.md</code></td><td>167</td><td>symbol</td><td><code>WH_KEYBOARD</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>README.md</code></td><td>178</td><td>symbol</td><td><code>shéi</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>README.md</code></td><td>178</td><td>symbol</td><td><code>shuí</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>README.md</code></td><td>178</td><td>symbol</td><td><code>CodeTable::load_dat</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>README.md</code></td><td>198</td><td>symbol</td><td><code>Result.segments</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>README.md</code></td><td>198</td><td>path</td><td><code>imfw/engine.hpp</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>README.md</code></td><td>201</td><td>symbol</td><td><code>imfw::emit_text</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>README.md</code></td><td>201</td><td>symbol</td><td><code>Scheme::configure</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>README.md</code></td><td>202</td><td>symbol</td><td><code>emit-text</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>README.md</code></td><td>202</td><td>symbol</td><td><code>code-table</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/NOVNC-GUIDE.md</code></td><td>14</td><td>path</td><td><code>C:\ReactOS\system32</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/NOVNC-GUIDE.md</code></td><td>14</td><td>path</td><td><code>C:\windows\system32</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/NOVNC-GUIDE.md</code></td><td>15</td><td>path</td><td><code>C:\ReactOS</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/NOVNC-GUIDE.md</code></td><td>19</td><td>path</td><td><code>http://</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/NOVNC-GUIDE.md</code></td><td>34</td><td>path</td><td><code>type(&#x27;//&#x27;)</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/NOVNC-GUIDE.md</code></td><td>35</td><td>path</td><td><code>~/.workbuddy/tmp/novnc_exact_{dl,copy}.py</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/NOVNC-GUIDE.md</code></td><td>72</td><td>path</td><td><code>C:\windows</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/NOVNC-GUIDE.md</code></td><td>95</td><td>path</td><td><code>/step2</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/NOVNC-GUIDE.md</code></td><td>95</td><td>symbol</td><td><code>e0210804</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/NOVNC-GUIDE.md</code></td><td>145</td><td>path</td><td><code>build-v2-release/tools/httpdl/</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/NOVNC-GUIDE.md</code></td><td>103</td><td>path</td><td><code>http://192.168.0.205:6080/vnc.html?autoconnect=1&amp;resize=remote</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/NOVNC-GUIDE.md</code></td><td>104</td><td>path</td><td><code>http://127.0.0.1:6080/vnc.html?autoconnect=1&amp;resize=remote</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/NOVNC-GUIDE.md</code></td><td>131</td><td>path</td><td><code>http://192.168.0.205:6080</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/NOVNC-GUIDE.md</code></td><td>135</td><td>path</td><td><code>http://10.0.2.2:8000/wget.exe</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>13</td><td>symbol</td><td><code>RegisterClassEx</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>18</td><td>path</td><td><code>/step2</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>25</td><td>symbol</td><td><code>GlobalAddAtom</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>46</td><td>path</td><td><code>http://10.0.2.2:8000/probe-N/</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>55</td><td>path</td><td><code>CreateFileA(&quot;C:\rospinyin-trace.log&quot;)</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>62</td><td>path</td><td><code>/step1</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>63</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>71</td><td>path</td><td><code>http://10.0.2.2:8000/wget.exe</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>94</td><td>symbol</td><td><code>LANGID</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>111</td><td>symbol</td><td><code>nihao</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>121</td><td>symbol</td><td><code>e0260804</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>122</td><td>symbol</td><td><code>e0200409</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>123</td><td>symbol</td><td><code>E0210804</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>133</td><td>path</td><td><code>/u</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>133</td><td>path</td><td><code>/unpreload</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>137</td><td>path</td><td><code>C:\ReactOS\System32</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>144</td><td>path</td><td><code>rospinyin2/4/5/6.ime</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>150</td><td>symbol</td><td><code>Init</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>155</td><td>symbol</td><td><code>rospinyin7</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>166</td><td>path</td><td><code>win32ss/user/imm32/install.c</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>169</td><td>symbol</td><td><code>szImeKey</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>171</td><td>path</td><td><code>win32ss/user/user32/windows/input.c</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>173</td><td>symbol</td><td><code>KLF_ACTIVATE</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>173</td><td>path</td><td><code>win32ss/user/user32/misc/logon.c</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>186</td><td>path</td><td><code>1/4</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>224</td><td>path</td><td><code>C:\boot.ini</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>261</td><td>path</td><td><code>Preload\1</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>261</td><td>symbol</td><td><code>userinit</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>262</td><td>symbol</td><td><code>KLF_RESET</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>262</td><td>symbol</td><td><code>SPI_SETDEFAULTINPUTLANG</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>285</td><td>symbol</td><td><code>pre-default</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>295</td><td>path</td><td><code>N/nprime-preload.png</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>299</td><td>symbol</td><td><code>e0210804</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>304</td><td>symbol</td><td><code>IntLoadPreloadKeyboardLayouts</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>308</td><td>path</td><td><code>N/nprime-preload2.png</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>368</td><td>path</td><td><code>m0/vm/evidence/preload-probe/N/&lt;名字&gt;.png</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>369</td><td>symbol</td><td><code>n-boot1</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>369</td><td>symbol</td><td><code>n-boot2</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>369</td><td>symbol</td><td><code>n-boot3</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>369</td><td>symbol</td><td><code>n-preload</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>369</td><td>symbol</td><td><code>n-bsod</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>370</td><td>path</td><td><code>/DEBUG</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/PRELOAD-PROBE.md</code></td><td>31</td><td>path</td><td><code>VM=/home/twipty/WorkBuddy/2026-11-12-20-02-47/ros-pinyin/m0/vm</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/noVNC-1.5.0/docs/API.md</code></td><td>97</td><td>symbol</td><td><code>RFB.capabilities</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/noVNC-1.5.0/docs/API.md</code></td><td>105</td><td>symbol</td><td><code>RFB.clippingViewport</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/noVNC-1.5.0/docs/API.md</code></td><td>195</td><td>symbol</td><td><code>HTMLElement</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/noVNC-1.5.0/docs/API.md</code></td><td>502</td><td>symbol</td><td><code>Blob</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>m0/vm/noVNC-1.5.0/docs/EMBEDDING.md</code></td><td>15</td><td>path</td><td><code>app/</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/noVNC-1.5.0/docs/EMBEDDING.md</code></td><td>18</td><td>path</td><td><code>core/</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/noVNC-1.5.0/docs/LIBRARY.md</code></td><td>31</td><td>path</td><td><code>lib/</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>m0/vm/evidence/m2-acceptance/result.md</code></td><td>13</td><td>symbol</td><td><code>f28b2606338431d2e7a9adc089f8f053728c2be18061bc066d8fdaba23e9b921</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>10</td><td>symbol</td><td><code>glyph_tier</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>10</td><td>path</td><td><code>[快]/[全]</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>10</td><td>symbol</td><td><code>AutoCommitUnique</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>11</td><td>path</td><td>`framework/host</td><td>ui`</td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>11</td><td>path</td><td><code>framework/platform/win32/{imm32,ui}</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>88</td><td>path</td><td><code>HKCU\SOFTWARE\RosXingMa</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>89</td><td>path</td><td><code>HKLM\SOFTWARE\RosXingMa\Install</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>90</td><td>path</td><td><code>%APPDATA%\RosXingMa\{tables,reports,packs}</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>91</td><td>path</td><td><code>%ProgramFiles%\RosXingMa\</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>92</td><td>symbol</td><td><code>ShapeTable</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>92</td><td>symbol</td><td><code>ShapeSession</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>92</td><td>symbol</td><td><code>ShapeScheme</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>94</td><td>symbol</td><td><code>shape86-jidian</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>94</td><td>symbol</td><td><code>shape98-tables</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>124</td><td>symbol</td><td><code>wubi</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>126</td><td>path</td><td><code>xingma/tools/check_layout.py</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>138</td><td>path</td><td><code>Engine::feed/backspace/cancel/on_select</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>141</td><td>path</td><td><code>reset/select/next_page/prev_page</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>142</td><td>path</td><td><code>framework/host/</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>143</td><td>path</td><td><code>framework/ui/</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>149</td><td>symbol</td><td><code>Result.segments</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>156</td><td>symbol</td><td><code>CharEntry.codepoint</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>158</td><td>symbol</td><td><code>imfw::Engine</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>159</td><td>symbol</td><td><code>imfw::Scheme</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>160</td><td>symbol</td><td><code>ShapeDatLoader</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>160</td><td>path</td><td><code>%APPDATA%\RosXingMa\tables\</code></td><td>文档引用的路径不存在</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>161</td><td>symbol</td><td><code>libtableio</code></td><td>文档提到的符号在代码中找不到</td></tr>
-<tr><td><code>xingma/XINGMA-PLAN.md</code></td><td>177</td><td>path</td><td><code>xingma/CMakeLists.txt</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>15</td><td>symbol</td><td><code>pipa-</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>README.md</code></td><td>15</td><td>symbol</td><td><code>rubus-</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>README.md</code></td><td>38</td><td>path</td><td><code>[快]/[全]</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>40</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>40</td><td>path</td><td><code>C:\ReactOS\system32</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>61</td><td>path</td><td><code>RosXingMa-Pack-Shape86/98</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>80</td><td>path</td><td><code>docs/releases/pipa/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>81</td><td>path</td><td><code>docs/releases/rubus/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>83</td><td>symbol</td><td><code>release-pipa</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>README.md</code></td><td>83</td><td>symbol</td><td><code>release-rubus</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/README.md</code></td><td>14</td><td>path</td><td><code>docs/releases/&lt;product&gt;/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>29</td><td>path</td><td><code>pipa/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>29</td><td>path</td><td><code>rubus/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>63</td><td>path</td><td><code>framework/host/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>64</td><td>path</td><td><code>framework/ui/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>64</td><td>path</td><td><code>framework/platform/win32/{imm32,ui}/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>144</td><td>path</td><td><code>milestones/&lt;Mx&gt;/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>147</td><td>path</td><td><code>releases/pipa/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>147</td><td>path</td><td><code>releases/rubus/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>155</td><td>path</td><td><code>docs/releases/&lt;product&gt;/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>159</td><td>path</td><td><code>[X](../milestones/M0-REPORT.md)</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>20</td><td>symbol</td><td><code>AddFontResourceW</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>23</td><td>symbol</td><td><code>AddFontResource</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>23</td><td>path</td><td><code>HKLM\...\Fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>34</td><td>path</td><td><code>framework/platform/win32/ui/ui_window.cpp:104-113</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>53</td><td>path</td><td><code>m0/share/NotoSansSC-subset.ttf</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>53</td><td>symbol</td><td><code>NotoSansCJKsc-Regular</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>56</td><td>symbol</td><td><code>HANDOVER.md:376</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>57</td><td>symbol</td><td><code>ime_ui.cpp:239-246</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>61</td><td>path</td><td><code>framework/platform/win32/ui/ime_ui.cpp:231-298</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>65</td><td>path</td><td><code>framework/platform/win32/imm32/imm_entry.cpp:344-365</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>67</td><td>symbol</td><td><code>HANDOVER.md:805</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>70</td><td>symbol</td><td><code>candidate_window.cpp:109-113</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>71</td><td>symbol</td><td><code>composition_window.cpp:55-57</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>72</td><td>symbol</td><td><code>toolbar.cpp:84-90</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>72</td><td>path</td><td><code>pinyin/src/scheme.cpp:179</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>78</td><td>path</td><td><code>tools/install-rospinyin/install.cpp:27</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>78</td><td>path</td><td><code>/step1</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>78</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>80</td><td>path</td><td><code>docs/milestones/m2/M2-ACCEPTANCE.md:84</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>81</td><td>symbol</td><td><code>NOTICE.txt:49-53</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>87</td><td>path</td><td><code>/step4</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>87</td><td>symbol</td><td><code>WM_FONTCHANGE</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>95</td><td>path</td><td><code>Sans/LICENSE</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>112</td><td>path</td><td><code>lib/gdi32/objects/font.c:741-744</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>112</td><td>symbol</td><td><code>NtGdiAddFontResource</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>113</td><td>path</td><td><code>reactos.org/forum/viewtopic.php?t=15777</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>140</td><td>path</td><td><code>/with-font</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>146</td><td>path</td><td><code>tests/CMakeLists.txt:5-71</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>146</td><td>path</td><td><code>docs/milestones/m2/M2-ACCEPTANCE.md:83-86</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>147</td><td>path</td><td><code>~/.workbuddy/tmp/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>147</td><td>symbol</td><td><code>HANDOVER.md:825</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>157</td><td>path</td><td><code>tools/mkdat/build_dat.sh:25-31</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>158</td><td>symbol</td><td><code>pyftsubset</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>161</td><td>path</td><td><code>/u</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>198</td><td>symbol</td><td><code>kFontFileName</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>199</td><td>path</td><td><code>.github/workflows/ci.yml</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>200</td><td>path</td><td><code>tools/font/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>214</td><td>path</td><td><code>ime/rospinyin_res.rc:24,57,74-75</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>214</td><td>path</td><td><code>ime/rospinyin.h:13-16</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/ui_window.cpp:104-113,115-126,173-196,231</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/ui_window.h:20-23</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/candidate_window.cpp:109-113</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/composition_window.cpp:55-57,65</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/toolbar.cpp:84-90</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/imm32/imm_entry.cpp:344-382,402</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>tools/install-rospinyin/install.cpp:27,43-44,70-81,117-124,176-203,326-350,371-385</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>tools/check_m1.py:36-46,371-385</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>.github/workflows/ci.yml:39-49,123-145,172-188,194-196,205-211</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>symbol</td><td><code>NOTICE.txt:43-53</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>44</td><td>symbol</td><td><code>glyphID</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>96</td><td>symbol</td><td><code>AddFontResourceW</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>96</td><td>path</td><td><code>HKLM\...\Fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>104</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>119</td><td>symbol</td><td><code>WM_FONTCHANGE</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>119</td><td>path</td><td><code>/u</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>129</td><td>symbol</td><td><code>show_rare</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>130</td><td>symbol</td><td><code>AddFontResourceW</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>130</td><td>path</td><td><code>HKLM\...\CurrentVersion\Fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>130</td><td>symbol</td><td><code>WM_FONTCHANGE</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>132</td><td>symbol</td><td><code>glyphID</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>136</td><td>path</td><td><code>framework/platform/win32/ui/candidate_window.cpp:133-149</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>145</td><td>path</td><td><code>framework/platform/win32/ui/ime_ui.cpp:237-298</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>149</td><td>path</td><td><code>dc_/font_</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>158</td><td>symbol</td><td><code>show_rare</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>158</td><td>symbol</td><td><code>TailLimited</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>167</td><td>symbol</td><td><code>candidate_window.cpp:33-47</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>168</td><td>symbol</td><td><code>emit_text_test.cpp:73-82</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>169</td><td>symbol</td><td><code>ime_ui.cpp:258-260</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>188</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>202</td><td>symbol</td><td><code>BLOCKS</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>205</td><td>path</td><td><code>m0/share/NotoSansSC-subset.ttf</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>208</td><td>path</td><td><code>~/.workbuddy/tmp/analyze_dat_coverage.py</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>208</td><td>path</td><td><code>~/.workbuddy/tmp/measure_full_noto.py</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>216</td><td>path</td><td><code>/step1</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>216</td><td>path</td><td><code>/u</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>226</td><td>symbol</td><td><code>RarePolicy</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>35</td><td>symbol</td><td><code>ce5f70a96bc8756512df9c460d6d8b516d126d7f5215d0db53bba1b1ac772466</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>47</td><td>path</td><td><code>pixel_selftest=OK/FAIL</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>53</td><td>path</td><td><code>GDI32/KERNEL32/msvcrt/USER32</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>78</td><td>path</td><td><code>C:\fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>86</td><td>path</td><td><code>C:\glyph-probe.exe</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>102</td><td>path</td><td><code>C:\glyph-probe-result.txt</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>122</td><td>path</td><td><code>KERNEL32/USER32/WS2_32/msvcrt</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>125</td><td>symbol</td><td><code>show_rare</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>125</td><td>symbol</td><td><code>TailLimited</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>symbol</td><td><code>AddFontResourceW</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>path</td><td><code>HKLM\...\Fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>symbol</td><td><code>WM_FONTCHANGE</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>path</td><td><code>/u</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>158</td><td>path</td><td><code>~/.workbuddy/tmp/analyze_dat_coverage.py</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>158</td><td>path</td><td><code>~/.workbuddy/tmp/wenjin/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>158</td><td>path</td><td><code>~/.workbuddy/tmp/jigmo/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>41</td><td>path</td><td><code>pinyin/include/rospinyin/pinyin_session.hpp:56-60</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>42</td><td>symbol</td><td><code>HANDOVER.md:805</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>43</td><td>path</td><td><code>tests/emit_text_test.cpp:76</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>48</td><td>path</td><td><code>framework/src/code_table.cpp:191-200</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>61</td><td>path</td><td><code>pinyin/src/pinyin_session.cpp:134-136</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>71</td><td>symbol</td><td><code>Candidate::score</code></td><td>文档提到的符号在代码中找不到</td></tr>
 </tbody></table></div>
 <h3>逐文档判定</h3>
-<blockquote>漂移报告扫 173 文档报 1707 条，绝大多数是把 Windows 路径（<code>C:\...</code>）、URL、命令行参数 （<code>/step1</code>）、shell 变量等当成「路径不存在/符号找不到」的历史噪声，与本次改动无关。 文档对账结果为 <strong>漏改 0 / 越界 0 / 动作不符 0 / 一致 2</strong>——脚本认定的真实漂移为零。 下表只列人工判定过的文档。</blockquote>
+<blockquote>判定口径：只看<strong>本轮 M5 代码改动</strong>（整句解码、自学习词库、Ctrl+Shift+S 开关、配置/词库持久化）是否让文档产生矛盾或缺失。漂移报告 1145 条中绝大多数是历史遗留（<code>show_rare</code>/<code>glyphID</code>/旧 <code>framework/platform/win32/ui/</code> 路径等，早于本轮重构），与本轮无关，归「不改」。</blockquote>
 <div class="table-wrap"><table><thead><tr><th>文档</th><th>新建/更新/不改</th><th>依据</th></tr></thead><tbody>
-<tr><td><code>docs/handover/CHANGELOG.md</code></td><td><strong>更新</strong></td><td>本轮 M3 shift 修复条目原有「实机验收待执行」，已改为 guest 六键 PASS + hash/码点确证细节；标点收敛条目的 AC9 由「待逐键取证」改为引号交替实机 PASS（文津宋体下 <code>‘’</code>/<code>“”</code> 各三对）+ 四键尚未取证</td></tr>
-<tr><td><code>docs/plan/ROADMAP.md</code></td><td><strong>更新</strong></td><td>M3 段落原有「实机验收待执行」，已改为 PASS + 盲区闭合，指向 CHANGELOG；标点收敛段同步为引号 PASS / 四键待取证</td></tr>
-<tr><td><code>docs/handover/HANDOVER.md</code></td><td><strong>更新</strong></td><td>里程碑表 M3 状态原写「未开始」，已改为「第一批+shift 修复已落地、六键 PASS、剩余项」</td></tr>
-<tr><td><code>docs/plan/PLAN-MODULARIZATION.md</code></td><td>不改</td><td>仅历史设计记录（X2 序、M3 机制清单），无本轮行为/状态事实；旧数字属当时快照，不追改</td></tr>
-<tr><td><code>framework/README.md</code>、<code>pinyin/README.md</code>、<code>README.md</code></td><td>不改</td><td>描述 Scheme/Engine 通用契约，本轮仅标点接口返回类型 char32_t→u32string 的接口微调；<code>grep</code> 未命中需同步的具体断言</td></tr>
-<tr><td><code>docs/handover/HANDOVER.md</code> §技术栈/架构图</td><td>不改</td><td>结构未变（新增的是框架内头文件 key_char.hpp/punctuation.hpp），HANDOVER 目录树不列到头文件级</td></tr>
-<tr><td>其余约 165 份文档 + 全部 1707 条漂移</td><td>不改</td><td>文档对账判定零真实漂移；所列均为 Windows 路径/URL/历史路径/第三方 noVNC 文档的历史噪声，非本轮引入</td></tr>
+<tr><td><code>README.md</code></td><td>更新</td><td>枇杷「能力」「输入」段未提 M5 整句模式、Ctrl+Shift+S、自学习词库；这三项是本轮新增的用户可见能力，需补入</td></tr>
+<tr><td><code>docs/plan/ROADMAP.md</code></td><td>更新</td><td>M5 段写「不设热键」，与 S1 定稿并 owner 确认的 Ctrl+Shift+S 最小入口矛盾；且未反映本轮已实现状态</td></tr>
+<tr><td><code>docs/handover/HANDOVER.md</code></td><td>更新</td><td>§3 状态表 M5「未开工」、§3.2「不是会话级热键」、§状态总表「代码未动」均与 S2 已实现冲突，需同步</td></tr>
+<tr><td><code>docs/handover/CHANGELOG.md</code></td><td>更新</td><td>「未发布」段缺 M5 整句与自学习条目，本轮能力变更需登记</td></tr>
+<tr><td><code>.devloop/**</code>（看板/报告/画像/确认记录 26 项）</td><td>不改</td><td>dev-loop 工作数据，按惯例不入库、不是产品文档</td></tr>
+<tr><td><code>docs/DEFECTS.md</code></td><td>不改</td><td>本轮 diff 里的变化是 L1 文字同步（owner 17:42 裁决并入下一阶段），与 M5 能力无关，S3 已判定归此</td></tr>
+<tr><td>其余漂移失配（font/plan/reviews/milestones 等约 1100 条）</td><td>不改</td><td>历史口径或早期重构遗留（<code>show_rare</code> 已删、旧 <code>ui/</code> 路径已迁移、<code>glyphID</code> 等），早于本轮 M5，非本次改动引入；本轮不借机大改</td></tr>
+<tr><td>新文档</td><td>不改（不新建）</td><td>整句/词库/开关的说明可完整落在 README 枇杷段 + HANDOVER §3.2，无需为 M5 单开文档；M6 设置 UI 到来时再设专门文档</td></tr>
 </tbody></table></div>
-<h3>同步后门禁复验</h3>
+<h3>段落级补丁</h3>
+<h4>补丁 1 · <code>README.md</code>（枇杷段「能力」「输入」）</h4>
+<p>在「<strong>能力</strong>」段末补一句：</p>
+<pre class="code"><code>连续拼音整句输入（`zhongwenshurufa` → 「中文输入法」）与用户自学习词库：同一音节串连续 3 次逐字选择后固化为整词候选，词库与整句开关存于独立文件、重启保留。</code></pre>
+<p>在「<strong>输入</strong>」段末补一句：</p>
+<pre class="code"><code>`Ctrl+Shift+S` 切换整句开/关（新装默认开，与 `[快]/[全]` 字形开关相互独立）。</code></pre>
+<h4>补丁 2 · <code>docs/plan/ROADMAP.md</code>（M5 段开关语义行）</h4>
+<p>将：</p>
+<pre class="code"><code>**开关语义（2026-11-26 更正）**：整句开关为配置项、配置后持久生效（注册表或文件），与 `[快]/[全]` 字形开关（会话级、零持久化）是两套独立开关；不设热键。</code></pre>
+<p>改为：</p>
+<pre class="code"><code>**开关语义（2026-11-26 定，2026-11-30 更新）**：整句开关为配置项、配置后持久生效（与词库同目录的独立文件，不写注册表），与 `[快]/[全]` 字形开关（会话级、零持久化）是两套独立开关；最小入口为 `Ctrl+Shift+S`（S1 定稿、owner 已确认，即 S0 AC6 的最小配置 UI，非 M6 完整设置窗）。默认开。</code></pre>
+<h4>补丁 3 · <code>docs/handover/HANDOVER.md</code>（三处）</h4>
+<ol>
+<li>§3 状态表 M5 行 <code>未开工；前置依赖 M4 落地。文档口径已更正…</code> 改为：</li>
+</ol>
+<pre class="code"><code>✅ **宿主实现完成（2026-11-30，M5 S2）**：整句 lattice+Viterbi 解码、用户词库自学习（阈值 3）、Ctrl+Shift+S 最小开关、配置/词库独立文件持久化；两配置 ctest 27/27、check_m1 120/120、check_docs 7/7、交叉编译通过。实机截图待 owner 在 6081/6082 复验（并入下一阶段）。</code></pre>
+<ol>
+<li>§3.2「M5 整句开关语义更正」条末补：<code>2026-11-30 更新：最小入口落地为 Ctrl+Shift+S（S1 定稿、owner 已确认），原「不设热键」口径作废；存储定为与词库同目录的独立文件，不写注册表。</code></li>
+<li>§状态总表 M5 行改为：<code>| M5 整句与自学习 | ✅ 宿主实现完成（S2），⏳ 实机复验待补 | 27/27 + 120/120 + 7/7；开关 Ctrl+Shift+S、默认开、独立文件；实机并入下一阶段 |</code></li>
+</ol>
+<h4>补丁 4 · <code>docs/handover/CHANGELOG.md</code>（「未发布」段顶部）</h4>
+<p>新增小节：</p>
+<pre class="code"><code>### M5 整句与自学习（2026-11-30，S2 宿主实现）
+
+- 整句解码：音节全切分 lattice + 自写轻量 Viterbi（词频+字频打分），`zhongwenshurufa`→「中文输入法」；≥3 音节且词支撑时整句候选置顶，兼容既有 2 音节首选。
+- 用户自学习词库：同一音节串连续 3 次逐字选择后固化为整词，第 4 次输入整词首选；损坏/截断文件静默弃用；支持导出（源文件不变）。
+- Ctrl+Shift+S 最小开关：新装默认开，与 `[快]/[全]` 字形开关独立；开关与词库存于应用数据目录的独立文件，重启保留，不写注册表。
+- 门禁：两配置 ctest 27/27、check_m1 120/120、check_docs 7/7、交叉编译通过；benchmark 最坏 0.098ms（阈值 50ms）。实机截图待 owner 6081/6082 复验（并入下一阶段）。
+- dat v2 与 M4 lexicon.dat 未改；seams engine 调用点 5→6 登记新增合法调用点。</code></pre>
+<h3>文档基线</h3>
+<p>补丁 1–4 已实际写入以下文件，并已用 <code>baseline --files</code> 记录：</p>
 <ul>
-<li><code>tools/check_docs.py .</code> → <strong>7/7 Passed</strong></li>
-<li><code>tools/check_m1.py --root .</code> → <strong>111/111 Passed</strong></li>
-<li>过程中发现新增 <code>.devloop/文档漂移.json</code> 等闭环工作数据被版本字面量检查（X2-e5）误扫</li>
+<li><code>README.md</code></li>
+<li><code>docs/plan/ROADMAP.md</code></li>
+<li><code>docs/handover/HANDOVER.md</code></li>
+<li><code>docs/handover/CHANGELOG.md</code></li>
 </ul>
-<p>（它本意只查代码/构建文件）：<code>skip_dirs</code> 原为 <code>{&quot;.git&quot;,&quot;vendor&quot;,&quot;xingma&quot;,&quot;docs&quot;}</code>， 已加入 <code>&quot;.devloop&quot;</code>。这是门禁扫描范围的修正，不放宽任何检查项——<code>version_exempt</code> 与正则均未动，产品代码仍一个字面量都逃不掉。永久修复，替代以往「挪走临时 JSON」的权宜做法。</p></section>
+<p>记录结果：4 个文档、160 个锚点，写入 <code>.devloop/文档基线.json</code>。</p>
+<p>写入后门禁回归：<code>check_docs.py</code> 7/7、<code>check_m1.py</code> 120/120 全绿。</p></section>
 <footer>由 dev-loop 生成 · 报告只读，改动请在 .devloop/ 下的 Markdown 里做</footer>
 </div></body></html>

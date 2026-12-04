@@ -82,6 +82,21 @@
         "ROSPINYIN_BUILD_TESTS": "OFF",
         "ROSPINYIN_BUILTIN_TABLE": "OFF"
       }
+    },
+    {
+      "name": "haiku-x86_64",
+      "displayName": "Linux to Haiku x86_64 cross build (add-on skeleton)",
+      "description": "Haiku IME plan A1. clang native x86_64-unknown-haiku target + Haiku SDK headers; requires ROSPINYIN_HAIKU_TOOLCHAIN to point at presets/haiku-x86_64.cmake and ROSPINYIN_HAIKU_HOME at the local toolchain dir. Currently configure/syntax/object only - the Haiku platform sources (platform/haiku/) and runtime libs arrive in A1. Win32 product build is unaffected.",
+      "inherits": "release-base",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-haiku",
+      "toolchainFile": "$env{ROSPINYIN_HAIKU_TOOLCHAIN}",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_C_COMPILER": "clang",
+        "ROSPINYIN_BUILD_TESTS": "OFF",
+        "ROSPINYIN_BUILTIN_TABLE": "OFF"
+      }
     }
   ],
   "buildPresets": [
@@ -108,6 +123,10 @@
     {
       "name": "win32-cross",
       "configurePreset": "win32-cross"
+    },
+    {
+      "name": "haiku-x86_64",
+      "configurePreset": "haiku-x86_64"
     }
   ],
   "testPresets": [

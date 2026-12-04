@@ -1,0 +1,4 @@
+42b8071943053a67b6ba101d56103eaf34d376532209adb631be75ed1a7f227e  01-layout-horizontal.jpg
+0887dd3da34759b98869dcd3799d638abc61673cfd5506e1a8b2be89231b7f99  02-sentence-off.jpg
+26873eeb4ed9c2e2e7f1714b7d5b2dd13297fd4f605aa6a245fc8aebe9d44e65  03-sentence-on.jpg
+0cfcf4fa48d1bc1aee9ebf9e90b0058e90bde8ea3d1cbf1109977d9bcba80d20  04-softkey-kana.jpg

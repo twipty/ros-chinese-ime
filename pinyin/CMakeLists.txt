@@ -13,7 +13,8 @@ add_library(rospinyin-engine STATIC
     src/user_lexicon.cpp
     src/sentence_decode.cpp
     src/scheme.cpp
-    src/dat_source.cpp)
+    src/dat_source.cpp
+    src/settings_store.cpp)
 
 target_include_directories(rospinyin-engine PUBLIC
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>")
@@ -54,6 +55,9 @@ if(WIN32)
     # M5 user data is a separate source; a separate call avoids matching the
     # X2-e2 single-file assertion while staying in the same engine library.
     target_sources(rospinyin-engine PRIVATE host/user_data_win.cpp)
+    # M6 settings store: same-directory atomic blob, strong symbols that shadow
+    # the weak in-memory stubs in src/settings_store.cpp.
+    target_sources(rospinyin-engine PRIVATE host/settings_store_win.cpp)
     target_compile_definitions(rospinyin-engine PRIVATE
         ROSPINYIN_REQUIRE_SYSTEM_TABLE)
 

@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-11-24 17:24:14",
+  "token": "fb0c4dbb90b249f9",
+  "message": "fix(glyph-probe): 测试点改到已分配码点，消除 ExtC 覆盖不可判",
+  "files": [
+    "docs/font/GLYPH-PROBE-GUEST-STEPS.md",
+    "tests/glyph_probe_logic_test.cpp",
+    "tools/glyph-probe/glyph_probe.cpp",
+    "tools/glyph-probe/glyph_probe_logic.hpp"
+  ],
+  "major": true,
+  "suggested_tag": "v0.0.1",
+  "head": "c334b1d6fe541790acceb9f60c2d117689666f81",
+  "worktree": "a9cd7148edfde333"
+}

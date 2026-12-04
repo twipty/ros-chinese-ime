@@ -21,7 +21,7 @@
 namespace imfw {
 namespace ui {
 
-class Toolbar final : public UiWindow {
+class Toolbar : public UiWindow {
 public:
     // class_name and label come from the Scheme (imfw::toolbar_text).
     //
@@ -41,12 +41,20 @@ public:
 protected:
     void on_paint(HDC dc, const RECT& client) override;
 
-private:
+protected:
     // Width that fits the label in the font on_paint() uses, with padding and a
     // floor of kMinWidth. Measured, not assumed: "拼:开" is 3 glyphs in a font
-    // we do not ship, and a fixed 44 px clipped it.
-    int measure_width() const;
+    // we do not ship, and a fixed 44 px clipped it. Virtual because the P9
+    // clickable toolbar appends action buttons to the same dock calculation.
+    virtual int measure_width() const;
 
+    const std::wstring& label() const noexcept { return label_; }
+
+    // S2 R2: once the user drags the strip, auto-docking is disabled so the
+    // next keystroke does not snap it back to the bottom-right corner.
+    bool user_positioned_ = false;
+
+private:
     std::wstring label_;
 };
 

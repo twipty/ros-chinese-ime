@@ -1,37 +1,256 @@
 {
-  "generated_at": "2026-11-23 22:26:57",
+  "generated_at": "2026-11-30 21:48:52",
   "targets": [
+    "framework/include/imfw/settings.hpp",
+    "framework/src/settings.cpp",
+    "pinyin/include/rospinyin/settings_store.hpp",
+    "pinyin/host/settings_store_win.cpp",
+    "pinyin/src/dat_source.cpp",
+    "pinyin/include/rospinyin/dat_source.hpp",
+    "pinyin/src/scheme.cpp",
+    "pinyin/include/rospinyin/scheme.hpp",
+    "framework/include/imfw/scheme.hpp",
+    "framework/platform/win32/imm32/imm_entry.cpp",
+    "framework/platform/win32/imm32/session_store.cpp",
+    "framework/include/imfw/session_state.hpp",
+    "framework/src/host_key.cpp",
+    "framework/platform/win32/ui/settings_dialog.h",
+    "framework/platform/win32/ui/settings_dialog.cpp",
+    "framework/include/imfw/ui_backend.hpp",
+    "framework/platform/win32/ui/ui_backend_win32.cpp",
     "tools/install-rospinyin/install.cpp",
-    "tools/install-rospinyin/CMakeLists.txt",
-    "ime/rospinyin_res.rc",
-    "CMakeLists.txt",
-    ".github/workflows/ci.yml",
-    "tools/check_m1.py"
+    "framework/platform/win32/ui/ui_window.h",
+    "framework/platform/win32/ui/ui_window.cpp",
+    "framework/platform/win32/ui/toolbar_window.h",
+    "framework/platform/win32/ui/toolbar_window.cpp",
+    "framework/platform/win32/ui/soft_keyboard.h",
+    "framework/platform/win32/ui/soft_keyboard.cpp",
+    "framework/include/imfw/soft_keyboard_data.hpp",
+    "framework/src/toolbar_text.cpp",
+    "framework/include/imfw/toolbar_text.hpp",
+    "framework/include/imfw/candidate_pager.hpp",
+    "framework/src/candidate_pager.cpp",
+    "framework/platform/win32/ui/candidate_window.cpp",
+    "framework/include/imfw/punctuation.hpp",
+    "framework/src/key_route.cpp",
+    "tools/seams.py",
+    "tests/settings_test.cpp",
+    "tests/candidate_pager_test.cpp",
+    "tests/host_key_test.cpp",
+    "tests/toolbar_text_test.cpp"
   ],
   "nodes": [
     {
-      "file": ".github/workflows/ci.yml",
+      "file": "framework/include/imfw/candidate_pager.hpp",
       "level": 0
     },
     {
-      "file": "CMakeLists.txt",
+      "file": "framework/include/imfw/punctuation.hpp",
       "level": 0
     },
     {
-      "file": "ime/rospinyin_res.rc",
+      "file": "framework/include/imfw/scheme.hpp",
       "level": 0
     },
     {
-      "file": "tools/check_m1.py",
+      "file": "framework/include/imfw/session_state.hpp",
       "level": 0
     },
     {
-      "file": "tools/install-rospinyin/CMakeLists.txt",
+      "file": "framework/include/imfw/settings.hpp",
+      "level": 0
+    },
+    {
+      "file": "framework/include/imfw/soft_keyboard_data.hpp",
+      "level": 0
+    },
+    {
+      "file": "framework/include/imfw/toolbar_text.hpp",
+      "level": 0
+    },
+    {
+      "file": "framework/include/imfw/ui_backend.hpp",
+      "level": 0
+    },
+    {
+      "file": "framework/platform/win32/imm32/imm_entry.cpp",
+      "level": 0
+    },
+    {
+      "file": "framework/platform/win32/imm32/session_store.cpp",
+      "level": 0
+    },
+    {
+      "file": "framework/platform/win32/ui/candidate_window.cpp",
+      "level": 0
+    },
+    {
+      "file": "framework/platform/win32/ui/settings_dialog.cpp",
+      "level": 0
+    },
+    {
+      "file": "framework/platform/win32/ui/settings_dialog.h",
+      "level": 0
+    },
+    {
+      "file": "framework/platform/win32/ui/soft_keyboard.cpp",
+      "level": 0
+    },
+    {
+      "file": "framework/platform/win32/ui/soft_keyboard.h",
+      "level": 0
+    },
+    {
+      "file": "framework/platform/win32/ui/toolbar_window.cpp",
+      "level": 0
+    },
+    {
+      "file": "framework/platform/win32/ui/toolbar_window.h",
+      "level": 0
+    },
+    {
+      "file": "framework/platform/win32/ui/ui_backend_win32.cpp",
+      "level": 0
+    },
+    {
+      "file": "framework/platform/win32/ui/ui_window.cpp",
+      "level": 0
+    },
+    {
+      "file": "framework/platform/win32/ui/ui_window.h",
+      "level": 0
+    },
+    {
+      "file": "framework/src/candidate_pager.cpp",
+      "level": 0
+    },
+    {
+      "file": "framework/src/host_key.cpp",
+      "level": 0
+    },
+    {
+      "file": "framework/src/key_route.cpp",
+      "level": 0
+    },
+    {
+      "file": "framework/src/settings.cpp",
+      "level": 0
+    },
+    {
+      "file": "framework/src/toolbar_text.cpp",
+      "level": 0
+    },
+    {
+      "file": "pinyin/host/settings_store_win.cpp",
+      "level": 0
+    },
+    {
+      "file": "pinyin/include/rospinyin/dat_source.hpp",
+      "level": 0
+    },
+    {
+      "file": "pinyin/include/rospinyin/scheme.hpp",
+      "level": 0
+    },
+    {
+      "file": "pinyin/include/rospinyin/settings_store.hpp",
+      "level": 0
+    },
+    {
+      "file": "pinyin/src/dat_source.cpp",
+      "level": 0
+    },
+    {
+      "file": "pinyin/src/scheme.cpp",
+      "level": 0
+    },
+    {
+      "file": "tests/candidate_pager_test.cpp",
+      "level": 0
+    },
+    {
+      "file": "tests/host_key_test.cpp",
+      "level": 0
+    },
+    {
+      "file": "tests/settings_test.cpp",
+      "level": 0
+    },
+    {
+      "file": "tests/toolbar_text_test.cpp",
       "level": 0
     },
     {
       "file": "tools/install-rospinyin/install.cpp",
       "level": 0
+    },
+    {
+      "file": "tools/seams.py",
+      "level": 0
+    },
+    {
+      "file": "build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "level": 1
+    },
+    {
+      "file": "build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "level": 1
+    },
+    {
+      "file": "build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "level": 1
+    },
+    {
+      "file": "build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "level": 1
+    },
+    {
+      "file": "build-host-off/tests/CMakeFiles/rospinyin-punctuation.dir/compiler_depend.ts",
+      "level": 1
+    },
+    {
+      "file": "build-host-off/tests/CMakeFiles/rospinyin-scheme-registry.dir/compiler_depend.ts",
+      "level": 1
+    },
+    {
+      "file": "build-host-off/tests/CMakeFiles/rospinyin-scheme.dir/compiler_depend.ts",
+      "level": 1
+    },
+    {
+      "file": "build-host-off/tests/CMakeFiles/rospinyin-toy-scheme.dir/compiler_depend.ts",
+      "level": 1
+    },
+    {
+      "file": "build-standalone/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c",
+      "level": 1
+    },
+    {
+      "file": "build-standalone/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "level": 1
+    },
+    {
+      "file": "build-standalone/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "level": 1
+    },
+    {
+      "file": "build-standalone/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "level": 1
+    },
+    {
+      "file": "build-tdd/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c",
+      "level": 1
+    },
+    {
+      "file": "build-tdd/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "level": 1
+    },
+    {
+      "file": "build-tdd/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "level": 1
+    },
+    {
+      "file": "build-tdd/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "level": 1
     },
     {
       "file": "framework/include/imfw/code_table.hpp",
@@ -42,247 +261,702 @@
       "level": 1
     },
     {
+      "file": "framework/include/imfw/glyph_plane.hpp",
+      "level": 1
+    },
+    {
       "file": "framework/include/imfw/host.hpp",
       "level": 1
     },
     {
-      "file": "framework/include/imfw/scheme.hpp",
+      "file": "framework/include/imfw/intent.hpp",
+      "level": 1
+    },
+    {
+      "file": "framework/include/imfw/port.hpp",
       "level": 1
     },
     {
       "file": "framework/include/imfw/scheme_registry.hpp",
       "level": 1
-    },
-    {
-      "file": "framework/include/imfw/trace_stamp.hpp",
-      "level": 1
-    },
-    {
-      "file": "framework/platform/win32/imm32/dllmain.cpp",
-      "level": 1
-    },
-    {
-      "file": "framework/platform/win32/imm32/key_translate.cpp",
-      "level": 1
-    },
-    {
-      "file": "framework/platform/win32/imm32/session_store.cpp",
-      "level": 1
-    },
-    {
-      "file": "framework/platform/win32/imm32/win32_host.h",
-      "level": 1
-    },
-    {
-      "file": "framework/platform/win32/ui/ime_ui.cpp",
-      "level": 1
-    },
-    {
-      "file": "framework/src/code_table.cpp",
-      "level": 1
-    },
-    {
-      "file": "framework/src/scheme_registry.cpp",
-      "level": 1
-    },
-    {
-      "file": "ime/rospinyin.h",
-      "level": 1
-    },
-    {
-      "file": "m0/vm/common.sh",
-      "level": 1
-    },
-    {
-      "file": "m0/vm/noVNC-1.5.0/app/ui.js",
-      "level": 1
-    },
-    {
-      "file": "m0/vm/noVNC-1.5.0/app/webutil.js",
-      "level": 1
-    },
-    {
-      "file": "m0/vm/noVNC-1.5.0/core/rfb.js",
-      "level": 1
-    },
-    {
-      "file": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "level": 1
-    },
-    {
-      "file": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "level": 1
-    },
-    {
-      "file": "m0/vm/noVNC-1.5.0/snap/local/svc_wrapper.sh",
-      "level": 1
-    },
-    {
-      "file": "m0/vm/noVNC-1.5.0/tests/test.browser.js",
-      "level": 1
-    },
-    {
-      "file": "m0/vm/noVNC-1.5.0/tests/test.helper.js",
-      "level": 1
-    },
-    {
-      "file": "m0/vm/noVNC-1.5.0/tests/test.keyboard.js",
-      "level": 1
-    },
-    {
-      "file": "m0/vm/noVNC-1.5.0/tests/test.localization.js",
-      "level": 1
-    },
-    {
-      "file": "m0/vm/noVNC-1.5.0/tests/test.rfb.js",
-      "level": 1
-    },
-    {
-      "file": "m0/vm/noVNC-1.5.0/tests/test.websock.js",
-      "level": 1
-    },
-    {
-      "file": "m0/vm/noVNC-1.5.0/tests/test.webutil.js",
-      "level": 1
-    },
-    {
-      "file": "m0/vm/probe-n.sh",
-      "level": 1
-    },
-    {
-      "file": "m0/vm/run-reactos-install.sh",
-      "level": 1
-    },
-    {
-      "file": "pinyin/host/dat_source_win.cpp",
-      "level": 1
-    },
-    {
-      "file": "pinyin/include/rospinyin/dat_source.hpp",
-      "level": 1
-    },
-    {
-      "file": "pinyin/include/rospinyin/pinyin.hpp",
-      "level": 1
-    },
-    {
-      "file": "pinyin/src/dat_source.cpp",
-      "level": 1
     }
   ],
   "edges": [
     {
-      "from": "tools/install-rospinyin/install.cpp",
-      "to": "tools/install-rospinyin/CMakeLists.txt",
+      "from": "pinyin/src/dat_source.cpp",
+      "to": "pinyin/include/rospinyin/dat_source.hpp",
       "symbols": [
-        "CMakeLists"
+        "dat_source"
       ]
     },
     {
-      "from": "tools/install-rospinyin/install.cpp",
-      "to": "CMakeLists.txt",
+      "from": "pinyin/include/rospinyin/dat_source.hpp",
+      "to": "pinyin/src/dat_source.cpp",
       "symbols": [
-        "CMakeLists"
+        "dat_source"
       ]
     },
     {
-      "from": "tools/install-rospinyin/install.cpp",
-      "to": "tools/check_m1.py",
+      "from": "pinyin/include/rospinyin/dat_source.hpp",
+      "to": "pinyin/src/scheme.cpp",
       "symbols": [
-        "check",
-        "check_m1"
+        "scheme"
       ]
     },
     {
-      "from": "tools/install-rospinyin/CMakeLists.txt",
+      "from": "pinyin/include/rospinyin/dat_source.hpp",
+      "to": "pinyin/include/rospinyin/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "pinyin/include/rospinyin/dat_source.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "pinyin/src/scheme.cpp",
+      "to": "pinyin/src/dat_source.cpp",
+      "symbols": [
+        "dat_source"
+      ]
+    },
+    {
+      "from": "pinyin/src/scheme.cpp",
+      "to": "pinyin/include/rospinyin/dat_source.hpp",
+      "symbols": [
+        "dat_source"
+      ]
+    },
+    {
+      "from": "pinyin/src/scheme.cpp",
+      "to": "pinyin/include/rospinyin/scheme.hpp",
+      "symbols": [
+        "PinyinScheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "pinyin/src/scheme.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "pinyin/src/scheme.cpp",
       "to": "tools/install-rospinyin/install.cpp",
       "symbols": [
         "install"
       ]
     },
     {
-      "from": "ime/rospinyin_res.rc",
-      "to": "tools/install-rospinyin/CMakeLists.txt",
+      "from": "pinyin/src/scheme.cpp",
+      "to": "framework/include/imfw/punctuation.hpp",
       "symbols": [
-        "CMakeLists"
+        "punctuation"
       ]
     },
     {
-      "from": "ime/rospinyin_res.rc",
-      "to": "CMakeLists.txt",
+      "from": "pinyin/include/rospinyin/scheme.hpp",
+      "to": "pinyin/src/dat_source.cpp",
       "symbols": [
-        "CMakeLists"
+        "dat_source"
       ]
     },
     {
-      "from": "CMakeLists.txt",
+      "from": "pinyin/include/rospinyin/scheme.hpp",
+      "to": "pinyin/include/rospinyin/dat_source.hpp",
+      "symbols": [
+        "dat_source"
+      ]
+    },
+    {
+      "from": "pinyin/include/rospinyin/scheme.hpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "pinyin/include/rospinyin/scheme.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "pinyin/include/rospinyin/scheme.hpp",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/scheme.hpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/scheme.hpp",
+      "to": "pinyin/include/rospinyin/scheme.hpp",
+      "symbols": [
+        "PinyinScheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/scheme.hpp",
       "to": "tools/install-rospinyin/install.cpp",
       "symbols": [
         "install"
       ]
     },
     {
-      "from": "CMakeLists.txt",
-      "to": "ime/rospinyin_res.rc",
+      "from": "framework/include/imfw/scheme.hpp",
+      "to": "framework/include/imfw/punctuation.hpp",
       "symbols": [
-        "rospinyin_res"
+        "punctuation"
       ]
     },
     {
-      "from": "CMakeLists.txt",
-      "to": "tools/check_m1.py",
+      "from": "framework/platform/win32/imm32/imm_entry.cpp",
+      "to": "pinyin/src/scheme.cpp",
       "symbols": [
-        "read"
+        "scheme"
       ]
     },
     {
-      "from": ".github/workflows/ci.yml",
-      "to": "tools/install-rospinyin/install.cpp",
+      "from": "framework/platform/win32/imm32/imm_entry.cpp",
+      "to": "pinyin/include/rospinyin/scheme.hpp",
       "symbols": [
-        "install"
+        "scheme"
       ]
     },
     {
-      "from": ".github/workflows/ci.yml",
-      "to": "ime/rospinyin_res.rc",
+      "from": "framework/platform/win32/imm32/imm_entry.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
       "symbols": [
-        "rospinyin_res"
+        "Scheme",
+        "scheme"
       ]
     },
     {
-      "from": ".github/workflows/ci.yml",
-      "to": "tools/check_m1.py",
+      "from": "framework/platform/win32/imm32/imm_entry.cpp",
+      "to": "framework/platform/win32/imm32/session_store.cpp",
       "symbols": [
-        "check",
-        "check_m1"
+        "session_store"
       ]
     },
     {
-      "from": "tools/check_m1.py",
-      "to": "tools/install-rospinyin/install.cpp",
+      "from": "framework/platform/win32/imm32/imm_entry.cpp",
+      "to": "framework/include/imfw/session_state.hpp",
       "symbols": [
-        "install"
+        "ImeSessionState"
       ]
     },
     {
-      "from": "tools/check_m1.py",
-      "to": "tools/install-rospinyin/CMakeLists.txt",
+      "from": "framework/platform/win32/imm32/imm_entry.cpp",
+      "to": "framework/src/host_key.cpp",
       "symbols": [
-        "CMakeLists"
+        "host_key"
       ]
     },
     {
-      "from": "tools/check_m1.py",
-      "to": "ime/rospinyin_res.rc",
+      "from": "framework/platform/win32/imm32/imm_entry.cpp",
+      "to": "framework/src/key_route.cpp",
       "symbols": [
-        "rospinyin_res"
+        "key_route"
       ]
     },
     {
-      "from": "tools/check_m1.py",
-      "to": "CMakeLists.txt",
+      "from": "framework/platform/win32/imm32/session_store.cpp",
+      "to": "pinyin/src/scheme.cpp",
       "symbols": [
-        "CMakeLists"
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/session_store.cpp",
+      "to": "pinyin/include/rospinyin/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/session_store.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/session_store.cpp",
+      "to": "framework/include/imfw/session_state.hpp",
+      "symbols": [
+        "ImeSessionState"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/session_state.hpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/session_state.hpp",
+      "to": "pinyin/include/rospinyin/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/session_state.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/session_state.hpp",
+      "to": "framework/platform/win32/imm32/session_store.cpp",
+      "symbols": [
+        "session_store"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/session_state.hpp",
+      "to": "framework/include/imfw/candidate_pager.hpp",
+      "symbols": [
+        "CandidatePager",
+        "candidate_pager"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/session_state.hpp",
+      "to": "framework/src/candidate_pager.cpp",
+      "symbols": [
+        "candidate_pager"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/session_state.hpp",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
+      ]
+    },
+    {
+      "from": "framework/src/host_key.cpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/src/host_key.cpp",
+      "to": "pinyin/include/rospinyin/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/src/host_key.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/src/host_key.cpp",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
+      "symbols": [
+        "imm_entry"
+      ]
+    },
+    {
+      "from": "framework/src/host_key.cpp",
+      "to": "framework/include/imfw/session_state.hpp",
+      "symbols": [
+        "ImeSessionState"
+      ]
+    },
+    {
+      "from": "framework/src/host_key.cpp",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
+      ]
+    },
+    {
+      "from": "framework/src/host_key.cpp",
+      "to": "framework/src/key_route.cpp",
+      "symbols": [
+        "key_route"
+      ]
+    },
+    {
+      "from": "framework/src/host_key.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "framework/src/host_key.cpp",
+      "to": "tests/host_key_test.cpp",
+      "symbols": [
+        "host_key_test"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/ui_window.h",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/ui_window.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/ui_window.cpp",
+      "to": "framework/platform/win32/imm32/session_store.cpp",
+      "symbols": [
+        "session_store"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/ui_window.cpp",
+      "to": "framework/platform/win32/ui/ui_window.h",
+      "symbols": [
+        "UiStats",
+        "UiWindow",
+        "ui_window"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/ui_window.cpp",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
+      ]
+    },
+    {
+      "from": "framework/src/toolbar_text.cpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/src/toolbar_text.cpp",
+      "to": "pinyin/include/rospinyin/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/src/toolbar_text.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/src/toolbar_text.cpp",
+      "to": "framework/include/imfw/toolbar_text.hpp",
+      "symbols": [
+        "toolbar_text"
+      ]
+    },
+    {
+      "from": "framework/src/toolbar_text.cpp",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/toolbar_text.hpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/toolbar_text.hpp",
+      "to": "pinyin/include/rospinyin/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/toolbar_text.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/toolbar_text.hpp",
+      "to": "framework/include/imfw/session_state.hpp",
+      "symbols": [
+        "ImeSessionState"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/toolbar_text.hpp",
+      "to": "framework/src/toolbar_text.cpp",
+      "symbols": [
+        "toolbar_text"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/toolbar_text.hpp",
+      "to": "tests/toolbar_text_test.cpp",
+      "symbols": [
+        "toolbar_text_test"
+      ]
+    },
+    {
+      "from": "framework/src/candidate_pager.cpp",
+      "to": "framework/include/imfw/candidate_pager.hpp",
+      "symbols": [
+        "CandidatePager",
+        "candidate_pager"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/candidate_window.cpp",
+      "to": "framework/include/imfw/candidate_pager.hpp",
+      "symbols": [
+        "CandidatePager"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/candidate_window.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/punctuation.hpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/punctuation.hpp",
+      "to": "pinyin/include/rospinyin/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/punctuation.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/src/key_route.cpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/src/key_route.cpp",
+      "to": "pinyin/include/rospinyin/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/src/key_route.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/src/key_route.cpp",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
+      ]
+    },
+    {
+      "from": "tools/seams.py",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "tools/seams.py",
+      "to": "pinyin/include/rospinyin/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "tools/seams.py",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "tools/seams.py",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
+      "symbols": [
+        "imm_entry"
+      ]
+    },
+    {
+      "from": "tools/seams.py",
+      "to": "framework/src/host_key.cpp",
+      "symbols": [
+        "host_key"
+      ]
+    },
+    {
+      "from": "tools/seams.py",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
+      ]
+    },
+    {
+      "from": "tools/seams.py",
+      "to": "framework/src/key_route.cpp",
+      "symbols": [
+        "key_route"
+      ]
+    },
+    {
+      "from": "tests/candidate_pager_test.cpp",
+      "to": "framework/include/imfw/candidate_pager.hpp",
+      "symbols": [
+        "CandidatePager",
+        "candidate_pager"
+      ]
+    },
+    {
+      "from": "tests/candidate_pager_test.cpp",
+      "to": "framework/src/candidate_pager.cpp",
+      "symbols": [
+        "candidate_pager"
+      ]
+    },
+    {
+      "from": "tests/candidate_pager_test.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "tests/host_key_test.cpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "tests/host_key_test.cpp",
+      "to": "pinyin/include/rospinyin/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "tests/host_key_test.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "tests/host_key_test.cpp",
+      "to": "framework/include/imfw/session_state.hpp",
+      "symbols": [
+        "ImeSessionState"
+      ]
+    },
+    {
+      "from": "tests/host_key_test.cpp",
+      "to": "framework/include/imfw/candidate_pager.hpp",
+      "symbols": [
+        "CandidatePager"
+      ]
+    },
+    {
+      "from": "tests/host_key_test.cpp",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
+      ]
+    },
+    {
+      "from": "tests/toolbar_text_test.cpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "tests/toolbar_text_test.cpp",
+      "to": "pinyin/include/rospinyin/scheme.hpp",
+      "symbols": [
+        "PinyinScheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "tests/toolbar_text_test.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "tests/toolbar_text_test.cpp",
+      "to": "framework/src/toolbar_text.cpp",
+      "symbols": [
+        "toolbar_text"
+      ]
+    },
+    {
+      "from": "tests/toolbar_text_test.cpp",
+      "to": "framework/include/imfw/toolbar_text.hpp",
+      "symbols": [
+        "toolbar_text"
       ]
     },
     {
@@ -307,111 +981,108 @@
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/app/ui.js",
-      "to": "tools/check_m1.py",
+      "from": "m0/vm/vnc_key.py",
+      "to": "framework/include/imfw/punctuation.hpp",
       "symbols": [
-        "check",
-        "read"
+        "punctuation"
+      ]
+    },
+    {
+      "from": "m0/vm/run-test-guest.sh",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "m0/vm/ftp_receive.py",
+      "to": "framework/include/imfw/settings.hpp",
+      "symbols": [
+        "settings"
+      ]
+    },
+    {
+      "from": "m0/vm/make_tools_iso.py",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/app/ui.js",
+      "to": "framework/include/imfw/settings.hpp",
+      "symbols": [
+        "settings"
       ]
     },
     {
       "from": "m0/vm/noVNC-1.5.0/app/webutil.js",
-      "to": "tools/check_m1.py",
+      "to": "framework/include/imfw/settings.hpp",
       "symbols": [
-        "read"
+        "settings"
       ]
     },
     {
       "from": "m0/vm/noVNC-1.5.0/core/rfb.js",
-      "to": "tools/check_m1.py",
+      "to": "framework/include/imfw/settings.hpp",
       "symbols": [
-        "check",
-        "read"
+        "settings"
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "to": "tools/check_m1.py",
+      "from": "m0/vm/noVNC-1.5.0/core/rfb.js",
+      "to": "pinyin/src/scheme.cpp",
       "symbols": [
-        "read"
+        "scheme"
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "to": "tools/check_m1.py",
+      "from": "m0/vm/noVNC-1.5.0/core/rfb.js",
+      "to": "tools/seams.py",
       "symbols": [
-        "check"
+        "count"
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/snap/local/svc_wrapper.sh",
-      "to": "tools/check_m1.py",
+      "from": "m0/vm/noVNC-1.5.0/core/util/browser.js",
+      "to": "pinyin/src/scheme.cpp",
       "symbols": [
-        "check",
-        "read"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.browser.js",
-      "to": "tools/check_m1.py",
-      "symbols": [
-        "read"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.helper.js",
-      "to": "tools/check_m1.py",
-      "symbols": [
-        "read"
+        "scheme"
       ]
     },
     {
       "from": "m0/vm/noVNC-1.5.0/tests/test.keyboard.js",
-      "to": "tools/check_m1.py",
+      "to": "tools/seams.py",
       "symbols": [
-        "read"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.localization.js",
-      "to": "tools/check_m1.py",
-      "symbols": [
-        "read"
+        "count"
       ]
     },
     {
       "from": "m0/vm/noVNC-1.5.0/tests/test.rfb.js",
-      "to": "tools/check_m1.py",
+      "to": "pinyin/src/scheme.cpp",
       "symbols": [
-        "read"
+        "scheme"
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.websock.js",
-      "to": "tools/check_m1.py",
+      "from": "m0/vm/noVNC-1.5.0/tests/test.rfb.js",
+      "to": "framework/include/imfw/settings.hpp",
       "symbols": [
-        "read"
+        "settings"
       ]
     },
     {
       "from": "m0/vm/noVNC-1.5.0/tests/test.webutil.js",
-      "to": "tools/check_m1.py",
+      "to": "framework/include/imfw/settings.hpp",
       "symbols": [
-        "read"
+        "settings"
       ]
     },
     {
       "from": "ime/rospinyin.h",
-      "to": "ime/rospinyin_res.rc",
+      "to": "pinyin/include/rospinyin/scheme.hpp",
       "symbols": [
-        "rospinyin_res"
-      ]
-    },
-    {
-      "from": "ime/rospinyin.h",
-      "to": "tools/check_m1.py",
-      "symbols": [
-        "check_m1"
+        "PinyinScheme"
       ]
     },
     {
@@ -422,59 +1093,45 @@
       ]
     },
     {
-      "from": "tools/ime_chain_diff.py",
-      "to": "tools/check_m1.py",
+      "from": "ime/scheme_reg.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
       "symbols": [
-        "summary"
+        "Scheme"
       ]
     },
     {
-      "from": "tools/push_via_api.py",
-      "to": "tools/check_m1.py",
+      "from": "ime/scheme_reg.cpp",
+      "to": "pinyin/src/scheme.cpp",
       "symbols": [
-        "check",
-        "read"
+        "scheme"
       ]
     },
     {
-      "from": "tools/make_release.py",
-      "to": "tools/check_m1.py",
+      "from": "ime/scheme_reg.cpp",
+      "to": "pinyin/include/rospinyin/scheme.hpp",
       "symbols": [
-        "read"
+        "PinyinScheme"
       ]
     },
     {
-      "from": "tools/check_release_version.py",
-      "to": "tools/check_m1.py",
+      "from": "ime/scheme_reg_toy.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
       "symbols": [
-        "check",
-        "check_m1",
-        "read"
+        "Scheme"
       ]
     },
     {
-      "from": "tools/check_docs.py",
-      "to": "tools/check_m1.py",
+      "from": "ime/scheme_reg_toy.cpp",
+      "to": "pinyin/src/scheme.cpp",
       "symbols": [
-        "Checker",
-        "check",
-        "read",
-        "summary"
+        "scheme"
       ]
     },
     {
-      "from": "tools/compare_ime.py",
-      "to": "tools/check_m1.py",
+      "from": "tools/coverage_report.py",
+      "to": "tools/seams.py",
       "symbols": [
-        "read"
-      ]
-    },
-    {
-      "from": "tools/artifact_hashes.py",
-      "to": "tools/check_m1.py",
-      "symbols": [
-        "check",
-        "read"
+        "count"
       ]
     },
     {
@@ -485,10 +1142,154 @@
       ]
     },
     {
-      "from": "tools/seams.py",
-      "to": "tools/check_m1.py",
+      "from": "tools/artifact_hashes.py",
+      "to": "tools/seams.py",
       "symbols": [
-        "check_m1"
+        "count"
+      ]
+    },
+    {
+      "from": "tools/check_core.py",
+      "to": "framework/platform/win32/ui/ui_window.h",
+      "symbols": [
+        "UiStats",
+        "ui_window"
+      ]
+    },
+    {
+      "from": "tools/check_core.py",
+      "to": "framework/platform/win32/ui/ui_window.cpp",
+      "symbols": [
+        "UiRuntime"
+      ]
+    },
+    {
+      "from": "tools/check_core.py",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count",
+        "strip_comments"
+      ]
+    },
+    {
+      "from": "tools/check_icons.py",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "tools/check_m1.py",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "tools/check_m1.py",
+      "to": "framework/include/imfw/session_state.hpp",
+      "symbols": [
+        "session_state"
+      ]
+    },
+    {
+      "from": "tools/check_m1.py",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "tools/check_m1.py",
+      "to": "pinyin/include/rospinyin/scheme.hpp",
+      "symbols": [
+        "PinyinScheme"
+      ]
+    },
+    {
+      "from": "tools/check_m1.py",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "tools/check_m1.py",
+      "to": "tests/host_key_test.cpp",
+      "symbols": [
+        "host_key_test"
+      ]
+    },
+    {
+      "from": "tools/check_m1.py",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count",
+        "over_cap",
+        "seams"
+      ]
+    },
+    {
+      "from": "tools/check_m1.py",
+      "to": "framework/platform/win32/ui/ui_window.h",
+      "symbols": [
+        "ui_window"
+      ]
+    },
+    {
+      "from": "tools/check_m1.py",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
+      "symbols": [
+        "imm_entry"
+      ]
+    },
+    {
+      "from": "tools/check_m1.py",
+      "to": "framework/src/host_key.cpp",
+      "symbols": [
+        "host_key"
+      ]
+    },
+    {
+      "from": "tools/check_m1.py",
+      "to": "pinyin/src/dat_source.cpp",
+      "symbols": [
+        "dat_source"
+      ]
+    },
+    {
+      "from": "tools/check_m1.py",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
+      ]
+    },
+    {
+      "from": "tools/check_m1.py",
+      "to": "framework/src/key_route.cpp",
+      "symbols": [
+        "key_route"
+      ]
+    },
+    {
+      "from": "tools/check_m1.py",
+      "to": "framework/platform/win32/ui/candidate_window.cpp",
+      "symbols": [
+        "candidate_window"
+      ]
+    },
+    {
+      "from": "tools/check_m1.py",
+      "to": "framework/platform/win32/imm32/session_store.cpp",
+      "symbols": [
+        "session_store"
+      ]
+    },
+    {
+      "from": "tools/syntax_stub/windows.h",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
+      "symbols": [
+        "imm_entry"
       ]
     },
     {
@@ -500,9 +1301,9 @@
     },
     {
       "from": "tools/syntax_stub/windows.h",
-      "to": "tools/check_m1.py",
+      "to": "framework/platform/win32/imm32/session_store.cpp",
       "symbols": [
-        "check"
+        "session_store"
       ]
     },
     {
@@ -513,10 +1314,52 @@
       ]
     },
     {
-      "from": "tools/syntax_stub/imm.h",
-      "to": "tools/check_m1.py",
+      "from": "tools/install-rospinyin/platform_guard.hpp",
+      "to": "tools/install-rospinyin/install.cpp",
       "symbols": [
-        "check"
+        "install"
+      ]
+    },
+    {
+      "from": "tools/install-rospinyin/platform_guard.hpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "tools/install-rospinyin/install_steps.hpp",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "tools/install-rospinyin/pack_payload.py",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "tools/install-rospinyin/gui.cpp",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "tools/install-rospinyin/droid_font.hpp",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "tools/install-rospinyin/gui_logic.hpp",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
       ]
     },
     {
@@ -527,18 +1370,10 @@
       ]
     },
     {
-      "from": "tools/httpdl/http_dl.c",
-      "to": "tools/check_m1.py",
+      "from": "tools/mkdat/mkdat.cpp",
+      "to": "tools/seams.py",
       "symbols": [
-        "check"
-      ]
-    },
-    {
-      "from": "tools/mkdat/fetch_data.py",
-      "to": "tools/check_m1.py",
-      "symbols": [
-        "check",
-        "read"
+        "count"
       ]
     },
     {
@@ -549,82 +1384,87 @@
       ]
     },
     {
-      "from": "tools/mkdat/export_cmap.py",
-      "to": "tools/check_m1.py",
+      "from": "tools/mkdat/build_dat.sh",
+      "to": "tools/seams.py",
       "symbols": [
-        "read"
+        "count"
       ]
     },
     {
       "from": "tools/rhash/rhash.c",
-      "to": "tools/check_m1.py",
+      "to": "tools/seams.py",
       "symbols": [
-        "check",
-        "read"
+        "count"
       ]
     },
     {
-      "from": "tools/workarea_probe/wintree_probe.c",
-      "to": "tools/check_m1.py",
+      "from": "tools/fonts/make_probe_fonts.py",
+      "to": "tools/seams.py",
       "symbols": [
-        "read"
+        "count"
       ]
     },
     {
-      "from": "tools/workarea_probe/dat_probe.c",
-      "to": "tools/check_m1.py",
+      "from": "tools/fonts/make_probe_fonts.py",
+      "to": "framework/include/imfw/punctuation.hpp",
       "symbols": [
-        "read"
+        "punctuation"
       ]
     },
     {
-      "from": "tools/workarea_probe/ime_reg_probe.c",
-      "to": "tools/check_m1.py",
+      "from": "tools/glyph-probe/glyph_probe.cpp",
+      "to": "tools/seams.py",
       "symbols": [
-        "read"
+        "count"
+      ]
+    },
+    {
+      "from": "tools/droid-font-pack/build_pack.py",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "tools/mklex/build_lexicon_dat.py",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "tools/mklex/extract_payload.py",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
       ]
     },
     {
       "from": "tests/check_mkdat.py",
-      "to": "tools/check_m1.py",
+      "to": "tools/seams.py",
       "symbols": [
-        "check"
-      ]
-    },
-    {
-      "from": "tests/pinyin_test.cpp",
-      "to": "tools/check_m1.py",
-      "symbols": [
-        "check"
-      ]
-    },
-    {
-      "from": "tests/candidate_pager_test.cpp",
-      "to": "tools/check_m1.py",
-      "symbols": [
-        "check"
-      ]
-    },
-    {
-      "from": "tests/emit_text_test.cpp",
-      "to": "tools/check_m1.py",
-      "symbols": [
-        "check"
-      ]
-    },
-    {
-      "from": "tests/utf8_test.cpp",
-      "to": "tools/check_m1.py",
-      "symbols": [
-        "check"
+        "count"
       ]
     },
     {
       "from": "tests/code_table_test.cpp",
-      "to": "tools/check_m1.py",
+      "to": "tools/seams.py",
       "symbols": [
-        "check",
-        "read"
+        "count"
+      ]
+    },
+    {
+      "from": "tests/scheme_registry_test.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "tests/scheme_registry_test.cpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
       ]
     },
     {
@@ -636,51 +1476,93 @@
     },
     {
       "from": "tests/scheme_registry_test.cpp",
-      "to": "tools/check_m1.py",
+      "to": "tests/host_key_test.cpp",
       "symbols": [
-        "check"
+        "FakeScheme"
       ]
     },
     {
       "from": "tests/toy_scheme_test.cpp",
-      "to": "tools/check_m1.py",
+      "to": "framework/include/imfw/scheme.hpp",
       "symbols": [
-        "check"
+        "Scheme"
       ]
     },
     {
-      "from": "tests/host_key_test.cpp",
-      "to": "tools/check_m1.py",
+      "from": "tests/toy_scheme_test.cpp",
+      "to": "pinyin/src/scheme.cpp",
       "symbols": [
-        "check"
+        "scheme"
       ]
     },
     {
       "from": "tests/host_smoke_test.cpp",
-      "to": "tools/check_m1.py",
+      "to": "pinyin/src/scheme.cpp",
       "symbols": [
-        "check"
+        "scheme"
+      ]
+    },
+    {
+      "from": "tests/host_smoke_test.cpp",
+      "to": "framework/include/imfw/candidate_pager.hpp",
+      "symbols": [
+        "CandidatePager"
+      ]
+    },
+    {
+      "from": "tests/host_smoke_test.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "tests/host_smoke_test.cpp",
+      "to": "tests/host_key_test.cpp",
+      "symbols": [
+        "host_key_test"
+      ]
+    },
+    {
+      "from": "tests/host_smoke_test.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "tests/host_smoke_test.cpp",
+      "to": "framework/include/imfw/session_state.hpp",
+      "symbols": [
+        "ImeSessionState"
       ]
     },
     {
       "from": "tests/key_route_test.cpp",
-      "to": "tools/check_m1.py",
+      "to": "framework/include/imfw/scheme.hpp",
       "symbols": [
-        "check"
+        "Scheme"
       ]
     },
     {
-      "from": "tests/toolbar_text_test.cpp",
-      "to": "tools/check_m1.py",
+      "from": "tests/key_route_test.cpp",
+      "to": "pinyin/src/scheme.cpp",
       "symbols": [
-        "check"
+        "scheme"
+      ]
+    },
+    {
+      "from": "tests/key_route_test.cpp",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
       ]
     },
     {
       "from": "tests/pinyin_session_test.cpp",
-      "to": "tools/check_m1.py",
+      "to": "framework/include/imfw/scheme.hpp",
       "symbols": [
-        "check"
+        "Scheme"
       ]
     },
     {
@@ -691,52 +1573,430 @@
       ]
     },
     {
-      "from": "tests/builtin_gate_test.cpp",
-      "to": "tools/check_m1.py",
+      "from": "tests/scheme_test.cpp",
+      "to": "pinyin/src/scheme.cpp",
       "symbols": [
-        "check"
+        "scheme"
       ]
     },
     {
       "from": "tests/scheme_test.cpp",
-      "to": "tools/check_m1.py",
+      "to": "pinyin/include/rospinyin/scheme.hpp",
       "symbols": [
-        "check"
+        "PinyinScheme"
+      ]
+    },
+    {
+      "from": "tests/scheme_test.cpp",
+      "to": "pinyin/src/dat_source.cpp",
+      "symbols": [
+        "dat_source"
+      ]
+    },
+    {
+      "from": "tests/scheme_test.cpp",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
+      "symbols": [
+        "imm_entry"
+      ]
+    },
+    {
+      "from": "tests/scheme_test.cpp",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
       ]
     },
     {
       "from": "tests/punctuation_test.cpp",
-      "to": "tools/check_m1.py",
+      "to": "framework/include/imfw/punctuation.hpp",
       "symbols": [
-        "check"
+        "punctuation"
+      ]
+    },
+    {
+      "from": "tests/installer_logic_test.cpp",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "tests/glyph_probe_logic_test.cpp",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
+      ]
+    },
+    {
+      "from": "tests/glyph_plane_test.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "tests/emit_text_test.cpp",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
+      "symbols": [
+        "imm_entry"
       ]
     },
     {
       "from": "tests/key_char_test.cpp",
-      "to": "tools/check_m1.py",
+      "to": "framework/include/imfw/punctuation.hpp",
       "symbols": [
-        "check"
+        "punctuation"
       ]
     },
     {
-      "from": "xingma/tools/mkdat-shape/make_pack.py",
-      "to": "tools/check_m1.py",
+      "from": "tests/utf8_test.cpp",
+      "to": "tools/seams.py",
       "symbols": [
-        "read"
+        "count"
+      ]
+    },
+    {
+      "from": "tests/sentence_decode_test.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "tests/user_data_test.cpp",
+      "to": "pinyin/src/dat_source.cpp",
+      "symbols": [
+        "dat_source"
+      ]
+    },
+    {
+      "from": "tests/user_data_test.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "xingma/tools/check_shape_dat.py",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/fetch_tables.py",
+      "to": "framework/include/imfw/settings.hpp",
+      "symbols": [
+        "settings"
+      ]
+    },
+    {
+      "from": "xingma/tools/install-gui/gui.cpp",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "xingma/tools/install-gui/pack_payload.py",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "xingma/tools/install/install.cpp",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "xingma/tools/table-config/main_cli.cpp",
+      "to": "framework/include/imfw/settings.hpp",
+      "symbols": [
+        "settings"
+      ]
+    },
+    {
+      "from": "xingma/tools/table-config/main_cli.cpp",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "xingma/tools/table-config/main_cli.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "xingma/tools/table-config/main_gui.cpp",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "xingma/tools/table-config/main_gui.cpp",
+      "to": "framework/include/imfw/settings.hpp",
+      "symbols": [
+        "settings"
+      ]
+    },
+    {
+      "from": "xingma/ime/scheme_reg.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "xingma/ime/scheme_reg.cpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "xingma/ime/version.h",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/data_pack.hpp",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/install_gui_logic.hpp",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/install_gui_logic.hpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/installer_steps.hpp",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/shape_dat_format.hpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/shape_scheme.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/shape_scheme.hpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/shape_scheme.hpp",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/shape_store.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/shape_store.hpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/shape_table.hpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/table_registry.hpp",
+      "to": "framework/include/imfw/settings.hpp",
+      "symbols": [
+        "settings"
+      ]
+    },
+    {
+      "from": "xingma/src/data_pack.cpp",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "xingma/src/data_pack.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "xingma/src/shape_scheme.cpp",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
+      ]
+    },
+    {
+      "from": "xingma/src/shape_session.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "xingma/src/shape_table.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "xingma/tests/install_gui_logic_test.cpp",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "xingma/tests/install_gui_logic_test.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "xingma/tests/installer_steps_test.cpp",
+      "to": "tools/install-rospinyin/install.cpp",
+      "symbols": [
+        "install"
+      ]
+    },
+    {
+      "from": "xingma/tests/installer_steps_test.cpp",
+      "to": "framework/include/imfw/settings.hpp",
+      "symbols": [
+        "settings"
+      ]
+    },
+    {
+      "from": "xingma/tests/scheme_store_test.cpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "xingma/tests/scheme_store_test.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "xingma/tests/scheme_store_test.cpp",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
+      ]
+    },
+    {
+      "from": "xingma/tests/shape_session_test.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "xingma/tests/shape_table_test.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "xingma/tests/table_registry_test.cpp",
+      "to": "framework/include/imfw/settings.hpp",
+      "symbols": [
+        "settings"
       ]
     },
     {
       "from": "framework/include/imfw/dat_format.hpp",
-      "to": "tools/check_m1.py",
+      "to": "tools/seams.py",
       "symbols": [
-        "read"
+        "count"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/session.hpp",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
+      "symbols": [
+        "imm_entry"
       ]
     },
     {
       "from": "framework/include/imfw/code_table.hpp",
-      "to": "tools/check_m1.py",
+      "to": "framework/include/imfw/scheme.hpp",
       "symbols": [
-        "read"
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/code_table.hpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/scheme_registry.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/scheme_registry.hpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
       ]
     },
     {
@@ -747,45 +2007,110 @@
       ]
     },
     {
-      "from": "framework/include/imfw/host.hpp",
-      "to": "tools/check_m1.py",
+      "from": "framework/include/imfw/intent.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
       "symbols": [
-        "read"
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/intent.hpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/intent.hpp",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/glyph_plane.hpp",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/port.hpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
       ]
     },
     {
       "from": "framework/include/imfw/trace_stamp.hpp",
-      "to": "tools/check_m1.py",
+      "to": "tools/seams.py",
       "symbols": [
-        "read"
+        "count"
       ]
     },
     {
-      "from": "framework/include/imfw/scheme.hpp",
-      "to": "tools/check_m1.py",
+      "from": "framework/include/imfw/host.hpp",
+      "to": "pinyin/src/scheme.cpp",
       "symbols": [
-        "read"
+        "scheme"
       ]
     },
     {
-      "from": "framework/include/imfw/scheme.hpp",
-      "to": "tools/install-rospinyin/install.cpp",
+      "from": "framework/include/imfw/host.hpp",
+      "to": "framework/include/imfw/session_state.hpp",
       "symbols": [
-        "install"
+        "ImeSessionState",
+        "session_state"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/host.hpp",
+      "to": "framework/include/imfw/candidate_pager.hpp",
+      "symbols": [
+        "CandidatePager",
+        "candidate_pager"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/host.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/host.hpp",
+      "to": "tests/host_key_test.cpp",
+      "symbols": [
+        "host_key_test"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/host.hpp",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
+      "symbols": [
+        "imm_entry"
       ]
     },
     {
       "from": "framework/src/code_table.cpp",
-      "to": "tools/check_m1.py",
+      "to": "tools/seams.py",
       "symbols": [
-        "check"
+        "count"
       ]
     },
     {
       "from": "framework/src/scheme_registry.cpp",
-      "to": "tools/check_m1.py",
+      "to": "framework/include/imfw/scheme.hpp",
       "symbols": [
-        "read"
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/src/scheme_registry.cpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
       ]
     },
     {
@@ -796,101 +2121,473 @@
       ]
     },
     {
-      "from": "framework/platform/win32/imm32/dllmain.cpp",
-      "to": "tools/check_m1.py",
+      "from": "framework/src/utf8.cpp",
+      "to": "tools/seams.py",
       "symbols": [
-        "check_m1"
+        "count"
       ]
     },
     {
       "from": "framework/platform/win32/imm32/dllmain.cpp",
-      "to": "tools/install-rospinyin/CMakeLists.txt",
+      "to": "framework/include/imfw/scheme.hpp",
       "symbols": [
-        "CMakeLists"
+        "Scheme"
       ]
     },
     {
-      "from": "framework/platform/win32/imm32/session_store.cpp",
-      "to": "tools/check_m1.py",
+      "from": "framework/platform/win32/imm32/dllmain.cpp",
+      "to": "pinyin/src/scheme.cpp",
       "symbols": [
-        "check"
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/dllmain.cpp",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
+      "symbols": [
+        "imm_entry"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/ime_host.h",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/ime_host.h",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/imm32_abi.h",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/session_store.hpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/session_store.hpp",
+      "to": "framework/include/imfw/session_state.hpp",
+      "symbols": [
+        "ImeSessionState",
+        "session_state"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/session_store.hpp",
+      "to": "framework/include/imfw/candidate_pager.hpp",
+      "symbols": [
+        "CandidatePager"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/session_store.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/ui_server.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/ui_server.cpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/trace_line.h",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
+      "symbols": [
+        "imm_entry"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/trace_line.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/key_translate.h",
+      "to": "framework/src/host_key.cpp",
+      "symbols": [
+        "host_key"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/key_translate.h",
+      "to": "framework/src/key_route.cpp",
+      "symbols": [
+        "key_route"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/ime_ui.h",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/ime_ui.h",
+      "to": "framework/include/imfw/candidate_pager.hpp",
+      "symbols": [
+        "CandidatePager",
+        "candidate_pager"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/ime_ui.h",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/ime_ui.h",
+      "to": "framework/platform/win32/ui/ui_window.h",
+      "symbols": [
+        "ui_window"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/ime_ui.h",
+      "to": "framework/include/imfw/session_state.hpp",
+      "symbols": [
+        "ImeSessionState"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/key_char_win32.hpp",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
       ]
     },
     {
       "from": "framework/platform/win32/imm32/key_translate.cpp",
-      "to": "tools/check_m1.py",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
       "symbols": [
-        "read"
+        "imm_entry"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/key_translate.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/key_translate.cpp",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/win32_host.cpp",
+      "to": "framework/include/imfw/session_state.hpp",
+      "symbols": [
+        "ImeSessionState"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/win32_host.cpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/win32_host.cpp",
+      "to": "framework/include/imfw/candidate_pager.hpp",
+      "symbols": [
+        "CandidatePager"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/win32_host.cpp",
+      "to": "framework/platform/win32/imm32/session_store.cpp",
+      "symbols": [
+        "session_store"
       ]
     },
     {
       "from": "framework/platform/win32/imm32/win32_host.h",
-      "to": "tools/check_m1.py",
+      "to": "framework/src/host_key.cpp",
       "symbols": [
-        "read"
+        "host_key"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/win32_host.h",
+      "to": "framework/include/imfw/candidate_pager.hpp",
+      "symbols": [
+        "CandidatePager"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/candidate_window.h",
+      "to": "framework/platform/win32/ui/ui_window.h",
+      "symbols": [
+        "UiWindow",
+        "ui_window"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/candidate_window.h",
+      "to": "framework/include/imfw/candidate_pager.hpp",
+      "symbols": [
+        "CandidatePager",
+        "candidate_pager"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/candidate_window.h",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/candidate_window.h",
+      "to": "framework/include/imfw/session_state.hpp",
+      "symbols": [
+        "ImeSessionState"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/composition_window.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/composition_window.h",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/composition_window.h",
+      "to": "framework/platform/win32/ui/ui_window.h",
+      "symbols": [
+        "UiWindow",
+        "ui_window"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/toolbar.h",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/toolbar.h",
+      "to": "framework/platform/win32/ui/ui_window.h",
+      "symbols": [
+        "UiWindow",
+        "ui_window"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/toolbar.h",
+      "to": "framework/src/toolbar_text.cpp",
+      "symbols": [
+        "toolbar_text"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/toolbar.h",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
       ]
     },
     {
       "from": "framework/platform/win32/ui/ime_ui.cpp",
-      "to": "tools/check_m1.py",
+      "to": "pinyin/src/scheme.cpp",
       "symbols": [
-        "read"
+        "scheme"
       ]
     },
     {
-      "from": "pinyin/include/rospinyin/pinyin.hpp",
-      "to": "tools/check_m1.py",
+      "from": "framework/platform/win32/ui/ime_ui.cpp",
+      "to": "framework/platform/win32/ui/ui_window.h",
       "symbols": [
-        "read"
+        "UiStats",
+        "UiWindow",
+        "ui_window"
       ]
     },
     {
-      "from": "pinyin/include/rospinyin/dat_source.hpp",
-      "to": "tools/check_m1.py",
+      "from": "framework/platform/win32/ui/ime_ui.cpp",
+      "to": "framework/src/toolbar_text.cpp",
       "symbols": [
-        "read"
+        "toolbar_text"
       ]
     },
     {
-      "from": "pinyin/src/dat_source.cpp",
-      "to": "tools/check_m1.py",
+      "from": "framework/platform/win32/ui/ime_ui.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
       "symbols": [
-        "read"
+        "Scheme"
       ]
     },
     {
-      "from": "pinyin/src/dat_source.cpp",
-      "to": "tools/install-rospinyin/CMakeLists.txt",
+      "from": "framework/platform/win32/ui/ime_ui.cpp",
+      "to": "framework/include/imfw/candidate_pager.hpp",
       "symbols": [
-        "CMakeLists"
+        "CandidatePager"
       ]
     },
     {
-      "from": "pinyin/src/scheme.cpp",
-      "to": "tools/check_m1.py",
+      "from": "framework/platform/win32/ui/ime_ui.cpp",
+      "to": "framework/platform/win32/ui/candidate_window.cpp",
       "symbols": [
-        "read"
+        "candidate_window"
       ]
     },
     {
-      "from": "pinyin/src/scheme.cpp",
+      "from": "framework/platform/win32/ui/ime_ui.cpp",
+      "to": "framework/platform/win32/imm32/session_store.cpp",
+      "symbols": [
+        "session_store"
+      ]
+    },
+    {
+      "from": "pinyin/include/rospinyin/lexicon_guard.hpp",
       "to": "tools/install-rospinyin/install.cpp",
       "symbols": [
         "install"
       ]
     },
     {
-      "from": "pinyin/host/dat_source_win.cpp",
-      "to": "tools/check_m1.py",
+      "from": "pinyin/include/rospinyin/pinyin_session.hpp",
+      "to": "pinyin/src/scheme.cpp",
       "symbols": [
-        "read"
+        "scheme"
+      ]
+    },
+    {
+      "from": "pinyin/include/rospinyin/pinyin_session.hpp",
+      "to": "pinyin/include/rospinyin/scheme.hpp",
+      "symbols": [
+        "PinyinScheme"
+      ]
+    },
+    {
+      "from": "pinyin/include/rospinyin/sentence_decode.hpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "pinyin/include/rospinyin/user_lexicon.hpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "pinyin/include/rospinyin/user_lexicon.hpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "pinyin/src/sentence_decode.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "pinyin/src/user_lexicon.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
       ]
     },
     {
       "from": "pinyin/host/dat_source_win.cpp",
-      "to": "tools/install-rospinyin/CMakeLists.txt",
+      "to": "pinyin/src/dat_source.cpp",
       "symbols": [
-        "CMakeLists"
+        "dat_source"
+      ]
+    },
+    {
+      "from": "pinyin/host/dat_source_win.cpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "pinyin/host/dat_source_win.cpp",
+      "to": "tools/seams.py",
+      "symbols": [
+        "count"
+      ]
+    },
+    {
+      "from": "pinyin/host/user_data_win.cpp",
+      "to": "pinyin/src/dat_source.cpp",
+      "symbols": [
+        "dat_source"
+      ]
+    },
+    {
+      "from": "pinyin/host/user_data_win.cpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "samples/toy-scheme/toy_scheme.cpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "samples/toy-scheme/toy_scheme.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "samples/toy-scheme/toy_scheme.hpp",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
       ]
     },
     {
@@ -901,10 +2598,115 @@
       ]
     },
     {
-      "from": "m0/vm/vm-doubleclick.py",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
+      "from": "build-standalone/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c",
+      "to": "framework/platform/win32/imm32/session_store.cpp",
       "symbols": [
-        "pinyin"
+        "Store"
+      ]
+    },
+    {
+      "from": "build-standalone/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "framework/platform/win32/imm32/session_store.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-standalone/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "to": "framework/platform/win32/imm32/session_store.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-standalone/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "framework/platform/win32/imm32/session_store.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-tdd/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c",
+      "to": "framework/platform/win32/imm32/session_store.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-tdd/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "framework/platform/win32/imm32/session_store.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-tdd/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "to": "framework/platform/win32/imm32/session_store.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-tdd/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "framework/platform/win32/imm32/session_store.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "to": "framework/platform/win32/imm32/session_store.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "framework/platform/win32/imm32/session_store.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "to": "framework/platform/win32/imm32/session_store.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "framework/platform/win32/imm32/session_store.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-scheme.dir/compiler_depend.ts",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-scheme-registry.dir/compiler_depend.ts",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-toy-scheme.dir/compiler_depend.ts",
+      "to": "pinyin/src/scheme.cpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-punctuation.dir/compiler_depend.ts",
+      "to": "framework/include/imfw/punctuation.hpp",
+      "symbols": [
+        "punctuation"
       ]
     },
     {
@@ -915,45 +2717,59 @@
       ]
     },
     {
-      "from": "m0/vm/vnc_key.py",
-      "to": "ime/rospinyin.h",
+      "from": "m0/vm/start-vm.sh",
+      "to": "m0/vm/ftp_receive.py",
       "symbols": [
-        "rospinyin"
+        "ftp_receive"
       ]
     },
     {
-      "from": "m0/vm/vnc_key.py",
-      "to": "framework/include/imfw/host.hpp",
-      "symbols": [
-        "KeyEvent"
-      ]
-    },
-    {
-      "from": "m0/vm/vnc_key.py",
+      "from": "m0/vm/finish-setup.sh",
       "to": "m0/vm/noVNC-1.5.0/core/rfb.js",
       "symbols": [
-        "RFB"
+        "background"
       ]
     },
     {
-      "from": "m0/vm/vnc_key.py",
-      "to": "tools/push_via_api.py",
+      "from": "m0/vm/finish-setup.sh",
+      "to": "tools/fonts/make_probe_fonts.py",
       "symbols": [
-        "token"
+        "verify"
+      ]
+    },
+    {
+      "from": "m0/vm/finish-setup.sh",
+      "to": "xingma/tools/mkdat-shape/fetch_tables.py",
+      "symbols": [
+        "download"
+      ]
+    },
+    {
+      "from": "m0/vm/finish-setup.sh",
+      "to": "m0/vm/make_tools_iso.py",
+      "symbols": [
+        "make_tools_iso"
+      ]
+    },
+    {
+      "from": "m0/vm/finish-setup.sh",
+      "to": "tools/mklex/extract_payload.py",
+      "symbols": [
+        "extract"
       ]
     },
     {
       "from": "m0/vm/noVNC-1.5.0/eslint.config.mjs",
-      "to": "tools/push_via_api.py",
+      "to": "m0/vm/noVNC-1.5.0/core/util/browser.js",
       "symbols": [
-        "call"
+        "browser"
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/eslint.config.mjs",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
+      "from": "m0/vm/noVNC-1.5.0/karma.conf.js",
+      "to": "m0/vm/noVNC-1.5.0/core/util/browser.js",
       "symbols": [
-        "off"
+        "browser"
       ]
     },
     {
@@ -961,13 +2777,6 @@
       "to": "m0/vm/noVNC-1.5.0/app/webutil.js",
       "symbols": [
         "webutil"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/karma.conf.js",
-      "to": "tools/compare_ime.py",
-      "symbols": [
-        "runs"
       ]
     },
     {
@@ -980,6 +2789,13 @@
     },
     {
       "from": "m0/vm/noVNC-1.5.0/app/error-handler.js",
+      "to": "m0/vm/noVNC-1.5.0/core/util/browser.js",
+      "symbols": [
+        "browser"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/app/error-handler.js",
       "to": "tools/artifact_hashes.py",
       "symbols": [
         "when"
@@ -987,9 +2803,16 @@
     },
     {
       "from": "m0/vm/noVNC-1.5.0/app/localization.js",
-      "to": "tools/mkdat/fetch_data.py",
+      "to": "xingma/tools/mkdat-shape/fetch_tables.py",
       "symbols": [
         "download"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/core/base64.js",
+      "to": "xingma/include/roxingma/shape_dat_format.hpp",
+      "symbols": [
+        "Code"
       ]
     },
     {
@@ -1018,28 +2841,6 @@
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/core/display.js",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "change",
-        "clear"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/core/display.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "symbols": [
-        "flush"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/core/inflator.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "symbols": [
-        "flush"
-      ]
-    },
-    {
       "from": "m0/vm/noVNC-1.5.0/core/ra2.js",
       "to": "m0/vm/noVNC-1.5.0/core/rfb.js",
       "symbols": [
@@ -1049,15 +2850,16 @@
     },
     {
       "from": "m0/vm/noVNC-1.5.0/core/ra2.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
+      "to": "framework/include/imfw/session.hpp",
       "symbols": [
-        "flush",
-        "rQpeekBytes",
-        "rQshift16",
-        "rQshift32",
-        "rQshiftBytes",
-        "rQwait",
-        "sQpushBytes"
+        "session"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/core/ra2.js",
+      "to": "tools/fonts/make_probe_fonts.py",
+      "symbols": [
+        "verify"
       ]
     },
     {
@@ -1068,80 +2870,31 @@
       ]
     },
     {
+      "from": "m0/vm/noVNC-1.5.0/core/websock.js",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/core/websock.js",
+      "to": "tests/host_smoke_test.cpp",
+      "symbols": [
+        "Event"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/core/websock.js",
+      "to": "tools/artifact_hashes.py",
+      "symbols": [
+        "when"
+      ]
+    },
+    {
       "from": "m0/vm/noVNC-1.5.0/core/crypto/rsa.js",
       "to": "tests/check_mkdat.py",
       "symbols": [
         "decode"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/core/decoders/copyrect.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "symbols": [
-        "rQshift16",
-        "rQwait"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/core/decoders/hextile.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "symbols": [
-        "off",
-        "rQpeek8",
-        "rQpeekBytes",
-        "rQshift8",
-        "rQshiftBytes",
-        "rQwait"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/core/decoders/jpeg.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "symbols": [
-        "rQpeekBytes",
-        "rQshift16",
-        "rQshift8",
-        "rQshiftBytes",
-        "rQwait"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/core/decoders/raw.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "symbols": [
-        "rQshiftBytes",
-        "rQwait"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/core/decoders/rre.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "symbols": [
-        "rQshift16",
-        "rQshift32",
-        "rQshiftBytes",
-        "rQwait"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/core/decoders/tight.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "symbols": [
-        "rQpeek8",
-        "rQshift8",
-        "rQshiftBytes",
-        "rQshiftTo",
-        "rQskipBytes",
-        "rQwait"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/core/decoders/zrle.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "symbols": [
-        "rQshift32",
-        "rQshiftBytes",
-        "rQwait"
       ]
     },
     {
@@ -1152,10 +2905,24 @@
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/core/input/gesturehandler.js",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
+      "from": "m0/vm/noVNC-1.5.0/core/input/domkeytable.js",
+      "to": "m0/vm/vnc_key.py",
       "symbols": [
-        "detach"
+        "keysym"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/core/input/domkeytable.js",
+      "to": "xingma/ime/version.h",
+      "symbols": [
+        "version"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/core/input/fixedkeys.js",
+      "to": "xingma/ime/version.h",
+      "symbols": [
+        "version"
       ]
     },
     {
@@ -1167,23 +2934,9 @@
     },
     {
       "from": "m0/vm/noVNC-1.5.0/core/input/gesturehandler.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
+      "to": "m0/vm/vnc_key.py",
       "symbols": [
-        "attach"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/core/input/gesturehandler.js",
-      "to": "tools/push_via_api.py",
-      "symbols": [
-        "call"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/core/input/gesturehandler.js",
-      "to": "tools/ime_chain_diff.py",
-      "symbols": [
-        "events"
+        "tap"
       ]
     },
     {
@@ -1196,10 +2949,19 @@
     },
     {
       "from": "m0/vm/noVNC-1.5.0/core/input/keyboard.js",
-      "to": "tools/artifact_hashes.py",
+      "to": "m0/vm/noVNC-1.5.0/core/util/browser.js",
       "symbols": [
-        "short",
-        "when"
+        "browser",
+        "isIOS",
+        "isMac",
+        "isWindows"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/core/input/keyboard.js",
+      "to": "m0/vm/vnc_key.py",
+      "symbols": [
+        "keysym"
       ]
     },
     {
@@ -1211,23 +2973,24 @@
     },
     {
       "from": "m0/vm/noVNC-1.5.0/core/input/keyboard.js",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
+      "to": "xingma/ime/version.h",
       "symbols": [
-        "change"
+        "version"
       ]
     },
     {
       "from": "m0/vm/noVNC-1.5.0/core/input/keyboard.js",
-      "to": "tools/ime_chain_diff.py",
+      "to": "tools/artifact_hashes.py",
       "symbols": [
-        "events"
+        "short",
+        "when"
       ]
     },
     {
       "from": "m0/vm/noVNC-1.5.0/core/input/keysym.js",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
+      "to": "m0/vm/vnc_key.py",
       "symbols": [
-        "Cursor"
+        "keysym"
       ]
     },
     {
@@ -1235,6 +2998,29 @@
       "to": "m0/vm/noVNC-1.5.0/core/rfb.js",
       "symbols": [
         "RFB"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/core/input/keysymdef.js",
+      "to": "m0/vm/vnc_key.py",
+      "symbols": [
+        "keysym"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/core/input/util.js",
+      "to": "m0/vm/noVNC-1.5.0/core/util/browser.js",
+      "symbols": [
+        "browser",
+        "isMac",
+        "isWindows"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/core/input/util.js",
+      "to": "m0/vm/vnc_key.py",
+      "symbols": [
+        "keysym"
       ]
     },
     {
@@ -1252,38 +3038,52 @@
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/core/util/browser.js",
-      "to": "framework/include/imfw/scheme.hpp",
+      "from": "m0/vm/noVNC-1.5.0/core/input/vkeys.js",
+      "to": "xingma/ime/version.h",
       "symbols": [
-        "scheme"
+        "version"
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/core/util/browser.js",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
+      "from": "m0/vm/noVNC-1.5.0/core/input/xtscancodes.js",
+      "to": "m0/vm/make_tools_iso.py",
       "symbols": [
-        "cursor"
+        "sha256"
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/core/util/events.js",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
+      "from": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
+      "to": "m0/vm/noVNC-1.5.0/core/util/browser.js",
       "symbols": [
-        "cursor"
+        "browser"
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/core/util/events.js",
-      "to": "tools/ime_chain_diff.py",
+      "from": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
+      "to": "tools/check_core.py",
       "symbols": [
-        "events"
+        "check"
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/core/util/events.js",
+      "from": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
+      "to": "xingma/ime/version.h",
+      "symbols": [
+        "version"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
       "to": "m0/vm/noVNC-1.5.0/core/rfb.js",
       "symbols": [
-        "disconnect"
+        "toDataURL"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
+      "to": "tools/artifact_hashes.py",
+      "symbols": [
+        "when"
       ]
     },
     {
@@ -1294,10 +3094,17 @@
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/core/util/eventtarget.js",
-      "to": "tools/push_via_api.py",
+      "from": "m0/vm/noVNC-1.5.0/core/util/events.js",
+      "to": "m0/vm/noVNC-1.5.0/core/util/browser.js",
       "symbols": [
-        "call"
+        "browser"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/core/util/events.js",
+      "to": "m0/vm/noVNC-1.5.0/core/rfb.js",
+      "symbols": [
+        "disconnect"
       ]
     },
     {
@@ -1308,24 +3115,32 @@
       ]
     },
     {
+      "from": "m0/vm/noVNC-1.5.0/snap/local/svc_wrapper.sh",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/snap/local/svc_wrapper.sh",
+      "to": "framework/include/imfw/port.hpp",
+      "symbols": [
+        "port"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/snap/local/svc_wrapper.sh",
+      "to": "framework/include/imfw/host.hpp",
+      "symbols": [
+        "host"
+      ]
+    },
+    {
       "from": "m0/vm/noVNC-1.5.0/tests/assertions.js",
       "to": "m0/vm/noVNC-1.5.0/core/rfb.js",
       "symbols": [
         "getImageData"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/assertions.js",
-      "to": "tools/push_via_api.py",
-      "symbols": [
-        "call"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/fake.websocket.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "symbols": [
-        "readyState"
       ]
     },
     {
@@ -1368,14 +3183,6 @@
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/tests/playback.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "symbols": [
-        "flush",
-        "readyState"
-      ]
-    },
-    {
       "from": "m0/vm/noVNC-1.5.0/tests/test.base64.js",
       "to": "tests/check_mkdat.py",
       "symbols": [
@@ -1383,18 +3190,31 @@
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.copyrect.js",
-      "to": "tools/push_via_api.py",
+      "from": "m0/vm/noVNC-1.5.0/tests/test.browser.js",
+      "to": "m0/vm/noVNC-1.5.0/core/util/browser.js",
       "symbols": [
-        "call"
+        "browser",
+        "isAndroid",
+        "isBlink",
+        "isChrome",
+        "isChromeOS",
+        "isChromium",
+        "isEdge",
+        "isFirefox",
+        "isGecko",
+        "isIOS",
+        "isMac",
+        "isOpera",
+        "isSafari",
+        "isWebKit",
+        "isWindows"
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.copyrect.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
+      "from": "m0/vm/noVNC-1.5.0/tests/test.browser.js",
+      "to": "tools/check_core.py",
       "symbols": [
-        "Websock",
-        "websock"
+        "read"
       ]
     },
     {
@@ -1407,24 +3227,9 @@
     },
     {
       "from": "m0/vm/noVNC-1.5.0/tests/test.display.js",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "change",
-        "move"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.display.js",
       "to": "tools/artifact_hashes.py",
       "symbols": [
         "when"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.display.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "symbols": [
-        "flush"
       ]
     },
     {
@@ -1436,13 +3241,6 @@
     },
     {
       "from": "m0/vm/noVNC-1.5.0/tests/test.gesturehandler.js",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "detach"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.gesturehandler.js",
       "to": "tools/artifact_hashes.py",
       "symbols": [
         "when"
@@ -1450,9 +3248,44 @@
     },
     {
       "from": "m0/vm/noVNC-1.5.0/tests/test.gesturehandler.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
+      "to": "m0/vm/vnc_key.py",
       "symbols": [
-        "attach"
+        "tap"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/tests/test.helper.js",
+      "to": "tools/artifact_hashes.py",
+      "symbols": [
+        "when"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/tests/test.helper.js",
+      "to": "m0/vm/noVNC-1.5.0/core/util/browser.js",
+      "symbols": [
+        "browser"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/tests/test.helper.js",
+      "to": "m0/vm/vnc_key.py",
+      "symbols": [
+        "keysym"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/tests/test.helper.js",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/tests/test.hextile.js",
+      "to": "m0/vm/noVNC-1.5.0/tests/test.rfb.js",
+      "symbols": [
+        "push32"
       ]
     },
     {
@@ -1463,70 +3296,24 @@
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.hextile.js",
-      "to": "tools/push_via_api.py",
+      "from": "m0/vm/noVNC-1.5.0/tests/test.localization.js",
+      "to": "tools/check_core.py",
       "symbols": [
-        "call"
+        "read"
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.hextile.js",
-      "to": "m0/vm/noVNC-1.5.0/tests/test.rfb.js",
+      "from": "m0/vm/noVNC-1.5.0/tests/test.localization.js",
+      "to": "tests/check_mkdat.py",
       "symbols": [
-        "push32"
+        "fail"
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.hextile.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
+      "from": "m0/vm/noVNC-1.5.0/tests/test.localization.js",
+      "to": "tools/artifact_hashes.py",
       "symbols": [
-        "Websock",
-        "websock"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.jpeg.js",
-      "to": "tools/push_via_api.py",
-      "symbols": [
-        "call"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.jpeg.js",
-      "to": "tools/ime_chain_diff.py",
-      "symbols": [
-        "diff"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.jpeg.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "symbols": [
-        "Websock",
-        "flush",
-        "websock"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.raw.js",
-      "to": "tools/push_via_api.py",
-      "symbols": [
-        "call"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.raw.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "symbols": [
-        "Websock",
-        "websock"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.rre.js",
-      "to": "tools/push_via_api.py",
-      "symbols": [
-        "call"
+        "when"
       ]
     },
     {
@@ -1535,60 +3322,6 @@
       "symbols": [
         "push16",
         "push32"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.rre.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "symbols": [
-        "Websock",
-        "websock"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.tight.js",
-      "to": "tools/push_via_api.py",
-      "symbols": [
-        "call"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.tight.js",
-      "to": "tools/ime_chain_diff.py",
-      "symbols": [
-        "diff"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.tight.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "symbols": [
-        "Websock",
-        "flush",
-        "websock"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.tightpng.js",
-      "to": "tools/push_via_api.py",
-      "symbols": [
-        "call"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.tightpng.js",
-      "to": "tools/ime_chain_diff.py",
-      "symbols": [
-        "diff"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.tightpng.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "symbols": [
-        "Websock",
-        "flush",
-        "websock"
       ]
     },
     {
@@ -1607,24 +3340,30 @@
     },
     {
       "from": "m0/vm/noVNC-1.5.0/tests/test.util.js",
+      "to": "m0/vm/noVNC-1.5.0/core/util/browser.js",
+      "symbols": [
+        "browser"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/tests/test.util.js",
       "to": "tests/check_mkdat.py",
       "symbols": [
         "decode"
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.zrle.js",
-      "to": "tools/push_via_api.py",
+      "from": "m0/vm/noVNC-1.5.0/tests/test.websock.js",
+      "to": "tools/artifact_hashes.py",
       "symbols": [
-        "call"
+        "when"
       ]
     },
     {
-      "from": "m0/vm/noVNC-1.5.0/tests/test.zrle.js",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
+      "from": "m0/vm/noVNC-1.5.0/tests/test.websock.js",
+      "to": "tools/check_core.py",
       "symbols": [
-        "Websock",
-        "websock"
+        "read"
       ]
     },
     {
@@ -1636,7 +3375,7 @@
     },
     {
       "from": "m0/vm/noVNC-1.5.0/utils/b64-to-binary.pl",
-      "to": "xingma/tools/mkdat-shape/make_pack.py",
+      "to": "xingma/tools/mkdat-shape/fetch_tables.py",
       "symbols": [
         "die"
       ]
@@ -1650,24 +3389,16 @@
     },
     {
       "from": "m0/vm/noVNC-1.5.0/utils/convert.js",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "clear",
-        "move"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/utils/convert.js",
-      "to": "tools/push_via_api.py",
-      "symbols": [
-        "call"
-      ]
-    },
-    {
-      "from": "m0/vm/noVNC-1.5.0/utils/convert.js",
       "to": "tools/artifact_hashes.py",
       "symbols": [
         "when"
+      ]
+    },
+    {
+      "from": "m0/vm/noVNC-1.5.0/utils/genkeysymdef.js",
+      "to": "framework/src/utf8.cpp",
+      "symbols": [
+        "utf8"
       ]
     },
     {
@@ -1678,17 +3409,17 @@
       ]
     },
     {
-      "from": "ime/resource.h",
-      "to": "ime/rospinyin.h",
+      "from": "m0/vm/noVNC-1.5.0/utils/genkeysymdef.js",
+      "to": "m0/vm/vnc_key.py",
       "symbols": [
-        "rospinyin"
+        "keysym"
       ]
     },
     {
       "from": "ime/resource.h",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
+      "to": "ime/rospinyin.h",
       "symbols": [
-        "pinyin"
+        "rospinyin"
       ]
     },
     {
@@ -1696,35 +3427,6 @@
       "to": "tools/artifact_hashes.py",
       "symbols": [
         "when"
-      ]
-    },
-    {
-      "from": "ime/scheme_reg.cpp",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "Scheme",
-        "scheme"
-      ]
-    },
-    {
-      "from": "ime/scheme_reg.cpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
-      ]
-    },
-    {
-      "from": "ime/scheme_reg.cpp",
-      "to": "ime/rospinyin.h",
-      "symbols": [
-        "rospinyin"
-      ]
-    },
-    {
-      "from": "ime/scheme_reg.cpp",
-      "to": "framework/include/imfw/scheme_registry.hpp",
-      "symbols": [
-        "scheme_registry"
       ]
     },
     {
@@ -1736,13 +3438,6 @@
     },
     {
       "from": "ime/version.h",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
-      ]
-    },
-    {
-      "from": "ime/version.h",
       "to": "tools/artifact_hashes.py",
       "symbols": [
         "when"
@@ -1750,111 +3445,80 @@
     },
     {
       "from": "ime/version.h",
-      "to": "tools/check_release_version.py",
+      "to": "xingma/ime/version.h",
       "symbols": [
-        "check_release_version"
+        "version"
       ]
     },
     {
-      "from": "ime/scheme_reg_toy.cpp",
-      "to": "framework/include/imfw/scheme.hpp",
+      "from": "tools/ime_chain_diff.py",
+      "to": "ime/rospinyin.h",
       "symbols": [
-        "Scheme",
-        "scheme"
+        "rospinyin"
       ]
     },
     {
-      "from": "ime/scheme_reg_toy.cpp",
-      "to": "samples/toy-scheme/toy_scheme.hpp",
+      "from": "tools/ime_chain_diff.py",
+      "to": "m0/vm/noVNC-1.5.0/core/rfb.js",
       "symbols": [
-        "ToyScheme",
-        "toy_scheme"
+        "focus"
       ]
     },
     {
-      "from": "ime/scheme_reg_toy.cpp",
-      "to": "framework/include/imfw/scheme_registry.hpp",
+      "from": "tools/ime_chain_diff.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "scheme_registry"
+        "summary"
       ]
     },
     {
-      "from": "tools/coverage_report.py",
-      "to": "tools/mkdat/build_dat.sh",
+      "from": "tools/push_via_api.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "build_dat"
+        "check",
+        "read"
       ]
     },
     {
-      "from": "tools/coverage_report.py",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "wanted",
-        "when"
-      ]
-    },
-    {
-      "from": "tools/coverage_report.py",
-      "to": "tools/compare_ime.py",
-      "symbols": [
-        "say"
-      ]
-    },
-    {
-      "from": "tools/coverage_report.py",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
-      ]
-    },
-    {
-      "from": "tools/coverage_report.py",
+      "from": "tools/push_via_api.py",
       "to": "tests/check_mkdat.py",
       "symbols": [
-        "decode",
-        "fail"
+        "decode"
       ]
     },
     {
-      "from": "tools/coverage_report.py",
-      "to": "tools/check_release_version.py",
+      "from": "tools/compare_ime.py",
+      "to": "tools/mklex/build_lexicon_dat.py",
       "symbols": [
-        "first_entry"
+        "build"
       ]
     },
     {
-      "from": "tools/coverage_report.py",
-      "to": "ime/rospinyin.h",
+      "from": "tools/compare_ime.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "rospinyin"
+        "read"
       ]
     },
     {
-      "from": "tools/coverage_report.py",
-      "to": "tools/seams.py",
+      "from": "tools/compare_ime.py",
+      "to": "m0/vm/make_tools_iso.py",
       "symbols": [
-        "count"
+        "sha256"
       ]
     },
     {
-      "from": "tools/coverage_report.py",
-      "to": "framework/include/imfw/dat_format.hpp",
+      "from": "tools/compare_ime.py",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "CharEntry"
-      ]
-    },
-    {
-      "from": "tools/vm_clock.py",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
+        "SIZE"
       ]
     },
     {
       "from": "tools/vm_clock.py",
-      "to": "framework/include/imfw/host.hpp",
+      "to": "tools/mklex/build_lexicon_dat.py",
       "symbols": [
-        "host"
+        "build"
       ]
     },
     {
@@ -1865,98 +3529,235 @@
       ]
     },
     {
-      "from": "tools/mkdat/mkdat.cpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
+      "from": "tools/vm_clock.py",
+      "to": "framework/include/imfw/host.hpp",
       "symbols": [
-        "clear",
-        "move"
+        "host"
       ]
     },
     {
-      "from": "tools/mkdat/mkdat.cpp",
-      "to": "tools/mkdat/build_dat.sh",
-      "symbols": [
-        "build_dat"
-      ]
-    },
-    {
-      "from": "tools/mkdat/mkdat.cpp",
+      "from": "tools/check_docs.py",
       "to": "tools/artifact_hashes.py",
       "symbols": [
-        "wanted"
+        "rel",
+        "when"
       ]
     },
     {
-      "from": "tools/mkdat/mkdat.cpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
+      "from": "tools/check_docs.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "pinyin"
+        "Checker",
+        "check",
+        "read",
+        "summary"
       ]
     },
     {
-      "from": "tools/mkdat/mkdat.cpp",
-      "to": "framework/include/imfw/dat_format.hpp",
+      "from": "tools/check_docs.py",
+      "to": "tools/mklex/build_lexicon_dat.py",
       "symbols": [
-        "CharEntry",
-        "Header",
-        "SylEntry",
-        "dat_format"
+        "build"
       ]
     },
     {
-      "from": "tools/mkdat/mkdat.cpp",
+      "from": "tools/check_release_version.py",
+      "to": "tools/check_m1.py",
+      "symbols": [
+        "check_m1"
+      ]
+    },
+    {
+      "from": "tools/check_release_version.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "tools/check_release_version.py",
+      "to": "tools/fonts/make_probe_fonts.py",
+      "symbols": [
+        "verify"
+      ]
+    },
+    {
+      "from": "tools/check_release_version.py",
+      "to": "xingma/ime/version.h",
+      "symbols": [
+        "version"
+      ]
+    },
+    {
+      "from": "tools/check_release_version.py",
+      "to": "m0/vm/run-test-guest.sh",
+      "symbols": [
+        "run-test-guest"
+      ]
+    },
+    {
+      "from": "tools/check_release_version.py",
+      "to": "tools/mklex/build_lexicon_dat.py",
+      "symbols": [
+        "build"
+      ]
+    },
+    {
+      "from": "tools/check_release_version.py",
+      "to": "tools/artifact_hashes.py",
+      "symbols": [
+        "wanted",
+        "when"
+      ]
+    },
+    {
+      "from": "tools/make_release.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "tools/make_release.py",
+      "to": "tools/artifact_hashes.py",
+      "symbols": [
+        "rel"
+      ]
+    },
+    {
+      "from": "tools/make_release.py",
       "to": "tests/check_mkdat.py",
       "symbols": [
-        "fail"
+        "decode"
       ]
     },
     {
-      "from": "tools/mkdat/mkdat.cpp",
-      "to": "tools/check_release_version.py",
+      "from": "tools/make_release.py",
+      "to": "xingma/ime/version.h",
       "symbols": [
-        "first_entry"
+        "version"
       ]
     },
     {
-      "from": "tools/mkdat/mkdat.cpp",
-      "to": "tools/push_via_api.py",
+      "from": "tools/install-rospinyin/payload_blob.hpp",
+      "to": "tools/mklex/build_lexicon_dat.py",
       "symbols": [
-        "token"
+        "build"
       ]
     },
     {
-      "from": "tools/mkdat/mkdat.cpp",
+      "from": "tools/install-rospinyin/payload_blob.hpp",
       "to": "ime/rospinyin.h",
       "symbols": [
         "rospinyin"
       ]
     },
     {
-      "from": "tools/mkdat/mkdat.cpp",
-      "to": "tools/mkdat/export_cmap.py",
+      "from": "tools/install-rospinyin/payload_blob.hpp",
+      "to": "m0/vm/make_tools_iso.py",
       "symbols": [
-        "export_cmap"
+        "sha256"
       ]
     },
     {
-      "from": "tools/mkdat/mkdat.cpp",
-      "to": "tools/mkdat/fetch_data.py",
+      "from": "tools/install-rospinyin/payload_blob.hpp",
+      "to": "framework/include/imfw/host.hpp",
       "symbols": [
-        "fetch_data"
+        "host"
       ]
     },
     {
-      "from": "tools/mkdat/mkdat.cpp",
-      "to": "tools/ime_chain_diff.py",
+      "from": "tools/mkdat/fetch_data.py",
+      "to": "tools/mkdat/mkdat.cpp",
       "symbols": [
-        "pick"
+        "mkdat"
       ]
     },
     {
-      "from": "tools/mkdat/mkdat.cpp",
-      "to": "tools/seams.py",
+      "from": "tools/mkdat/fetch_data.py",
+      "to": "tools/artifact_hashes.py",
       "symbols": [
-        "count"
+        "sha256_of"
+      ]
+    },
+    {
+      "from": "tools/mkdat/fetch_data.py",
+      "to": "xingma/tools/mkdat-shape/fetch_tables.py",
+      "symbols": [
+        "download"
+      ]
+    },
+    {
+      "from": "tools/mkdat/fetch_data.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "tools/mkdat/fetch_data.py",
+      "to": "m0/vm/make_tools_iso.py",
+      "symbols": [
+        "sha256"
+      ]
+    },
+    {
+      "from": "tools/mkdat/fetch_data.py",
+      "to": "xingma/ime/version.h",
+      "symbols": [
+        "version"
+      ]
+    },
+    {
+      "from": "tools/mkdat/fetch_data.py",
+      "to": "tools/mklex/build_lexicon_dat.py",
+      "symbols": [
+        "build"
+      ]
+    },
+    {
+      "from": "tools/mkdat/export_cmap.py",
+      "to": "tools/mkdat/mkdat.cpp",
+      "symbols": [
+        "mkdat"
+      ]
+    },
+    {
+      "from": "tools/mkdat/export_cmap.py",
+      "to": "tools/artifact_hashes.py",
+      "symbols": [
+        "sha256_of",
+        "when"
+      ]
+    },
+    {
+      "from": "tools/mkdat/export_cmap.py",
+      "to": "m0/vm/make_tools_iso.py",
+      "symbols": [
+        "sha256"
+      ]
+    },
+    {
+      "from": "tools/mkdat/export_cmap.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "tools/mkdat/export_cmap.py",
+      "to": "tools/mklex/build_lexicon_dat.py",
+      "symbols": [
+        "build"
+      ]
+    },
+    {
+      "from": "tools/workarea_probe/workarea_probe.c",
+      "to": "framework/platform/win32/ui/toolbar.h",
+      "symbols": [
+        "toolbar"
       ]
     },
     {
@@ -1969,10 +3770,26 @@
       ]
     },
     {
-      "from": "tools/workarea_probe/workarea_probe.c",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
+      "from": "tools/workarea_probe/wintree_probe.c",
+      "to": "framework/platform/win32/ui/toolbar.h",
       "symbols": [
-        "pinyin"
+        "Toolbar",
+        "toolbar"
+      ]
+    },
+    {
+      "from": "tools/workarea_probe/wintree_probe.c",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "tools/workarea_probe/wintree_probe.c",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "RECT",
+        "windows"
       ]
     },
     {
@@ -1985,6 +3802,55 @@
       ]
     },
     {
+      "from": "tools/workarea_probe/dat_probe.c",
+      "to": "ime/rospinyin.h",
+      "symbols": [
+        "rospinyin"
+      ]
+    },
+    {
+      "from": "tools/workarea_probe/dat_probe.c",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "tools/workarea_probe/dat_probe.c",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/workarea_probe/dat_probe.c",
+      "to": "tools/mklex/build_lexicon_dat.py",
+      "symbols": [
+        "build"
+      ]
+    },
+    {
+      "from": "tools/workarea_probe/ime_reg_probe.c",
+      "to": "ime/rospinyin.h",
+      "symbols": [
+        "rospinyin"
+      ]
+    },
+    {
+      "from": "tools/workarea_probe/ime_reg_probe.c",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "tools/workarea_probe/ime_reg_probe.c",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
       "from": "tools/workarea_probe/toggle_probe.c",
       "to": "tools/syntax_stub/windows.h",
       "symbols": [
@@ -1992,17 +3858,122 @@
       ]
     },
     {
-      "from": "tools/fonts/make_probe_fonts.py",
-      "to": "ime/rospinyin.h",
+      "from": "tools/glyph-probe/glyph_probe_logic.hpp",
+      "to": "tools/glyph-probe/glyph_probe.cpp",
       "symbols": [
-        "rospinyin"
+        "glyph_probe"
       ]
     },
     {
-      "from": "tools/fonts/make_probe_fonts.py",
-      "to": "tools/seams.py",
+      "from": "tools/glyph-probe/glyph_probe_logic.hpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "count"
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/glyph-probe/glyph_probe_logic.hpp",
+      "to": "framework/include/imfw/glyph_plane.hpp",
+      "symbols": [
+        "glyph_plane"
+      ]
+    },
+    {
+      "from": "tools/glyph-probe/glyph_probe_logic.hpp",
+      "to": "framework/include/imfw/host.hpp",
+      "symbols": [
+        "host"
+      ]
+    },
+    {
+      "from": "tools/glyph-probe/glyph_probe_logic.hpp",
+      "to": "tools/artifact_hashes.py",
+      "symbols": [
+        "when"
+      ]
+    },
+    {
+      "from": "tools/glyph-probe/build.sh",
+      "to": "tools/glyph-probe/glyph_probe.cpp",
+      "symbols": [
+        "glyph_probe"
+      ]
+    },
+    {
+      "from": "tools/glyph-probe/build.sh",
+      "to": "xingma/tools/mkdat-shape/fetch_tables.py",
+      "symbols": [
+        "download"
+      ]
+    },
+    {
+      "from": "tools/glyph-probe/build.sh",
+      "to": "tests/check_mkdat.py",
+      "symbols": [
+        "fail"
+      ]
+    },
+    {
+      "from": "tools/glyph-probe/build.sh",
+      "to": "framework/include/imfw/host.hpp",
+      "symbols": [
+        "host"
+      ]
+    },
+    {
+      "from": "tools/glyph-probe/build.sh",
+      "to": "tools/mklex/build_lexicon_dat.py",
+      "symbols": [
+        "build"
+      ]
+    },
+    {
+      "from": "tools/glyph-probe/ftpput.cpp",
+      "to": "tools/httpdl/http_dl.c",
+      "symbols": [
+        "sockaddr_in"
+      ]
+    },
+    {
+      "from": "tools/glyph-probe/ftpput.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "tools/glyph-probe/ftpput.cpp",
+      "to": "framework/include/imfw/port.hpp",
+      "symbols": [
+        "port"
+      ]
+    },
+    {
+      "from": "tools/glyph-probe/ftpput.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/glyph-probe/ftpput.cpp",
+      "to": "tools/artifact_hashes.py",
+      "symbols": [
+        "short"
+      ]
+    },
+    {
+      "from": "tools/glyph-probe/ftpput.cpp",
+      "to": "framework/include/imfw/host.hpp",
+      "symbols": [
+        "host"
+      ]
+    },
+    {
+      "from": "tools/glyph-probe/build_ftpput.sh",
+      "to": "framework/include/imfw/host.hpp",
+      "symbols": [
+        "host"
       ]
     },
     {
@@ -2014,9 +3985,17 @@
     },
     {
       "from": "tests/smoke_test.cpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
+      "to": "xingma/ime/version.h",
       "symbols": [
-        "pinyin"
+        "version"
+      ]
+    },
+    {
+      "from": "tests/session_test.cpp",
+      "to": "framework/include/imfw/session.hpp",
+      "symbols": [
+        "PassthroughSession",
+        "session"
       ]
     },
     {
@@ -2024,13 +4003,6 @@
       "to": "ime/rospinyin.h",
       "symbols": [
         "rospinyin"
-      ]
-    },
-    {
-      "from": "tests/session_test.cpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
       ]
     },
     {
@@ -2038,6 +4010,13 @@
       "to": "tests/check_mkdat.py",
       "symbols": [
         "fail"
+      ]
+    },
+    {
+      "from": "tests/session_test.cpp",
+      "to": "xingma/ime/version.h",
+      "symbols": [
+        "version"
       ]
     },
     {
@@ -2048,52 +4027,677 @@
       ]
     },
     {
-      "from": "framework/include/imfw/engine.hpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
+      "from": "tests/pinyin_test.cpp",
+      "to": "ime/rospinyin.h",
       "symbols": [
-        "pinyin"
+        "rospinyin"
       ]
     },
     {
-      "from": "framework/include/imfw/engine.hpp",
+      "from": "tests/pinyin_test.cpp",
+      "to": "tools/mkdat/mkdat.cpp",
+      "symbols": [
+        "mkdat"
+      ]
+    },
+    {
+      "from": "tests/pinyin_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/lexicon_guard_test.cpp",
+      "to": "pinyin/include/rospinyin/lexicon_guard.hpp",
+      "symbols": [
+        "LexiconPolicy",
+        "lexicon_guard"
+      ]
+    },
+    {
+      "from": "tests/lexicon_guard_test.cpp",
+      "to": "ime/rospinyin.h",
+      "symbols": [
+        "rospinyin"
+      ]
+    },
+    {
+      "from": "tests/lexicon_guard_test.cpp",
+      "to": "tools/fonts/make_probe_fonts.py",
+      "symbols": [
+        "verify"
+      ]
+    },
+    {
+      "from": "tests/lexicon_guard_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/lexicon_guard_test.cpp",
+      "to": "xingma/ime/version.h",
+      "symbols": [
+        "version"
+      ]
+    },
+    {
+      "from": "tests/lexicon_guard_test.cpp",
+      "to": "tests/installer_logic_test.cpp",
+      "symbols": [
+        "installer_logic_test"
+      ]
+    },
+    {
+      "from": "tests/lexicon_guard_test.cpp",
+      "to": "pinyin/host/dat_source_win.cpp",
+      "symbols": [
+        "dat_source_win"
+      ]
+    },
+    {
+      "from": "tests/lexicon_guard_test.cpp",
+      "to": "tools/artifact_hashes.py",
+      "symbols": [
+        "short"
+      ]
+    },
+    {
+      "from": "tests/lexicon_guard_test.cpp",
       "to": "framework/include/imfw/host.hpp",
       "symbols": [
         "host"
       ]
     },
     {
-      "from": "framework/include/imfw/candidate_pager.hpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
+      "from": "tests/session_m5_test.cpp",
+      "to": "pinyin/include/rospinyin/user_lexicon.hpp",
       "symbols": [
-        "pinyin"
+        "UserLexicon",
+        "user_lexicon"
       ]
     },
     {
-      "from": "framework/include/imfw/candidate_pager.hpp",
-      "to": "framework/include/imfw/host.hpp",
+      "from": "tests/session_m5_test.cpp",
+      "to": "framework/include/imfw/session.hpp",
       "symbols": [
-        "host"
+        "session"
       ]
     },
     {
-      "from": "framework/include/imfw/candidate_pager.hpp",
+      "from": "tests/session_m5_test.cpp",
+      "to": "pinyin/include/rospinyin/pinyin_session.hpp",
+      "symbols": [
+        "PinyinSession",
+        "pinyin_session"
+      ]
+    },
+    {
+      "from": "tests/session_m5_test.cpp",
+      "to": "ime/rospinyin.h",
+      "symbols": [
+        "rospinyin"
+      ]
+    },
+    {
+      "from": "tests/session_m5_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/session_m5_test.cpp",
+      "to": "framework/include/imfw/code_table.hpp",
+      "symbols": [
+        "CodeTable"
+      ]
+    },
+    {
+      "from": "tests/session_m5_test.cpp",
       "to": "tools/artifact_hashes.py",
       "symbols": [
         "when"
       ]
     },
     {
-      "from": "framework/include/imfw/session.hpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
+      "from": "xingma/tools/mkdat-shape/build_packs.sh",
+      "to": "tools/mkdat/mkdat.cpp",
       "symbols": [
-        "pinyin"
+        "mkdat"
       ]
     },
     {
-      "from": "framework/include/imfw/session.hpp",
-      "to": "framework/include/imfw/host.hpp",
+      "from": "xingma/tools/mkdat-shape/build_packs.sh",
+      "to": "tools/fonts/make_probe_fonts.py",
       "symbols": [
-        "host"
+        "verify"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/build_packs.sh",
+      "to": "m0/vm/make_tools_iso.py",
+      "symbols": [
+        "sha256"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/build_packs.sh",
+      "to": "xingma/ime/version.h",
+      "symbols": [
+        "version"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/build_packs.sh",
+      "to": "xingma/tools/mkdat-shape/fetch_tables.py",
+      "symbols": [
+        "die",
+        "fetch_tables"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/build_packs.sh",
+      "to": "tools/install-rospinyin/pack_payload.py",
+      "symbols": [
+        "pack"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/build_packs.sh",
+      "to": "tools/mklex/build_lexicon_dat.py",
+      "symbols": [
+        "build"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/make_pack.py",
+      "to": "tools/fonts/make_probe_fonts.py",
+      "symbols": [
+        "verify"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/make_pack.py",
+      "to": "tools/artifact_hashes.py",
+      "symbols": [
+        "rel"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/make_pack.py",
+      "to": "m0/vm/make_tools_iso.py",
+      "symbols": [
+        "sha256"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/make_pack.py",
+      "to": "xingma/ime/version.h",
+      "symbols": [
+        "version"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/make_pack.py",
+      "to": "xingma/tools/mkdat-shape/fetch_tables.py",
+      "symbols": [
+        "die"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/make_pack.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/make_pack.py",
+      "to": "tools/install-rospinyin/pack_payload.py",
+      "symbols": [
+        "pack"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/make_pack.py",
+      "to": "tools/mklex/build_lexicon_dat.py",
+      "symbols": [
+        "build"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/make_sample_dat.py",
+      "to": "xingma/include/roxingma/shape_dat_format.hpp",
+      "symbols": [
+        "Code",
+        "Entry",
+        "Header",
+        "LexCode",
+        "LexEntry"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/make_sample_dat.py",
+      "to": "xingma/ime/version.h",
+      "symbols": [
+        "version"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/make_sample_dat.py",
+      "to": "tools/install-rospinyin/pack_payload.py",
+      "symbols": [
+        "pack"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/make_sample_dat.py",
+      "to": "tools/mklex/build_lexicon_dat.py",
+      "symbols": [
+        "build"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/mkdat_shape.cpp",
+      "to": "tools/mklex/build_lexicon_dat.py",
+      "symbols": [
+        "build"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/mkdat_shape.cpp",
+      "to": "tools/mkdat/mkdat.cpp",
+      "symbols": [
+        "mkdat"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/mkdat_shape.cpp",
+      "to": "tools/mkdat/build_dat.sh",
+      "symbols": [
+        "build_dat"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/mkdat_shape.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/tools/install-gui/pack_source.h",
+      "to": "tools/mklex/build_lexicon_dat.py",
+      "symbols": [
+        "build"
+      ]
+    },
+    {
+      "from": "xingma/tools/install-gui/pack_source.h",
+      "to": "xingma/tools/mkdat-shape/fetch_tables.py",
+      "symbols": [
+        "download"
+      ]
+    },
+    {
+      "from": "xingma/tools/install-gui/pack_source.h",
+      "to": "tools/install-rospinyin/pack_payload.py",
+      "symbols": [
+        "pack"
+      ]
+    },
+    {
+      "from": "xingma/tools/install-gui/version.h",
+      "to": "tools/mklex/build_lexicon_dat.py",
+      "symbols": [
+        "build"
+      ]
+    },
+    {
+      "from": "xingma/tools/install-gui/version.h",
+      "to": "xingma/ime/version.h",
+      "symbols": [
+        "version"
+      ]
+    },
+    {
+      "from": "xingma/tools/table-convert/rime2csv.py",
+      "to": "xingma/ime/version.h",
+      "symbols": [
+        "version"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/dat_writer.hpp",
+      "to": "tools/mkdat/build_dat.sh",
+      "symbols": [
+        "build_dat"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/shape_session.hpp",
+      "to": "xingma/include/roxingma/shape_store.hpp",
+      "symbols": [
+        "ShapeStore"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/shape_session.hpp",
+      "to": "xingma/include/roxingma/shape_table.hpp",
+      "symbols": [
+        "ShapeTable",
+        "shape_table"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/shape_session.hpp",
+      "to": "framework/include/imfw/session.hpp",
+      "symbols": [
+        "session"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/shape_session.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/shape_session.hpp",
+      "to": "tools/artifact_hashes.py",
+      "symbols": [
+        "when"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/table_io.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "summary"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/table_registry_win.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/table_registry_win.hpp",
+      "to": "xingma/include/roxingma/table_registry.hpp",
+      "symbols": [
+        "TableRecord",
+        "UserSettings",
+        "table_registry"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/table_source_win.hpp",
+      "to": "xingma/include/roxingma/shape_store.hpp",
+      "symbols": [
+        "ShapeDatLoader",
+        "ShapeStore",
+        "TableDescriptor",
+        "TableSource",
+        "shape_store"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/table_source_win.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/src/dat_writer.cpp",
+      "to": "xingma/tests/shape_session_test.cpp",
+      "symbols": [
+        "Group"
+      ]
+    },
+    {
+      "from": "xingma/src/dat_writer.cpp",
+      "to": "xingma/include/roxingma/shape_dat_format.hpp",
+      "symbols": [
+        "Code",
+        "Entry",
+        "Header",
+        "LexCode",
+        "LexEntry",
+        "shape_dat_format"
+      ]
+    },
+    {
+      "from": "xingma/src/dat_writer.cpp",
+      "to": "xingma/include/roxingma/shape_table.hpp",
+      "symbols": [
+        "ShapeTable"
+      ]
+    },
+    {
+      "from": "xingma/src/dat_writer.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "xingma/src/dat_writer.cpp",
+      "to": "tools/mklex/build_lexicon_dat.py",
+      "symbols": [
+        "Pool"
+      ]
+    },
+    {
+      "from": "xingma/src/dat_writer.cpp",
+      "to": "xingma/ime/version.h",
+      "symbols": [
+        "version"
+      ]
+    },
+    {
+      "from": "xingma/src/dat_writer.cpp",
+      "to": "tools/artifact_hashes.py",
+      "symbols": [
+        "short"
+      ]
+    },
+    {
+      "from": "xingma/src/dat_writer.cpp",
+      "to": "tools/mkdat/build_dat.sh",
+      "symbols": [
+        "build_dat"
+      ]
+    },
+    {
+      "from": "xingma/src/shape_store.cpp",
+      "to": "xingma/include/roxingma/shape_store.hpp",
+      "symbols": [
+        "MemoryTableSource",
+        "NullTableSource",
+        "ShapeDatLoader",
+        "ShapeStore",
+        "TableDescriptor",
+        "TableSource",
+        "shape_store"
+      ]
+    },
+    {
+      "from": "xingma/src/shape_store.cpp",
+      "to": "xingma/include/roxingma/shape_table.hpp",
+      "symbols": [
+        "ShapeTable"
+      ]
+    },
+    {
+      "from": "xingma/src/shape_store.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/src/table_io.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "xingma/src/table_io.cpp",
+      "to": "tests/check_mkdat.py",
+      "symbols": [
+        "fail"
+      ]
+    },
+    {
+      "from": "xingma/src/table_registry_win.cpp",
+      "to": "xingma/include/roxingma/table_registry.hpp",
+      "symbols": [
+        "TableRecord",
+        "UserSettings"
+      ]
+    },
+    {
+      "from": "xingma/src/table_registry_win.cpp",
+      "to": "m0/vm/make_tools_iso.py",
+      "symbols": [
+        "sha256"
+      ]
+    },
+    {
+      "from": "xingma/src/table_registry_win.cpp",
+      "to": "framework/src/utf8.cpp",
+      "symbols": [
+        "utf8"
+      ]
+    },
+    {
+      "from": "xingma/src/table_registry_win.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/src/table_registry_win.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "xingma/src/table_source_win.cpp",
+      "to": "xingma/include/roxingma/shape_store.hpp",
+      "symbols": [
+        "ShapeStore",
+        "TableDescriptor"
+      ]
+    },
+    {
+      "from": "xingma/src/table_source_win.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/src/table_source_win.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "xingma/src/table_source_win.cpp",
+      "to": "tools/install-rospinyin/pack_payload.py",
+      "symbols": [
+        "pack"
+      ]
+    },
+    {
+      "from": "xingma/tests/data_pack_test.cpp",
+      "to": "tools/fonts/make_probe_fonts.py",
+      "symbols": [
+        "verify"
+      ]
+    },
+    {
+      "from": "xingma/tests/data_pack_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "xingma/tests/data_pack_test.cpp",
+      "to": "m0/vm/make_tools_iso.py",
+      "symbols": [
+        "sha256"
+      ]
+    },
+    {
+      "from": "xingma/tests/data_pack_test.cpp",
+      "to": "xingma/include/roxingma/data_pack.hpp",
+      "symbols": [
+        "PackInfo",
+        "data_pack"
+      ]
+    },
+    {
+      "from": "xingma/tests/data_pack_test.cpp",
+      "to": "tools/install-rospinyin/pack_payload.py",
+      "symbols": [
+        "pack"
+      ]
+    },
+    {
+      "from": "xingma/tests/table_io_test.cpp",
+      "to": "xingma/include/roxingma/shape_table.hpp",
+      "symbols": [
+        "ShapeTable",
+        "shape_table"
+      ]
+    },
+    {
+      "from": "xingma/tests/table_io_test.cpp",
+      "to": "framework/include/imfw/session.hpp",
+      "symbols": [
+        "session"
+      ]
+    },
+    {
+      "from": "xingma/tests/table_io_test.cpp",
+      "to": "xingma/src/shape_session.cpp",
+      "symbols": [
+        "shape_session"
+      ]
+    },
+    {
+      "from": "xingma/tests/table_io_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "xingma/tests/table_io_test.cpp",
+      "to": "tools/mkdat/build_dat.sh",
+      "symbols": [
+        "build_dat"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/version.hpp",
+      "to": "tools/mklex/build_lexicon_dat.py",
+      "symbols": [
+        "build"
       ]
     },
     {
@@ -2104,24 +4708,17 @@
       ]
     },
     {
+      "from": "framework/include/imfw/version.hpp",
+      "to": "xingma/ime/version.h",
+      "symbols": [
+        "version"
+      ]
+    },
+    {
       "from": "framework/include/imfw/emit_text.hpp",
       "to": "tools/artifact_hashes.py",
       "symbols": [
         "when"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/emit_text.hpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/emit_text.hpp",
-      "to": "tools/push_via_api.py",
-      "symbols": [
-        "call"
       ]
     },
     {
@@ -2132,10 +4729,10 @@
       ]
     },
     {
-      "from": "framework/include/imfw/emit_text.hpp",
-      "to": "tools/compare_ime.py",
+      "from": "framework/include/imfw/utf8.hpp",
+      "to": "framework/src/utf8.cpp",
       "symbols": [
-        "runs"
+        "utf8"
       ]
     },
     {
@@ -2146,957 +4743,87 @@
       ]
     },
     {
-      "from": "framework/include/imfw/session_state.hpp",
-      "to": "m0/vm/noVNC-1.5.0/core/rfb.js",
-      "symbols": [
-        "focus"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/session_state.hpp",
+      "from": "framework/include/imfw/engine.hpp",
       "to": "tools/artifact_hashes.py",
       "symbols": [
         "when"
       ]
     },
     {
-      "from": "framework/include/imfw/session_state.hpp",
-      "to": "framework/platform/win32/imm32/session_store.cpp",
+      "from": "framework/include/imfw/engine.hpp",
+      "to": "framework/include/imfw/intent.hpp",
       "symbols": [
-        "session_store"
+        "intent"
       ]
     },
     {
-      "from": "framework/include/imfw/session_state.hpp",
+      "from": "framework/include/imfw/engine.hpp",
       "to": "framework/include/imfw/host.hpp",
       "symbols": [
         "host"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/session_state.hpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "change"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/intent.hpp",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "Scheme",
-        "scheme"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/intent.hpp",
-      "to": "framework/include/imfw/host.hpp",
-      "symbols": [
-        "KeyEvent",
-        "host"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/intent.hpp",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/intent.hpp",
-      "to": "tools/push_via_api.py",
-      "symbols": [
-        "call"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/intent.hpp",
-      "to": "tools/compare_ime.py",
-      "symbols": [
-        "runs"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/intent.hpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "Reading"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/intent.hpp",
-      "to": "tests/key_route_test.cpp",
-      "symbols": [
-        "key_route_test"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/intent.hpp",
-      "to": "tools/ime_chain_diff.py",
-      "symbols": [
-        "pick"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/intent.hpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "change"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/toolbar_text.hpp",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "Scheme",
-        "scheme"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/toolbar_text.hpp",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/toolbar_text.hpp",
-      "to": "framework/include/imfw/host.hpp",
-      "symbols": [
-        "host"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/toolbar_text.hpp",
-      "to": "tests/toolbar_text_test.cpp",
-      "symbols": [
-        "toolbar_text_test"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/toolbar_text.hpp",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "windows"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/punctuation.hpp",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/punctuation.hpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/punctuation.hpp",
-      "to": "framework/include/imfw/host.hpp",
-      "symbols": [
-        "host"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/punctuation.hpp",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "scheme"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/punctuation.hpp",
-      "to": "tests/punctuation_test.cpp",
-      "symbols": [
-        "punctuation_test"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/key_char.hpp",
-      "to": "framework/platform/win32/imm32/key_translate.cpp",
-      "symbols": [
-        "key_translate"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/key_char.hpp",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "windows"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/key_char.hpp",
-      "to": "tools/push_via_api.py",
-      "symbols": [
-        "call"
-      ]
-    },
-    {
-      "from": "framework/include/imfw/key_char.hpp",
-      "to": "framework/include/imfw/host.hpp",
-      "symbols": [
-        "host"
-      ]
-    },
-    {
-      "from": "framework/src/candidate_pager.cpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
-      ]
-    },
-    {
-      "from": "framework/src/candidate_pager.cpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "move"
-      ]
-    },
-    {
-      "from": "framework/src/candidate_pager.cpp",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
       ]
     },
     {
       "from": "framework/src/engine.cpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
+      "to": "tools/mklex/build_lexicon_dat.py",
       "symbols": [
-        "pinyin"
+        "build"
       ]
     },
     {
-      "from": "framework/src/utf8.cpp",
-      "to": "tools/seams.py",
+      "from": "framework/src/engine.cpp",
+      "to": "xingma/ime/version.h",
       "symbols": [
-        "count"
+        "version"
       ]
     },
     {
-      "from": "framework/src/host_key.cpp",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "Scheme",
-        "scheme"
-      ]
-    },
-    {
-      "from": "framework/src/host_key.cpp",
-      "to": "tests/host_key_test.cpp",
-      "symbols": [
-        "host_key_test"
-      ]
-    },
-    {
-      "from": "framework/src/host_key.cpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "change",
-        "clear",
-        "move"
-      ]
-    },
-    {
-      "from": "framework/src/host_key.cpp",
-      "to": "framework/include/imfw/host.hpp",
-      "symbols": [
-        "Host",
-        "KeyEvent",
-        "KeyResult",
-        "host"
-      ]
-    },
-    {
-      "from": "framework/src/host_key.cpp",
+      "from": "framework/src/emit_text.cpp",
       "to": "tools/artifact_hashes.py",
       "symbols": [
         "when"
       ]
     },
     {
-      "from": "framework/src/host_key.cpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
+      "from": "framework/platform/win32/port_win32.cpp",
+      "to": "framework/include/imfw/port.hpp",
       "symbols": [
-        "pinyin"
+        "Mutex",
+        "Port",
+        "TraceClock",
+        "port"
       ]
     },
     {
-      "from": "framework/src/host_key.cpp",
-      "to": "tests/check_mkdat.py",
+      "from": "framework/platform/win32/port_win32.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "fail"
+        "CRITICAL_SECTION",
+        "windows"
       ]
     },
     {
-      "from": "framework/src/host_key.cpp",
-      "to": "tools/push_via_api.py",
-      "symbols": [
-        "call"
-      ]
-    },
-    {
-      "from": "framework/src/host_key.cpp",
-      "to": "tools/compare_ime.py",
-      "symbols": [
-        "runs"
-      ]
-    },
-    {
-      "from": "framework/src/host_key.cpp",
-      "to": "tools/ime_chain_diff.py",
-      "symbols": [
-        "events",
-        "pick"
-      ]
-    },
-    {
-      "from": "framework/src/host_key.cpp",
-      "to": "tools/seams.py",
-      "symbols": [
-        "count"
-      ]
-    },
-    {
-      "from": "framework/src/key_route.cpp",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "Scheme",
-        "scheme"
-      ]
-    },
-    {
-      "from": "framework/src/key_route.cpp",
-      "to": "framework/include/imfw/host.hpp",
-      "symbols": [
-        "KeyEvent"
-      ]
-    },
-    {
-      "from": "framework/src/key_route.cpp",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "framework/src/key_route.cpp",
-      "to": "tools/compare_ime.py",
-      "symbols": [
-        "runs"
-      ]
-    },
-    {
-      "from": "framework/src/key_route.cpp",
-      "to": "tests/key_route_test.cpp",
-      "symbols": [
-        "key_route_test"
-      ]
-    },
-    {
-      "from": "framework/src/toolbar_text.cpp",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "Scheme",
-        "scheme"
-      ]
-    },
-    {
-      "from": "framework/src/toolbar_text.cpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/ime_host.h",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "Scheme",
-        "scheme"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/ime_host.h",
-      "to": "framework/platform/win32/imm32/dllmain.cpp",
-      "symbols": [
-        "dllmain"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/ime_host.h",
+      "from": "framework/platform/win32/port_win32.cpp",
       "to": "framework/include/imfw/host.hpp",
       "symbols": [
         "host"
       ]
     },
     {
-      "from": "framework/platform/win32/imm32/ime_host.h",
-      "to": "ime/rospinyin.h",
+      "from": "framework/platform/win32/port_win32.cpp",
+      "to": "tools/mklex/build_lexicon_dat.py",
       "symbols": [
-        "rospinyin"
+        "build"
       ]
     },
     {
-      "from": "framework/platform/win32/imm32/ime_host.h",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "windows"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/imm32_abi.h",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/imm32_abi.h",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "windows"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/imm32_abi.h",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/imm32_abi.h",
-      "to": "tools/seams.py",
-      "symbols": [
-        "count"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/session_store.hpp",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "Scheme",
-        "scheme"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/session_store.hpp",
-      "to": "framework/include/imfw/host.hpp",
-      "symbols": [
-        "host"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/ui_server.cpp",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "Scheme",
-        "scheme"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/ui_server.cpp",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "WNDCLASSEXW",
-        "windows"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/trace_line.h",
-      "to": "framework/platform/win32/imm32/dllmain.cpp",
-      "symbols": [
-        "dllmain"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/trace_line.h",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/trace_line.h",
-      "to": "tools/push_via_api.py",
-      "symbols": [
-        "call"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/trace_line.h",
-      "to": "ime/rospinyin.h",
-      "symbols": [
-        "rospinyin"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/trace_line.h",
-      "to": "tools/compare_ime.py",
-      "symbols": [
-        "runs"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/trace_line.cpp",
+      "from": "framework/platform/win32/port_win32.cpp",
       "to": "framework/include/imfw/trace_stamp.hpp",
       "symbols": [
         "trace_stamp"
       ]
     },
     {
-      "from": "framework/platform/win32/imm32/trace_line.cpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "detach"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/trace_line.cpp",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "symbols": [
-        "attach",
-        "off"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/trace_line.cpp",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "windows"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/trace_line.cpp",
-      "to": "tools/seams.py",
-      "symbols": [
-        "count"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/key_translate.h",
-      "to": "framework/include/imfw/host.hpp",
-      "symbols": [
-        "KeyEvent",
-        "host"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/win32_host.cpp",
-      "to": "framework/platform/win32/imm32/win32_host.h",
-      "symbols": [
-        "Win32Host",
-        "win32_host"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/win32_host.cpp",
-      "to": "tools/compare_ime.py",
-      "symbols": [
-        "say"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/win32_host.cpp",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/win32_host.cpp",
-      "to": "tools/push_via_api.py",
-      "symbols": [
-        "call"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/win32_host.cpp",
-      "to": "framework/include/imfw/host.hpp",
-      "symbols": [
-        "host"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/win32_host.cpp",
-      "to": "framework/platform/win32/ui/ime_ui.cpp",
-      "symbols": [
-        "ime_ui"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/win32_host.cpp",
-      "to": "framework/platform/win32/imm32/session_store.cpp",
-      "symbols": [
-        "session_store"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/ime_ui.h",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "Scheme",
-        "scheme"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/ime_ui.h",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/ime_ui.h",
-      "to": "tools/push_via_api.py",
-      "symbols": [
-        "call"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/ime_ui.h",
-      "to": "framework/include/imfw/host.hpp",
-      "symbols": [
-        "host"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/ime_ui.h",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "windows"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/imm_entry.cpp",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "Scheme",
-        "scheme"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/imm_entry.cpp",
-      "to": "m0/vm/noVNC-1.5.0/core/rfb.js",
-      "symbols": [
-        "focus"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/imm_entry.cpp",
-      "to": "framework/include/imfw/host.hpp",
-      "symbols": [
-        "KeyEvent",
-        "KeyResult",
-        "host"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/imm_entry.cpp",
-      "to": "framework/platform/win32/imm32/win32_host.h",
-      "symbols": [
-        "Win32Host",
-        "win32_host"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/imm_entry.cpp",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/imm_entry.cpp",
-      "to": "tests/check_mkdat.py",
-      "symbols": [
-        "fail"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/imm_entry.cpp",
-      "to": "tools/push_via_api.py",
-      "symbols": [
-        "call"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/imm_entry.cpp",
-      "to": "framework/platform/win32/ui/ime_ui.cpp",
-      "symbols": [
-        "ime_ui"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/imm_entry.cpp",
-      "to": "framework/platform/win32/imm32/key_translate.cpp",
-      "symbols": [
-        "key_translate"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/imm_entry.cpp",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "windows"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/imm_entry.cpp",
-      "to": "tools/compare_ime.py",
-      "symbols": [
-        "runs"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/imm_entry.cpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "change"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/imm32/imm_entry.cpp",
-      "to": "framework/platform/win32/imm32/session_store.cpp",
-      "symbols": [
-        "session_store"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/candidate_window.cpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "clear",
-        "move"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/candidate_window.cpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/candidate_window.cpp",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "RECT",
-        "SIZE",
-        "windows"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/candidate_window.cpp",
-      "to": "tools/seams.py",
-      "symbols": [
-        "count"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/candidate_window.h",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "Scheme"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/candidate_window.h",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/candidate_window.h",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "RECT"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/composition_window.cpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/composition_window.cpp",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "RECT",
-        "SIZE",
-        "windows"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/composition_window.cpp",
-      "to": "tools/push_via_api.py",
-      "symbols": [
-        "call"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/composition_window.cpp",
-      "to": "framework/platform/win32/ui/ime_ui.cpp",
-      "symbols": [
-        "ime_ui"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/composition_window.cpp",
-      "to": "tools/seams.py",
-      "symbols": [
-        "count"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/composition_window.cpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "clear"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/composition_window.h",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "Scheme"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/composition_window.h",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/composition_window.h",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "RECT"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/ui_window.cpp",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "Scheme"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/ui_window.cpp",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "CRITICAL_SECTION",
-        "PAINTSTRUCT",
-        "RECT",
-        "WNDCLASSEXW",
-        "windows"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/ui_window.cpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "move"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/ui_window.cpp",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/ui_window.cpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/ui_window.cpp",
-      "to": "tools/push_via_api.py",
-      "symbols": [
-        "call"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/ui_window.cpp",
-      "to": "tools/ime_chain_diff.py",
-      "symbols": [
-        "pick"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/ui_window.cpp",
-      "to": "framework/platform/win32/imm32/session_store.cpp",
-      "symbols": [
-        "session_store"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/ui_window.h",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "Scheme"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/ui_window.h",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/ui_window.h",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/ui_window.h",
-      "to": "tools/push_via_api.py",
-      "symbols": [
-        "call"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/ui_window.h",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "RECT",
-        "windows"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/toolbar.cpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "move"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/toolbar.cpp",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
       "from": "framework/platform/win32/ui/toolbar.cpp",
       "to": "tools/syntax_stub/windows.h",
       "symbols": [
@@ -3107,147 +4834,52 @@
     },
     {
       "from": "framework/platform/win32/ui/toolbar.cpp",
-      "to": "tools/push_via_api.py",
+      "to": "framework/platform/win32/ui/toolbar.h",
       "symbols": [
-        "call"
+        "Toolbar",
+        "toolbar"
       ]
     },
     {
-      "from": "framework/platform/win32/ui/toolbar.h",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "Scheme",
-        "scheme"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/toolbar.h",
+      "from": "framework/platform/win32/ui/toolbar.cpp",
       "to": "tools/artifact_hashes.py",
       "symbols": [
         "when"
       ]
     },
     {
-      "from": "framework/platform/win32/ui/toolbar.h",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
-      "symbols": [
-        "off"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/toolbar.h",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "RECT"
-      ]
-    },
-    {
-      "from": "framework/platform/win32/ui/toolbar.h",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "change"
-      ]
-    },
-    {
-      "from": "pinyin/include/rospinyin/pinyin_session.hpp",
-      "to": "framework/include/imfw/host.hpp",
-      "symbols": [
-        "Host",
-        "host"
-      ]
-    },
-    {
-      "from": "pinyin/include/rospinyin/pinyin_session.hpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "move"
-      ]
-    },
-    {
-      "from": "pinyin/include/rospinyin/pinyin_session.hpp",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "pinyin/include/rospinyin/pinyin_session.hpp",
-      "to": "framework/include/imfw/code_table.hpp",
-      "symbols": [
-        "CodeTable",
-        "code_table"
-      ]
-    },
-    {
-      "from": "pinyin/include/rospinyin/pinyin_session.hpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
-      ]
-    },
-    {
-      "from": "pinyin/include/rospinyin/pinyin_session.hpp",
+      "from": "pinyin/include/rospinyin/pinyin.hpp",
       "to": "ime/rospinyin.h",
       "symbols": [
         "rospinyin"
       ]
     },
     {
-      "from": "pinyin/include/rospinyin/version.hpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
+      "from": "pinyin/include/rospinyin/pinyin.hpp",
+      "to": "tools/mkdat/mkdat.cpp",
       "symbols": [
-        "pinyin"
+        "mkdat"
       ]
     },
     {
-      "from": "pinyin/include/rospinyin/scheme.hpp",
-      "to": "framework/include/imfw/scheme.hpp",
+      "from": "pinyin/include/rospinyin/pinyin.hpp",
+      "to": "tools/check_core.py",
       "symbols": [
-        "Scheme",
-        "scheme"
+        "read"
       ]
     },
     {
-      "from": "pinyin/include/rospinyin/scheme.hpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
+      "from": "pinyin/include/rospinyin/pinyin.hpp",
+      "to": "tools/mklex/build_lexicon_dat.py",
       "symbols": [
-        "move"
+        "build"
       ]
     },
     {
-      "from": "pinyin/include/rospinyin/scheme.hpp",
-      "to": "pinyin/include/rospinyin/dat_source.hpp",
-      "symbols": [
-        "dat_source"
-      ]
-    },
-    {
-      "from": "pinyin/include/rospinyin/scheme.hpp",
+      "from": "pinyin/include/rospinyin/pinyin.hpp",
       "to": "tools/artifact_hashes.py",
       "symbols": [
         "when"
-      ]
-    },
-    {
-      "from": "pinyin/include/rospinyin/scheme.hpp",
-      "to": "framework/include/imfw/code_table.hpp",
-      "symbols": [
-        "CodeTable",
-        "code_table"
-      ]
-    },
-    {
-      "from": "pinyin/include/rospinyin/scheme.hpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
-      ]
-    },
-    {
-      "from": "pinyin/include/rospinyin/scheme.hpp",
-      "to": "ime/rospinyin.h",
-      "symbols": [
-        "rospinyin"
       ]
     },
     {
@@ -3259,25 +4891,53 @@
     },
     {
       "from": "pinyin/src/pinyin.cpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
+      "to": "tools/mklex/build_lexicon_dat.py",
       "symbols": [
-        "Reading",
-        "pinyin"
+        "build"
+      ]
+    },
+    {
+      "from": "pinyin/src/pinyin.cpp",
+      "to": "tools/mkdat/mkdat.cpp",
+      "symbols": [
+        "mkdat"
       ]
     },
     {
       "from": "pinyin/src/pinyin_session.cpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
+      "to": "framework/platform/win32/ui/composition_window.h",
       "symbols": [
-        "clear",
-        "move"
+        "CompositionWindow"
       ]
     },
     {
       "from": "pinyin/src/pinyin_session.cpp",
-      "to": "tools/artifact_hashes.py",
+      "to": "pinyin/include/rospinyin/pinyin_session.hpp",
       "symbols": [
-        "when"
+        "PinyinSession",
+        "pinyin_session"
+      ]
+    },
+    {
+      "from": "pinyin/src/pinyin_session.cpp",
+      "to": "ime/rospinyin.h",
+      "symbols": [
+        "rospinyin"
+      ]
+    },
+    {
+      "from": "pinyin/src/pinyin_session.cpp",
+      "to": "pinyin/include/rospinyin/sentence_decode.hpp",
+      "symbols": [
+        "DecodedSentence",
+        "sentence_decode"
+      ]
+    },
+    {
+      "from": "pinyin/src/pinyin_session.cpp",
+      "to": "tools/mkdat/mkdat.cpp",
+      "symbols": [
+        "mkdat"
       ]
     },
     {
@@ -3289,9 +4949,9 @@
     },
     {
       "from": "pinyin/src/pinyin_session.cpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
+      "to": "pinyin/include/rospinyin/user_lexicon.hpp",
       "symbols": [
-        "pinyin"
+        "UserLexicon"
       ]
     },
     {
@@ -3303,277 +4963,16 @@
     },
     {
       "from": "pinyin/src/pinyin_session.cpp",
-      "to": "m0/vm/noVNC-1.5.0/core/websock.js",
+      "to": "tools/mklex/build_lexicon_dat.py",
       "symbols": [
-        "off"
+        "build"
       ]
     },
     {
       "from": "pinyin/src/pinyin_session.cpp",
-      "to": "ime/rospinyin.h",
-      "symbols": [
-        "rospinyin"
-      ]
-    },
-    {
-      "from": "pinyin/src/pinyin_session.cpp",
-      "to": "tools/ime_chain_diff.py",
-      "symbols": [
-        "pick"
-      ]
-    },
-    {
-      "from": "samples/toy-scheme/toy_scheme.cpp",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
-      ]
-    },
-    {
-      "from": "samples/toy-scheme/toy_scheme.cpp",
-      "to": "samples/toy-scheme/toy_scheme.hpp",
-      "symbols": [
-        "ToyEngine",
-        "ToyScheme",
-        "toy_scheme"
-      ]
-    },
-    {
-      "from": "samples/toy-scheme/toy_scheme.cpp",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "scheme"
-      ]
-    },
-    {
-      "from": "samples/toy-scheme/toy_scheme.cpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "clear"
-      ]
-    },
-    {
-      "from": "build-standalone/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "windows"
-      ]
-    },
-    {
-      "from": "build-standalone/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "change"
-      ]
-    },
-    {
-      "from": "build-standalone/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c",
       "to": "tools/artifact_hashes.py",
       "symbols": [
         "when"
-      ]
-    },
-    {
-      "from": "build-standalone/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c",
-      "to": "framework/platform/win32/imm32/session_store.cpp",
-      "symbols": [
-        "Store"
-      ]
-    },
-    {
-      "from": "build-standalone/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "windows"
-      ]
-    },
-    {
-      "from": "build-standalone/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "change"
-      ]
-    },
-    {
-      "from": "build-standalone/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "build-standalone/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "framework/platform/win32/imm32/session_store.cpp",
-      "symbols": [
-        "Store"
-      ]
-    },
-    {
-      "from": "build-tdd/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "windows"
-      ]
-    },
-    {
-      "from": "build-tdd/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "change"
-      ]
-    },
-    {
-      "from": "build-tdd/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "build-tdd/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c",
-      "to": "framework/platform/win32/imm32/session_store.cpp",
-      "symbols": [
-        "Store"
-      ]
-    },
-    {
-      "from": "build-tdd/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "windows"
-      ]
-    },
-    {
-      "from": "build-tdd/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "change"
-      ]
-    },
-    {
-      "from": "build-tdd/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "build-tdd/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "framework/platform/win32/imm32/session_store.cpp",
-      "symbols": [
-        "Store"
-      ]
-    },
-    {
-      "from": "build-tdd/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "windows"
-      ]
-    },
-    {
-      "from": "build-tdd/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "change"
-      ]
-    },
-    {
-      "from": "build-tdd/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "build-tdd/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
-      "to": "framework/platform/win32/imm32/session_store.cpp",
-      "symbols": [
-        "Store"
-      ]
-    },
-    {
-      "from": "build-tdd/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "windows"
-      ]
-    },
-    {
-      "from": "build-tdd/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "change"
-      ]
-    },
-    {
-      "from": "build-tdd/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "build-tdd/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "framework/platform/win32/imm32/session_store.cpp",
-      "symbols": [
-        "Store"
-      ]
-    },
-    {
-      "from": "build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "windows"
-      ]
-    },
-    {
-      "from": "build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "change"
-      ]
-    },
-    {
-      "from": "build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
-      "to": "framework/platform/win32/imm32/session_store.cpp",
-      "symbols": [
-        "Store"
-      ]
-    },
-    {
-      "from": "build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "windows"
-      ]
-    },
-    {
-      "from": "build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "change"
-      ]
-    },
-    {
-      "from": "build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "framework/platform/win32/imm32/session_store.cpp",
-      "symbols": [
-        "Store"
       ]
     },
     {
@@ -3581,6 +4980,13 @@
       "to": "ime/rospinyin.h",
       "symbols": [
         "rospinyin"
+      ]
+    },
+    {
+      "from": "build-host-off/tools/mkdat/CMakeFiles/mkdat.dir/compiler_depend.ts",
+      "to": "tools/mkdat/mkdat.cpp",
+      "symbols": [
+        "mkdat"
       ]
     },
     {
@@ -3598,6 +5004,13 @@
       ]
     },
     {
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-session.dir/compiler_depend.ts",
+      "to": "framework/include/imfw/session.hpp",
+      "symbols": [
+        "session"
+      ]
+    },
+    {
       "from": "build-host-off/tests/CMakeFiles/rospinyin-pinyin.dir/compiler_depend.ts",
       "to": "ime/rospinyin.h",
       "symbols": [
@@ -3605,13 +5018,6 @@
       ]
     },
     {
-      "from": "build-host-off/tests/CMakeFiles/rospinyin-pinyin.dir/compiler_depend.ts",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
-      "symbols": [
-        "pinyin"
-      ]
-    },
-    {
       "from": "build-host-off/tests/CMakeFiles/rospinyin-pinyin-session.dir/compiler_depend.ts",
       "to": "ime/rospinyin.h",
       "symbols": [
@@ -3620,9 +5026,9 @@
     },
     {
       "from": "build-host-off/tests/CMakeFiles/rospinyin-pinyin-session.dir/compiler_depend.ts",
-      "to": "pinyin/include/rospinyin/pinyin.hpp",
+      "to": "framework/include/imfw/session.hpp",
       "symbols": [
-        "pinyin"
+        "session"
       ]
     },
     {
@@ -3637,48 +5043,6 @@
       "to": "ime/rospinyin.h",
       "symbols": [
         "rospinyin"
-      ]
-    },
-    {
-      "from": "build-host-off/tests/CMakeFiles/rospinyin-scheme.dir/compiler_depend.ts",
-      "to": "ime/rospinyin.h",
-      "symbols": [
-        "rospinyin"
-      ]
-    },
-    {
-      "from": "build-host-off/tests/CMakeFiles/rospinyin-scheme.dir/compiler_depend.ts",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "scheme"
-      ]
-    },
-    {
-      "from": "build-host-off/tests/CMakeFiles/rospinyin-scheme-registry.dir/compiler_depend.ts",
-      "to": "ime/rospinyin.h",
-      "symbols": [
-        "rospinyin"
-      ]
-    },
-    {
-      "from": "build-host-off/tests/CMakeFiles/rospinyin-scheme-registry.dir/compiler_depend.ts",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "scheme"
-      ]
-    },
-    {
-      "from": "build-host-off/tests/CMakeFiles/rospinyin-toy-scheme.dir/compiler_depend.ts",
-      "to": "ime/rospinyin.h",
-      "symbols": [
-        "rospinyin"
-      ]
-    },
-    {
-      "from": "build-host-off/tests/CMakeFiles/rospinyin-toy-scheme.dir/compiler_depend.ts",
-      "to": "framework/include/imfw/scheme.hpp",
-      "symbols": [
-        "scheme"
       ]
     },
     {
@@ -3697,6 +5061,13 @@
     },
     {
       "from": "build-host-off/tests/CMakeFiles/rospinyin-key-route.dir/compiler_depend.ts",
+      "to": "ime/rospinyin.h",
+      "symbols": [
+        "rospinyin"
+      ]
+    },
+    {
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-key-char.dir/compiler_depend.ts",
       "to": "ime/rospinyin.h",
       "symbols": [
         "rospinyin"
@@ -3724,6 +5095,48 @@
       ]
     },
     {
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-toolbar-text.dir/compiler_depend.ts",
+      "to": "framework/platform/win32/ui/toolbar.h",
+      "symbols": [
+        "toolbar"
+      ]
+    },
+    {
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-sentence-decode.dir/compiler_depend.ts",
+      "to": "ime/rospinyin.h",
+      "symbols": [
+        "rospinyin"
+      ]
+    },
+    {
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-sentence-decode.dir/compiler_depend.ts",
+      "to": "tests/check_mkdat.py",
+      "symbols": [
+        "decode"
+      ]
+    },
+    {
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-session-m5.dir/compiler_depend.ts",
+      "to": "ime/rospinyin.h",
+      "symbols": [
+        "rospinyin"
+      ]
+    },
+    {
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-session-m5.dir/compiler_depend.ts",
+      "to": "framework/include/imfw/session.hpp",
+      "symbols": [
+        "session"
+      ]
+    },
+    {
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-user-data.dir/compiler_depend.ts",
+      "to": "ime/rospinyin.h",
+      "symbols": [
+        "rospinyin"
+      ]
+    },
+    {
       "from": "build-host-off/tests/CMakeFiles/rospinyin-emit-text.dir/compiler_depend.ts",
       "to": "ime/rospinyin.h",
       "symbols": [
@@ -3738,6 +5151,13 @@
       ]
     },
     {
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-utf8.dir/compiler_depend.ts",
+      "to": "framework/src/utf8.cpp",
+      "symbols": [
+        "utf8"
+      ]
+    },
+    {
       "from": "build-host-off/tests/CMakeFiles/rospinyin-code-table.dir/compiler_depend.ts",
       "to": "ime/rospinyin.h",
       "symbols": [
@@ -3745,75 +5165,33 @@
       ]
     },
     {
-      "from": "build-host-off/tests/CMakeFiles/rospinyin-punctuation.dir/compiler_depend.ts",
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-installer-logic.dir/compiler_depend.ts",
       "to": "ime/rospinyin.h",
       "symbols": [
         "rospinyin"
       ]
     },
     {
-      "from": "build-host-off/tests/CMakeFiles/rospinyin-key-char.dir/compiler_depend.ts",
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-lexicon-guard.dir/compiler_depend.ts",
       "to": "ime/rospinyin.h",
       "symbols": [
         "rospinyin"
       ]
     },
     {
-      "from": "build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
-      "to": "tools/syntax_stub/windows.h",
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-glyph-probe-logic.dir/compiler_depend.ts",
+      "to": "ime/rospinyin.h",
       "symbols": [
-        "windows"
+        "rospinyin"
       ]
     },
     {
-      "from": "build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-glyph-plane.dir/compiler_depend.ts",
+      "to": "ime/rospinyin.h",
       "symbols": [
-        "change"
-      ]
-    },
-    {
-      "from": "build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
-      "to": "framework/platform/win32/imm32/session_store.cpp",
-      "symbols": [
-        "Store"
-      ]
-    },
-    {
-      "from": "build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "tools/syntax_stub/windows.h",
-      "symbols": [
-        "windows"
-      ]
-    },
-    {
-      "from": "build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
-      "symbols": [
-        "change"
-      ]
-    },
-    {
-      "from": "build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "tools/artifact_hashes.py",
-      "symbols": [
-        "when"
-      ]
-    },
-    {
-      "from": "build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
-      "to": "framework/platform/win32/imm32/session_store.cpp",
-      "symbols": [
-        "Store"
+        "rospinyin"
       ]
     }
   ],
-  "truncated": 168
+  "truncated": 241
 }

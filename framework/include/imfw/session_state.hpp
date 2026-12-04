@@ -16,6 +16,7 @@
 
 #include <imfw/candidate_pager.hpp>
 #include <imfw/engine.hpp>
+#include <imfw/settings.hpp>
 
 #include <memory>
 #include <string>
@@ -49,11 +50,18 @@ struct ImeSessionState {
     // config at session creation; independent of full_glyph. Not reset per
     // keystroke -- only the SentenceToggle hotkey flips it.
     bool sentence_enabled = true;
-    // M3: whether ASCII punctuation maps to fullwidth Chinese forms. Per-HIMC
-    // and not persisted. Today it follows the Chinese/English flag exactly
-    // (set_ime_open); the next milestone can give it an independent switch
-    // without touching the router -- punctuation() is only asked when idle and
-    // this flag gates it in wants_key/handle_key.
+    // M6/P2 + S2 R3 (owner 2026-12-01): full/halfwidth is a CHARACTER WIDTH
+    // control. It widens printable ASCII letters/digits/symbols on commit via
+    // imfw::apply_character_width(); it is NOT the Chinese/English flag (`open`)
+    // and NOT the punctuation-language gate (`punct_fullwidth`). Toggled by
+    // Ctrl+Shift+Space / the toolbar Width icon, never by a punctuation edit.
+    bool fullwidth = false;  // 2026-12-02: per-session, halfwidth default
+    // M3: whether the Scheme emits fullwidth Chinese punctuation forms. The
+    // router gates on this flag in wants_key/handle_key, not on fOpen directly.
+    // S2 R3 DECOUPLED: this is the Chinese-vs-English PUNCTUATION control,
+    // derived from Settings::force_english_punctuation ALONE. It no longer
+    // follows `fullwidth` (a character-width choice) nor `open` (a language
+    // choice): a width flip cannot change which punctuation glyph appears.
     bool punct_fullwidth = true;
     // M3 v6: Chinese paired-quote alternation. true = the next `"` / `'`
     // commits the OPEN glyph (“ / ‘), false = the CLOSE glyph (” / ’).
@@ -64,5 +72,29 @@ struct ImeSessionState {
     bool dquote_open = true;
     bool squote_open = true;
 };
+
+// M6: apply a settings snapshot to a freshly created session. Platform-free so
+// the Win32 session store and the host tests call the SAME logic; a dialog edit
+// reaches the next keystroke because reload_sessions() rebuilds every session
+// through this function.
+//
+// S2 R3: the two width-ish fields come from INDEPENDENT sources:
+//   * fullwidth       <- always false at session creation (2026-12-02 owner:
+//                        "默认和切换会话后都是半角，主动切换后变为全角"). It is
+//                        a per-session state, NOT a persisted setting, so an
+//                        old config that once saved fullwidth cannot make a
+//                        new session start wide.
+//   * punct_fullwidth <- !force_english_punctuation        (punctuation language)
+// Neither derives from the other, so changing one can never move the other.
+inline void apply_settings_to_session(ImeSessionState& session,
+                                      const Settings& settings) {
+    session.pager.set_page_size(settings.candidate_count);
+    session.fullwidth = false;
+    session.punct_fullwidth = !settings.force_english_punctuation;
+    session.sentence_enabled = settings.sentence_enabled;
+    if (session.engine != nullptr) {
+        session.engine->set_sentence_enabled(settings.sentence_enabled);
+    }
+}
 
 }  // namespace imfw

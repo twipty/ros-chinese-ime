@@ -113,6 +113,11 @@ int main() {
     check_text(imfw::toolbar_text_with_mode(stateless, false, false), L"형[快]",
                "stateless scheme still shows the mode, no language marker");
 
+    // 2026-12-02: the icon toolbar carries width/glyph state in its buttons,
+    // so the old caption composer that spelled "·全角"/"·半角" alongside the
+    // pinyin-only [快]/[全] suffix was removed from the reusable core. The
+    // legacy toolbar_text_with_mode() above stays pinned for M3 callers.
+
     if (failures != 0) {
         std::fprintf(stderr, "%d failure(s)\n", failures);
         return 1;

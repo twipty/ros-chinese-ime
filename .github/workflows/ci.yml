@@ -39,7 +39,12 @@ jobs:
           pinyin/host/dat_source_win.cpp
           framework/platform/win32/ui/ime_ui.cpp framework/platform/win32/ui/ui_window.cpp
           framework/platform/win32/ui/composition_window.cpp framework/platform/win32/ui/candidate_window.cpp
-          framework/platform/win32/ui/toolbar.cpp ime/scheme_reg.cpp
+          framework/platform/win32/ui/toolbar.cpp
+          framework/platform/win32/ui/toolbar_window.cpp
+          framework/platform/win32/ui/soft_keyboard.cpp
+          framework/platform/win32/ui/settings_dialog.cpp
+          framework/platform/win32/ui/settings_dialog_win.cpp
+          ime/scheme_reg.cpp
           ime/scheme_reg_toy.cpp samples/toy-scheme/toy_scheme.cpp
           tools/install-rospinyin/install.cpp
       # CMakePresets.json is the single source of build configuration

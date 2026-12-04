@@ -53,6 +53,12 @@ void UiToolbarHide(rpimm::InputContext hIMC);
 // state; this function only renders it and updates the remembered caption.
 void UiToolbarRefresh(rpimm::InputContext hIMC, bool full_glyph);
 
+// R14: while the soft keyboard is visible, a printable physical key maps to
+// the symbol shown under that key on the selected page. Returns false for
+// modifiers, Ctrl/Alt shortcuts, function keys and when the keyboard is hidden
+// — the IMM32 layer then follows its normal key policy unchanged.
+bool UiSoftKeySymbol(rpimm::InputContext hIMC, UINT vk, std::u32string* out);
+
 // Window-operation counters for the diagnostic trace. Kept here (instead of
 // exposing framework/platform/win32/ui/ui_window.h) so the IMM32 layer never depends on UI
 // headers. Absolute values, monotonically increasing over the process.

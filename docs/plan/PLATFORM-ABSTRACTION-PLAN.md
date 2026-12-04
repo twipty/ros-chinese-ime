@@ -106,11 +106,11 @@ imfw-core/  （纯 C++17，零 OS 头、零 OS 常量、Linux 可测）
   Port（平台服务接口：时钟/日志/锁/路径）  ← 新增，摘掉 windows.h
   UiBackend（渲染接口：show/hide/anchor/toolbar） ← 新增，窄接口
 
-platform/win32/
+framework/platform/win32/
   imm32/   （现有 16 导出，改为实现 Port + UiBackend）
   ui/      （现有窗口代码原样保留，只改调用签名）
   ts/      （未来 TSF TIP，可选）
-platform/haiku/
+framework/platform/haiku/
   ime_addon.cpp          instantiate_input_method / InitCheck / MethodActivated
   key_translate_haiku.cpp B_KEY_DOWN → KeyEvent（填 ch，不用 vk 表）
   haiku_host.cpp         Host 实现：EnqueueMessage + B_INPUT_METHOD_EVENT
@@ -133,9 +133,9 @@ pinyin/host/
 | # | 文件 | 修改 |
 |---|---|---|
 | A0-1 | `framework/include/imfw/trace_stamp.hpp` | 删除 `<windows.h>`、`GetLocalTime`、`GetTickCount`、`kTracePath`；改成接收 `Port&` 或直接传已格式化的时间戳字符串。格式函数 `put_two/put_three/put_uint` 留在核心 |
-| A0-2 | `framework/include/imfw/port.hpp`（新增） | 定义窄接口：`now_ticks()`、`local_time()`、`log_line()`、`system_data_dir()`、`make_mutex()`。Win32 实现放 `platform/win32/port_win32.cpp`，Haiku 放 `platform/haiku/port_haiku.cpp` |
-| A0-3 | `framework/include/imfw/key_char.hpp` | 标注为 Win32 专用并移到 `platform/win32/imm32/key_char_win32.hpp`；核心 `KeyEvent::ch` 由适配器填，不再依赖 VK 表 |
-| A0-4 | `framework/include/imfw/emit_text.hpp` / `src/emit_text.cpp` | 把"UTF-32 → UTF-16 码元"纯化到核心（`to_utf16_units()`），`TransMsgSlot`/`kImeCharMessage`/`kMaxEmitMessages` 移到 `platform/win32/imm32/` |
+| A0-2 | `framework/include/imfw/port.hpp`（新增） | 定义窄接口：`now_ticks()`、`local_time()`、`log_line()`、`system_data_dir()`、`make_mutex()`。Win32 实现放 `framework/platform/win32/port_win32.cpp`，Haiku 放 `framework/platform/haiku/port_haiku.cpp` |
+| A0-3 | `framework/include/imfw/key_char.hpp` | 标注为 Win32 专用并移到 `framework/platform/win32/imm32/key_char_win32.hpp`；核心 `KeyEvent::ch` 由适配器填，不再依赖 VK 表 |
+| A0-4 | `framework/include/imfw/emit_text.hpp` / `src/emit_text.cpp` | 把"UTF-32 → UTF-16 码元"纯化到核心（`to_utf16_units()`），`TransMsgSlot`/`kImeCharMessage`/`kMaxEmitMessages` 移到 `framework/platform/win32/imm32/` |
 | A0-5 | `framework/include/imfw/utf8.hpp` / `src/utf8.cpp` | 新增 `u32_to_utf8()`（Haiku `be:string`、TSF `SetText` 都要用） |
 | A0-6 | `framework/platform/win32/{imm32,ui}/` | 完成 X3-b：`g_hInst` / `g_stats` / `g_last_geometry` / `GlyphProbe` / `WindowRegistry` 改为 per-instance 上下文；**Haiku 的前置条件** |
 | A0-7 | `tools/check_m1.py` | 拆成"核心通用断言（无 OS 头、无平台常量）+ 平台专属断言（Win32 16 导出）"，不再把 `framework/platform/win32/...` 当唯一真值 |
@@ -146,9 +146,9 @@ pinyin/host/
 
 | # | 文件 | 修改 |
 |---|---|---|
-| A1-1 | `platform/haiku/ime_addon.cpp`（新增） | `instantiate_input_method()` + `BInputServerMethod` 子类；`InitCheck()` 只读数据、不碰服务；`MethodActivated(bool)` 记录状态 |
-| A1-2 | `platform/haiku/key_translate_haiku.cpp` | `B_KEY_DOWN` → `KeyEvent`：从 `raw_char`/`bytes` 填 `ch`，从 `modifiers` 填 ctrl/alt，翻译 Backspace/Esc/Enter/Shift |
-| A1-3 | `platform/haiku/port_haiku.cpp` | `BLocker` / 时钟 / 日志实现 |
+| A1-1 | `framework/platform/haiku/ime_addon.cpp`（新增） | `instantiate_input_method()` + `BInputServerMethod` 子类；`InitCheck()` 只读数据、不碰服务；`MethodActivated(bool)` 记录状态 |
+| A1-2 | `framework/platform/haiku/key_translate_haiku.cpp` | `B_KEY_DOWN` → `KeyEvent`：从 `raw_char`/`bytes` 填 `ch`，从 `modifiers` 填 ctrl/alt，翻译 Backspace/Esc/Enter/Shift |
+| A1-3 | `framework/platform/haiku/port_haiku.cpp` | `BLocker` / 时钟 / 日志实现；A1 不链接 `imfw-engine`，`port()` 由本文件提供单一定义，真机交叉编译走 clang --target + Haiku SDK 头 |
 | A1-4 | `CMakeLists.txt` + `cmake/` | 新增 `haiku` 平台分支与 toolchain preset；产出 add-on 到 `input_server/methods` |
 
 **门禁**：add-on 被 `input_server` 加载/卸载无泄漏，Deskbar 菜单可见，`Filter()` 能收到按键并写日志；**不接引擎、不产出中文**。
@@ -159,8 +159,8 @@ pinyin/host/
 |---|---|---|
 | A2-1 | `pinyin/host/dat_source_haiku.cpp`（新增） | `BFile` 读 `.dat` + 词库，沿用 `lexicon_guard` 的 SHA-256 硬失败策略 |
 | A2-2 | `pinyin/CMakeLists.txt` | `if(WIN32) … elseif(HAIKU) …` 选数据源；`ROSPINYIN_REQUIRE_SYSTEM_TABLE` 语义对两者都生效 |
-| A2-3 | `platform/haiku/haiku_host.cpp` | 实现 `Host`：组合串通过 `B_INPUT_METHOD_CHANGED`（`be:string` + `be:clause_start/end`）显示；中英状态用 `MethodActivated` + 本地标志 |
-| A2-4 | `platform/haiku/session_store_haiku.cpp` | 会话 key 用 `be:reply_to` 的 `BMessenger`，`STARTED` 时创建、`STOPPED` 时释放 |
+| A2-3 | `framework/platform/haiku/haiku_host.cpp` | 实现 `Host`：组合串通过 `B_INPUT_METHOD_CHANGED`（`be:string` + `be:clause_start/end`）显示；中英状态用 `MethodActivated` + 本地标志 |
+| A2-4 | `framework/platform/haiku/session_store_haiku.cpp` | 会话 key 用 `be:reply_to` 的 `BMessenger`，`STARTED` 时创建、`STOPPED` 时释放 |
 
 **门禁**：Haiku 上敲拼音能在文本视图里看到组合串与切分下划线（对应 M2 验收的组合串项）。
 
@@ -168,9 +168,9 @@ pinyin/host/
 
 | # | 文件 | 修改 |
 |---|---|---|
-| A3-1 | `platform/haiku/ui_haiku.cpp` | `BWindow` 候选窗；锚点来自 `LOCATION_REQUEST` 的 `be:location_reply` / `be:height_reply`；无 `B_INPUT_METHOD_AWARE` 时依赖 input server 弹窗 |
+| A3-1 | `framework/platform/haiku/ui_haiku.cpp` | `BWindow` 候选窗；锚点来自 `LOCATION_REQUEST` 的 `be:location_reply` / `be:height_reply`；无 `B_INPUT_METHOD_AWARE` 时依赖 input server 弹窗 |
 | A3-2 | `framework/include/imfw/ui_backend.hpp`（新增，窄接口） | `show_composition(ctx, utf8, segments, pager)` / `hide(ctx)` / `set_toolbar(ctx, label, state)` / `anchor(ctx)`。Win32 后端包装现有 `UiShow/UiHide/UiToolbar*`，不改窗口内部 |
-| A3-3 | `platform/haiku/haiku_host.cpp` | 上屏：`be:confirmed` + `B_INPUT_METHOD_STOPPED` + `EnqueueMessage(B_KEY_DOWN(bytes))`；事件顺序与 `KeyResult::commit` 一致 |
+| A3-3 | `framework/platform/haiku/haiku_host.cpp` | 上屏：`be:confirmed` + `B_INPUT_METHOD_STOPPED` + `EnqueueMessage(B_KEY_DOWN(bytes))`；事件顺序与 `KeyResult::commit` 一致 |
 | A3-4 | 键位策略 | 中文标点、全角/半角、`[快]/[全]` 走核心 `handle_key`，Haiku 适配器只负责把 `B_KEY_DOWN` 翻译进去 |
 
 **门禁**：对齐 `M2-ACCEPTANCE.md` 的操作序列（组合、翻页、数字选字、退格、Esc、中英切换），在 Haiku 文本视图上手工执行。

@@ -1,0 +1,34 @@
+{
+  "generated_at": "2026-11-24 17:16:35",
+  "commit": "c334b1d",
+  "docs": [
+    {
+      "file": "docs/font/GLYPH-PROBE-GUEST-STEPS.md",
+      "sha": "52f8ecb835841ef3",
+      "anchors": [
+        "C:\\fonts",
+        "C:\\glyph-probe-result.txt",
+        "C:\\glyph-probe.exe",
+        "GDI32/KERNEL32/msvcrt/USER32",
+        "GetGlyphIndicesW",
+        "GetModuleFileNameW",
+        "KERNEL32/USER32/WS2_32/msvcrt",
+        "NONE",
+        "SelectObject",
+        "TextOutW",
+        "WenJinMinchoP0-Regular.ttf",
+        "WenJinMinchoP2-Regular.ttf",
+        "WenJinMinchoP3-Regular.ttf",
+        "ftpput.exe",
+        "glyph-probe-result.txt",
+        "kFontFaces",
+        "libgcc_s_dw2-1.dll",
+        "libstdc++-6.dll",
+        "m0/vm/logs/rosdbg.log",
+        "m0/vm/uploads/glyph-probe-result.txt",
+        "pixel_selftest=OK/FAIL"
+      ],
+      "lines": 153
+    }
+  ]
+}

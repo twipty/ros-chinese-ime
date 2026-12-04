@@ -23,7 +23,7 @@ namespace ui {
 // Pick the first installed CJK-capable face from a candidate list, verifying
 // with GetTextFaceW because GDI silently substitutes missing faces. Returns a
 // system-default font when none of the candidates is present.
-HFONT CreateUiFont(int pixel_height);
+HFONT CreateUiFont(int pixel_height, bool bold = false);
 
 // Idempotent per class name: registers a window class once per process even
 // when two assembled IME DLLs are loaded at the same time (their Scheme
@@ -58,8 +58,14 @@ public:
     UiWindow& operator=(const UiWindow&) = delete;
     virtual ~UiWindow();
 
+    // `width`/`height` are WINDOW rect dimensions. Callers that need a real
+    // caption (the soft keyboard) must AdjustWindowRectEx themselves and pass
+    // a matching style/ex-style pair; the defaults keep the old popup look.
     bool ensure_created(HINSTANCE inst, const wchar_t* class_name,
-                        const wchar_t* window_name, int width, int height);
+                        const wchar_t* window_name, int width, int height,
+                        DWORD style = WS_POPUP,
+                        DWORD ex_style = WS_EX_TOOLWINDOW | WS_EX_TOPMOST |
+                                         WS_EX_NOACTIVATE);
     void show();
     void hide();
     void move_to(int x, int y);
@@ -81,6 +87,40 @@ public:
 protected:
     virtual void on_paint(HDC dc, const RECT& client) = 0;
 
+    // M6/P9: hit-test hook. The base class dispatches WM_LBUTTONDOWN/
+    // WM_RBUTTONDOWN here with client-local coordinates; the default ignores
+    // them so the existing read-only popups need no change. A clickable
+    // toolbar/soft-keyboard overrides this to act on the button under (x,y).
+    virtual void on_click(int /*x*/, int /*y*/, bool /*right_button*/) {}
+
+    // S2 R2: hit-test hook for a draggable window. Coordinates are CLIENT-relative
+    // (converted from WM_NCHITTEST's screen point). Return true and set *hit to
+    // a Win32 HT_* code to override; return false to keep the default (HTCLIENT).
+    // A toolbar returns HTCAPTION on its background so the system drags it, but
+    // HTCLIENT on a button so clicks still reach on_click().
+    virtual bool on_hit_test(int /*x*/, int /*y*/, int* /*hit*/) const {
+        return false;
+    }
+
+    // 2026-12-02: opt-in OS-native dragging. The toolbar overrides this so a
+    // left press anywhere (icons included) starts the system caption drag;
+    // a short press is still dispatched as a button click. Other popups keep
+    // the default behaviour.
+    virtual bool draggable_by_client() const { return false; }
+
+    // Called after the user drags the window (WM_MOVE). Overriders can stop
+    // auto-docking; the default ignores it.
+    virtual void on_user_move() {}
+
+    // S2 R9: timer hook for polling physical keyboard state while the soft
+    // keyboard is visible. The default ignores every timer.
+    virtual void on_timer(int /*id*/) {}
+
+    // S2 R13: WM_CLOSE from a real caption's system close button. The base
+    // does nothing (DefWindowProc destroys the window); a persistent popup
+    // should override this and hide itself instead so show() can reuse it.
+    virtual void on_close() {}
+
     static UiWindow* from_handle(HWND hwnd);
 
     // P1 [全] mode: draw one UTF-16 line by splitting it into WenJin plane
@@ -90,6 +130,12 @@ protected:
     // composition segments). Only call with a live HDC (WM_PAINT or measure).
     int draw_text_runs(HDC dc, int x, int y, const wchar_t* text,
                        std::size_t len, bool full_glyph);
+
+    // M6: re-create the cached baseline + plane fonts at a new pixel height.
+    // No-op when the window has not been created yet or the height is unchanged;
+    // the caller (CandidateWindow) invalidates and re-measures afterwards.
+    void set_font_pixel_height(int height);
+
     // Width of the same text with the same plane split, without drawing.
     int measure_text_runs(HDC dc, const wchar_t* text, std::size_t len,
                           bool full_glyph);
@@ -101,6 +147,7 @@ protected:
     HWND hwnd_ = nullptr;
     HFONT font_ = nullptr;              // baseline / None-plane / numbering
     HFONT plane_fonts_[4] = {};         // indexed by WenJinPlane value (0 unused)
+    int font_pixel_height_ = 16;        // M6: Settings::ui_font_size (+4 px)
     int width_ = 0;
     int height_ = 0;
 

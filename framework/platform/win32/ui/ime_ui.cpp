@@ -12,13 +12,18 @@
 
 #include "candidate_window.h"
 #include "composition_window.h"
+#include "session_store.hpp"
+#include "soft_keyboard.h"
 #include "toolbar.h"
+#include "toolbar_window.h"
 #include "ui_window.h"
+#include "win32_host.h"
 
 #include <windows.h>
 
+#include <imfw/emit_text.hpp>
 #include <imfw/scheme.hpp>
-#include <imfw/toolbar_text.hpp>
+#include "toolbar_state.hpp"
 
 #include <map>
 #include <memory>
@@ -28,10 +33,19 @@
 namespace imfw {
 namespace {
 
+// 0 = the assembled Scheme has no brand colour (the framework default is
+// neutral on purpose). The Win32 painter owns its own fallback; a brand
+// colour is a Scheme property and must never be assumed by the core.
+std::uint32_t ui_accent(std::uint32_t rgb) noexcept {
+    return rgb != 0 ? rgb : 0x00808080;  // neutral grey, not a brand colour
+}
+
 struct UiContext {
+    rpimm::InputContext himc = nullptr;
     ui::CompositionWindow composition;
     ui::CandidateWindow candidates;
-    ui::Toolbar toolbar;
+    ui::ToolbarWindow toolbar;
+    ui::SoftKeyboardWindow keyboard;
     // Anchor captured once when a composition starts. Moving the popups on
     // every keystroke (caret + measured width) is what made them crawl across
     // the screen while typing and jump while paging.
@@ -89,6 +103,138 @@ private:
 UiStore& store() {
     static UiStore instance;  // constructed on first use, never in DllMain
     return instance;
+}
+
+// M6/P9: the toolbar reports an intent, never performs a state change. All
+// four toggles go through the same Win32Host/key-policy path as their keyboard
+// shortcuts, so clicking and pressing Ctrl+Shift+X cannot diverge.
+void update_toolbar_buttons(UiContext& ctx) {
+    ImeSessionState* state =
+        ctx.himc != nullptr ? acquire_session(ctx.himc) : nullptr;
+    bool open = true;
+    if (ctx.himc != nullptr) {
+        win32::Win32Host host(ctx.himc);
+        open = host.is_open();
+    }
+    const ToolbarState icons{
+        open,
+        // 2026-12-01 brand default: halfwidth until a session says otherwise.
+        state != nullptr ? state->fullwidth : false,
+        // R11: punctuation language is independent of character width. The
+        // session gate is the live value; fall back to the persisted setting
+        // before a session exists (e.g. toolbar shown before IME select).
+        state != nullptr ? !state->punct_fullwidth
+                         : scheme_instance().settings().force_english_punctuation,
+        state != nullptr && state->full_glyph,
+        state != nullptr ? state->sentence_enabled
+                         : scheme_instance().settings().sentence_enabled,
+        ctx.keyboard.visible(),
+        ui_accent(scheme_instance().accent_rgb()),
+    };
+    ctx.toolbar.set_state(icons);
+}
+
+void on_toolbar_action(ui::ToolbarAction action, void* context) {
+    UiContext* ctx = static_cast<UiContext*>(context);
+    if (ctx == nullptr || ctx->himc == nullptr) return;
+    win32::Win32Host host(ctx->himc);
+    ImeSessionState* state = acquire_session(ctx->himc);
+
+    switch (action) {
+    case ui::ToolbarAction::ToggleOpen:
+        host.set_open(!host.is_open());
+        UiToolbarSetOpen(ctx->himc, host.is_open());
+        break;
+    case ui::ToolbarAction::ToggleWidth:
+        // S2 R3: the Width icon changes CHARACTER WIDTH only; the punctuation
+        // language gate is a separate control. 2026-12-02: width is a
+        // per-session state, not a persisted setting -- a new session always
+        // starts halfwidth and only this click (or Ctrl+Shift+Space) flips it.
+        if (state != nullptr) state->fullwidth = !state->fullwidth;
+        break;
+    case ui::ToolbarAction::TogglePunctuation: {
+        // R11: the scheme owns and persists the language choice; the live
+        // session gate is updated in place so the next keystroke already
+        // produces the new glyph. Character width is NOT touched.
+        const bool english = scheme_instance().toggle_punctuation_mode();
+        if (state != nullptr) state->punct_fullwidth = !english;
+        break;
+    }
+    case ui::ToolbarAction::ToggleGlyph:
+        host.toggle_glyph_mode();  // refreshes the caption itself
+        break;
+    case ui::ToolbarAction::ToggleSentence:
+        host.toggle_sentence_mode();  // the scheme persists the new value
+        if (state != nullptr) {
+            state->sentence_enabled = scheme_instance().sentence_enabled();
+            if (state->engine != nullptr) {
+                state->engine->set_sentence_enabled(state->sentence_enabled);
+            }
+        }
+        break;
+    case ui::ToolbarAction::OpenSettings:
+        if (scheme_instance().configure(ctx->toolbar.handle())) {
+            reload_sessions();
+        }
+        break;
+    case ui::ToolbarAction::ToggleKeyboard:
+        if (ctx->keyboard.visible()) {
+            ctx->keyboard.dismiss();
+        } else {
+            // A framework-owned class name: the soft-keyboard content is
+            // scheme-independent, and two IME DLLs share the same glyph grid.
+            // Only the accent colour is injected by the assembled Scheme.
+            const std::uint32_t rgb = ui_accent(scheme_instance().accent_rgb());
+            ctx->keyboard.set_accent(RGB((rgb >> 16) & 0xFF,
+                                         (rgb >> 8) & 0xFF, rgb & 0xFF));
+            ctx->keyboard.show(g_hInst, L"RosPinyinSoftKey");
+        }
+        break;
+    default:
+        break;
+    }
+    update_toolbar_buttons(*ctx);
+}
+
+// R15: right-clicking the keyboard icon picks a soft-key category directly,
+// as in Windows/Sogou. A closed keyboard is opened on the chosen page; an
+// open one just switches pages. Left-click still toggles visibility.
+void on_toolbar_select_page(int page_index, void* context) {
+    UiContext* ctx = static_cast<UiContext*>(context);
+    if (ctx == nullptr || page_index < 0 ||
+        page_index >= kSoftKeyPageCount) {
+        return;
+    }
+    const std::uint32_t rgb = ui_accent(scheme_instance().accent_rgb());
+    ctx->keyboard.set_accent(RGB((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF,
+                                 rgb & 0xFF));
+    if (!ctx->keyboard.visible()) {
+        ctx->keyboard.show(g_hInst, L"RosPinyinSoftKey");
+    }
+    ctx->keyboard.select_page(page_index);
+    update_toolbar_buttons(*ctx);
+}
+
+// A soft-key symbol bypasses the engine/composition entirely: it is already
+// finished text. Reuse the host-tested UTF-32 -> UTF-16 conversion so a
+// non-BMP symbol still arrives as a well-formed surrogate pair, then send the
+// same WM_IME_CHAR messages ImeToAsciiEx would have returned.
+void emit_soft_key(void* context, const std::u32string& text) {
+    (void)context;
+    const HWND focus = GetFocus();
+    if (focus == nullptr) return;
+    const std::u16string units = to_utf16_units(text);
+    for (const char16_t unit : units) {
+        SendMessageW(focus, static_cast<UINT>(kImeCharMessage),
+                     static_cast<WPARAM>(unit), 1);
+    }
+}
+
+// R13: closing via the native caption X bypasses the toolbar action handler,
+// so refresh the keyboard icon from a visibility callback instead.
+void on_keyboard_visibility(void* context) {
+    UiContext* ctx = static_cast<UiContext*>(context);
+    if (ctx != nullptr) update_toolbar_buttons(*ctx);
 }
 
 // A0-6 (X3-b): feedback state that the diagnostic trace reads back. Wrapped
@@ -189,7 +335,7 @@ void UiShow(rpimm::InputContext hIMC, const wchar_t* composition_text,
     ctx->composition.update(g_hInst, scheme.composition_class(),
                             composition_text, segments, full_glyph);
     ctx->candidates.update(g_hInst, scheme.candidate_class(), pager,
-                           full_glyph);
+                           full_glyph, scheme.settings());
 
     if (!ctx->composition.visible() && !ctx->candidates.visible()) return;
     // Anchor once per composition. Re-reading the caret on every key was the
@@ -221,13 +367,23 @@ void UiDestroy(rpimm::InputContext hIMC) {
 void UiToolbarShow(rpimm::InputContext hIMC, bool ime_open, bool full_glyph) {
     UiContext* ctx = store().get(hIMC);
     if (ctx == nullptr) return;
+    ctx->himc = hIMC;
+
     const Scheme& scheme = scheme_instance();
-    const std::wstring text =
-        imfw::toolbar_text_with_mode(scheme, ime_open, full_glyph);
     ctx->toolbar_open = ime_open;
     ctx->toolbar_full = full_glyph;
     ctx->toolbar_shown = true;
-    ctx->toolbar.update(g_hInst, scheme.toolbar_class(), text.c_str());
+
+    // Installed on every show: the context can be reused after a focus change,
+    // and the handler must always point at the CURRENT context object.
+    ctx->toolbar.set_handler(&on_toolbar_action, ctx);
+    ctx->toolbar.set_page_handler(&on_toolbar_select_page, ctx);
+    ctx->keyboard.set_emit_handler(&emit_soft_key, ctx);
+    ctx->keyboard.set_visibility_handler(&on_keyboard_visibility, ctx);
+    update_toolbar_buttons(*ctx);
+
+    // No text caption: the icon buttons ARE the status indicator (S2 rework).
+    ctx->toolbar.update(g_hInst, scheme.toolbar_class(), L"");
 }
 
 void UiToolbarRefresh(rpimm::InputContext hIMC, bool full_glyph) {
@@ -249,6 +405,14 @@ void UiToolbarHide(rpimm::InputContext hIMC) {
     if (ctx == nullptr) return;
     ctx->toolbar.hide();
     ctx->toolbar_shown = false;
+    ctx->keyboard.dismiss();  // no IME, no floating symbol window/menu
+}
+
+bool UiSoftKeySymbol(rpimm::InputContext hIMC, UINT vk,
+                     std::u32string* out) {
+    UiContext* ctx = store().find(hIMC);
+    if (ctx == nullptr || !ctx->keyboard.visible()) return false;
+    return ctx->keyboard.symbol_for_vk(vk, out);
 }
 
 UiCounters UiCountersSnapshot() {

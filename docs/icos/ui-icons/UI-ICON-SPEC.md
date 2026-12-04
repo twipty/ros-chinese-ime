@@ -46,7 +46,7 @@
 标题栏 26 px 高，左端产品色 R 徽章 + 名称，右端页菜单 20×18、关闭 16×18；
 页菜单键盘轮廓与当前页打勾用产品色，常态 `#464646`，关闭恒灰。
 
-## 4. 落地影响（本次只改设计稿，未改仓库代码）
+## 4. 落地影响（2026-12-01 已在 ros-pinyin 落地）
 
 | # | 位置 | 需要做的事 |
 | --- | --- | --- |
@@ -55,7 +55,12 @@
 | 3 | `UI-ICON-REQUIREMENTS.md` | §1.2 六图标表同步为七图标；§1.4 补「反色 SVG 位图 / 文字 / ⚙、⌨ 位图」例外；软键盘与设置条款不变 |
 | 4 | `soft_keyboard.cpp` | 标题栏中性灰底、页菜单激活/打勾改产品色（本轮未调整形态） |
 | 5 | 资源链 | 主图标从 `ico/*-512.png` 追踪反色 SVG 后栅格化为 16 px，`⚙` 与两态 `⌨` 各预生成 18×18 PNG；运行时不做反色、不查字体。进 IME/framework 需过 `check_icons.py` 与 ICO 一致性闸门 |
-| 6 | 设置界面 | 「中/英标点」下拉与新增 Punctuation 按钮双入口是否都保留，待 owner 确认 |
+| 6 | 设置界面 | 「中/英标点」控件已随 R4 去重删除，Punctuation 按钮为唯一入口 |
+
+落地位置：`ros-pinyin/tools/mk_ui_icon_raster.py` 把本节 8 张 PNG 编成
+`framework/platform/win32/ui/ui_icon_raster.hpp`；`toolbar_window.cpp` 直接取游程位图，
+Glyph 用 `CreateUiFont(13, true)` 绘主题色文字，`Scheme::accent_rgb()` 注入产品色；
+`check_icons.py` 用本节 PNG 的 SHA-256 钉住生成快照，防止品牌稿与工具条分叉。
 
 ## 5. 交付物
 

@@ -16,7 +16,14 @@ namespace imfw {
 
 class CandidatePager {
 public:
-    static constexpr std::size_t kPageSize = 9;
+    static constexpr std::size_t kPageSize = 9;  // default; M6 allows 3/5/9
+
+    // M6: candidate count is configurable (3 / 5 / 9) from Settings. Returns
+    // false and keeps the current value for anything else, so a corrupt setting
+    // can never make select()/page_begin() read past the vector. The setting is
+    // applied once when a session's pager is built from the scheme's snapshot.
+    bool set_page_size(std::size_t size) noexcept;
+    std::size_t page_size_limit() const noexcept { return page_size_; }
 
     // Replace the candidate set and reset to the first page.
     void reset(std::vector<Candidate> candidates);
@@ -45,6 +52,7 @@ public:
 private:
     std::vector<Candidate> candidates_;
     std::size_t page_ = 0;
+    std::size_t page_size_ = kPageSize;
 };
 
 }  // namespace imfw

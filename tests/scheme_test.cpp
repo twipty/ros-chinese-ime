@@ -8,6 +8,7 @@
 #include <imfw/code_table.hpp>
 #include <imfw/engine.hpp>
 #include <imfw/punctuation.hpp>
+#include <imfw/scheme.hpp>
 #include <rospinyin/dat_source.hpp>
 #include <rospinyin/pinyin_session.hpp>
 #include <rospinyin/scheme.hpp>
@@ -26,6 +27,18 @@ void check(bool condition, const char* what) {
         ++failures;
     }
 }
+
+// Only the mandatory hooks: proves the framework itself carries no brand
+// colour, so a second Scheme or frontend does not inherit RosePinyin's red.
+class MinimalScheme final : public imfw::Scheme {
+public:
+    const wchar_t* toolbar_label() const override { return L"min"; }
+    char32_t input_char(std::uint32_t) const override { return 0; }
+    bool is_input_char(char32_t) const override { return false; }
+    std::unique_ptr<imfw::Engine> create_engine() const override {
+        return nullptr;
+    }
+};
 
 }  // namespace
 
@@ -86,10 +99,32 @@ int main() {
               scheme.punctuation(U' ').empty(),
           "scheme leaves digits and space to the framework");
 
-    // G3: the configure hook defaults to declining (ImeConfigure then keeps
-    // returning FALSE); schemes with configuration UI override it.
-    check(!scheme.configure(nullptr),
-          "configure() declines by default");
+    // R11: the dedicated toolbar punctuation switch persists through the
+    // aggregate settings blob and changes ONLY the punctuation language.
+    // Toggle twice so the rest of this suite keeps the default state.
+    check(!scheme.settings().force_english_punctuation,
+          "default punctuation language is Chinese");
+    check(scheme.accent_rgb() == 0x00B80259,
+          "PinyinScheme owns the RosePinyin accent, not a Win32 literal");
+    const MinimalScheme minimal;
+    check(minimal.accent_rgb() == 0,
+          "framework accent default is neutral, not a pinyin brand colour");
+    check(scheme.toggle_punctuation_mode(),
+          "toggle reports the new English-punctuation value");
+    check(scheme.settings().force_english_punctuation,
+          "toggle is persisted in the settings snapshot");
+    check(scheme.punctuation(U',').empty(),
+          "English punctuation leaves the ASCII comma to the application");
+    check(!scheme.toggle_punctuation_mode(),
+          "second toggle returns to Chinese punctuation");
+    check(scheme.punctuation(U',') == std::u32string(1, U'\uFF0C'),
+          "Chinese punctuation restored after the second toggle");
+
+    // G3 / M6: the BASE configure hook still declines; a scheme WITH a
+    // settings UI must override it and accept. PinyinScheme now owns a real
+    // settings dialog, so ImeConfigure reaches it and reload_sessions runs.
+    check(scheme.configure(nullptr),
+          "PinyinScheme::configure() accepts (opens the settings path)");
 
     // G2 final disposition: the scheme owns its data (dat_filename /
     // load_fallback are gone from the contract). Engines are built with no

@@ -18,9 +18,11 @@
 
 #include <rospinyin/scheme.hpp>
 #include <rospinyin/dat_source.hpp>
+#include <rospinyin/settings_store.hpp>
 #include <rospinyin/pinyin.hpp>
 #include <rospinyin/pinyin_session.hpp>
 #include <imfw/punctuation.hpp>
+#include <imfw/settings_ui.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -185,7 +187,13 @@ PinyinScheme::PinyinScheme() : table_(load_pinyin_table()) {
     const std::string blob = load_user_lexicon();
     if (!blob.empty()) user_lexicon_.deserialize(blob);
     user_lexicon_.set_save_hook(&persist_user_lexicon);
-    sentence_enabled_ = load_sentence_enabled();
+    // M6: the aggregate settings are the single source of truth. M5's
+    // standalone sentence.cfg is migrated into the aggregate on first read:
+    // when no settings file exists, honour the legacy switch value.
+    settings_ = load_settings();
+    if (load_settings_blob().empty()) {
+        settings_.sentence_enabled = load_sentence_enabled();
+    }
 }
 
 const wchar_t* PinyinScheme::ui_server_class() const {
@@ -230,14 +238,34 @@ bool PinyinScheme::is_input_char(char32_t cp) const {
 std::u32string PinyinScheme::punctuation(char32_t ch) const {
     // The table belongs to the framework so the future shape IME reuses it;
     // pinyin only declares that it wants Chinese punctuation.
+    // M6: "force English punctuation" is a scheme setting (not a per-session
+    // flag) so the router and the ownership gate see the same decision: an
+    // empty result leaves the key to the application as halfwidth ASCII.
+    if (settings_.force_english_punctuation) return {};
     return imfw::fullwidth_punctuation(ch);
+}
+
+int PinyinScheme::page_key(char32_t ch) const {
+    using imfw::PageKeys;
+    const bool back = (ch == U'-' || ch == U',');
+    const bool forward = (ch == U'=' || ch == U'.');
+    if (!back && !forward) return 0;
+    switch (settings_.page_keys) {
+    case PageKeys::CommaPeriod:
+        return (ch == U',' || ch == U'.') ? (back ? -1 : 1) : 0;
+    case PageKeys::DashEqual:
+        return (ch == U'-' || ch == U'=') ? (back ? -1 : 1) : 0;
+    case PageKeys::DashEqualCommaPeriod:
+    default:
+        return back ? -1 : 1;
+    }
 }
 
 // ---- engine -------------------------------------------------------------
 
 std::unique_ptr<imfw::Engine> PinyinScheme::create_engine() const {
     return std::make_unique<PinyinSession>(table_, &user_lexicon_,
-                                           sentence_enabled_);
+                                           settings_.sentence_enabled);
 }
 
 // ---- data ----------------------------------------------------------------
@@ -280,13 +308,66 @@ void load_builtin_table(imfw::CodeTable& out) {
 // old table alive for sessions from the previous generation.
 void PinyinScheme::reload_data() const {
     table_ = load_pinyin_table();
+    // M6: a settings change reaches live sessions through this hook too —
+    // ImeConfigure's success path calls reload_sessions -> reload_data before
+    // rebuilding every engine from settings() (AC3).
+    settings_ = load_settings();
 }
 
-bool PinyinScheme::sentence_enabled() const { return sentence_enabled_; }
+// M6: the aggregate settings are the single source of truth. The M5 sentence
+// flag is now a view into settings_, so the old toggle path and the new dialog
+// can never disagree about whether whole-sentence mode is on.
+bool PinyinScheme::sentence_enabled() const { return settings_.sentence_enabled; }
 
 void PinyinScheme::toggle_sentence_mode() const {
-    sentence_enabled_ = !sentence_enabled_;
-    save_sentence_enabled(sentence_enabled_);
+    settings_.sentence_enabled = !settings_.sentence_enabled;
+    // Persist through the aggregate so a dialog read sees the same flag; the
+    // legacy standalone switch is kept in sync for M5-era readers/tools.
+    save_settings(settings_);
+    save_sentence_enabled(settings_.sentence_enabled);
 }
+
+imfw::Settings PinyinScheme::settings() const { return settings_; }
+
+// M6: the configure hook is now OPEN (the old default declined with FALSE,
+// which is why reload_sessions never ran). The Win32 settings dialog calls
+// this through ImeConfigure; re-reading the store here means an edit made by
+// an external config tool takes effect on the next configure as well.
+bool PinyinScheme::configure(void* parent) const {
+    // `parent` is an opaque HWND on Win32; the platform UI seam owns the
+    // dialog, this layer only owns the value object and its persistence.
+    imfw::Settings edited = load_settings();
+    if (imfw::edit_settings(parent, &edited)) {
+        save_settings(edited);
+        settings_ = edited;
+    } else {
+        // No UI (host test / non-Windows frontend) or Cancel: still pick up
+        // an edit made by an external config tool, as before.
+        settings_ = load_settings();
+    }
+    return true;
+}
+
+// R11: the dedicated punctuation button writes through the SAME aggregate
+// settings blob as the dialog, so the two can never disagree after a reload.
+// A failed atomic write is deliberately ignored: the in-memory flag still
+// applies to this process (same policy as the user lexicon save hook).
+bool PinyinScheme::toggle_punctuation_mode() const {
+    settings_.force_english_punctuation = !settings_.force_english_punctuation;
+    (void)save_settings(settings_);
+    return settings_.force_english_punctuation;
+}
+
+// R15: the width button and Ctrl+Shift+Space share this persisted hook, so a
+// click survives focus changes and a new session starts in the same width.
+bool PinyinScheme::toggle_character_width() const {
+    settings_.fullwidth = !settings_.fullwidth;
+    (void)save_settings(settings_);
+    return settings_.fullwidth;
+}
+
+// R12: the brand colour is a scheme property, not a framework default. The
+// Win32 toolbar/soft-keyboard painter consumes it; 0x00RRGGBB = #B80259.
+std::uint32_t PinyinScheme::accent_rgb() const noexcept { return 0x00B80259; }
 
 }  // namespace rospinyin

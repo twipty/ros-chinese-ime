@@ -42,7 +42,11 @@ add_library(imfw-win32-ui STATIC
     ui/ui_window.cpp
     ui/composition_window.cpp
     ui/candidate_window.cpp
-    ui/toolbar.cpp)
+    ui/toolbar.cpp
+    ui/toolbar_window.cpp
+    ui/soft_keyboard.cpp
+    ui/settings_dialog.cpp
+    ui/settings_dialog_win.cpp)
 
 target_include_directories(imfw-win32-ui PUBLIC
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/ui>")

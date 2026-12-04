@@ -2,152 +2,214 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>S5 · 健康检查</title><style>
-:root{--bg:#f7f8fa;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e5e7eb;
---accent:#2563eb;--ok:#059669;--warn:#d97706;--bad:#dc2626;--code:#f3f4f6}
+:root{
+  --bg:#f5f6f8; --surface:#fff; --surface-2:#fafbfc;
+  --ink:#15181d; --ink-2:#3b424e; --ink-3:#5b6371;
+  --line:#e2e5ea; --line-2:#c9cfd9;
+  --accent:#1d4ed8; --accent-soft:#e9effc; --accent-line:#c4d3f7;
+  --ok:#05603a; --ok-soft:#e6f6ee; --ok-line:#b3e2c7;
+  --warn:#92400e; --warn-soft:#fdf4e3; --warn-line:#f0d5a8;
+  --bad:#9f1b12; --bad-soft:#fdecea; --bad-line:#f3c2bc;
+  --code-bg:#11151b; --code-ink:#e6e9ee;
+  --code-inline-bg:#eef1f5; --code-inline-ink:#2b3240; --row-alt:#fbfcfd;
+  --fs-h1:27px; --fs-h2:19px; --fs-h3:14px; --fs-body:14.5px;
+  --fs-sm:12.5px; --fs-xs:11.5px;
+  --sp-1:6px; --sp-2:10px; --sp-3:14px; --sp-4:20px; --sp-5:28px; --sp-6:40px;
+  --r-1:6px; --r-2:9px; --r-3:12px; --r-pill:999px; --max:1060px;
+  --font:-apple-system,"Segoe UI Variable Text","Segoe UI","Microsoft YaHei",
+    "PingFang SC","Hiragino Sans GB",sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SF Mono","Microsoft YaHei",monospace
+}
+html,body{overflow-x:clip}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);
-font:15px/1.7 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
-.wrap{max-width:1080px;margin:0 auto;padding:32px 24px 64px}
-header.top{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:24px}
-h1{font-size:26px;margin:0 0 6px;letter-spacing:.5px}
-.meta{color:var(--muted);font-size:13px}
-.meta span{margin-right:16px}
-.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;
-font-weight:600;border:1px solid transparent}
-.pill.ok{background:#ecfdf5;color:var(--ok);border-color:#a7f3d0}
-.pill.warn{background:#fffbeb;color:var(--warn);border-color:#fde68a}
-.pill.gray{background:#f3f4f6;color:var(--muted);border-color:var(--line)}
-.pill.bad{background:#fef2f2;color:var(--bad);border-color:#fecaca}
-.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;
-margin:0 0 28px}
-.gate{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.gate .st{font-size:12px;color:var(--muted);letter-spacing:1px}
-.gate .nm{font-size:14px;font-weight:600;margin:4px 0 8px}
-.gate .note{font-size:12px;color:var(--muted);margin-top:6px;
-overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stats{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 24px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;
-padding:12px 18px;min-width:110px}
-.stat b{display:block;font-size:22px;line-height:1.2}
-.stat span{font-size:12px;color:var(--muted)}
-section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;
-padding:24px 28px;margin-bottom:20px}
-section.card>h2{margin:0 0 4px;font-size:19px}
-section.card>.src{color:var(--muted);font-size:12px;margin-bottom:16px}
-h3{font-size:16px;margin:22px 0 8px;padding-left:10px;border-left:3px solid var(--accent)}
-h4,h5,h6{font-size:15px;margin:18px 0 6px}
-p{margin:8px 0}
-code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:13px;
-font-family:"Cascadia Mono",Consolas,monospace}
-pre.code{background:#0f172a;color:#e2e8f0;padding:14px 16px;border-radius:8px;
-overflow:auto;font-size:13px;line-height:1.6}
-pre.code code{background:none;color:inherit;padding:0}
-.nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:14px 0;
-font-size:13px;color:var(--muted)}
-.nav a{color:var(--accent);text-decoration:none;padding:3px 9px;border-radius:6px;
-background:#eff6ff;border:1px solid #bfdbfe}
-.nav a:hover{background:#dbeafe}
-figure.diagram{margin:14px 0;padding:14px;background:#fff;border:1px solid var(--line);
-border-radius:10px;overflow:auto}
-figure.diagram svg{display:block;margin:0 auto}
-figure.diagram details{margin-top:8px}
-figure.diagram summary{cursor:pointer;color:var(--muted);font-size:12px}
-figure.diagram pre.code{margin-top:8px}
-.table-wrap{overflow-x:auto;margin:12px 0}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
-th{background:#f9fafb;font-weight:600;white-space:nowrap}
-tbody tr:nth-child(even){background:#fcfcfd}
-blockquote{margin:12px 0;padding:10px 16px;background:#f9fafb;
-border-left:3px solid var(--accent);color:#374151;border-radius:0 6px 6px 0}
-hr{border:0;border-top:1px solid var(--line);margin:20px 0}
-ul,ol{margin:8px 0;padding-left:22px}
-li{margin:4px 0}
+body{margin:0;background:var(--bg);color:var(--ink-2);
+  font:var(--fs-body)/1.75 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,th,.gate .nm{color:var(--ink);overflow-wrap:break-word}
+.wrap{max-width:var(--max);margin:0 auto;padding:var(--sp-6) var(--sp-5) 64px}
+
+header.top{position:relative;padding:0 0 var(--sp-4);margin:0 0 var(--sp-4);
+  border-bottom:1px solid var(--line-2)}
+header.top::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--sp-6));
+  height:3px;background:var(--accent)}
+h1{font-size:var(--fs-h1);line-height:1.25;font-weight:650;letter-spacing:-.015em;
+  margin:0 0 var(--sp-1)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--ink-3);font-size:var(--fs-sm);
+  font-variant-numeric:tabular-nums}
+
+.pill{display:inline-block;padding:2px 9px;border-radius:var(--r-pill);
+  font-size:var(--fs-xs);font-weight:600;line-height:1.6;white-space:nowrap;
+  background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.pill.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok-line)}
+.pill.warn{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+.pill.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad-line)}
+.pill.gray{background:var(--surface-2);color:var(--ink-3);border-color:var(--line)}
+
+/* 阶段条：一整块面板 + 1px 分隔线，不做 8 张等高等宽的卡片 */
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:1px;
+  margin:0 0 var(--sp-5);background:var(--line);border:1px solid var(--line);
+  border-radius:var(--r-2);overflow:hidden}
+.gate{background:var(--surface);padding:var(--sp-3);min-width:0}
+.gate .st{font-family:var(--mono);font-size:var(--fs-xs);color:var(--ink-3);
+  letter-spacing:.02em;display:flex;gap:6px;align-items:baseline}
+.gate .st .rev{color:var(--line-2)}
+.gate .nm{font-size:13.5px;font-weight:600;line-height:1.45;margin:3px 0 var(--sp-2)}
+.gate .note{margin-top:var(--sp-1);font-size:var(--fs-xs);color:var(--ink-3);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 统计：一行数字，不套卡片 */
+.stats{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-5);margin:0 0 var(--sp-4);
+  padding:0 0 var(--sp-3);border-bottom:1px solid var(--line)}
+.stat{display:flex;align-items:baseline;gap:7px}
+.stat b{font-size:19px;line-height:1.2;color:var(--ink);font-weight:650;
+  font-variant-numeric:tabular-nums}
+.stat span{font-size:var(--fs-sm);color:var(--ink-3)}
+
+/* 报告块 */
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-3);
+  padding:var(--sp-5);margin-bottom:var(--sp-4)}
+section.card>h2{margin:0 0 3px;font-size:var(--fs-h2);line-height:1.35;font-weight:650;
+  letter-spacing:-.01em}
+section.card>.src{font-family:var(--mono);font-size:var(--fs-xs);color:var(--ink-3);
+  margin-bottom:var(--sp-4)}
+h3{font-size:var(--fs-h3);font-weight:650;margin:var(--sp-5) 0 var(--sp-1);
+  padding-left:9px;border-left:3px solid var(--accent-line)}
+h4,h5,h6{font-size:var(--fs-body);font-weight:600;margin:var(--sp-3) 0 var(--sp-1)}
+p{margin:var(--sp-1) 0}
+code{background:var(--code-inline-bg);padding:1px 5px;border-radius:4px;font-size:12.5px;
+  font-family:var(--mono);color:var(--code-inline-ink)}
+pre.code{background:var(--code-bg);color:var(--code-ink);padding:var(--sp-3) var(--sp-4);
+  border-radius:var(--r-1);overflow:auto;font-size:12.5px;line-height:1.65;
+  font-family:var(--mono)}
+pre.code code{background:none;color:inherit;padding:0;font-size:inherit}
+
+.nav{display:flex;flex-wrap:wrap;gap:var(--sp-1);align-items:center;margin:0 0 var(--sp-4);
+  font-size:var(--fs-sm);color:var(--ink-3)}
+.nav a{color:var(--ink-2);text-decoration:none;padding:3px 10px;border-radius:var(--r-pill);
+  background:var(--surface);border:1px solid var(--line)}
+.nav a:hover{border-color:var(--line-2);color:var(--ink);background:var(--surface-2)}
+
+figure.diagram{margin:var(--sp-3) 0;padding:var(--sp-3);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-2);overflow:auto}
+figure.diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}
+figure.diagram details{margin-top:var(--sp-1)}
+figure.diagram summary{cursor:pointer;color:var(--ink-3);font-size:var(--fs-xs)}
+figure.diagram pre.code{margin-top:var(--sp-2)}
+
+.table-wrap{overflow-x:auto;margin:var(--sp-3) 0;border:1px solid var(--line);
+  border-radius:var(--r-1)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.6}
+th,td{padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface-2);font-weight:600;white-space:nowrap;
+  border-bottom:1px solid var(--line-2)}
+td{border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:var(--row-alt)}
+
+blockquote{margin:var(--sp-3) 0;padding:var(--sp-2) var(--sp-4);background:var(--surface-2);
+  border-left:3px solid var(--accent-line);color:var(--ink-2);border-radius:0 var(--r-1) var(--r-1) 0}
+hr{border:0;border-top:1px solid var(--line);margin:var(--sp-4) 0}
+ul,ol{margin:var(--sp-1) 0;padding-left:22px}
+li{margin:3px 0}
 a{color:var(--accent)}
-.empty{color:var(--muted);font-style:italic}
-footer{color:var(--muted);font-size:12px;text-align:center;margin-top:32px}
+.empty{color:var(--ink-3);font-style:italic}
+footer{color:var(--ink-3);font-size:var(--fs-xs);text-align:center;
+  margin-top:var(--sp-6);padding-top:var(--sp-4);border-top:1px solid var(--line)}
+
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;
+  border-radius:4px}
+.nav a,.pill{transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+
+@media (max-width:820px){
+  .wrap{padding:var(--sp-4) var(--sp-3) var(--sp-5)}
+  header.top::before{top:calc(-1 * var(--sp-4))}
+  h1{font-size:22px}
+  section.card{padding:var(--sp-4)}
+  .gates{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  .gates{grid-template-columns:1fr}
+  .stats{gap:var(--sp-1) var(--sp-4)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
 </style></head>
 <body><div class="wrap">
 <header class="top">
   <h1>S5 · 健康检查</h1>
   <div class="meta">
-    <span>dev-loop 1.14.0</span>
-    <span>阶段 S2</span>
-    <span>轮次 M3 中文体验补齐：中文标点、全角/半角、中英状态记忆、Shift 临时英文、Ctrl+Space 热键、状态提示</span>
-    
-    <span>生成于 2026-11-23 21:32:48</span>
-    
+    <span>dev-loop 1.16.0</span>
+    <span>阶段 S5</span>
+    <span>轮次 M5 整句与自学习</span>
+
+    <span>生成于 2026-11-30 15:25:45</span>
+
   </div>
 </header>
-<div class="gates"><div class="gate"><div class="st">S5 · v2</div><div class="nm">健康检查</div><span class="pill ok">已确认</span><div class="note" title="确认并提交">确认并提交</div></div></div>
+<div class="gates"><div class="gate"><div class="st">S5<span class="rev">v1</span></div><div class="nm">健康检查</div><span class="pill ok">已确认</span><div class="note" title="确认">确认</div></div></div>
 <div class="stats"><div class="stat"><b>6</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>0</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>0</b><span>未闭环项</span></div></div>
 <div class="nav"><a href="看板.html">← 看整本看板</a><span>本页只含 S5 阶段的报告</span></div>
 <section class="card" id="stage-S5"><h2>S5 · 健康检查</h2><div class="src">.devloop/S5-健康检查.md</div><h2>S5 健康检查（脚本初稿）</h2>
 <ul>
-<li>生成时间：2026-11-23 20:03:24</li>
-<li>范围：本次改动 93 个文件</li>
+<li>生成时间：2026-11-30 14:45:02</li>
+<li>范围：本次改动 83 个文件</li>
 </ul>
 <h3>健康指标</h3>
-<div class="table-wrap"><table><thead><tr><th>指标</th><th>结果</th><th>证据</th></tr></thead><tbody>
-<tr><td>ctest（BUILTIN_TABLE=ON，build/）</td><td><strong>20/20 PASS</strong></td><td><code>ctest --test-dir build --output-on-failure</code></td></tr>
-<tr><td>ctest（BUILTIN_TABLE=OFF，build-host-off/）</td><td><strong>20/20 PASS</strong></td><td><code>ctest --test-dir build-host-off --output-on-failure</code></td></tr>
-<tr><td>check_m1</td><td><strong>111/111 PASS</strong></td><td><code>tools/check_m1.py --root .</code>（skip_dirs 已永久排除 <code>.devloop</code>）</td></tr>
-<tr><td>check_docs</td><td><strong>7/7 PASS</strong></td><td><code>tools/check_docs.py .</code></td></tr>
-<tr><td>seams 调用点</td><td>全在 cap</td><td><code>scheme-policy 15/15</code>、<code>ui-exit 13/13</code>、<code>imm32-abi 16/16</code>、<code>can-render 0/2</code></td></tr>
-<tr><td>mkdat 端到端</td><td><strong>OK</strong></td><td><code>tests/check_mkdat.py --mkdat build/tools/mkdat/mkdat --root .</code></td></tr>
-<tr><td>产物指纹（本轮 release，未回退）</td><td>IME <code>161289a9…04638ac</code>（955,897 B）；安装器 <code>9bfaa95d…2a063d308</code>（245,224 B）；dat <code>db0c7bcffc…75163eba</code>（1,080,224 B）</td><td><code>sha256sum m0/share/{rospinyin.ime,install-rospinyin.exe,rospinyin.dat}</code>；owner /step1 实装、文津宋体下引号实机核对（<code>now-font-tofu.png</code> + <code>now-font-quotes-zoom.png</code>）；六键批次旧值 <code>b7ac4454…</code> 已被收敛批次替换</td></tr>
-<tr><td>guest 实机</td><td>六键全 PASS</td><td>中文 <code>……</code> <code>？</code> <code>《</code>、英文 <code>^</code> <code>?</code> <code>&lt;</code>；截图 <code>m3-punct-accept-6lines.png</code>，<code>？</code>/<code>?</code> 用墨迹起点 x=19/x=12 坐数码点</td></tr>
-<tr><td>本轮新增 P0</td><td><strong>0</strong></td><td>见下方问题表人工复核</td></tr>
-</tbody></table></div>
 <h3>代码指标</h3>
 <ul>
 <li>仓库：<code>/home/twipty/WorkBuddy/2026-11-12-20-02-47/ros-pinyin</code></li>
-<li>扫描文件：217 个（其中 Python 17 个）</li>
+<li>扫描文件：310 个（其中 Python 31 个）</li>
 </ul>
 <h4>函数热点（Python 精确指标）</h4>
 <div class="table-wrap"><table><thead><tr><th>文件:行</th><th>函数</th><th>行数</th><th>参数</th><th>分支</th><th>嵌套</th></tr></thead><tbody>
-<tr><td><code>tools/check_m1.py:197</code></td><td><code>run (极长/分支多)</code></td><td>1026</td><td>1</td><td>205</td><td>4</td></tr>
+<tr><td><code>tools/check_m1.py:197</code></td><td><code>run (极长/分支多/深嵌套)</code></td><td>1122</td><td>1</td><td>227</td><td>5</td></tr>
+<tr><td><code>xingma/tools/check_shape_dat.py:57</code></td><td><code>check (极长/分支多)</code></td><td>156</td><td>1</td><td>65</td><td>3</td></tr>
 <tr><td><code>tools/artifact_hashes.py:124</code></td><td><code>main (极长/分支多)</code></td><td>123</td><td>0</td><td>36</td><td>4</td></tr>
+<tr><td><code>xingma/tools/mkdat-shape/make_pack.py:190</code></td><td><code>cmd_verify (超长/分支多)</code></td><td>96</td><td>1</td><td>34</td><td>3</td></tr>
 <tr><td><code>tests/check_mkdat.py:140</code></td><td><code>main (极长/分支多)</code></td><td>117</td><td>0</td><td>26</td><td>3</td></tr>
-<tr><td><code>xingma/tools/mkdat-shape/make_pack.py:181</code></td><td><code>cmd_verify (超长/分支多)</code></td><td>93</td><td>1</td><td>33</td><td>3</td></tr>
+<tr><td><code>tools/install-rospinyin/pack_payload.py:62</code></td><td><code>pack (极长/参数多/分支多)</code></td><td>146</td><td>7</td><td>13</td><td>4</td></tr>
+<tr><td><code>xingma/tools/table-convert/rime2csv.py:120</code></td><td><code>read_dict (超长/分支多)</code></td><td>89</td><td>5</td><td>25</td><td>3</td></tr>
+<tr><td><code>xingma/tools/table-convert/rime2csv.py:45</code></td><td><code>parse_yaml_header (超长/分支多)</code></td><td>73</td><td>2</td><td>26</td><td>4</td></tr>
 <tr><td><code>tests/check_mkdat.py:51</code></td><td><code>decode (超长/分支多)</code></td><td>87</td><td>1</td><td>23</td><td>2</td></tr>
+<tr><td><code>tools/check_core.py:69</code></td><td><code>run (超长/分支多)</code></td><td>76</td><td>1</td><td>21</td><td>3</td></tr>
 <tr><td><code>tools/compare_ime.py:131</code></td><td><code>main (超长/分支多/深嵌套)</code></td><td>70</td><td>0</td><td>18</td><td>6</td></tr>
-<tr><td><code>tools/check_release_version.py:47</code></td><td><code>pe_file_version (超长/分支多)</code></td><td>83</td><td>1</td><td>18</td><td>2</td></tr>
+<tr><td><code>tools/check_release_version.py:73</code></td><td><code>pe_file_version (超长/分支多)</code></td><td>83</td><td>1</td><td>18</td><td>2</td></tr>
 <tr><td><code>tools/ime_chain_diff.py:78</code></td><td><code>norm (超长/分支多)</code></td><td>63</td><td>1</td><td>24</td><td>2</td></tr>
-<tr><td><code>xingma/tools/mkdat-shape/make_pack.py:107</code></td><td><code>cmd_build (超长/分支多)</code></td><td>72</td><td>1</td><td>13</td><td>4</td></tr>
-<tr><td><code>tools/check_docs.py:106</code></td><td><code>run (超长/分支多)</code></td><td>64</td><td>1</td><td>15</td><td>3</td></tr>
+<tr><td><code>tools/check_docs.py:110</code></td><td><code>run (超长/分支多)</code></td><td>72</td><td>1</td><td>18</td><td>3</td></tr>
+<tr><td><code>xingma/tools/mkdat-shape/make_pack.py:113</code></td><td><code>cmd_build (超长/分支多)</code></td><td>75</td><td>1</td><td>13</td><td>4</td></tr>
+<tr><td><code>xingma/tools/install-gui/pack_payload.py:35</code></td><td><code>main (极长)</code></td><td>102</td><td>0</td><td>7</td><td>2</td></tr>
+<tr><td><code>xingma/tools/mkdat-shape/make_sample_dat.py:52</code></td><td><code>build (超长)</code></td><td>93</td><td>2</td><td>8</td><td>1</td></tr>
 <tr><td><code>tools/coverage_report.py:87</code></td><td><code>main (超长/分支多)</code></td><td>74</td><td>0</td><td>12</td><td>2</td></tr>
-<tr><td><code>m0/vm/vnc_key.py:105</code></td><td><code>main (分支多)</code></td><td>47</td><td>0</td><td>11</td><td>4</td></tr>
-<tr><td><code>tools/check_release_version.py:156</code></td><td><code>main (超长)</code></td><td>61</td><td>0</td><td>9</td><td>2</td></tr>
-<tr><td><code>xingma/tools/mkdat-shape/make_pack.py:61</code></td><td><code>csv_stats (分支多)</code></td><td>44</td><td>1</td><td>11</td><td>2</td></tr>
-<tr><td><code>tools/push_via_api.py:46</code></td><td><code>main (超长)</code></td><td>50</td><td>0</td><td>6</td><td>3</td></tr>
-<tr><td><code>tools/vm_clock.py:68</code></td><td><code>main (超长)</code></td><td>52</td><td>0</td><td>4</td><td>2</td></tr>
+<tr><td><code>tools/check_release_version.py:205</code></td><td><code>main (超长/分支多)</code></td><td>73</td><td>0</td><td>11</td><td>2</td></tr>
+<tr><td><code>xingma/tools/table-convert/rime2csv.py:223</code></td><td><code>convert (超长/分支多)</code></td><td>62</td><td>1</td><td>12</td><td>3</td></tr>
 </tbody></table></div>
 <h4>长文件</h4>
 <div class="table-wrap"><table><thead><tr><th>文件</th><th>总行</th><th>代码行</th><th>TODO</th><th>最长行</th></tr></thead><tbody>
+<tr><td><code>tools/install-rospinyin/payload_base64.hpp</code></td><td>320594</td><td>320517</td><td>0</td><td>119</td></tr>
+<tr><td><code>tools/install-rospinyin/miniz.h</code></td><td>9521</td><td>6761</td><td>14</td><td>363</td></tr>
+<tr><td><code>xingma/tools/install-gui/miniz.h</code></td><td>9521</td><td>6761</td><td>14</td><td>363</td></tr>
 <tr><td><code>m0/vm/noVNC-1.5.0/tests/test.rfb.js</code></td><td>5217</td><td>4094</td><td>11</td><td>136</td></tr>
 <tr><td><code>m0/vm/noVNC-1.5.0/core/rfb.js</code></td><td>3249</td><td>2382</td><td>7</td><td>130</td></tr>
 <tr><td><code>m0/vm/noVNC-1.5.0/app/ui.js</code></td><td>1778</td><td>1258</td><td>3</td><td>127</td></tr>
-<tr><td><code>tools/check_m1.py</code></td><td>1235</td><td>821</td><td>0</td><td>100</td></tr>
+<tr><td><code>tools/check_m1.py</code></td><td>1331</td><td>893</td><td>0</td><td>100</td></tr>
+<tr><td><code>xingma/tools/install-gui/gui.cpp</code></td><td>1038</td><td>935</td><td>0</td><td>91</td></tr>
 <tr><td><code>m0/vm/noVNC-1.5.0/tests/test.gesturehandler.js</code></td><td>1026</td><td>760</td><td>0</td><td>87</td></tr>
 <tr><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td>968</td><td>93</td><td>0</td><td>239</td></tr>
 <tr><td><code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td>968</td><td>93</td><td>0</td><td>239</td></tr>
 <tr><td><code>build-standalone/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td>968</td><td>93</td><td>0</td><td>239</td></tr>
+<tr><td><code>build-standalone/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td>968</td><td>93</td><td>0</td><td>239</td></tr>
 <tr><td><code>build-tdd/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td>968</td><td>93</td><td>0</td><td>239</td></tr>
 <tr><td><code>build-tdd/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td>968</td><td>93</td><td>0</td><td>239</td></tr>
 <tr><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td>959</td><td>88</td><td>0</td><td>239</td></tr>
 <tr><td><code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td>959</td><td>88</td><td>0</td><td>239</td></tr>
 <tr><td><code>build-standalone/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c</code></td><td>959</td><td>88</td><td>0</td><td>239</td></tr>
+<tr><td><code>build-standalone/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td>959</td><td>88</td><td>0</td><td>239</td></tr>
 <tr><td><code>build-tdd/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c</code></td><td>959</td><td>88</td><td>0</td><td>239</td></tr>
-<tr><td><code>build-tdd/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td>959</td><td>88</td><td>0</td><td>239</td></tr>
-<tr><td><code>tools/mkdat/mkdat.cpp</code></td><td>721</td><td>592</td><td>0</td><td>81</td></tr>
-<tr><td><code>m0/vm/noVNC-1.5.0/core/input/keysymdef.js</code></td><td>688</td><td>673</td><td>0</td><td>57</td></tr>
-<tr><td><code>tests/code_table_test.cpp</code></td><td>632</td><td>495</td><td>0</td><td>87</td></tr>
-<tr><td><code>m0/vm/noVNC-1.5.0/tests/test.websock.js</code></td><td>628</td><td>535</td><td>0</td><td>167</td></tr>
-<tr><td><code>m0/vm/noVNC-1.5.0/core/input/keysym.js</code></td><td>616</td><td>556</td><td>0</td><td>99</td></tr>
 </tbody></table></div>
 <h4>TODO / FIXME 堆积</h4>
 <div class="table-wrap"><table><thead><tr><th>文件</th><th>数量</th></tr></thead><tbody>
+<tr><td><code>tools/install-rospinyin/miniz.h</code></td><td>14</td></tr>
+<tr><td><code>xingma/tools/install-gui/miniz.h</code></td><td>14</td></tr>
 <tr><td><code>m0/vm/noVNC-1.5.0/tests/test.rfb.js</code></td><td>11</td></tr>
 <tr><td><code>m0/vm/noVNC-1.5.0/core/rfb.js</code></td><td>7</td></tr>
 <tr><td><code>m0/vm/noVNC-1.5.0/tests/test.util.js</code></td><td>4</td></tr>
@@ -175,20 +237,20 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:32px}
 <tr><td>17</td><td><code>m0/vm/noVNC-1.5.0/tests/test.copyrect.js:84</code>, <code>m0/vm/noVNC-1.5.0/tests/test.hextile.js:72</code>, <code>m0/vm/noVNC-1.5.0/tests/test.hextile.js:170</code>, <code>m0/vm/noVNC-1.5.0/tests/test.hextile.js:234</code></td></tr>
 <tr><td>17</td><td><code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:3966</code>, <code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:3981</code>, <code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:3994</code>, <code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:4007</code></td></tr>
 <tr><td>17</td><td><code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:3967</code>, <code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:3982</code>, <code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:3995</code>, <code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:4008</code></td></tr>
-<tr><td>10</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:16</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:10</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:16</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:10</code></td></tr>
-<tr><td>10</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:22</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:16</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:22</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:16</code></td></tr>
-<tr><td>10</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:33</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:27</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:33</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:27</code></td></tr>
-<tr><td>10</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:46</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:40</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:46</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:40</code></td></tr>
-<tr><td>10</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:480</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:454</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:480</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:454</code></td></tr>
-<tr><td>10</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:481</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:455</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:481</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:455</code></td></tr>
-<tr><td>10</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:490</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:464</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:490</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:464</code></td></tr>
-<tr><td>10</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:491</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:465</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:491</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:465</code></td></tr>
-<tr><td>10</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:492</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:466</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:492</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:466</code></td></tr>
-<tr><td>10</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:493</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:467</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:493</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:467</code></td></tr>
-<tr><td>10</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:495</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:469</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:495</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:469</code></td></tr>
-<tr><td>10</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:499</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:473</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:499</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:473</code></td></tr>
-<tr><td>10</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:503</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:477</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:503</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:477</code></td></tr>
-<tr><td>10</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:622</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:596</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:622</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:596</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:16</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:10</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:16</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:10</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:22</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:16</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:22</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:16</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:33</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:27</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:33</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:27</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:46</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:40</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:46</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:40</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:480</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:454</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:480</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:454</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:481</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:455</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:481</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:455</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:490</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:464</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:490</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:464</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:491</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:465</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:491</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:465</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:492</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:466</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:492</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:466</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:493</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:467</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:493</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:467</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:495</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:469</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:495</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:469</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:499</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:473</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:499</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:473</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:503</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:477</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:503</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:477</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:622</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:596</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:622</code>, <code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:596</code></td></tr>
 </tbody></table></div>
 <h4>判读提示</h4>
 <ul>
@@ -197,23 +259,27 @@ footer{color:var(--muted);font-size:12px;text-align:center;margin-top:32px}
 <li>重复块可能是有意为之（测试夹具、协议实现），命中后人工确认。</li>
 </ul>
 <h3>问题</h3>
-<div class="table-wrap"><table><thead><tr><th>等级</th><th>文件:行</th><th>问题</th><th>影响</th><th>修复建议</th><th>人工判定</th></tr></thead><tbody>
-<tr><td>P1</td><td><code>m0/vm/vnc_key.py:17</code></td><td>硬编码本地地址（127.0.0.1:590x）</td><td>仅取证脚本</td><td>参数化</td><td><strong>豁免</strong>：本地 VM 专用取证工具，非发布代码；换地址需改一行，不属于产品缺陷</td></tr>
-<tr><td>P1</td><td><code>m0/vm/vnc_key.py:70</code></td><td>阻塞等待（sleep）</td><td>仅取证脚本</td><td>改事件驱动</td><td><strong>豁免</strong>：VNC 键注入需要给 guest 渲染留时间，固定节流是刻意设计</td></tr>
-<tr><td>P1</td><td><code>m0/vm/vnc_key.py:72</code></td><td>阻塞等待（sleep）</td><td>仅取证脚本</td><td>同上</td><td><strong>豁免</strong>：同上</td></tr>
-<tr><td>P1</td><td><code>m0/vm/vnc_key.py:130</code></td><td>阻塞等待（sleep）</td><td>仅取证脚本</td><td>同上</td><td><strong>豁免</strong>：同上</td></tr>
-<tr><td>P1</td><td><code>m0/vm/vnc_key.py:133</code></td><td>阻塞等待（sleep）</td><td>仅取证脚本</td><td>同上</td><td><strong>豁免</strong>：同上</td></tr>
-<tr><td>P2</td><td><code>m0/vm/vnc_key.py:108</code></td><td>命令行直接输出</td><td>仅取证脚本</td><td>接日志框架</td><td><strong>豁免</strong>：诊断工具把结果打到 stdout 正是用途，无需日志框架</td></tr>
-<tr><td>盲区</td><td><code>tests/host_key_test.cpp:309</code></td><td>脚本标「动态路由」</td><td>静态分析看不见</td><td>人工核对</td><td><strong>误报</strong>：<code>FakeEngine* engine_ptr = engine.get();</code> 是测试夹具的裸指针观察，无外部路由、无 URL；S3 已同判定</td></tr>
+<blockquote>脚本指标命中的长函数/长文件绝大多数是第三方（<code>m0/vm/noVNC-1.5.0</code>）与构建产物（<code>build-*</code>），以及既有大文件（<code>check_m1.py</code>、<code>payload_base64.hpp</code>、<code>miniz.h</code>），与本轮 M5 改动无关。<code>实现质量</code> P0/P1/P2 全 0。以下只登记<strong>人工审查本轮 26 个业务文件</strong>得到的问题。</blockquote>
+<div class="table-wrap"><table><thead><tr><th>等级</th><th>文件:行</th><th>问题</th><th>影响</th><th>修复建议</th></tr></thead><tbody>
+<tr><td>P2</td><td><code>pinyin/host/user_data_win.cpp:65</code></td><td><code>write_blob</code> 用 <code>CREATE_ALWAYS</code> 非原子写：先截断目标再写，中途崩溃/断电会留下半截文件</td><td>加载端 <code>deserialize</code> 全量校验会静默弃用损坏文件（不崩溃、不挂起），但用户已学词会丢失</td><td>改为「写临时文件 + 校验 + <code>MoveFileExW(MOVEFILE_REPLACE_EXISTING)</code> 原子替换」；属加固，非本轮必需</td></tr>
+<tr><td>P2</td><td><code>pinyin/src/user_lexicon.cpp:107-110</code></td><td><code>save_hook</code> 仅在 <code>count == kPromoteThreshold</code>（第 3 次）触发一次；此后 count 继续增长不再重新落盘</td><td>固化后词频的继续累加在重启后回退到 count=3；词本身仍在（阈值已过），排序精修丢失，不影响 AC2 主路径</td><td>可在 count 每增长 N 次时再触发一次 hook，或 deserialization 时按 count 排序即可满足现有需求；属词频精修，非正确性</td></tr>
+<tr><td>P2</td><td><code>pinyin/src/sentence_decode.cpp:91-103</code></td><td>用户词权 <code>kUserBase + count*1000</code> 随 count 线性增长，无上限（count 可达 uint32_max）；<code>best</code> 为 long long 暂不溢出，但极端值会永久压过 M4 词典层</td><td>理论上单词被反复选择上万次后，整句解码几乎恒选该词；正常输入达不到，属长期退化</td><td>给用户词分设上限（如 <code>min(count, 1000)</code>）或换对数打分；当前 benchmark 与 AC 均不受影响</td></tr>
 </tbody></table></div>
-<blockquote>函数热点/长文件/重复块：榜首是 <code>tools/check_m1.py:197 run</code>（1026 行）与 <code>m0/vm/noVNC-1.5.0/<em></code>（第三方 vendored 测试），均为本轮未触碰的历史债；本轮新增的 <code>framework/include/imfw/key_char.hpp</code>（纯函数、34 条断言）与 <code>framework/src/key_route.cpp</code> 改动均短小、无新热点。<code>build-</em>/CMakeFiles/CompilerId*</code> 是 CMake 探测产物，非源码。</blockquote>
 <h3>P0</h3>
-<p><strong>无。</strong> 本轮无会导致故障或数据错误的问题：双配置 ctest、门禁、mkdat 校验全绿；guest 六键实机验收 PASS；产物 hash 与 guest 截图一致。</p>
+<p>无。本轮无会导致故障或数据错误的问题：</p>
+<ul>
+<li>编解码路径 <code>utf8_decode</code> 有 overlong / surrogate / 范围三重校验，<code>parse_u32</code> 防溢出；</li>
+<li>Viterbi 用 <code>kNegInf</code> 起始、<code>score</code> 做 int 上限 clamp，无溢出挂起路径；</li>
+<li><code>read_blob</code> size cap + <code>ReadFile</code> 全读校验；损坏/超大文件一律静默弃用（AC4）。</li>
+<li>两配置 ctest 27/27、check_m1 120/120、check_docs 7/7、交叉编译通过。</li>
+</ul>
 <h3>P1</h3>
-<p>5 条全在 <code>m0/vm/vnc_key.py</code>（VNC 取证脚本，非发布代码），S3 变更审计已判定豁免，理由见上表。本轮产品代码（framework/pinyin/tests/门禁工具）无 P1。</p>
-<h3>P2</h3>
-<p>1 条在 <code>m0/vm/vnc_key.py:108</code>，同上豁免。</p>
-<h3>结论</h3>
-<p>健康检查通过：P0=0；P1/P2 全部为非发布诊断脚本的已知项，无新增健康债；静态盲区 1 处为误报。可以进入提交阶段。</p></section>
+<p>无。三项均为 P2 加固项，不影响验收标准与功能正确性，本轮不进 S6（S6 只处理 owner 选中的 P0/P1）。</p>
+<h3>判读说明</h3>
+<ul>
+<li>三项 P2 均来自「长期运行 / 异常掉电」场景，宿主测试与 benchmark 无法覆盖，属已知限制。</li>
+<li>是否把它们转入后续轮次（原子写加固 / 词频精修）由 owner 决定；本阶段只登记，不改代码。</li>
+<li>静态盲区 7 处（<code>CloseHandle</code> / <code>static_cast</code>）与 S3 判定一致，均为误报，无新增真实盲区。</li>
+</ul></section>
 <footer>由 dev-loop 生成 · 报告只读，改动请在 .devloop/ 下的 Markdown 里做</footer>
 </div></body></html>

@@ -408,7 +408,11 @@ int main() {
         check(!host.open, "the lone Shift closed the IME");
 
         // After the composition is gone and the IME is closed, the keys belong
-        // to the application again -- and must NOT reach the engine.
+        // to the application again -- and must NOT reach the engine. R15:
+        // a real session starts halfwidth from Settings; the raw struct's
+        // legacy `true` default must not make this closed-mode test claim a
+        // digit for fullwidth output.
+        session.fullwidth = false;
         check(!imfw::wants_key(session, char_event(U'1'), host),
               "a digit with no composition passes through");
         check(!imfw::wants_key(session, letter_event('A'), host),

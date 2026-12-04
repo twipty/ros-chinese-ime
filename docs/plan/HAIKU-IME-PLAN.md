@@ -21,7 +21,7 @@
 
 1. **引擎、Scheme 逻辑、词库格式一概不用改**。`Engine` / `Session` / `CandidatePager` 已是零平台类型，
    `Result.segments` 与 Haiku 的 `be:clause_start/end` 天然对口——这是整条路最难的一段，已经走完了。
-2. **真正要写的只有三样**：`platform/haiku/` 前端（add-on 生命周期 + 事件翻译 + 组合/上屏）、
+2. **真正要写的只有三样**：`framework/platform/haiku/` 前端（add-on 生命周期 + 事件翻译 + 组合/上屏）、
    `pinyin/host/dat_source_haiku.cpp`（`BFile` 读表）、 Haiku 构建与安装（preset + add-on 落位）。
 3. **A0 留了一块礁石**：`Scheme` 接口仍有 4 个 `const wchar_t*` 窗口类名方法，其中
    `pinyin/src/scheme.cpp:167` 有 IMM32 专有的 15 字符 `static_assert`。这是 A0 清单 P1–P8 未覆盖的
@@ -70,7 +70,7 @@ commit `65261f5` 已落地，以下事实是计划的前提，不要重复做：
 | `trace_stamp.hpp` | 接收 `TraceClock` | 直接调用，无 `<windows.h>` |
 | `to_utf16_units()` | `framework/src/emit_text.cpp` | Haiku 上屏用 `be:string`（UTF-8），**优先走 `u32_to_utf8()`**；`to_utf16_units()` 留给需要 UTF-16 的宿主 |
 | `u32_to_utf8()` | `framework/src/utf8.cpp` | `be:string` 直接消费 |
-| 键码表下沉 | `platform/win32/imm32/key_char_win32.hpp` | Haiku 从 `bytes`/`raw_char` 填 `KeyEvent::ch`，**不需要 VK 表** |
+| 键码表下沉 | `framework/platform/win32/imm32/key_char_win32.hpp` | Haiku 从 `bytes`/`raw_char` 填 `KeyEvent::ch`，**不需要 VK 表** |
 | UI 上下文 | `UiRuntime` / `UiFeedback` | add-on 单进程多会话，天然按 `BMessenger` 隔离 |
 
 **A0 回测基线**（后续每阶段都要保持）：`check_core 8/8`、`check_m1 119/120`、
@@ -143,10 +143,19 @@ virtual bool configure(void* parent) const;              // parent 实为 HWND
 
 | # | 文件 | 修改 |
 |---|---|---|
-| A1-1 | `platform/haiku/ime_addon.cpp`（新增） | `instantiate_input_method()` + `BInputServerMethod` 子类；`InitCheck()` 只读数据、不碰服务；`MethodActivated(bool)` 记录状态 |
-| A1-2 | `platform/haiku/key_translate_haiku.cpp`（新增） | `B_KEY_DOWN` → `KeyEvent`：从 `bytes`/`raw_char` 填 `ch`，从 `modifiers` 填 ctrl/alt，翻译 Backspace/Esc/Enter/Shift |
-| A1-3 | `platform/haiku/port_haiku.cpp`（新增） | `BLocker` / `system_time()` / 日志实现，满足 `port()` 的单一定义 |
-| A1-4 | `CMakeLists.txt` + `CMakePresets.json` | 新增 `haiku-x86_64` / `haiku-arm64` preset，产出 add-on 到 `input_server/methods` |
+| A1-1 | `framework/platform/haiku/ime_addon.cpp`（新增） | `instantiate_input_method()` + `BInputServerMethod` 子类；`InitCheck()` 只读数据、不碰服务；`MethodActivated(bool)` 记录状态 |
+| A1-2 | `framework/platform/haiku/key_translate_haiku.cpp`（新增） | `B_KEY_DOWN` → `KeyEvent`：从 `bytes`/`raw_char` 填 `ch`，从 `modifiers` 填 ctrl/alt，翻译 Backspace/Esc/Enter/Shift |
+| A1-3 | `framework/platform/haiku/port_haiku.cpp`（新增） | `BLocker` / `system_time()` / 日志实现，满足 `port()` 的单一定义 |
+| A1-4 | `CMakeLists.txt` + `CMakePresets.json` + `framework/platform/haiku/CMakeLists.txt`（新增） | 新增 `haiku-x86_64` / `haiku-arm64` preset，顶层加 `elseif(HAIKU)` 挂载平台目录，产出 add-on 到 `input_server/methods` |
+
+> **落位裁决（2026-12-01 owner）**：Haiku 平台源码统一落在 `framework/platform/haiku/`，与现有
+> `framework/platform/win32/` 对称；原计划中的顶层 `platform/haiku/` 路径全部作废。
+> **链接裁决（2026-12-01 owner）**：A1 是空探针，**不链接 `imfw-engine` 核心**——只把
+> `ime_addon.cpp` + `key_translate_haiku.cpp` + `port_haiku.cpp` 编成 add-on。`port.hpp` /
+> `host.hpp` / `trace_stamp.hpp` 均为 OS-free 纯 header，`port()` 是唯一非 inline 符号，
+> 由 `port_haiku.cpp` 提供。这样 `clang --target=x86_64-unknown-haiku` + Haiku SDK 头即可编译，
+> 绕开 `clang --target=haiku` + host libstdc++ 无法编译平台中立核心的问题。
+> 真正的引擎链接推迟到 A2，届时一并解决 Haiku 交叉工具链（官方 GCC 或分离编译）路线。
 
 **门禁**：加载/卸载 20 轮无内存增长；`Filter()` 日志能看到 `B_KEY_DOWN`；Win32 基线不变。
 
@@ -158,8 +167,8 @@ virtual bool configure(void* parent) const;              // parent 实为 HWND
 |---|---|---|
 | A2-1 | `pinyin/host/dat_source_haiku.cpp`（新增） | `BFile` 读 `.dat` + 词库，沿用 `lexicon_guard` 的 SHA-256 硬失败策略 |
 | A2-2 | `pinyin/CMakeLists.txt` | `if(WIN32) … elseif(HAIKU) …` 选数据源；`ROSPINYIN_REQUIRE_SYSTEM_TABLE` 语义对两者都生效 |
-| A2-3 | `platform/haiku/haiku_host.cpp`（新增） | 实现 `Host`：组合串经 `B_INPUT_METHOD_CHANGED`（`be:string` + `be:clause_start/end`）显示；中英状态用 `MethodActivated` + 本地标志 |
-| A2-4 | `platform/haiku/session_store_haiku.cpp`（新增） | 会话 key 用 `be:reply_to` 的 `BMessenger`，`STARTED` 时创建、`STOPPED` 时释放 |
+| A2-3 | `framework/platform/haiku/haiku_host.cpp`（新增） | 实现 `Host`：组合串经 `B_INPUT_METHOD_CHANGED`（`be:string` + `be:clause_start/end`）显示；中英状态用 `MethodActivated` + 本地标志 |
+| A2-4 | `framework/platform/haiku/session_store_haiku.cpp`（新增） | 会话 key 用 `be:reply_to` 的 `BMessenger`，`STARTED` 时创建、`STOPPED` 时释放 |
 
 **门禁**：组合串/下划线在真机可见；`segments` 的 UTF-8 字节偏移与 `be:clause_start/end` 单位一致（见 §8 未决问题 3）。
 
@@ -169,9 +178,9 @@ virtual bool configure(void* parent) const;              // parent 实为 HWND
 
 | # | 文件 | 修改 |
 |---|---|---|
-| A3-1 | `platform/haiku/ui_haiku.cpp`（新增） | `BWindow` 候选窗；锚点来自 `LOCATION_REQUEST` 的 `be:location_reply`/`be:height_reply`；无 `B_INPUT_METHOD_AWARE` 时依赖 input server 弹窗 |
+| A3-1 | `framework/platform/haiku/ui_haiku.cpp`（新增） | `BWindow` 候选窗；锚点来自 `LOCATION_REQUEST` 的 `be:location_reply`/`be:height_reply`；无 `B_INPUT_METHOD_AWARE` 时依赖 input server 弹窗 |
 | A3-2 | `framework/include/imfw/ui_backend.hpp`（新增，窄接口） | `show_composition(ctx, utf8, segments, pager)` / `hide(ctx)` / `set_toolbar(ctx, label, state)` / `anchor(ctx)`；Win32 后端包装现有 `Ui*`，不改窗口内部 |
-| A3-3 | `platform/haiku/haiku_host.cpp` | 上屏：`be:confirmed` + `B_INPUT_METHOD_STOPPED` + `EnqueueMessage(B_KEY_DOWN(bytes))`；事件顺序与 `KeyResult::commit` 一致 |
+| A3-3 | `framework/platform/haiku/haiku_host.cpp` | 上屏：`be:confirmed` + `B_INPUT_METHOD_STOPPED` + `EnqueueMessage(B_KEY_DOWN(bytes))`；事件顺序与 `KeyResult::commit` 一致 |
 | A3-4 | 键位策略 | 中文标点、全角/半角、`[快]/[全]` 走核心 `handle_key`，Haiku 适配器只把 `B_KEY_DOWN` 翻译进去 |
 
 **门禁**：M2 操作序列在 `BTextView` 上全部通过；`B_INPUT_METHOD_AWARE` 与非 aware 应用都能正确定位。
@@ -183,7 +192,7 @@ virtual bool configure(void* parent) const;              // parent 实为 HWND
 | # | 内容 |
 |---|---|
 | A4-1 | `CMakePresets.json` 补 `haiku-x86_64` / `haiku-arm64`，`check_m1.py` / `check_docs.py` 增加 Haiku 平台分支 |
-| A4-2 | `tools/check_core.py` 增加 Haiku 侧契约：`platform/haiku/` 无 Win32 头、无 VK 常量、`port()` 单一实现 |
+| A4-2 | `tools/check_core.py` 增加 Haiku 侧契约：`framework/platform/haiku/` 无 Win32 头、无 VK 常量、`port()` 单一实现 |
 | A4-3 | CI：Linux 核心测试不变；新增 Haiku 构建 job（或至少语法编译 + add-on 落位检查） |
 | A4-4 | 每阶段 Win32 回归：`check_core` / `check_m1` / `ctest` / `check_docs` 四套基线不变 |
 

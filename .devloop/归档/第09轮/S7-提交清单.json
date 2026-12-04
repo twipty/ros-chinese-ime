@@ -1,0 +1,28 @@
+{
+  "generated_at": "2026-11-27 08:39:37",
+  "token": "ad390525416064ae",
+  "message": "feat(ime): Enter raw-commits typed letters mid-composition",
+  "files": [
+    "docs/handover/HANDOVER.md",
+    "docs/plan/CROSSCUTTING-SCHEDULE.md",
+    "docs/plan/PLAN.md",
+    "docs/plan/ROADMAP.md",
+    "docs/releases/alpha0.1.1.md",
+    "framework/include/imfw/engine.hpp",
+    "framework/include/imfw/host.hpp",
+    "framework/include/imfw/intent.hpp",
+    "framework/platform/win32/imm32/key_translate.cpp",
+    "framework/src/host_key.cpp",
+    "framework/src/key_route.cpp",
+    "pinyin/include/rospinyin/pinyin_session.hpp",
+    "pinyin/src/pinyin_session.cpp",
+    "tests/host_key_test.cpp",
+    "tests/key_route_test.cpp",
+    "tests/pinyin_session_test.cpp",
+    "tools/seams.py"
+  ],
+  "major": true,
+  "suggested_tag": "",
+  "head": "dee7bb816d661e7f59c27f66e32b71109fec0b54",
+  "worktree": "a2aa2c4cfd6ab31e"
+}

@@ -16,6 +16,7 @@ L1 仍须留最小验证证据（红绿测试或可复现步骤），但不开�
 | DEF-004 | 2026-11-30 | 用户词库写盘时崩溃/掉电会留下半截 `rospinyin-user.dat`，加载端 `read_blob()` 静默拒绝，用户已学词丢失 | L1 局部 | `pinyin/host/user_data_win.cpp` 的 `write_blob()` 直接对目标 `CreateFileW(..., CREATE_ALWAYS, ...)` 写入，非原子；写满前失败即覆盖有效旧文件 | `pinyin/host/user_data_win.cpp`（Win32 写路径）、`pinyin/include/rospinyin/dat_source.hpp` + `pinyin/src/dat_source.cpp`（Windows-free 临时路径策略，供宿主测试）、`tests/user_data_test.cpp`——均在 M5 功能影响模块/既有测试内 | 红：旧代码没有临时路径策略，新增 P2-1 断言先编译失败；绿：`rospinyin-user-data` 通过 3 项断言（`.tmp` 兄弟路径、不别名目标、同目录同卷）。Win32 侧 `WriteFile → FlushFileBuffers → CloseHandle → MoveFileExW(REPLACE_EXISTING｜WRITE_THROUGH)` 由 `build-cross` 编译覆盖 | 已修复，待提交 |
 | DEF-005 | 2026-11-30 | 自学习词达到阈值后继续选择，重启后 `count` 回退到 3；词还在，但排序精修丢失 | L1 局部 | `pinyin/src/user_lexicon.cpp::observe()` 仅在 `count == kPromoteThreshold` 时调用一次 `save_hook`，之后 `count` 继续涨却不再落盘 | `pinyin/src/user_lexicon.cpp`、`tests/user_data_test.cpp`——均在 M5 S1 清单内 | 红：临时回退旧 `user_lexicon.cpp` 后 `ctest -R '^user-data$'` 报 2 项 P2-2 失败；绿：恢复修复后通过，断言 blob 含 `5\tjinxiedai` 且重载 `count == 5` | 已修复，待提交 |
 | DEF-006 | 2026-11-30 | 极端反复选择同一用户词时，词权 `kUserBase + count*1000` 无限增长，可压过 M4 词典层 | L1 局部 | `pinyin/src/sentence_decode.cpp` 对用户词 `count` 不设上限；100 次与 100000 次选择的解码分数相差 30 倍 | `pinyin/src/sentence_decode.cpp`、`tests/sentence_decode_test.cpp`——均在 M5 S1 清单内 | 红：临时回退旧 `sentence_decode.cpp` 后 `ctest -R '^sentence-decode$'` 报 P2-3 失败；绿：恢复修复后 100 次与 100000 次选择得到相同 decode score，且仍解出「金蟹贷」 | 已修复，待提交 |
+| DEF-007 | 2026-12-04 | 软键盘第二排页签点不到 | L1 局部 | `soft_keyboard.cpp::hit_tab()` 先用一个整条 y 带做粗判，再只比较 x，未对每排 `tab_rect()` 做完整 y 判定；两排页签时第二排水桶失效 | `framework/platform/win32/ui/soft_keyboard.cpp`、`tools/check_m1.py`——均在 M6/P9 软键盘功能影响模块/既有门禁内 | 红：旧逻辑 `y` 只与整条页签带比较、`x` 才逐矩形比；绿：`hit_tab()` 改为逐 `tab_rect()` 做 x/y 双轴命中，`check_m1` 新增逐矩形命中断言，两配置 ctest 32/32 | 已修复，待 owner 实机复验 |
 
 ### DEF-001 详情
 
@@ -78,6 +79,16 @@ L1 仍须留最小验证证据（红绿测试或可复现步骤），但不开�
 - 修复：新增 `kUserCountCap = 100`，计权时 `std::min(word.count, kUserCountCap)`；用户层仍按 S0 分层覆盖高于 M4 层，但不再无限增长。
 - 验证：红绿实测——临时回退旧 `sentence_decode.cpp` 后 `ctest -R '^sentence-decode$'` 报 P2-3 失败；恢复修复后 100 次与 100000 次选择得到相同 score，且仍解出「金蟹贷」。
 - dev-loop：L1，未开轮次。
+
+### DEF-007 详情
+
+- 来源：owner 2026-12-04 09:23 原话「新问题：第二排页签点不到」。
+- 期望行为：任意页签行（含第二排及后续新增页签行）点击后立刻切页，当前页高亮跟随。
+- 根因：`hit_tab()` 只按整条页签带的 y 范围做一次粗判，随后逐页仅比较 x；第二排页签的 y 落在带内但 x 又可能命中第一排同列矩形，导致点击落到错误页或无效。
+- 修复：`hit_tab()` 改为遍历全部 `tab_rect()`，同时比较 x/y 完整矩形；页签行数由 `kSoftKeyPageCount` 与 `kTabsPerRow` 推导，R23 的 25 页 5×5 网格共用同一绘制/命中来源。
+- 验证：`check_m1` 新增逐矩形命中字符串断言；两配置 ctest 32/32；R23 实机步骤要求逐行点击第二排 5 个页签。
+- 实机状态：**未测试**（owner 2026-12-04：`这周我来不及测了，先按这个状态同步远端，标记为未测试`）。静态修复已完成，但第二排页签点击与 25 页键面尚未在 6081/6082 实机确认。
+- dev-loop：L1，未开轮次；R23 的 25 页键面重做属同一功能影响模块，登记在 S2 报告。
 
 ### D 批次统一回归（2026-11-30）
 

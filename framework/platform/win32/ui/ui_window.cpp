@@ -108,9 +108,10 @@ UiStats ui_stats() { return ui_runtime().stats; }
 
 void note_invalidate() { ++ui_runtime().stats.invalidates; }
 
-HFONT CreateUiFont(int pixel_height) {
+HFONT CreateUiFont(int pixel_height, bool bold) {
+    const int weight = bold ? 700 : FW_NORMAL;
     for (const wchar_t* face : kFontFaces) {
-        HFONT font = CreateFontW(pixel_height, 0, 0, 0, FW_NORMAL, FALSE, FALSE,
+        HFONT font = CreateFontW(pixel_height, 0, 0, 0, weight, FALSE, FALSE,
                                  FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
                                  CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
                                  DEFAULT_PITCH | FF_DONTCARE, face);
@@ -128,9 +129,25 @@ HFONT CreateUiFont(int pixel_height) {
     }
     // Last resort: let GDI pick any font. At least Latin pinyin stays visible
     // on a bare ReactOS installation without a CJK font registry entry.
-    return CreateFontW(pixel_height, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+    return CreateFontW(pixel_height, 0, 0, 0, weight, FALSE, FALSE, FALSE,
                        DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
                        DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE, nullptr);
+}
+
+// M6: one font factory for both initial creation and a settings-driven
+// resize. Never called from DllMain; the window must already exist.
+void create_window_fonts(HFONT& base, HFONT planes[4], int pixel_height) {
+    base = CreateUiFont(pixel_height);
+    for (imfw::WenJinPlane plane : {imfw::WenJinPlane::Plane0,
+                                    imfw::WenJinPlane::Plane2,
+                                    imfw::WenJinPlane::Plane3}) {
+        const wchar_t* face = imfw::plane_face_name(plane);
+        if (face == nullptr) continue;
+        planes[static_cast<int>(plane)] = CreateFontW(
+            pixel_height, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
+            DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
+            DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE, face);
+    }
 }
 
 bool RegisterUiWindowClass(HINSTANCE inst, const wchar_t* class_name) {
@@ -159,37 +176,38 @@ UiWindow::~UiWindow() {
 
 bool UiWindow::ensure_created(HINSTANCE inst, const wchar_t* class_name,
                               const wchar_t* window_name, int width,
-                              int height) {
+                              int height, DWORD style, DWORD ex_style) {
     if (hwnd_ != nullptr) return true;
     RegisterUiWindowClass(inst, class_name);
 
     width_ = width;
     height_ = height;
-    hwnd_ = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOACTIVATE,
-                            class_name, window_name, WS_POPUP, 0, 0, width,
-                            height, nullptr, nullptr, inst, nullptr);
+    hwnd_ = CreateWindowExW(ex_style, class_name, window_name, style, 0, 0,
+                            width, height, nullptr, nullptr, inst, nullptr);
     if (hwnd_ == nullptr) return false;
 
     SetWindowLongPtrW(hwnd_, GWLP_USERDATA,
                       reinterpret_cast<LONG_PTR>(this));
-    font_ = CreateUiFont(16);
-
-    // P1 [全] mode: cache one HFONT per WenJin plane at creation time, never
+    // P1 [全] mode caches one HFONT per WenJin plane at creation time, never
     // in WM_PAINT. Per the owner's decision we do NOT probe with GetTextFaceW:
     // CreateFontW on a missing face returns a usable handle that GDI silently
-    // substitutes. Worst case is still tofu, no worse than the status quo, and
-    // the installer/release text warns the user all three TTFs are required.
-    for (imfw::WenJinPlane plane : {imfw::WenJinPlane::Plane0,
-                                    imfw::WenJinPlane::Plane2,
-                                    imfw::WenJinPlane::Plane3}) {
-        const wchar_t* face = imfw::plane_face_name(plane);
-        if (face == nullptr) continue;
-        plane_fonts_[static_cast<int>(plane)] = CreateFontW(
-            16, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
-            OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
-            DEFAULT_PITCH | FF_DONTCARE, face);
-    }
+    // substitutes. M6: the height now comes from Settings::ui_font_size.
+    create_window_fonts(font_, plane_fonts_, font_pixel_height_);
     return true;
+}
+
+void UiWindow::set_font_pixel_height(int height) {
+    if (height <= 0 || height == font_pixel_height_) return;
+    font_pixel_height_ = height;
+    if (hwnd_ == nullptr) return;  // ensure_created() will use the new height
+
+    if (font_ != nullptr) DeleteObject(font_);
+    font_ = nullptr;
+    for (HFONT& plane_font : plane_fonts_) {
+        if (plane_font != nullptr) DeleteObject(plane_font);
+        plane_font = nullptr;
+    }
+    create_window_fonts(font_, plane_fonts_, height);
 }
 
 // Returns the cached font for a plane run. None -> baseline font_ (the
@@ -333,6 +351,76 @@ LRESULT CALLBACK UiWindow::wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         return 1;  // on_paint fills the whole client area
     case WM_MOUSEACTIVATE:
         return MA_NOACTIVATE;
+    case WM_NCHITTEST: {
+        // S2 R2: a draggable popup (the toolbar) claims HTCAPTION on its
+        // background so the system moves it with the standard caption gesture.
+        // Buttons still return HTCLIENT and keep their click behaviour.
+        if (self != nullptr) {
+            POINT pt{static_cast<short>(LOWORD(lp)),
+                     static_cast<short>(HIWORD(lp))};
+            ScreenToClient(hwnd, &pt);
+            int hit = 0;  // HTCLIENT
+            if (self->on_hit_test(pt.x, pt.y, &hit)) return hit;
+        }
+        // R13: a real caption must keep the system's HTCAPTION/HTCLOSE etc.
+        // Forcing HTCLIENT here made the native close button unclickable.
+        return DefWindowProcW(hwnd, msg, wp, lp);
+    }
+    case WM_CLOSE:
+        // R13: the caption's X sends WM_CLOSE, not a client click. Hide the
+        // persistent popup instead of destroying it, and let its owner refresh
+        // the toolbar button state through the visibility callback.
+        if (self != nullptr) {
+            self->on_close();
+            return 0;
+        }
+        return DefWindowProcW(hwnd, msg, wp, lp);
+    case WM_EXITSIZEMOVE:
+        // Fires only after an interactive drag/resize, never for SetWindowPos.
+        if (self != nullptr) self->on_user_move();
+        return 0;
+    case WM_TIMER:
+        // R9: the soft keyboard polls physical key state on a short timer.
+        if (self != nullptr) self->on_timer(static_cast<int>(wp));
+        return 0;
+    case WM_LBUTTONDOWN: {
+        const int x = static_cast<short>(LOWORD(lp));
+        const int y = static_cast<short>(HIWORD(lp));
+        if (self == nullptr) return 0;
+        if (self->draggable_by_client()) {
+            // 2026-12-02 (owner: "拖动不跟手 / 闪烁 / 位置漂移"): hand the
+            // move to the OS. WM_NCLBUTTONDOWN with HTCAPTION enters the
+            // system's modal caption-drag loop; the window follows the cursor
+            // in SCREEN coordinates with no per-message SetWindowPos, so it
+            // cannot drift or flicker. Screen points are compared before and
+            // after the loop: a short press is still a button click, and the
+            // CLIENT point captured BEFORE the move is used for that click
+            // (after a drag the client origin has shifted).
+            POINT down{};
+            GetCursorPos(&down);
+            const LPARAM screen_lp =
+                static_cast<LPARAM>(static_cast<DWORD>(down.x) |
+                                    (static_cast<DWORD>(down.y) << 16));
+            SendMessageW(hwnd, WM_NCLBUTTONDOWN,
+                         static_cast<WPARAM>(HTCAPTION), screen_lp);
+            POINT up{};
+            GetCursorPos(&up);
+            constexpr int kClickSlop = 4;
+            if (up.x - down.x >= -kClickSlop && up.x - down.x <= kClickSlop &&
+                up.y - down.y >= -kClickSlop && up.y - down.y <= kClickSlop) {
+                self->on_click(x, y, false);
+            }
+        } else {
+            self->on_click(x, y, false);
+        }
+        return 0;
+    }
+    case WM_RBUTTONDOWN: {
+        const int x = static_cast<short>(LOWORD(lp));
+        const int y = static_cast<short>(HIWORD(lp));
+        if (self != nullptr) self->on_click(x, y, true);
+        return 0;
+    }
     case WM_PAINT: {
         if (self == nullptr) {
             PAINTSTRUCT ps{};

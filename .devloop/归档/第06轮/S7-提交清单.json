@@ -1,0 +1,30 @@
+{
+  "generated_at": "2026-11-26 09:01:35",
+  "token": "e6f554627c8e385b",
+  "message": "feat(p1): [全]模式候选窗/编码窗按码点平面分片渲染文津字形",
+  "files": [
+    "README.md",
+    "docs/font/GLYPH-PROBE-GUEST-STEPS.md",
+    "docs/releases/alpha0.0.4.md",
+    "framework/include/imfw/glyph_plane.hpp",
+    "framework/platform/win32/imm32/ime_ui.h",
+    "framework/platform/win32/imm32/win32_host.cpp",
+    "framework/platform/win32/ui/candidate_window.cpp",
+    "framework/platform/win32/ui/candidate_window.h",
+    "framework/platform/win32/ui/composition_window.cpp",
+    "framework/platform/win32/ui/composition_window.h",
+    "framework/platform/win32/ui/ime_ui.cpp",
+    "framework/platform/win32/ui/ui_window.cpp",
+    "framework/platform/win32/ui/ui_window.h",
+    "tests/CMakeLists.txt",
+    "tests/glyph_plane_test.cpp",
+    "tests/installer_logic_test.cpp",
+    "tools/glyph-probe/build.sh",
+    "tools/glyph-probe/glyph_probe_logic.hpp",
+    "tools/install-rospinyin/install_steps.hpp"
+  ],
+  "major": true,
+  "suggested_tag": "v0.1.0",
+  "head": "51da7c5dc3d57b34be9c7429d79d00dd2bbb75e6",
+  "worktree": "45fd0fddf9b7cc92"
+}

@@ -14,7 +14,7 @@
 | `src/` | 引擎 build id、`CodeTable`（dat 读取 + key 索引，工具类）、`CandidatePager`、`emit_text`（G1 多码点上屏，含非 BMP 代理对）、**`host_key`（键策略：`wants_key` 归属判定 + `handle_key` 按 Intent 分派）**、**`key_route`（X2-c：`route_key()` —— 一个键 = 一个 `Intent`，纯函数，不问 session/engine/host）**、`utf8`（G4 组合串 UTF-8 解码，坏字节按字节兜底；A0-5 `u32_to_utf8()`）、**`toolbar_text`（工具条标题 = 标签 + 中英状态，可移植所以可测）** | 纯 C++，Linux 可测 |
 | `platform/win32/CMakeLists.txt` | 平台层的构建事实：两个静态库 `imfw-win32-imm32`（宿主 8 个 TU，A0 新增 `port_win32.cpp`）与 `imfw-win32-ui`（窗口 5 个 TU）。两者**互为依赖**（宿主调 `Ui*`，窗口层读 `imfw::g_hInst`），CMake 允许 STATIC 成环，故两条 `target_link_libraries` 都写了。装配层 `ime/` 只 `target_link_libraries`，不再列平台源码 | Windows/ReactOS |
 | `platform/win32/imm32/` | IMM32 16 导出（`imm_entry.cpp`，X2-d 后 613→314 行：只有导出入口 + 唯一的激活序列 `activate_session()`）、`key_translate`（原生消息 ↔ `KeyEvent`、`KeyResult` → `TRANSMSGLIST`，含 `WM_IME_CHAR` 容量规则）、**`key_char_win32.hpp`**（A0-3：VK→字符表，从 `imfw-core` 移出的平台常量）、`win32_host`（`Win32Host`：`imfw::Host` 的 Win32 实现，键策略的平台半边）、`port_win32.cpp`（A0-2：`Port` 的 Win32 实现，`GetLocalTime`/`GetTickCount`/`CRITICAL_SECTION`）、`trace_line`（`ROSPINYIN_TRACE` 通道）、`dllmain`（M0 红线：只注册 UI 类）、UI server 窗口类、按 HIMC 的会话存储（含 `reload_sessions()` 热重载，重载前先调 `Scheme::reload_data()`） | Windows/ReactOS |
-| `platform/win32/ui/` | 窗口基类 + CJK 字体兜底链、组合串窗口（下划线按 UTF-8 切分宽度）、候选窗、**输入法工具条**（`toolbar.*`，右下角浮动、宽度实测、显示 `拼:开`/`拼:关`） | Windows/ReactOS |
+| `platform/win32/ui/` | 窗口基类 + CJK 字体兜底链、组合串窗口（下划线按 UTF-8 切分宽度）、候选窗、**输入法工具条**（`toolbar.*`，右下角浮动、可拖动、图标化状态）、**软键盘数据表**（`soft_keyboard_data.hpp`：13 页中文短名/48 槽位）、**工具条状态映射**（`toolbar_state.hpp`：7 图标状态位）。两份数据头沿用 A0-3 模式——无 OS 头、主机经显式 include path 测试，但归属唯一产品消费者所在的 Win32 UI 层 | Windows/ReactOS |
 
 `platform/` 陈述事实而非意图：这部分代码就是 Win32 + IMM32，没有抽象层。
 将来真有第二个前端，它作为 `platform/` 下的**并列目录**加进来即可，旧名不用动
@@ -26,6 +26,14 @@ A0 已把"第二个前端会撞墙"的那几处先挪开：核心层只剩纯 C+
 `UiRuntime`/`UiFeedback` 上下文（A-P1-8 per-instance 隔离）。Win32 侧不改行为，
 `check_m1.py` 平台闸门与 `check_core.py` 核心闸门分别守两边。A1–A4（Haiku
 add-on 探针、数据接入、候选/上屏、构建分发）仍是待执行清单。
+
+2026-12-02 归位（沿用 A0-3 纪律）：M6/P9 引入的 `soft_keyboard_data.hpp`（13 页
+中文符号集）与 `toolbar_state.hpp`（7 图标状态映射）只有 Win32 UI 一个产品
+消费者，且前者不是每个方案/第二前端都要实现的契约，已从 `include/imfw/` 移到
+`platform/win32/ui/`；两份头保留 `namespace imfw`、无 OS 头，主机测试经显式
+include path 覆盖。同轮把 `Scheme::accent_rgb()` 默认值从 RosePinyin `#B80259`
+改为中性 0——品牌色由 `PinyinScheme` override，Win32 绘制层自带中性灰兜底；
+无产品调用方的 `imfw::toolbar_text_with_mode_width()` 从核心删除。
 
 ## Scheme 插件接口（复用缝）
 

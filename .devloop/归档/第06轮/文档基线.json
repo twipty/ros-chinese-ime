@@ -1,0 +1,81 @@
+{
+  "generated_at": "2026-11-26 09:00:33",
+  "commit": "51da7c5",
+  "docs": [
+    {
+      "file": "docs/releases/alpha0.0.4.md",
+      "sha": "1b6fbb026f77e794",
+      "anchors": [
+        ".dat",
+        ".ime",
+        "/step1..4",
+        "DroidSansFallback.ttf",
+        "INFO.txt",
+        "SHA256SUMS.txt",
+        "WenJinMinchoP0-Regular.ttf",
+        "WenJinMinchoP2-Regular.ttf",
+        "WenJinMinchoP3-Regular.ttf",
+        "font.inf",
+        "http://10.0.2.2:8000/fonts/wenjin-v2.100/",
+        "install-rospinyin-gui.exe",
+        "install-rospinyin.exe",
+        "libernt",
+        "m0/share/fonts/wenjin-v2.100/SOURCE.txt",
+        "rhash.exe",
+        "rospinyin.dat",
+        "rospinyin.ime"
+      ],
+      "lines": 91
+    },
+    {
+      "file": "README.md",
+      "sha": "fda070938f1b0ee1",
+      "anchors": [
+        ".exe",
+        "/step1../step4",
+        "C:\\ReactOS\\system32",
+        "C:\\Windows\\system32",
+        "ImmInstallIMEW",
+        "NOTICE.txt",
+        "SHA256SUMS.txt",
+        "Shift",
+        "http://10.0.2.2:8000/...",
+        "install-rospinyin-gui.exe",
+        "libernt",
+        "rospinyin.dat",
+        "rospinyin.ime",
+        "tools/install-rospinyin"
+      ],
+      "lines": 39
+    },
+    {
+      "file": "docs/font/GLYPH-PROBE-GUEST-STEPS.md",
+      "sha": "984df5e440f1b2e4",
+      "anchors": [
+        "C:\\fonts",
+        "C:\\glyph-probe-result.txt",
+        "C:\\glyph-probe.exe",
+        "GDI32/KERNEL32/msvcrt/USER32",
+        "GetGlyphIndicesW",
+        "GetModuleFileNameW",
+        "KERNEL32/USER32/WS2_32/msvcrt",
+        "NONE",
+        "SelectObject",
+        "TextOutW",
+        "WenJinMinchoP0-Regular.ttf",
+        "WenJinMinchoP2-Regular.ttf",
+        "WenJinMinchoP3-Regular.ttf",
+        "ce5f70a96bc8756512df9c460d6d8b516d126d7f5215d0db53bba1b1ac772466",
+        "ftpput.exe",
+        "glyph-probe-result.txt",
+        "kFontFaces",
+        "libgcc_s_dw2-1.dll",
+        "libstdc++-6.dll",
+        "m0/vm/logs/rosdbg.log",
+        "m0/vm/uploads/glyph-probe-result.txt",
+        "pixel_selftest=OK/FAIL"
+      ],
+      "lines": 154
+    }
+  ]
+}

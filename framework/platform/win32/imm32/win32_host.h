@@ -36,6 +36,7 @@ public:
     void toggle_glyph_mode() override;
     bool sentence_enabled() const override;
     void toggle_sentence_mode() override;
+    bool toggle_character_width() override;
 
     void on_feed(char32_t input, const imfw::Result& result) override;
     void on_candidates_filtered(std::size_t dropped, std::size_t total,

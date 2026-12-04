@@ -24,6 +24,7 @@
 #pragma once
 
 #include <imfw/engine.hpp>
+#include <imfw/settings.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -172,6 +173,31 @@ public:
     // flag in its independent config file (not the registry, not [快]/[全]).
     virtual bool sentence_enabled() const { return true; }
     virtual void toggle_sentence_mode() const {}
+
+    // M6: the aggregate settings snapshot this scheme is currently running
+    // with. The framework's session creation and the settings dialog read
+    // this; a scheme without M6 support returns defaults, so toy/shape schemes
+    // need no change. configure()/reload_data() are expected to refresh it.
+    virtual Settings settings() const { return Settings{}; }
+
+    // R11: flip the Chinese/English punctuation language and return the NEW
+    // `force_english_punctuation` value. Independent of character width: a
+    // scheme that does not persist settings keeps the default (false) and
+    // needs no override. The toolbar button is the primary entry point.
+    virtual bool toggle_punctuation_mode() const { return false; }
+
+    // R15: character width is another toolbar-owned toggle. A scheme that
+    // persists Settings flips and returns the NEW `fullwidth` value; the
+    // framework default is a no-op so toy/shape schemes keep their behaviour.
+    virtual bool toggle_character_width() const { return settings().fullwidth; }
+
+    // R12 / 2026-12-02 layering: the accent is a per-Scheme BRAND property,
+    // not a framework default and not a Win32 painter literal. 0x00RRGGBB;
+    // 0 means "no brand specified" (a UI backend falls back to its neutral
+    // colour). RosePinyin/RoseXingma override with #B80259 / #7C17DF. Keeping
+    // the core neutral stops one product's brand colour from leaking into a
+    // second Scheme or a second frontend.
+    virtual std::uint32_t accent_rgb() const noexcept { return 0; }
 };
 
 // The scheme this binary was assembled with, or the one a test installed

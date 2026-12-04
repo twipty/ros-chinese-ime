@@ -1,11 +1,10 @@
 {
   "files": [
-    "tools/install-rospinyin/install.cpp",
-    "tools/install-rospinyin/CMakeLists.txt",
-    "ime/rospinyin_res.rc",
-    "CMakeLists.txt",
-    ".github/workflows/ci.yml",
-    "tools/check_m1.py"
+    "framework/include/imfw/scheme.hpp",
+    "framework/include/imfw/session_state.hpp",
+    "pinyin/src/scheme.cpp",
+    "framework/src/host_key.cpp",
+    "framework/platform/win32/imm32/key_translate.cpp"
   ],
   "count": 0,
   "by_category": {},

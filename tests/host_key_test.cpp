@@ -142,6 +142,19 @@ public:
     // A0.5: no window-class overrides — those are Win32 assembly details.
     const wchar_t* toolbar_label() const override { return L"fake"; }
 
+    // R15: a fake scheme that persists the width toggle, so the hotkey test
+    // can press twice without an invisible store deciding the answer.
+    mutable bool fullwidth = true;
+    imfw::Settings settings() const override {
+        imfw::Settings value;
+        value.fullwidth = fullwidth;
+        return value;
+    }
+    bool toggle_character_width() const override {
+        fullwidth = !fullwidth;
+        return fullwidth;
+    }
+
     char32_t input_char(std::uint32_t vk) const override {
         if (vk >= 'A' && vk <= 'Z') return static_cast<char32_t>('a' + (vk - 'A'));
         return 0;
@@ -187,6 +200,8 @@ public:
     bool full_glyph = false;
     int mode_toggles = 0;
     int sentence_toggles = 0;
+    bool fullwidth = true;
+    int width_toggles = 0;
 
     bool is_open() override { return open; }
     void set_open(bool value) override {
@@ -210,6 +225,11 @@ public:
         ++mode_toggles;
     }
     void toggle_sentence_mode() override { ++sentence_toggles; }
+    bool toggle_character_width() override {
+        fullwidth = !fullwidth;
+        ++width_toggles;
+        return fullwidth;
+    }
 
     void on_feed(char32_t input, const imfw::Result& result) override {
         (void)result;
@@ -519,30 +539,125 @@ int main() {
     }
 
     {
-        // ---- M3: Ctrl+Shift+Space is a reserved no-op (owner decision) ---
+        // ---- M6/P2 + S2 R3: Ctrl+Shift+Space is the CHARACTER WIDTH toggle.
+        // It claims the key (Space must not select), flips ONLY session.fullwidth,
+        // and must NOT touch the punctuation-language gate nor Chinese/English
+        // (lone Shift owns that). Owner 2026-12-01: the two controls are
+        // independent -- a width flip cannot change which punctuation glyph
+        // the scheme emits.
         imfw::ImeSessionState session;
         session.engine = std::make_unique<FakeEngine>();
         SpyHost host;
 
+        check(session.fullwidth == false, "halfwidth starts off (default)");
+        const bool punct_before = session.punct_fullwidth;
         imfw::KeyEvent lang = kind_event(imfw::KeyKind::LanguageToggle, 0x20);
         check(imfw::wants_key(session, lang, host),
-              "the reserved hotkey is still claimed (Space must not select)");
+              "the width hotkey is claimed (Space must not select)");
         check(host.open && host.open_writes == 0,
-              "the reserved hotkey does NOT flip Chinese/English");
-        check(session.punct_fullwidth == true,
-              "punctuation state is untouched by the reserved hotkey");
+              "the width hotkey does NOT flip Chinese/English");
+        check(session.fullwidth, "the width hotkey flips to fullwidth characters");
+        check(session.punct_fullwidth == punct_before,
+              "the width hotkey does NOT change the punctuation gate");
 
         lang.key_up = true;
         check(!imfw::wants_key(session, lang, host),
               "key-up is never claimed");
         check(host.open_writes == 0, "key-up still does nothing");
 
-        // The double path: ImeToAsciiEx sees the same key. Space is a
-        // selection key, so without a consume branch it would pick a candidate
-        // or feed the engine. handle_key must produce nothing.
+        // A second press flips back to fullwidth; punctuation gate still fixed.
+        imfw::KeyEvent again = kind_event(imfw::KeyKind::LanguageToggle, 0x20);
+        check(imfw::wants_key(session, again, host), "second press is claimed");
+        check(!session.fullwidth, "second press returns to halfwidth");
+        check(session.punct_fullwidth == punct_before,
+              "second press still leaves the punctuation gate alone");
+
+        // The double path: ImeToAsciiEx sees the same key. handle_key must
+        // produce nothing and must not flip the width a second time.
         imfw::KeyEvent lang_down = kind_event(imfw::KeyKind::LanguageToggle, 0x20);
+        const bool width_before = session.fullwidth;
         const imfw::KeyResult r = imfw::handle_key(session, lang_down, host);
-        check(r.commit.empty(), "the reserved hotkey commits nothing on path 2");
+        check(r.commit.empty(), "the width hotkey commits nothing on path 2");
+        check(session.fullwidth == width_before,
+              "handle_key does not flip width a second time");
+
+        // Character width survives a Chinese/English round trip unchanged,
+        // and the punctuation gate is likewise preserved.
+        imfw::wants_key(session, lang_down, host);  // -> fullwidth
+        check(session.fullwidth, "now fullwidth before language round trip");
+        imfw::KeyEvent down = kind_event(imfw::KeyKind::Shift, 0x10);
+        imfw::wants_key(session, down, host);
+        imfw::KeyEvent up = kind_event(imfw::KeyKind::Shift, 0x10);
+        up.key_up = true;
+        imfw::wants_key(session, up, host);  // close
+        check(!host.open, "closed after lone Shift");
+        imfw::wants_key(session, down, host);
+        imfw::wants_key(session, up, host);  // reopen
+        check(host.open, "reopened after lone Shift");
+        check(session.fullwidth, "fullwidth survives a language round trip");
+        check(session.punct_fullwidth == punct_before,
+              "punctuation gate survives a language round trip");
+    }
+
+    {
+        // ---- R15: fullwidth also applies in English mode -------------------
+        // Without this, the toolbar icon flips but every ASCII key bypasses
+        // the IME and arrives halfwidth — the owner's "切换无效" report.
+        imfw::ImeSessionState session;
+        session.engine = std::make_unique<FakeEngine>();
+        session.fullwidth = true;
+        SpyHost host;
+        host.open = false;
+
+        imfw::KeyEvent letter = letter_event('A');
+        letter.ch = U'A';  // the Win32 adapter supplies this from key_char()
+        check(imfw::wants_key(session, letter, host),
+              "English mode: fullwidth claims a printable ASCII key");
+        check(imfw::handle_key(session, letter, host).commit == U"\uFF21",
+              "English mode: fullwidth emits U+FF21, not halfwidth A");
+
+        // 2026-12-02: fullwidth covers ALL printable ASCII, punctuation
+        // included. Only Chinese-mode punctuation glyphs stay with the
+        // separate punctuation table.
+        check(imfw::wants_key(session, char_event(U','), host),
+              "English mode: fullwidth claims ASCII punctuation too");
+        check(imfw::handle_key(session, char_event(U','), host).commit ==
+                  std::u32string(1, U'\uFF0C'),
+              "English mode: fullwidth emits U+FF0C for comma");
+
+        session.fullwidth = false;
+        check(!imfw::wants_key(session, letter, host),
+              "English mode: halfwidth leaves the key to the application");
+        check(imfw::handle_key(session, letter, host).commit.empty(),
+              "English mode: halfwidth emits nothing from the width branch");
+    }
+
+    {
+        // ---- S2 R3: fullwidth widens ASCII on commit; Chinese and punctuation
+        // are untouched. RawCommit is the observable ASCII exit ("ni hao" sent
+        // verbatim by Enter), so it is the one that must change width.
+        imfw::ImeSessionState session;
+        session.engine = std::make_unique<FakeEngine>();
+        session.fullwidth = true;  // width is per-session; default is half
+        SpyHost host;
+        // Feed three letters, then Enter -> RawCommit of "abc".
+        imfw::handle_key(session, letter_event('A'), host);
+        imfw::handle_key(session, letter_event('B'), host);
+        imfw::handle_key(session, letter_event('C'), host);
+        imfw::KeyEvent enter = kind_event(imfw::KeyKind::Enter, 0x0D);
+        const imfw::KeyResult wide = imfw::handle_key(session, enter, host);
+        check(wide.commit == U"\uFF41\uFF42\uFF43",
+              "fullwidth: Enter widens ASCII letters to U+FFxx");
+
+        imfw::ImeSessionState half;
+        half.engine = std::make_unique<FakeEngine>();
+        half.fullwidth = false;
+        SpyHost half_host;
+        imfw::handle_key(half, letter_event('A'), half_host);
+        imfw::handle_key(half, letter_event('B'), half_host);
+        const imfw::KeyResult narrow = imfw::handle_key(half, enter, half_host);
+        check(narrow.commit == U"ab",
+              "halfwidth: Enter commits plain ASCII letters");
     }
 
     {
@@ -734,6 +849,7 @@ int main() {
     {
         imfw::ImeSessionState session;
         session.engine = std::make_unique<FakeEngine>();
+        session.fullwidth = true;  // AC6 pins the widened raw commit
         SpyHost host;
 
         // AC5a: empty composition -> Enter passes through to the application.
@@ -755,8 +871,10 @@ int main() {
             imfw::handle_key(session, enter_event(), host);
         check(fake->raw_commits == commits_before + 1,
               "AC6: handle_key calls commit_raw exactly once");
-        check(enter_result.commit == U"n",
-              "AC6: raw commit emits the engine's typed text");
+        // S2 R3: default fullwidth widens the literal ASCII 'n' to U+FF4E.
+        // Set halfwidth for the legacy expectation, then re-check wide.
+        check(enter_result.commit == U"\uFF4E",
+              "AC6: raw commit emits the engine's typed text in fullwidth");
         check(!session.composing, "AC6: raw commit clears the composition");
 
         // AC5c: a second Enter (composition now empty) passes through.

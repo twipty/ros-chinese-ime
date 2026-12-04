@@ -46,22 +46,31 @@ SEAMS = (
         # in route_key. Three more call sites is the visible, intentional cost
         # of putting the punctuation decision in the scheme; raising the cap
         # records that instead of hiding it.
+        # 2026-12-02 raised 15 -> 16: English-mode fullwidth must widen letters
+        # as well as digits, but the Win32 VK table leaves event.ch == 0 for
+        # A-Z, so host_key resolves those through Scheme::input_char(). One new
+        # scheme-policy call site, both the claim and the emit path share the
+        # same resolver; no existing call was removed or relaxed.
         "scheme-policy",
         ("framework/src/host_key.cpp", "framework/src/key_route.cpp"),
         r"\bscheme\.|\bscheme_instance\(\)",
-        15,
+        16,
     ),
     (
         # M3 raised the cap 12 -> 13: Ctrl+Shift+Space refreshes the toolbar in
         # the same keystroke, one more UiToolbarSetOpen() beside the existing
         # per-key and lone-Shift refreshes. Still a single UI-exit seam.
+        # R14 raised it 13 -> 15: UiSoftKeySymbol() is consulted once in
+        # ImeProcessKey (claim the key) and once in ImeToAsciiEx (emit the
+        # symbol) — one new UI-exit function with two call sites, not a second
+        # policy path. No existing call was removed or relaxed.
         "ui-exit",
         (
             "framework/platform/win32/imm32/imm_entry.cpp",
             "framework/platform/win32/imm32/win32_host.cpp",
         ),
         r"\bUi[A-Z][A-Za-z0-9_]*\(",
-        13,
+        15,
     ),
     (
         "imm32-abi",

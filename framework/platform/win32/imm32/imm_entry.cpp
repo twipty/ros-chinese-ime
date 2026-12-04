@@ -178,6 +178,9 @@ DWORD WINAPI ImeConversionList(rpimm::InputContext hIMC, LPCWSTR lpSource,
 
 BOOL WINAPI ImeConfigure(HKL hKL, HWND hWnd, DWORD dwMode, LPVOID lpData) {
     (void)hKL; (void)dwMode; (void)lpData;
+    // M6: hWnd is the opaque parent the platform settings dialog needs. It
+    // travels through Scheme::configure() -> imfw::edit_settings() without any
+    // Windows type crossing into the scheme plugin.
     // Framework gap G3: ImeConfigure used to decline unconditionally, so
     // users had to reach the configuration tool from the start menu or the
     // command line. A Scheme that provides configuration handling now gets
@@ -273,6 +276,16 @@ BOOL WINAPI ImeProcessKey(rpimm::InputContext hIMC, UINT uVirtKey, LPARAM lParam
         return FALSE;
     }
 
+    // R14: with the soft keyboard open, a printable physical key belongs to
+    // the symbol visible under that key on the selected page — not to pinyin
+    // composition. Claim it here so ImeToAsciiEx can emit the symbol directly.
+    // Ctrl/Alt shortcuts and modifiers keep their normal behaviour.
+    if (!event.ctrl && !event.alt &&
+        imfw::UiSoftKeySymbol(hIMC, uVirtKey, nullptr)) {
+        IMFW_TRACE("processkey vk=").h(uVirtKey).s(" softkey -> 1");
+        return TRUE;
+    }
+
     // M3: Ctrl+Shift+Space flips fOpen via wants_key(). Refresh the toolbar in
     // the SAME keystroke (the Shift gesture already does this just above):
     // otherwise the user sees "开" while the IME is actually in English.
@@ -302,6 +315,13 @@ UINT WINAPI ImeToAsciiEx(UINT uVirtKey, UINT uScanCode, const BYTE* lpbKeyState,
                          rpimm::InputContext hIMC) {
     (void)uScanCode; (void)fuState;
     IMFW_TRACE("toascii vk=").h(uVirtKey);
+    // R14: finish the soft-key shortcut before touching the engine. The
+    // symbol is already final text, so feeding it to handle_key() would turn
+    // e.g. a Greek letter into a (failing) pinyin syllable.
+    std::u32string soft_symbol;
+    if (imfw::UiSoftKeySymbol(hIMC, uVirtKey, &soft_symbol)) {
+        return imfw::win32::emit_commit(lpTransMsgList, soft_symbol);
+    }
     ImeSessionState* state = imfw::acquire_session(hIMC);
     if (state == nullptr) return 0;
     imfw::win32::Win32Host host(hIMC);
@@ -356,6 +376,12 @@ DWORD WINAPI ImeGetImeMenuItems(rpimm::InputContext hIMC, DWORD dwFlags, DWORD d
                                 DWORD dwSize) {
     (void)hIMC; (void)dwFlags; (void)dwType; (void)lpImeParentMenu;
     (void)lpImeMenu; (void)dwSize;
+    // M6/P9: deliberately ZERO items. The IME-side ImeMenuItemInfo layout is
+    // not part of our portable ABI (imm32_abi.h keeps it opaque), and faking
+    // a menu we cannot render would be a false entry. The working entries are
+    // the clickable toolbar's right-click menu, ImeConfigure() and the start
+    // menu shortcut; all three reach the SAME settings dialog.
+    IMFW_TRACE("imemenuitems -> 0");
     return 0;
 }
 

@@ -34,6 +34,10 @@ public:
         if (!slot) {
             slot = std::make_unique<ImeSessionState>();
             slot->engine = scheme_instance().create_engine();
+            // M6: seed the new session from the scheme's current settings
+            // snapshot (candidate count, full/halfwidth, sentence switch). The
+            // same function is host-tested in settings_test.cpp.
+            apply_settings_to_session(*slot, scheme_instance().settings());
         }
         ImeSessionState* result = slot.get();
         LeaveCriticalSection(&cs_);

@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import re
 import struct
 import sys
@@ -188,6 +189,24 @@ def run(root: Path) -> int:
         ok = object_depends_on(root, cmake_rel, rc_name, ico_name)
         c.check(f"{cmake_rel}: {rc_name} OBJECT_DEPENDS includes {ico_name}", ok,
                 "swapping the ico would keep the old tray badge until a full rebuild")
+
+    # 2026-12-01 toolbar bitmaps: ui_icon_raster.hpp is a generated snapshot
+    # of rose-im-brand/ui-icons. Pin every source PNG by SHA-256 so a brand
+    # sheet change cannot silently leave the compiled toolbar on old art.
+    raster = root / "framework/platform/win32/ui/ui_icon_raster.hpp"
+    if not raster.is_file():
+        c.check("generated UI icon raster header exists", False, str(raster))
+    else:
+        text = raster.read_text(encoding="utf-8")
+        pins = re.findall(r"// sha256\(([^)]+)\) = ([0-9a-f]{64})", text)
+        c.check("UI icon raster header pins all 8 source bitmaps", len(pins) == 8,
+                f"pins={len(pins)}")
+        brand = root / "docs" / "icos" / "ui-icons"
+        for rel, digest in pins:
+            src = brand / rel
+            ok = src.is_file() and hashlib.sha256(
+                src.read_bytes()).hexdigest() == digest
+            c.check(f"UI icon raster source {rel} matches pin", ok)
 
     return c.summary()
 

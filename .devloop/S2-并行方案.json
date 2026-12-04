@@ -1,0 +1,655 @@
+{
+  "lanes": [
+    {
+      "hint": "其它",
+      "files": [
+        "framework/include/imfw/candidate_pager.hpp",
+        "framework/include/imfw/punctuation.hpp",
+        "framework/include/imfw/scheme.hpp",
+        "framework/include/imfw/session_state.hpp",
+        "framework/include/imfw/toolbar_text.hpp",
+        "framework/platform/win32/imm32/imm_entry.cpp",
+        "framework/platform/win32/imm32/key_translate.cpp",
+        "framework/platform/win32/imm32/session_store.cpp",
+        "framework/platform/win32/ui/candidate_window.cpp",
+        "framework/platform/win32/ui/ui_window.cpp",
+        "framework/platform/win32/ui/ui_window.h",
+        "framework/src/candidate_pager.cpp",
+        "framework/src/host_key.cpp",
+        "framework/src/key_route.cpp",
+        "framework/src/toolbar_text.cpp",
+        "pinyin/include/rospinyin/scheme.hpp",
+        "pinyin/src/scheme.cpp",
+        "tests/candidate_pager_test.cpp",
+        "tests/host_key_test.cpp",
+        "tests/toolbar_text_test.cpp",
+        "tools/install-rospinyin/install.cpp",
+        "tools/seams.py"
+      ],
+      "id": "L1",
+      "items": [
+        {
+          "file": "framework/include/imfw/candidate_pager.hpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "framework/include/imfw/punctuation.hpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "framework/include/imfw/scheme.hpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "framework/include/imfw/session_state.hpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "framework/include/imfw/toolbar_text.hpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "framework/platform/win32/imm32/imm_entry.cpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "framework/platform/win32/imm32/key_translate.cpp",
+          "action": "改",
+          "source": "impact",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "framework/platform/win32/imm32/session_store.cpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "framework/platform/win32/ui/candidate_window.cpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "framework/platform/win32/ui/ui_window.cpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "framework/platform/win32/ui/ui_window.h",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "framework/src/candidate_pager.cpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "framework/src/host_key.cpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "framework/src/key_route.cpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "framework/src/toolbar_text.cpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "pinyin/include/rospinyin/scheme.hpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "pinyin/src/scheme.cpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "tests/candidate_pager_test.cpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "tests/host_key_test.cpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "tests/toolbar_text_test.cpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "tools/install-rospinyin/install.cpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "tools/seams.py",
+          "action": "改",
+          "source": "state",
+          "hint": "后端",
+          "exists": true
+        }
+      ],
+      "missing": [],
+      "prompt": "你只负责下面这些文件，不要碰其它文件：\n- framework/include/imfw/candidate_pager.hpp\n- framework/include/imfw/punctuation.hpp\n- framework/include/imfw/scheme.hpp\n- framework/include/imfw/session_state.hpp\n- framework/include/imfw/toolbar_text.hpp\n- framework/platform/win32/imm32/imm_entry.cpp\n- framework/platform/win32/imm32/key_translate.cpp\n- framework/platform/win32/imm32/session_store.cpp\n- framework/platform/win32/ui/candidate_window.cpp\n- framework/platform/win32/ui/ui_window.cpp\n- framework/platform/win32/ui/ui_window.h\n- framework/src/candidate_pager.cpp\n- framework/src/host_key.cpp\n- framework/src/key_route.cpp\n- framework/src/toolbar_text.cpp\n- pinyin/include/rospinyin/scheme.hpp\n- pinyin/src/scheme.cpp\n- tests/candidate_pager_test.cpp\n- tests/host_key_test.cpp\n- tests/toolbar_text_test.cpp\n- tools/install-rospinyin/install.cpp\n- tools/seams.py\n\n自检结果写到 .devloop/回执/lane-l1-其它.md，必须包含四行：\n- 改了哪些文件与关键行\n- 命令：<你跑的命令>\n- 红：<实现前失败的输出摘要>\n- 绿：<实现后通过的输出摘要>\n没有这份回执，主代理证明不了你验过，S2 门会直接拒收。\n如果发现必须改到车道外的文件，停下来报告，不要自己动手。"
+    },
+    {
+      "hint": "其它",
+      "files": [
+        "framework/include/imfw/settings.hpp",
+        "framework/include/imfw/soft_keyboard_data.hpp",
+        "framework/include/imfw/ui_backend.hpp",
+        "framework/platform/win32/ui/settings_dialog.cpp",
+        "framework/platform/win32/ui/settings_dialog.h",
+        "framework/platform/win32/ui/soft_keyboard.cpp",
+        "framework/platform/win32/ui/soft_keyboard.h",
+        "framework/platform/win32/ui/toolbar_window.cpp",
+        "framework/platform/win32/ui/toolbar_window.h",
+        "framework/platform/win32/ui/ui_backend_win32.cpp",
+        "framework/src/settings.cpp",
+        "pinyin/host/settings_store_win.cpp",
+        "pinyin/include/rospinyin/dat_source.hpp",
+        "pinyin/include/rospinyin/settings_store.hpp`",
+        "tests/settings_test.cpp"
+      ],
+      "id": "L2",
+      "items": [
+        {
+          "file": "framework/include/imfw/settings.hpp",
+          "action": "增",
+          "source": "state",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/include/imfw/soft_keyboard_data.hpp",
+          "action": "增",
+          "source": "state",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/include/imfw/ui_backend.hpp",
+          "action": "增",
+          "source": "state",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/platform/win32/ui/settings_dialog.cpp",
+          "action": "增",
+          "source": "state",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/platform/win32/ui/settings_dialog.h",
+          "action": "增",
+          "source": "state",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/platform/win32/ui/soft_keyboard.cpp",
+          "action": "增",
+          "source": "state",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/platform/win32/ui/soft_keyboard.h",
+          "action": "增",
+          "source": "state",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/platform/win32/ui/toolbar_window.cpp",
+          "action": "增",
+          "source": "state",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/platform/win32/ui/toolbar_window.h",
+          "action": "增",
+          "source": "state",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/platform/win32/ui/ui_backend_win32.cpp",
+          "action": "增",
+          "source": "state",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/src/settings.cpp",
+          "action": "增",
+          "source": "state",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "pinyin/host/settings_store_win.cpp",
+          "action": "增",
+          "source": "state",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "pinyin/include/rospinyin/dat_source.hpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "pinyin/include/rospinyin/settings_store.hpp`",
+          "action": "增",
+          "source": "S1",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "tests/settings_test.cpp",
+          "action": "增",
+          "source": "state",
+          "hint": "其它",
+          "exists": false
+        }
+      ],
+      "missing": [
+        "framework/include/imfw/settings.hpp",
+        "framework/include/imfw/soft_keyboard_data.hpp",
+        "framework/include/imfw/ui_backend.hpp",
+        "framework/platform/win32/ui/settings_dialog.cpp",
+        "framework/platform/win32/ui/settings_dialog.h",
+        "framework/platform/win32/ui/soft_keyboard.cpp",
+        "framework/platform/win32/ui/soft_keyboard.h",
+        "framework/platform/win32/ui/toolbar_window.cpp",
+        "framework/platform/win32/ui/toolbar_window.h",
+        "framework/platform/win32/ui/ui_backend_win32.cpp",
+        "framework/src/settings.cpp",
+        "pinyin/host/settings_store_win.cpp",
+        "pinyin/include/rospinyin/settings_store.hpp`",
+        "tests/settings_test.cpp"
+      ],
+      "prompt": "你只负责下面这些文件，不要碰其它文件：\n- framework/include/imfw/settings.hpp\n- framework/include/imfw/soft_keyboard_data.hpp\n- framework/include/imfw/ui_backend.hpp\n- framework/platform/win32/ui/settings_dialog.cpp\n- framework/platform/win32/ui/settings_dialog.h\n- framework/platform/win32/ui/soft_keyboard.cpp\n- framework/platform/win32/ui/soft_keyboard.h\n- framework/platform/win32/ui/toolbar_window.cpp\n- framework/platform/win32/ui/toolbar_window.h\n- framework/platform/win32/ui/ui_backend_win32.cpp\n- framework/src/settings.cpp\n- pinyin/host/settings_store_win.cpp\n- pinyin/include/rospinyin/dat_source.hpp\n- pinyin/include/rospinyin/settings_store.hpp`\n- tests/settings_test.cpp\n\n自检结果写到 .devloop/回执/lane-l2-其它.md，必须包含四行：\n- 改了哪些文件与关键行\n- 命令：<你跑的命令>\n- 红：<实现前失败的输出摘要>\n- 绿：<实现后通过的输出摘要>\n没有这份回执，主代理证明不了你验过，S2 门会直接拒收。\n如果发现必须改到车道外的文件，停下来报告，不要自己动手。"
+    },
+    {
+      "hint": "其它",
+      "files": [
+        "framework/include/imfw/settings.hpp`",
+        "framework/include/imfw/soft_keyboard_data.hpp`",
+        "framework/include/imfw/ui_backend.hpp`",
+        "framework/platform/win32/ui/settings_dialog.cpp`",
+        "framework/platform/win32/ui/settings_dialog.h`",
+        "framework/platform/win32/ui/soft_keyboard.cpp`",
+        "framework/platform/win32/ui/soft_keyboard.h`",
+        "framework/platform/win32/ui/toolbar_window.cpp`",
+        "framework/platform/win32/ui/toolbar_window.h`",
+        "framework/platform/win32/ui/ui_backend_win32.cpp`",
+        "framework/src/settings.cpp`",
+        "pinyin/host/settings_store_win.cpp`",
+        "pinyin/include/rospinyin/settings_store.hpp",
+        "pinyin/src/dat_source.cpp",
+        "tests/settings_test.cpp`"
+      ],
+      "id": "L3",
+      "items": [
+        {
+          "file": "framework/include/imfw/settings.hpp`",
+          "action": "增",
+          "source": "S1",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/include/imfw/soft_keyboard_data.hpp`",
+          "action": "增",
+          "source": "S1",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/include/imfw/ui_backend.hpp`",
+          "action": "增",
+          "source": "S1",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/platform/win32/ui/settings_dialog.cpp`",
+          "action": "增",
+          "source": "S1",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/platform/win32/ui/settings_dialog.h`",
+          "action": "增",
+          "source": "S1",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/platform/win32/ui/soft_keyboard.cpp`",
+          "action": "增",
+          "source": "S1",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/platform/win32/ui/soft_keyboard.h`",
+          "action": "增",
+          "source": "S1",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/platform/win32/ui/toolbar_window.cpp`",
+          "action": "增",
+          "source": "S1",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/platform/win32/ui/toolbar_window.h`",
+          "action": "增",
+          "source": "S1",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/platform/win32/ui/ui_backend_win32.cpp`",
+          "action": "增",
+          "source": "S1",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "framework/src/settings.cpp`",
+          "action": "增",
+          "source": "S1",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "pinyin/host/settings_store_win.cpp`",
+          "action": "增",
+          "source": "S1",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "pinyin/include/rospinyin/settings_store.hpp",
+          "action": "增",
+          "source": "state",
+          "hint": "其它",
+          "exists": false
+        },
+        {
+          "file": "pinyin/src/dat_source.cpp",
+          "action": "改",
+          "source": "state",
+          "hint": "其它",
+          "exists": true
+        },
+        {
+          "file": "tests/settings_test.cpp`",
+          "action": "增",
+          "source": "S1",
+          "hint": "其它",
+          "exists": false
+        }
+      ],
+      "missing": [
+        "framework/include/imfw/settings.hpp`",
+        "framework/include/imfw/soft_keyboard_data.hpp`",
+        "framework/include/imfw/ui_backend.hpp`",
+        "framework/platform/win32/ui/settings_dialog.cpp`",
+        "framework/platform/win32/ui/settings_dialog.h`",
+        "framework/platform/win32/ui/soft_keyboard.cpp`",
+        "framework/platform/win32/ui/soft_keyboard.h`",
+        "framework/platform/win32/ui/toolbar_window.cpp`",
+        "framework/platform/win32/ui/toolbar_window.h`",
+        "framework/platform/win32/ui/ui_backend_win32.cpp`",
+        "framework/src/settings.cpp`",
+        "pinyin/host/settings_store_win.cpp`",
+        "pinyin/include/rospinyin/settings_store.hpp",
+        "tests/settings_test.cpp`"
+      ],
+      "prompt": "你只负责下面这些文件，不要碰其它文件：\n- framework/include/imfw/settings.hpp`\n- framework/include/imfw/soft_keyboard_data.hpp`\n- framework/include/imfw/ui_backend.hpp`\n- framework/platform/win32/ui/settings_dialog.cpp`\n- framework/platform/win32/ui/settings_dialog.h`\n- framework/platform/win32/ui/soft_keyboard.cpp`\n- framework/platform/win32/ui/soft_keyboard.h`\n- framework/platform/win32/ui/toolbar_window.cpp`\n- framework/platform/win32/ui/toolbar_window.h`\n- framework/platform/win32/ui/ui_backend_win32.cpp`\n- framework/src/settings.cpp`\n- pinyin/host/settings_store_win.cpp`\n- pinyin/include/rospinyin/settings_store.hpp\n- pinyin/src/dat_source.cpp\n- tests/settings_test.cpp`\n\n自检结果写到 .devloop/回执/lane-l3-其它.md，必须包含四行：\n- 改了哪些文件与关键行\n- 命令：<你跑的命令>\n- 红：<实现前失败的输出摘要>\n- 绿：<实现后通过的输出摘要>\n没有这份回执，主代理证明不了你验过，S2 门会直接拒收。\n如果发现必须改到车道外的文件，停下来报告，不要自己动手。"
+    }
+  ],
+  "couples": [
+    "pinyin/src/scheme.cpp → PinyinScheme（定义在 pinyin/include/rospinyin/scheme.hpp）",
+    "pinyin/src/scheme.cpp → punctuation（定义在 framework/include/imfw/punctuation.hpp）",
+    "pinyin/src/scheme.cpp → install（定义在 tools/install-rospinyin/install.cpp）",
+    "framework/include/imfw/scheme.hpp → PinyinScheme（定义在 pinyin/include/rospinyin/scheme.hpp）",
+    "pinyin/include/rospinyin/scheme.hpp → punctuation（定义在 framework/include/imfw/punctuation.hpp）",
+    "tests/toolbar_text_test.cpp → PinyinScheme（定义在 pinyin/include/rospinyin/scheme.hpp）",
+    "framework/include/imfw/scheme.hpp → punctuation（定义在 framework/include/imfw/punctuation.hpp）",
+    "framework/include/imfw/scheme.hpp → install（定义在 tools/install-rospinyin/install.cpp）",
+    "framework/platform/win32/imm32/session_store.cpp → ImeSessionState（定义在 framework/include/imfw/session_state.hpp）",
+    "framework/include/imfw/session_state.hpp → session_store（定义在 framework/platform/win32/imm32/session_store.cpp）",
+    "framework/platform/win32/ui/ui_window.cpp → session_store（定义在 framework/platform/win32/imm32/session_store.cpp）",
+    "framework/platform/win32/imm32/imm_entry.cpp → session_store（定义在 framework/platform/win32/imm32/session_store.cpp）",
+    "framework/include/imfw/session_state.hpp → CandidatePager（定义在 framework/include/imfw/candidate_pager.hpp）",
+    "framework/src/host_key.cpp → ImeSessionState（定义在 framework/include/imfw/session_state.hpp）",
+    "framework/include/imfw/session_state.hpp → punctuation（定义在 framework/include/imfw/punctuation.hpp）",
+    "framework/include/imfw/toolbar_text.hpp → ImeSessionState（定义在 framework/include/imfw/session_state.hpp）",
+    "tests/host_key_test.cpp → ImeSessionState（定义在 framework/include/imfw/session_state.hpp）",
+    "framework/platform/win32/imm32/imm_entry.cpp → ImeSessionState（定义在 framework/include/imfw/session_state.hpp）",
+    "framework/src/candidate_pager.cpp → CandidatePager（定义在 framework/include/imfw/candidate_pager.hpp）",
+    "framework/platform/win32/ui/candidate_window.cpp → CandidatePager（定义在 framework/include/imfw/candidate_pager.hpp）",
+    "tests/candidate_pager_test.cpp → CandidatePager（定义在 framework/include/imfw/candidate_pager.hpp）",
+    "tests/host_key_test.cpp → CandidatePager（定义在 framework/include/imfw/candidate_pager.hpp）",
+    "framework/src/host_key.cpp → key_route（定义在 framework/src/key_route.cpp）",
+    "framework/src/host_key.cpp → punctuation（定义在 framework/include/imfw/punctuation.hpp）",
+    "framework/src/host_key.cpp → count（定义在 tools/seams.py）",
+    "tools/seams.py → host_key（定义在 framework/src/host_key.cpp）",
+    "framework/src/host_key.cpp → host_key_test（定义在 tests/host_key_test.cpp）",
+    "framework/src/host_key.cpp → imm_entry（定义在 framework/platform/win32/imm32/imm_entry.cpp）",
+    "framework/platform/win32/imm32/imm_entry.cpp → host_key（定义在 framework/src/host_key.cpp）",
+    "framework/src/key_route.cpp → punctuation（定义在 framework/include/imfw/punctuation.hpp）",
+    "tools/seams.py → key_route（定义在 framework/src/key_route.cpp）",
+    "framework/platform/win32/imm32/imm_entry.cpp → key_route（定义在 framework/src/key_route.cpp）",
+    "framework/platform/win32/ui/ui_window.cpp → punctuation（定义在 framework/include/imfw/punctuation.hpp）",
+    "framework/src/toolbar_text.cpp → punctuation（定义在 framework/include/imfw/punctuation.hpp）",
+    "tools/seams.py → punctuation（定义在 framework/include/imfw/punctuation.hpp）",
+    "tests/host_key_test.cpp → punctuation（定义在 framework/include/imfw/punctuation.hpp）",
+    "framework/platform/win32/imm32/key_translate.cpp → punctuation（定义在 framework/include/imfw/punctuation.hpp）",
+    "framework/platform/win32/ui/ui_window.cpp → UiStats（定义在 framework/platform/win32/ui/ui_window.h）",
+    "framework/platform/win32/ui/ui_window.cpp → UiWindow（定义在 framework/platform/win32/ui/ui_window.h）",
+    "framework/platform/win32/ui/candidate_window.cpp → count（定义在 tools/seams.py）",
+    "framework/include/imfw/toolbar_text.hpp → toolbar_text_test（定义在 tests/toolbar_text_test.cpp）",
+    "tests/candidate_pager_test.cpp → count（定义在 tools/seams.py）",
+    "tools/seams.py → imm_entry（定义在 framework/platform/win32/imm32/imm_entry.cpp）",
+    "framework/platform/win32/imm32/imm_entry.cpp → key_translate（定义在 framework/platform/win32/imm32/key_translate.cpp）",
+    "framework/platform/win32/imm32/key_translate.cpp → imm_entry（定义在 framework/platform/win32/imm32/imm_entry.cpp）"
+  ],
+  "files": [
+    "framework/include/imfw/settings.hpp",
+    "framework/src/settings.cpp",
+    "pinyin/include/rospinyin/settings_store.hpp",
+    "pinyin/host/settings_store_win.cpp",
+    "pinyin/src/dat_source.cpp",
+    "pinyin/include/rospinyin/dat_source.hpp",
+    "pinyin/src/scheme.cpp",
+    "pinyin/include/rospinyin/scheme.hpp",
+    "framework/include/imfw/scheme.hpp",
+    "framework/platform/win32/imm32/session_store.cpp",
+    "framework/include/imfw/session_state.hpp",
+    "framework/include/imfw/candidate_pager.hpp",
+    "framework/src/candidate_pager.cpp",
+    "framework/src/host_key.cpp",
+    "framework/src/key_route.cpp",
+    "framework/include/imfw/punctuation.hpp",
+    "framework/include/imfw/ui_backend.hpp",
+    "framework/platform/win32/ui/ui_backend_win32.cpp",
+    "framework/platform/win32/ui/ui_window.h",
+    "framework/platform/win32/ui/ui_window.cpp",
+    "framework/platform/win32/ui/toolbar_window.h",
+    "framework/platform/win32/ui/toolbar_window.cpp",
+    "framework/platform/win32/ui/soft_keyboard.h",
+    "framework/platform/win32/ui/soft_keyboard.cpp",
+    "framework/include/imfw/soft_keyboard_data.hpp",
+    "framework/platform/win32/ui/candidate_window.cpp",
+    "framework/src/toolbar_text.cpp",
+    "framework/include/imfw/toolbar_text.hpp",
+    "framework/platform/win32/ui/settings_dialog.h",
+    "framework/platform/win32/ui/settings_dialog.cpp",
+    "tools/install-rospinyin/install.cpp",
+    "tools/seams.py",
+    "tests/settings_test.cpp",
+    "tests/candidate_pager_test.cpp",
+    "tests/host_key_test.cpp",
+    "tests/toolbar_text_test.cpp",
+    "framework/platform/win32/imm32/imm_entry.cpp",
+    "framework/include/imfw/settings.hpp`",
+    "framework/src/settings.cpp`",
+    "pinyin/include/rospinyin/settings_store.hpp`",
+    "pinyin/host/settings_store_win.cpp`",
+    "framework/include/imfw/ui_backend.hpp`",
+    "framework/platform/win32/ui/ui_backend_win32.cpp`",
+    "framework/platform/win32/ui/toolbar_window.h`",
+    "framework/platform/win32/ui/toolbar_window.cpp`",
+    "framework/platform/win32/ui/soft_keyboard.h`",
+    "framework/platform/win32/ui/soft_keyboard.cpp`",
+    "framework/include/imfw/soft_keyboard_data.hpp`",
+    "framework/platform/win32/ui/settings_dialog.h`",
+    "framework/platform/win32/ui/settings_dialog.cpp`",
+    "tests/settings_test.cpp`",
+    "framework/platform/win32/imm32/key_translate.cpp"
+  ],
+  "max_lanes": 3,
+  "parallel": true,
+  "dispatch": [
+    {
+      "name": "lane-l1-其它",
+      "files": [
+        "framework/include/imfw/candidate_pager.hpp",
+        "framework/include/imfw/punctuation.hpp",
+        "framework/include/imfw/scheme.hpp",
+        "framework/include/imfw/session_state.hpp",
+        "framework/include/imfw/toolbar_text.hpp",
+        "framework/platform/win32/imm32/imm_entry.cpp",
+        "framework/platform/win32/imm32/key_translate.cpp",
+        "framework/platform/win32/imm32/session_store.cpp",
+        "framework/platform/win32/ui/candidate_window.cpp",
+        "framework/platform/win32/ui/ui_window.cpp",
+        "framework/platform/win32/ui/ui_window.h",
+        "framework/src/candidate_pager.cpp",
+        "framework/src/host_key.cpp",
+        "framework/src/key_route.cpp",
+        "framework/src/toolbar_text.cpp",
+        "pinyin/include/rospinyin/scheme.hpp",
+        "pinyin/src/scheme.cpp",
+        "tests/candidate_pager_test.cpp",
+        "tests/host_key_test.cpp",
+        "tests/toolbar_text_test.cpp",
+        "tools/install-rospinyin/install.cpp",
+        "tools/seams.py"
+      ],
+      "prompt": "你只负责下面这些文件，不要碰其它文件：\n- framework/include/imfw/candidate_pager.hpp\n- framework/include/imfw/punctuation.hpp\n- framework/include/imfw/scheme.hpp\n- framework/include/imfw/session_state.hpp\n- framework/include/imfw/toolbar_text.hpp\n- framework/platform/win32/imm32/imm_entry.cpp\n- framework/platform/win32/imm32/key_translate.cpp\n- framework/platform/win32/imm32/session_store.cpp\n- framework/platform/win32/ui/candidate_window.cpp\n- framework/platform/win32/ui/ui_window.cpp\n- framework/platform/win32/ui/ui_window.h\n- framework/src/candidate_pager.cpp\n- framework/src/host_key.cpp\n- framework/src/key_route.cpp\n- framework/src/toolbar_text.cpp\n- pinyin/include/rospinyin/scheme.hpp\n- pinyin/src/scheme.cpp\n- tests/candidate_pager_test.cpp\n- tests/host_key_test.cpp\n- tests/toolbar_text_test.cpp\n- tools/install-rospinyin/install.cpp\n- tools/seams.py\n\n自检结果写到 .devloop/回执/lane-l1-其它.md，必须包含四行：\n- 改了哪些文件与关键行\n- 命令：<你跑的命令>\n- 红：<实现前失败的输出摘要>\n- 绿：<实现后通过的输出摘要>\n没有这份回执，主代理证明不了你验过，S2 门会直接拒收。\n如果发现必须改到车道外的文件，停下来报告，不要自己动手。"
+    },
+    {
+      "name": "lane-l2-其它",
+      "files": [
+        "framework/include/imfw/settings.hpp",
+        "framework/include/imfw/soft_keyboard_data.hpp",
+        "framework/include/imfw/ui_backend.hpp",
+        "framework/platform/win32/ui/settings_dialog.cpp",
+        "framework/platform/win32/ui/settings_dialog.h",
+        "framework/platform/win32/ui/soft_keyboard.cpp",
+        "framework/platform/win32/ui/soft_keyboard.h",
+        "framework/platform/win32/ui/toolbar_window.cpp",
+        "framework/platform/win32/ui/toolbar_window.h",
+        "framework/platform/win32/ui/ui_backend_win32.cpp",
+        "framework/src/settings.cpp",
+        "pinyin/host/settings_store_win.cpp",
+        "pinyin/include/rospinyin/dat_source.hpp",
+        "pinyin/include/rospinyin/settings_store.hpp`",
+        "tests/settings_test.cpp"
+      ],
+      "prompt": "你只负责下面这些文件，不要碰其它文件：\n- framework/include/imfw/settings.hpp\n- framework/include/imfw/soft_keyboard_data.hpp\n- framework/include/imfw/ui_backend.hpp\n- framework/platform/win32/ui/settings_dialog.cpp\n- framework/platform/win32/ui/settings_dialog.h\n- framework/platform/win32/ui/soft_keyboard.cpp\n- framework/platform/win32/ui/soft_keyboard.h\n- framework/platform/win32/ui/toolbar_window.cpp\n- framework/platform/win32/ui/toolbar_window.h\n- framework/platform/win32/ui/ui_backend_win32.cpp\n- framework/src/settings.cpp\n- pinyin/host/settings_store_win.cpp\n- pinyin/include/rospinyin/dat_source.hpp\n- pinyin/include/rospinyin/settings_store.hpp`\n- tests/settings_test.cpp\n\n自检结果写到 .devloop/回执/lane-l2-其它.md，必须包含四行：\n- 改了哪些文件与关键行\n- 命令：<你跑的命令>\n- 红：<实现前失败的输出摘要>\n- 绿：<实现后通过的输出摘要>\n没有这份回执，主代理证明不了你验过，S2 门会直接拒收。\n如果发现必须改到车道外的文件，停下来报告，不要自己动手。"
+    },
+    {
+      "name": "lane-l3-其它",
+      "files": [
+        "framework/include/imfw/settings.hpp`",
+        "framework/include/imfw/soft_keyboard_data.hpp`",
+        "framework/include/imfw/ui_backend.hpp`",
+        "framework/platform/win32/ui/settings_dialog.cpp`",
+        "framework/platform/win32/ui/settings_dialog.h`",
+        "framework/platform/win32/ui/soft_keyboard.cpp`",
+        "framework/platform/win32/ui/soft_keyboard.h`",
+        "framework/platform/win32/ui/toolbar_window.cpp`",
+        "framework/platform/win32/ui/toolbar_window.h`",
+        "framework/platform/win32/ui/ui_backend_win32.cpp`",
+        "framework/src/settings.cpp`",
+        "pinyin/host/settings_store_win.cpp`",
+        "pinyin/include/rospinyin/settings_store.hpp",
+        "pinyin/src/dat_source.cpp",
+        "tests/settings_test.cpp`"
+      ],
+      "prompt": "你只负责下面这些文件，不要碰其它文件：\n- framework/include/imfw/settings.hpp`\n- framework/include/imfw/soft_keyboard_data.hpp`\n- framework/include/imfw/ui_backend.hpp`\n- framework/platform/win32/ui/settings_dialog.cpp`\n- framework/platform/win32/ui/settings_dialog.h`\n- framework/platform/win32/ui/soft_keyboard.cpp`\n- framework/platform/win32/ui/soft_keyboard.h`\n- framework/platform/win32/ui/toolbar_window.cpp`\n- framework/platform/win32/ui/toolbar_window.h`\n- framework/platform/win32/ui/ui_backend_win32.cpp`\n- framework/src/settings.cpp`\n- pinyin/host/settings_store_win.cpp`\n- pinyin/include/rospinyin/settings_store.hpp\n- pinyin/src/dat_source.cpp\n- tests/settings_test.cpp`\n\n自检结果写到 .devloop/回执/lane-l3-其它.md，必须包含四行：\n- 改了哪些文件与关键行\n- 命令：<你跑的命令>\n- 红：<实现前失败的输出摘要>\n- 绿：<实现后通过的输出摘要>\n没有这份回执，主代理证明不了你验过，S2 门会直接拒收。\n如果发现必须改到车道外的文件，停下来报告，不要自己动手。"
+    }
+  ]
+}
