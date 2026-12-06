@@ -248,6 +248,17 @@ void SoftKeyboardWindow::show(HINSTANCE inst, const wchar_t* class_name) {
         }
     }
     poll_physical_state();
+    // Pre-rasterise with the final mirrored state while the window has not
+    // yet processed its first WM_PAINT: the visible repaint is then one blit
+    // instead of ~118 ms of per-key TextOut/GetTextExtent work.
+    RECT client{};
+    if (GetClientRect(hwnd_, &client)) ensure_cache(client);
+    // The IMM32 thread's message queue can delay an asynchronous WM_PAINT by
+    // seconds under TCG, leaving a white rectangle long after the keyboard
+    // was toggled on. With the page already cached, force one synchronous
+    // paint here: show() returns with the grid actually visible.
+    InvalidateRect(hwnd_, nullptr, FALSE);
+    UpdateWindow(hwnd_);
     if (!was_visible && visibility_handler_ != nullptr) {
         visibility_handler_(visibility_context_);
     }
@@ -457,7 +468,83 @@ void SoftKeyboardWindow::on_timer(int id) {
 // Painting
 // ---------------------------------------------------------------------------
 
+SoftKeyboardWindow::~SoftKeyboardWindow() { release_cache(); }
+
+void SoftKeyboardWindow::release_cache() {
+    if (cache_bmp_ != nullptr) {
+        DeleteObject(cache_bmp_);
+        cache_bmp_ = nullptr;
+    }
+    if (cache_dc_ != nullptr) {
+        DeleteDC(cache_dc_);
+        cache_dc_ = nullptr;
+    }
+    cache_w_ = 0;
+    cache_h_ = 0;
+    cache_valid_ = false;
+}
+
+// First paint (or any state change) rasterises the grid once into the cached
+// bitmap; every later WM_PAINT only blits it. See soft_keyboard.h for why.
+bool SoftKeyboardWindow::ensure_cache(const RECT& client) {
+    const int w = client.right - client.left;
+    const int h = client.bottom - client.top;
+    if (w <= 0 || h <= 0) return false;
+
+    if (cache_dc_ == nullptr || cache_bmp_ == nullptr || w != cache_w_ ||
+        h != cache_h_) {
+        // Rebuild both together: a cached bitmap must never be deleted while
+        // it is still selected into its DC.
+        release_cache();
+        HDC screen = GetDC(nullptr);
+        if (screen == nullptr) return false;
+        cache_dc_ = CreateCompatibleDC(screen);
+        cache_bmp_ =
+            cache_dc_ != nullptr ? CreateCompatibleBitmap(screen, w, h)
+                                 : nullptr;
+        ReleaseDC(nullptr, screen);
+        if (cache_dc_ == nullptr || cache_bmp_ == nullptr) {
+            release_cache();
+            return false;
+        }
+        // Keep cache_bmp_ selected for the lifetime of the DC. Restoring the
+        // previous 1x1 stock bitmap here makes every later BitBlt read blank.
+        SelectObject(cache_dc_, cache_bmp_);
+        cache_w_ = w;
+        cache_h_ = h;
+        cache_valid_ = false;
+    }
+
+    const SoftKeyCase key_case = current_case();
+    const bool stale = !cache_valid_ || cache_page_ != page_ ||
+                       cache_case_ != key_case ||
+                       cache_pressed_ != pressed_slot_ ||
+                       cache_accent_ != accent_ ||
+                       cache_font_height_ != font_pixel_height_;
+    if (!stale) return true;
+
+    paint_grid(cache_dc_, client);
+    cache_page_ = page_;
+    cache_case_ = key_case;
+    cache_pressed_ = pressed_slot_;
+    cache_accent_ = accent_;
+    cache_font_height_ = font_pixel_height_;
+    cache_valid_ = true;
+    return true;
+}
+
 void SoftKeyboardWindow::on_paint(HDC dc, const RECT& client) {
+    if (ensure_cache(client)) {
+        BitBlt(dc, client.left, client.top, cache_w_, cache_h_, cache_dc_, 0, 0,
+               SRCCOPY);
+        return;
+    }
+    // Offscreen DC unavailable (extreme memory pressure): keep the old
+    // direct-paint behaviour rather than showing an empty keyboard.
+    paint_grid(dc, client);
+}
+
+void SoftKeyboardWindow::paint_grid(HDC dc, const RECT& client) {
     FillRect(dc, &client,
              reinterpret_cast<HBRUSH>(GetStockObject(LTGRAY_BRUSH)));
     SetBkMode(dc, TRANSPARENT);
@@ -483,12 +570,14 @@ void SoftKeyboardWindow::on_paint(HDC dc, const RECT& client) {
         const wchar_t* label = is_other ? L"其他" : soft_key_tab_label(i);
         if (label == nullptr || label[0] == L'\0') continue;
         const std::size_t len = std::char_traits<wchar_t>::length(label);
-        const int text_w = measure_text_runs(dc, label, len, false);
+        // L1 font fallback: tab captions are Chinese UI labels, not key-face
+        // symbols. RoseSymbol (baseline font_) has no CJK glyphs -> tofu.
+        const int text_w = measure_ui_text(dc, label, len);
         int tx = cell.left + (cell.right - cell.left - text_w) / 2 -
                  (is_other ? 5 : 0);
         if (tx < cell.left) tx = cell.left;
         SetTextColor(dc, selected ? accent_ : RGB(60, 60, 60));
-        draw_text_runs(dc, tx, cell.top + 2, label, len, false);
+        draw_ui_text(dc, tx, cell.top + 2, label, len);
         if (is_other) {
             // A small GDI triangle: no font glyph dependency for the arrow.
             const int ax = tx + text_w + 4;

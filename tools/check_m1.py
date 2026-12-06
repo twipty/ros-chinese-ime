@@ -708,16 +708,20 @@ def run(root: Path) -> int:
             entry_win32.count("imfw::UiToolbarSetOpen(") >= 2,
             f"call sites={entry_win32.count('imfw::UiToolbarSetOpen(')}")
 
-    # 2026-12-01 UI-ICON-SPEC.md adjustment (R12): the four design-time PNGs
-    # are compiled into ui_icon_raster.hpp and blitted as spans; Glyph is
-    # themed text, not the old flower petals. The accent comes from Scheme.
+    # 2026-12-01 UI-ICON-SPEC.md adjustment (R12): the design-time PNGs are
+    # compiled into ui_icon_raster.hpp and blitted as spans. 2026-12-06:
+    # [快]/[全] joined the raster set (photocraft text re-render, 16x16 ink),
+    # so no toolbar icon depends on a runtime GDI font. Accent comes from Scheme.
     toolbar_state_hdr = read(root,
         "framework/platform/win32/ui/toolbar_state.hpp")
     scheme_hdr = read(root, "framework/include/imfw/scheme.hpp")
-    c.check("R12: 最新图标方案落地（反色主图标/⚙/⌨ 位图 + 文字快全 + 注入主题色）",
+    c.check("R12: 最新图标方案落地（反色主图标/⚙/⌨/快全 位图 + 注入主题色）",
             '#include "ui_icon_raster.hpp"' in toolbar_window_win32 and
-            toolbar_window_win32.count("draw_raster(dc, raster_for(") >= 3 and
-            "draw_glyph_text(dc, kit.accent()" in toolbar_window_win32 and
+            toolbar_window_win32.count("draw_raster(dc, raster_for(") >= 4 and
+            "draw_glyph_text" not in toolbar_window_win32 and
+            "active ? 5 : 4" in toolbar_window_win32 and
+            "kxingmaGlyphQuick" in toolbar_window_win32 and
+            "kpinyinGlyphFull" in toolbar_window_win32 and
             "petals" not in toolbar_window_win32 and
             "bool fullwidth = false" in toolbar_state_hdr and
             "std::uint32_t accent_rgb = 0" in toolbar_state_hdr and
@@ -1507,6 +1511,55 @@ def run(root: Path) -> int:
             re.search(r"FILEVERSION\s+ROSPINYIN_VERSION_COMMA", rc_text) and
             re.search(r"FILEVERSION\s+\d", rc_text) is None,
             "the .ime must carry the same version.h truth, not a copy")
+
+    # ---- 2026-12-06 S0 decisions: shared UI must not carry a product name --
+    scheme_core = strip_cpp_comments(read(root, "framework/include/imfw/scheme.hpp"))
+    ui_bridge = strip_cpp_comments(read(root,
+        "framework/platform/win32/ui/ime_ui.cpp"))
+    dlg = strip_cpp_comments(read(root,
+        "framework/platform/win32/ui/settings_dialog.cpp"))
+    dlg_bridge = strip_cpp_comments(read(root,
+        "framework/platform/win32/ui/settings_dialog_win.cpp"))
+    toolbar_state = strip_cpp_comments(read(root,
+        "framework/platform/win32/ui/toolbar_state.hpp"))
+    shape_scheme = strip_cpp_comments(read(root, "xingma/src/shape_scheme.cpp"))
+    shape_cmake = strip_cmake_comments(read(root, "xingma/CMakeLists.txt"))
+    settings_core = strip_cpp_comments(read(root,
+        "framework/include/imfw/settings_store.hpp"))
+    for method in ("soft_keyboard_class", "settings_dialog_class"):
+        c.check("S0-A: core Scheme has no mandatory " + method,
+                re.search(r"virtual\s+const\s+wchar_t\*\s+" + method +
+                          r"\s*\(\)\s*const\s*\{\s*return\s+nullptr;\s*\}",
+                          scheme_core) is not None,
+                "a second frontend has no such window; default must be nullptr")
+    c.check("S0-B: Win32 UI takes soft-key class from the Scheme",
+            "soft_key_class()" in ui_bridge and
+            "L\"RosPinyinSoftKey\"" not in ui_bridge and
+            "scheme.settings_dialog_class()" in dlg_bridge and
+            "L\"RosPinyinSettingsDlg\"" not in dlg and
+            "L\"RosPinyin 设置\"" not in dlg,
+            "no product window class or caption may be compiled into the UI")
+    c.check("S0-C: shape product owns its UI identity and capabilities",
+            "RosXingMaSoftKey" in shape_scheme and
+            "RosXingMaSettingsDlg" in shape_scheme and
+            "RosXingMa 设置" in shape_scheme and
+            "return {false, true}" in shape_scheme and
+            "sentence_available" in toolbar_state,
+            "S0 decisions (hidden Sentence, per-product classes) must hold")
+    c.check("S0-D: rubus assembles the full shared UI and settings policy",
+            all(name in shape_cmake for name in (
+                "settings.cpp", "settings_store.cpp", "settings_ui.cpp",
+                "port_win32.cpp", "toolbar_window.cpp", "soft_keyboard.cpp",
+                "settings_dialog.cpp", "settings_dialog_win.cpp",
+                "IMFW_HAS_WIN32_UI")),
+            "missing TU means a link failure or a silently smaller .ime")
+    c.check("S0-E: one framework SettingsStore, two product backends",
+            "class SettingsStore" in settings_core and
+            "imfw::load_settings(store())" in read(root,
+                "pinyin/src/settings_store.cpp") and
+            "imfw::load_settings(store())" in read(root,
+                "xingma/src/settings_store.cpp"),
+            "settings policy must not be duplicated per product")
 
     return c.summary()
 

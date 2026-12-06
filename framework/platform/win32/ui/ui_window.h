@@ -25,6 +25,12 @@ namespace ui {
 // system-default font when none of the candidates is present.
 HFONT CreateUiFont(int pixel_height, bool bold = false);
 
+// L1 font fallback: pick a CJK-capable face for UI labels / native child
+// controls. RoseSymbol (first in CreateUiFont's list) only subsets the symbol
+// page and renders Chinese captions as tofu, so it is LAST here. Returns
+// nullptr when no candidate resolved; callers fall back to CreateUiFont().
+HFONT CreateUiTextFont(int pixel_height);
+
 // Idempotent per class name: registers a window class once per process even
 // when two assembled IME DLLs are loaded at the same time (their Scheme
 // supplies distinct class names).
@@ -131,6 +137,18 @@ protected:
     int draw_text_runs(HDC dc, int x, int y, const wchar_t* text,
                        std::size_t len, bool full_glyph);
 
+    // L1 font fallback: draw/measure a short UI-label string with a CJK-capable
+    // face. RoseSymbol (the baseline font_) covers soft-key glyphs but not the
+    // Chinese tab captions / settings labels, so those must not share font_.
+    // Never use this for symbol-page key faces -- those need RoseSymbol.
+    int draw_ui_text(HDC dc, int x, int y, const wchar_t* text,
+                     std::size_t len);
+    int measure_ui_text(HDC dc, const wchar_t* text, std::size_t len);
+
+    // Native child controls (settings dialog) need the same CJK face via
+    // WM_SETFONT. Returns nullptr only if no face resolved at all.
+    HFONT ui_font() const noexcept { return ui_font_; }
+
     // M6: re-create the cached baseline + plane fonts at a new pixel height.
     // No-op when the window has not been created yet or the height is unchanged;
     // the caller (CandidateWindow) invalidates and re-measures afterwards.
@@ -146,6 +164,7 @@ private:
 protected:
     HWND hwnd_ = nullptr;
     HFONT font_ = nullptr;              // baseline / None-plane / numbering
+    HFONT ui_font_ = nullptr;           // CJK-capable face for UI labels
     HFONT plane_fonts_[4] = {};         // indexed by WenJinPlane value (0 unused)
     int font_pixel_height_ = 16;        // M6: Settings::ui_font_size (+4 px)
     int width_ = 0;

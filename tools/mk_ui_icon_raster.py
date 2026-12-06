@@ -39,6 +39,12 @@ ASSETS = (
     ("XingmaSettings", "_build/gear-bitmaps/xingma.png", (0, 0)),
     ("XingmaKeyboardOn", "_build/keyboard-bitmaps/xingma-on.png", (0, 0)),
     ("XingmaKeyboardOff", "_build/keyboard-bitmaps/xingma-off.png", (0, 0)),
+    # 2026-12-06: [快]/[全] 改由 photocraft 文字工具以 16/17 pt 重生成，
+    # 16x16 墨迹与其他图标视觉对齐；运行时取位图，不再依赖 GDI 字体。
+    ("PinyinGlyphQuick", "pinyin/toolbar-glyph-quick.png", (0, 0)),
+    ("PinyinGlyphFull", "pinyin/toolbar-glyph-full.png", (0, 0)),
+    ("XingmaGlyphQuick", "xingma/toolbar-glyph-quick.png", (0, 0)),
+    ("XingmaGlyphFull", "xingma/toolbar-glyph-full.png", (0, 0)),
 )
 BOX = 18
 

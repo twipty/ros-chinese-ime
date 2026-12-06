@@ -8,6 +8,8 @@
 
 #include <rospinyin/settings_store.hpp>
 
+#include <imfw/settings_store.hpp>
+
 #if defined(__GNUC__) || defined(__clang__)
 #define RPY_WEAK __attribute__((weak))
 #else
@@ -37,12 +39,30 @@ RPY_WEAK bool save_settings_blob(const std::string& blob) {
 RPY_WEAK void clear_settings_for_test() { g_settings_blob.clear(); }
 #endif
 
-imfw::Settings load_settings() {
-    return imfw::Settings::deserialize(load_settings_blob());
+namespace {
+
+// Adapts this product's blob backend to the framework's SettingsStore seam.
+// The Win32 backend still supplies the strong blob functions; only the
+// serialization policy moved to the framework (one serializer for both IMEs).
+class ProductSettingsStore final : public imfw::SettingsStore {
+public:
+    std::string load_blob() const override { return load_settings_blob(); }
+    bool save_blob(const std::string& blob) const override {
+        return save_settings_blob(blob);
+    }
+};
+
+const imfw::SettingsStore& store() {
+    static const ProductSettingsStore instance;
+    return instance;
 }
 
+}  // namespace
+
+imfw::Settings load_settings() { return imfw::load_settings(store()); }
+
 bool save_settings(const imfw::Settings& settings) {
-    return save_settings_blob(settings.serialize());
+    return imfw::save_settings(store(), settings);
 }
 
 }  // namespace rospinyin

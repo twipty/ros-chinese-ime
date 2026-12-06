@@ -40,6 +40,15 @@ std::uint32_t ui_accent(std::uint32_t rgb) noexcept {
     return rgb != 0 ? rgb : 0x00808080;  // neutral grey, not a brand colour
 }
 
+// The soft keyboard's grid is shared, but its WINDOW CLASS is not: two IME
+// DLLs in one process must register different names or the second one uses
+// the first one's WndProc. The name belongs to the assembled Scheme; a
+// scheme without a soft keyboard simply declines to open one.
+const wchar_t* soft_key_class() {
+    const wchar_t* name = scheme_instance().soft_keyboard_class();
+    return (name != nullptr && name[0] != L'\0') ? name : nullptr;
+}
+
 struct UiContext {
     rpimm::InputContext himc = nullptr;
     ui::CompositionWindow composition;
@@ -116,6 +125,8 @@ void update_toolbar_buttons(UiContext& ctx) {
         win32::Win32Host host(ctx.himc);
         open = host.is_open();
     }
+    const Scheme& scheme = scheme_instance();
+    const Scheme::UiCapabilities caps = scheme.ui_capabilities();
     const ToolbarState icons{
         open,
         // 2026-12-01 brand default: halfwidth until a session says otherwise.
@@ -124,12 +135,13 @@ void update_toolbar_buttons(UiContext& ctx) {
         // session gate is the live value; fall back to the persisted setting
         // before a session exists (e.g. toolbar shown before IME select).
         state != nullptr ? !state->punct_fullwidth
-                         : scheme_instance().settings().force_english_punctuation,
+                         : scheme.settings().force_english_punctuation,
         state != nullptr && state->full_glyph,
         state != nullptr ? state->sentence_enabled
-                         : scheme_instance().settings().sentence_enabled,
+                         : scheme.settings().sentence_enabled,
+        caps.sentence,  // capability hides the button; state only paints it
         ctx.keyboard.visible(),
-        ui_accent(scheme_instance().accent_rgb()),
+        ui_accent(scheme.accent_rgb()),
     };
     ctx.toolbar.set_state(icons);
 }
@@ -181,13 +193,14 @@ void on_toolbar_action(ui::ToolbarAction action, void* context) {
         if (ctx->keyboard.visible()) {
             ctx->keyboard.dismiss();
         } else {
-            // A framework-owned class name: the soft-keyboard content is
-            // scheme-independent, and two IME DLLs share the same glyph grid.
-            // Only the accent colour is injected by the assembled Scheme.
+            const wchar_t* class_name = soft_key_class();
+            if (class_name == nullptr) break;
+            // The glyph grid is shared; the accent and the window class come
+            // from the assembled Scheme.
             const std::uint32_t rgb = ui_accent(scheme_instance().accent_rgb());
             ctx->keyboard.set_accent(RGB((rgb >> 16) & 0xFF,
                                          (rgb >> 8) & 0xFF, rgb & 0xFF));
-            ctx->keyboard.show(g_hInst, L"RosPinyinSoftKey");
+            ctx->keyboard.show(g_hInst, class_name);
         }
         break;
     default:
@@ -205,11 +218,13 @@ void on_toolbar_select_page(int page_index, void* context) {
         page_index >= kSoftKeyPageCount) {
         return;
     }
+    const wchar_t* class_name = soft_key_class();
+    if (class_name == nullptr) return;
     const std::uint32_t rgb = ui_accent(scheme_instance().accent_rgb());
     ctx->keyboard.set_accent(RGB((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF,
                                  rgb & 0xFF));
     if (!ctx->keyboard.visible()) {
-        ctx->keyboard.show(g_hInst, L"RosPinyinSoftKey");
+        ctx->keyboard.show(g_hInst, class_name);
     }
     ctx->keyboard.select_page(page_index);
     update_toolbar_buttons(*ctx);

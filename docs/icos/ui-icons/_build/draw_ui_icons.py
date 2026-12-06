@@ -4,7 +4,7 @@
 - 输入法开关：开＝产品主图标（枇杷 / 聚花果），关＝大写 A；
 - 全/半角：满月＝全角，新月＝半角（默认，故用主题色）；
 - 新增中/英标点：中文「。，」组合 / 英文「,.」组合；
-- 全/快：直接用汉字「全」「快」（字号略缩）；
+- 全/快：2026-12-06 起用 photocraft 文字工具重渲染（16/17 pt）的 18×18 位图，16×16 墨迹与其他图标统一；
 - 设置：改用 ⚙ 预栅格化为 18×18 位图；
 - 软键盘：⌨ 预栅格化为 18×18 位图，按下态反色。
 
@@ -176,9 +176,28 @@ def draw_punct(d, x, y, zh, c):
         d.ellipse((x + 10, y + 10, x + 14, y + 14), fill=IDLE)
 
 
-def draw_glyph(d, x, y, quick, c):
-    # 快 / 全都用主题色，靠文字本身区分状态；字号略缩
-    centered_text(d, x, y, "快" if quick else "全", 13, c, True)
+_GLYPH_CACHE = {}
+
+
+def glyph_bitmap(kind, quick):
+    """2026-12-06: photocraft 文字工具重生成的 18x18 位图（16x16 墨迹）。"""
+    key = (kind, quick)
+    if key not in _GLYPH_CACHE:
+        state = "quick" if quick else "full"
+        path = os.path.join(ROOT, kind, f"toolbar-glyph-{state}.png")
+        _GLYPH_CACHE[key] = Image.open(path).convert("RGBA")
+    return _GLYPH_CACHE[key]
+
+
+def draw_glyph(d, x, y, quick, c, kind=None):
+    # 快 / 全：photocraft 文字工具预栅格化，主题色，16x16 墨迹居中。
+    # 仅靠 d（ImageDraw）无法合成位图；调用方 icon_image 直接走 alpha_composite。
+    del c
+    if kind:
+        img = Image.new("RGBA", (18, 18), WHITE + (255,))
+        img.alpha_composite(glyph_bitmap(kind, quick), (x, y))
+        return img
+    centered_text(d, x, y, "快" if quick else "全", 16, INK, True)
 
 
 def draw_sentence(d, x, y, on, c):
@@ -289,6 +308,8 @@ def icon_image(kind, key, state, c):
         img.alpha_composite(gear_bitmap(kind), (0, 0))
     elif key == "keyboard":
         img.alpha_composite(keyboard_bitmap(kind, state), (0, 0))
+    elif key == "glyph":
+        img.alpha_composite(glyph_bitmap(kind, state == "quick"), (0, 0))
     else:
         DRAWERS[key](d, 0, 0, state in ("on", "zh", "quick"), c)
     return img
@@ -337,6 +358,8 @@ def toolbar_strip(kind, c):
             img.alpha_composite(gear_bitmap(kind), (x, y))
         elif key == "keyboard":
             img.alpha_composite(keyboard_bitmap(kind, state), (x, y))
+        elif key == "glyph":
+            img.alpha_composite(glyph_bitmap(kind, state == "quick"), (x, y))
         else:
             DRAWERS[key](d, x, y, state in ("on", "zh", "quick"), c)
     return img

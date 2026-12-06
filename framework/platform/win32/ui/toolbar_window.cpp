@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: MIT
 // See LICENSE and NOTICE.txt at the repository root.
 //
-// See toolbar_window.h. 2026-12-01 UI-ICON-SPEC.md adjustment: the four
-// design-time bitmaps (product badge, ⚙, two ⌨ states) come from
-// ui_icon_raster.hpp; Glyph uses the themed 13 px text; the remaining icons
-// stay GDI primitives. No caption is painted in the strip.
+// See toolbar_window.h. 2026-12-01 UI-ICON-SPEC.md adjustment: the design-time
+// bitmaps (product badge, ⚙, two ⌨ states) come from ui_icon_raster.hpp.
+// 2026-12-06: [快]/[全] are pre-rasterised bitmaps too (photocraft text tool,
+// 16/17 pt) so every icon shares the same 16x16 ink footprint. The remaining
+// icons stay GDI primitives. No caption is painted in the strip.
 
 #include "toolbar_window.h"
 
@@ -121,29 +122,19 @@ const ui_icon_raster::Image& raster_for(COLORREF accent, int which) {
                           : ui_icon_raster::kpinyinSettings;
     case 2: return xingma ? ui_icon_raster::kxingmaKeyboardOn
                           : ui_icon_raster::kpinyinKeyboardOn;
-    default: return xingma ? ui_icon_raster::kxingmaKeyboardOff
-                           : ui_icon_raster::kpinyinKeyboardOff;
+    case 3: return xingma ? ui_icon_raster::kxingmaKeyboardOff
+                          : ui_icon_raster::kpinyinKeyboardOff;
+    // 2026-12-06: [快]/[全] 改取预栅格位图，与设计稿同为 16x16 墨迹。
+    // 位图内已含产品主题色，故按当前 Scheme 注入的 accent 选对应产品。
+    case 4: return xingma ? ui_icon_raster::kxingmaGlyphQuick
+                          : ui_icon_raster::kpinyinGlyphQuick;
+    default: return xingma ? ui_icon_raster::kxingmaGlyphFull
+                           : ui_icon_raster::kpinyinGlyphFull;
     }
 }
 
-// 13 px bold CJK text, centred in the 18 px box. Both [快] and [全] use the
-// accent colour; only the glyph itself changes (2026-12-01 spec, §2).
-void draw_glyph_text(HDC dc, COLORREF accent, int x, int y, bool quick) {
-    HFONT font = CreateUiFont(13, true);
-    const HGDIOBJ old_font = SelectObject(dc, font);
-    const COLORREF old_color = SetTextColor(dc, accent);
-    const wchar_t glyph = quick ? L'快' : L'全';
-    SIZE size{};
-    int tx = x + 3, ty = y + 2;
-    if (GetTextExtentPoint32W(dc, &glyph, 1, &size)) {
-        tx = x + (kIconBox - size.cx) / 2;
-        ty = y + (kIconBox - size.cy) / 2;
-    }
-    TextOutW(dc, tx, ty, &glyph, 1);
-    SetTextColor(dc, old_color);
-    SelectObject(dc, old_font);
-    DeleteObject(font);
-}
+// [快]/[全] 由 photocraft 文字工具以 16/17 pt 预栅格化为 18x18 位图，
+// 墨迹 16x16，与其他图标视觉对齐；运行时不再查字体、不画 GDI 文字。
 
 void line(HDC dc, int x1, int y1, int x2, int y2) {
     MoveToEx(dc, x1, y1, nullptr);
@@ -211,9 +202,9 @@ void draw_punctuation(HDC dc, PaintKit& kit, int x, int y, bool active) {
     Ellipse(dc, x + 10, y + 10, x + 14, y + 14);        // English period
 }
 
-// [快]/[全]: 13 px bold text in the accent colour; only the glyph differs.
+// [快]/[全]: pre-rasterised bitmaps; active=false is 快, true is 全.
 void draw_glyph(HDC dc, PaintKit& kit, int x, int y, bool active) {
-    draw_glyph_text(dc, kit.accent(), x, y, !active);
+    draw_raster(dc, raster_for(kit.accent(), active ? 5 : 4), x, y);
 }
 
 // 整句输入: three lines; the last is short in BOTH states. Only the colour
@@ -246,6 +237,13 @@ void ToolbarWindow::set_state(const ToolbarState& state) {
             changed = true;
         }
     }
+    // A capability removes the button; it does not merely grey it out. The
+    // strip is re-laid out on the next measure, leaving no empty slot.
+    const int sentence = static_cast<int>(ToolbarIcon::Sentence);
+    if (shown_[sentence] != state.sentence_available) {
+        shown_[sentence] = state.sentence_available;
+        changed = true;
+    }
     // ToolbarState carries 0x00RRGGBB; COLORREF is 0x00BBGGRR.
     const std::uint32_t rgb = state.accent_rgb;
     const COLORREF accent = RGB((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
@@ -261,19 +259,42 @@ void ToolbarWindow::set_state(const ToolbarState& state) {
 
 int ToolbarWindow::button_x() const { return kStripPad; }
 
+int ToolbarWindow::visible_count() const noexcept {
+    int n = 0;
+    for (int i = 0; i < kButtonCount; ++i) {
+        if (shown_[i]) ++n;
+    }
+    return n;
+}
+
+int ToolbarWindow::icon_at(int slot) const {
+    if (slot < 0) return -1;
+    for (int i = 0; i < kButtonCount; ++i) {
+        if (!shown_[i]) continue;
+        if (slot == 0) return i;
+        --slot;
+    }
+    return -1;
+}
+
 int ToolbarWindow::measure_width() const {
-    return 2 * kStripPad + kButtonCount * kButtonPitch;
+    return 2 * kStripPad + visible_count() * kButtonPitch;
 }
 
 bool ToolbarWindow::hit_button(int x, int y, int* index) const {
     const int bx = button_x();
-    if (x < bx || x >= bx + kButtonCount * kButtonPitch) return false;
     if (y < 0 || y > kIconBox + 4) return false;
-    const int i = (x - bx) / kButtonPitch;
-    if (i < 0 || i >= kButtonCount) return false;
-    if (x - bx - i * kButtonPitch >= kIconBox) return false;
-    if (index != nullptr) *index = i;
-    return true;
+    const int rel = x - bx;
+    const int count = visible_count();
+    for (int slot = 0; slot < count; ++slot) {
+        const int start = slot * kButtonPitch;
+        if (rel < start || rel >= start + kIconBox) continue;
+        const int icon = icon_at(slot);
+        if (icon < 0) return false;
+        if (index != nullptr) *index = icon;
+        return true;
+    }
+    return false;
 }
 
 void ToolbarWindow::dispatch(ToolbarAction action) {
@@ -316,7 +337,9 @@ void ToolbarWindow::show_context_menu(int x, int y, int button_index) {
     AppendMenuW(menu, MF_STRING, 4, L"全/半角");
     AppendMenuW(menu, MF_STRING, 7, L"中/英标点");
     AppendMenuW(menu, MF_STRING, 5, L"[快]/[全]");
-    AppendMenuW(menu, MF_STRING, 6, L"整句输入");
+    if (shown_[static_cast<int>(ToolbarIcon::Sentence)]) {
+        AppendMenuW(menu, MF_STRING, 6, L"整句输入");
+    }
 
     POINT pt{x, y};
     ClientToScreen(hwnd_, &pt);
@@ -343,8 +366,11 @@ void ToolbarWindow::on_paint(HDC dc, const RECT& client) {
 
     PaintKit kit(dc, accent_);
     const int bx = button_x();
-    for (int i = 0; i < kButtonCount; ++i) {
-        const int x = bx + i * kButtonPitch + 1;
+    const int count = visible_count();
+    for (int slot = 0; slot < count; ++slot) {
+        const int i = icon_at(slot);
+        if (i < 0) continue;
+        const int x = bx + slot * kButtonPitch + 1;
         const int y = 2;
         RECT cell{x, y, x + kIconBox, y + kIconBox};
         FillRect(dc, &cell, kit.white_brush());

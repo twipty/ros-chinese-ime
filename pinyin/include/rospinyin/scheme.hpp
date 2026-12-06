@@ -26,6 +26,14 @@ public:
     const wchar_t* composition_class() const override;
     const wchar_t* candidate_class() const override;
     const wchar_t* toolbar_class() const override;
+    // Non-IMM32 UI identity. Kept at their historic spellings so pipa's
+    // window classes and settings caption do not change with this refactor.
+    const wchar_t* soft_keyboard_class() const override;
+    const wchar_t* settings_dialog_class() const override;
+    const wchar_t* settings_title() const override;
+    const wchar_t* const* deferred_settings_items(
+        std::size_t* count) const override;
+    const char* settings_file_stem() const override;
     const wchar_t* toolbar_label() const override;
     // "开" / "关": the toolbar's Chinese/English indicator. The shell tray's
     // red 中 belongs to the keyboard layout and must not move on Shift; this

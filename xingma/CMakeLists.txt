@@ -75,8 +75,19 @@ if(WIN32)
     target_link_libraries(roxingma-shape-store PRIVATE advapi32)
 endif()
 
+# Settings value-object serialization is a framework service. The shipped
+# .ime gets it through imfw-engine-xm; host tests that link only the scheme
+# need this separate single-TU library (no duplicate in the .ime link).
+add_library(imfw-settings-xm STATIC
+    ../framework/src/settings.cpp
+    ../framework/src/settings_store.cpp)
+target_include_directories(imfw-settings-xm PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/../framework/include)
+target_compile_features(imfw-settings-xm PUBLIC cxx_std_17)
+
 add_library(roxingma-shape-scheme STATIC
     src/shape_scheme.cpp
+    src/settings_store.cpp
 )
 target_include_directories(roxingma-shape-scheme PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -103,11 +114,21 @@ target_link_libraries(table_io_test PRIVATE roxingma-table-io roxingma-shape-ses
 target_compile_options(table_io_test PRIVATE -Wall -Wextra)
 add_test(NAME table_io_test COMMAND table_io_test)
 
-add_executable(scheme_store_test tests/scheme_store_test.cpp)
+add_executable(scheme_store_test tests/scheme_store_test.cpp
+    tests/settings_ui_stub.cpp)
 target_link_libraries(scheme_store_test PRIVATE
-    roxingma-shape-scheme roxingma-shape-store roxingma-table-io)
+    roxingma-shape-scheme roxingma-shape-store roxingma-table-io
+    imfw-settings-xm)
 target_compile_options(scheme_store_test PRIVATE -Wall -Wextra)
 add_test(NAME scheme_store_test COMMAND scheme_store_test)
+
+add_executable(scheme_contract_test tests/scheme_contract_test.cpp
+    tests/settings_ui_stub.cpp)
+target_link_libraries(scheme_contract_test PRIVATE
+    roxingma-shape-scheme roxingma-shape-store roxingma-table-io
+    imfw-settings-xm)
+target_compile_options(scheme_contract_test PRIVATE -Wall -Wextra)
+add_test(NAME scheme_contract_test COMMAND scheme_contract_test)
 
 add_executable(installer_steps_test tests/installer_steps_test.cpp)
 target_include_directories(installer_steps_test PRIVATE
@@ -163,14 +184,21 @@ if(WIN32)
         ../framework/src/host_key.cpp
         ../framework/src/key_route.cpp
         ../framework/src/scheme_registry.cpp
+        ../framework/src/settings.cpp
+        ../framework/src/settings_store.cpp
+        ../framework/src/settings_ui.cpp
         ../framework/src/toolbar_text.cpp
         ../framework/src/utf8.cpp
     )
     target_include_directories(imfw-engine-xm PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/../framework/include)
+    # The Win32 UI library supplies imfw::edit_settings(); without this define
+    # the core's no-dialog stub would collide with it at link time.
+    target_compile_definitions(imfw-engine-xm PUBLIC IMFW_HAS_WIN32_UI)
     target_compile_features(imfw-engine-xm PUBLIC cxx_std_17)
 
     add_library(imfw-win32-imm32-xm STATIC
+        ../framework/platform/win32/port_win32.cpp
         ../framework/platform/win32/imm32/dllmain.cpp
         ../framework/platform/win32/imm32/imm_entry.cpp
         ../framework/platform/win32/imm32/key_translate.cpp
@@ -191,6 +219,10 @@ if(WIN32)
         ../framework/platform/win32/ui/composition_window.cpp
         ../framework/platform/win32/ui/candidate_window.cpp
         ../framework/platform/win32/ui/toolbar.cpp
+        ../framework/platform/win32/ui/toolbar_window.cpp
+        ../framework/platform/win32/ui/soft_keyboard.cpp
+        ../framework/platform/win32/ui/settings_dialog.cpp
+        ../framework/platform/win32/ui/settings_dialog_win.cpp
     )
     target_include_directories(imfw-win32-ui-xm PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/../framework/platform/win32/ui)
@@ -206,6 +238,7 @@ if(WIN32)
 
     add_library(rosxingma-ime SHARED
         ime/scheme_reg.cpp
+        host/settings_store_win.cpp
         ime/rosxingma.def
         ime/rosxingma_res.rc
     )

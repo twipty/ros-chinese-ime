@@ -50,8 +50,9 @@ public:
         page_context_ = context;
     }
 
-    // One call owns all seven icon states. A change repaints the strip; the
-    // dock width is fixed because icons no longer depend on font metrics.
+    // One call owns all seven icon states plus the capability mask. A change
+    // repaints the strip; the dock width follows the number of visible icons
+    // (a scheme without sentence support gets a six-button strip).
     void set_state(const ToolbarState& state);
 
 protected:
@@ -65,6 +66,10 @@ protected:
 
 private:
     int button_x() const;
+    // Slot -> ToolbarIcon, skipping hidden buttons. The strip lays out only
+    // the visible slots so hiding one leaves no gap.
+    int icon_at(int slot) const;
+    int visible_count() const noexcept;
     bool hit_button(int x, int y, int* index) const;
     void dispatch(ToolbarAction action);
     void show_context_menu(int x, int y, int button_index);
@@ -75,6 +80,8 @@ private:
     void* page_context_ = nullptr;
     // Brand default: halfwidth, Chinese punctuation, [快], sentence on.
     bool active_[kToolbarIconCount] = {true, false, true, false, true, false, false};
+    // All buttons are shown until a Scheme reports a missing capability.
+    bool shown_[kToolbarIconCount] = {true, true, true, true, true, true, true};
     COLORREF accent_ = RGB(0xB8, 0x02, 0x59);
 };
 

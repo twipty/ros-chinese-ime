@@ -14,6 +14,7 @@ add_library(imfw-engine STATIC
     src/key_route.cpp
     src/scheme_registry.cpp
     src/settings.cpp
+    src/settings_store.cpp
     src/settings_ui.cpp
     src/toolbar_text.cpp
     src/utf8.cpp)

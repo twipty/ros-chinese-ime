@@ -7,16 +7,19 @@
 
 #include "settings_dialog.h"
 
+#include "ui_window.h"  // CreateUiTextFont: CJK face for native child controls
+
 #include <windows.h>
 
 #include <cstdint>
+#include <map>
 #include <string>
 
 namespace imfw {
 namespace ui {
 namespace {
 
-constexpr wchar_t kDialogClass[] = L"RosPinyinSettingsDlg";
+constexpr wchar_t kNeutralTitle[] = L"设置";
 constexpr int kDialogWidth = 340;
 constexpr int kDialogHeight = 420;
 constexpr int kMargin = 12;
@@ -50,7 +53,15 @@ enum ControlId {
 struct DialogState {
     Settings* settings;
     bool committed;
+    SettingsDialogOptions options;
+    HFONT ui_font = nullptr;  // L1: CJK face pushed to child controls via WM_SETFONT
 };
+
+BOOL CALLBACK set_child_font(HWND child, LPARAM lparam) {
+    SendMessageW(child, WM_SETFONT, static_cast<WPARAM>(lparam),
+                 static_cast<LPARAM>(TRUE));
+    return TRUE;  // keep enumerating
+}
 
 HWND add_control(HWND parent, const wchar_t* cls, const wchar_t* text,
                  DWORD style, int id, int x, int y, int w, int h) {
@@ -143,7 +154,7 @@ LRESULT CALLBACK dialog_proc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp) {
         static const wchar_t* counts[] = {L"3", L"5", L"9"};
         // CreateWindowExW receives DialogState*, NOT Settings*: the state owns
         // the pointer to the value object so USERDATA and CREATE params agree.
-        const DialogState* create_state = reinterpret_cast<const DialogState*>(
+        DialogState* create_state = reinterpret_cast<DialogState*>(
             reinterpret_cast<const CREATESTRUCTW*>(lp)->lpCreateParams);
         const Settings& s = *create_state->settings;
         add_combo(dlg, ID_CANDIDATE_COUNT, y, counts, 3,
@@ -197,22 +208,39 @@ LRESULT CALLBACK dialog_proc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp) {
                     ID_CANDIDATE_COLOR, kMargin + 200, y, 76, kRowHeight);
         y += kRowHeight + 8;
 
-        add_label(dlg, L"以下功能待排期（本轮不可用）:", kMargin, y, 300);
-        y += kRowHeight;
-        static const wchar_t* deferred[] = {
-            L"双拼", L"u 模式笔画", L"v 模式符号", L"自定义短语",
-            L"简繁字符集", L"导入/导出词库", L"拼音纠错", L"模糊音",
-        };
-        for (int i = 0; i < 8; ++i) {
-            HWND box = add_check(dlg, deferred[i], ID_DEF_FIRST + i, y, false);
-            EnableWindow(box, FALSE);  // disabled placeholder, no fake switch
-            y += kRowHeight / 2 + 4;
+        // Deferred rows are a Scheme property, not a framework constant. An
+        // empty list (the shape product's choice) omits the whole section --
+        // no pinyin-only placeholders under a neutral caption.
+        if (create_state->options.deferred_count != 0 &&
+            create_state->options.deferred_items != nullptr) {
+            add_label(dlg, L"以下功能待排期（本轮不可用）:", kMargin, y, 300);
+            y += kRowHeight;
+            for (std::size_t i = 0; i < create_state->options.deferred_count; ++i) {
+                const wchar_t* label = create_state->options.deferred_items[i];
+                if (label == nullptr) continue;
+                const int id = ID_DEF_FIRST + static_cast<int>(i);
+                HWND box = add_check(dlg, label, id, y, false);
+                EnableWindow(box, FALSE);  // disabled placeholder, no fake switch
+                y += kRowHeight / 2 + 4;
+            }
         }
 
         add_control(dlg, L"Button", L"确定", BS_DEFPUSHBUTTON, ID_OK,
                     kDialogWidth - 176, y + 8, 76, kRowHeight);
         add_control(dlg, L"Button", L"取消", BS_PUSHBUTTON, ID_CANCEL,
                     kDialogWidth - 88, y + 8, 76, kRowHeight);
+
+        // L1 font fallback: the default system font on nightly ReactOS has no
+        // CJK glyphs, so every Chinese label above renders as tofu. Push a
+        // CJK-capable face onto all native children. Kept in DialogState and
+        // released on WM_DESTROY (WM_SETFONT does not transfer ownership).
+        HFONT cjk = CreateUiTextFont(14);
+        if (cjk == nullptr) cjk = CreateUiFont(14);
+        create_state->ui_font = cjk;
+        if (cjk != nullptr) {
+            EnumChildWindows(dlg, &set_child_font,
+                             reinterpret_cast<LPARAM>(cjk));
+        }
         return 0;
     }
     case WM_COMMAND: {
@@ -236,6 +264,15 @@ LRESULT CALLBACK dialog_proc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_CLOSE:
         DestroyWindow(dlg);
         return 0;
+    case WM_DESTROY: {
+        DialogState* st = reinterpret_cast<DialogState*>(
+            static_cast<std::uintptr_t>(GetWindowLongPtrW(dlg, GWLP_USERDATA)));
+        if (st != nullptr && st->ui_font != nullptr) {
+            DeleteObject(st->ui_font);
+            st->ui_font = nullptr;
+        }
+        return 0;
+    }
     default:
         return DefWindowProcW(dlg, msg, wp, lp);
     }
@@ -243,27 +280,36 @@ LRESULT CALLBACK dialog_proc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp) {
 
 }  // namespace
 
-bool show_settings_dialog(HINSTANCE inst, HWND parent, Settings* inout) {
+bool show_settings_dialog(HINSTANCE inst, HWND parent, Settings* inout,
+                          const SettingsDialogOptions& options) {
     if (inout == nullptr || inst == nullptr) return false;
+    // A product that forgot to name its dialog fails here instead of silently
+    // sharing the first IME's class (and its WndProc) with the second IME.
+    if (options.window_class == nullptr || options.window_class[0] == L'\0') {
+        return false;
+    }
 
     // Register our OWN window class so dialog_proc is the WndProc. The shared
     // ui_window registry installs its own static proc and cannot be reused for
-    // a dialog that needs WM_COMMAND handling here.
-    static bool registered = false;
-    if (!registered) {
+    // a dialog that needs WM_COMMAND handling here. Keyed by class name: two
+    // assembled IMEs get two registrations, not one shared global.
+    static std::map<std::wstring, bool> registered;
+    const std::wstring class_name(options.window_class);
+    if (registered.find(class_name) == registered.end()) {
         WNDCLASSEXW wc{};
         wc.cbSize = sizeof(WNDCLASSEXW);
         wc.lpfnWndProc = &dialog_proc;
         wc.hInstance = inst;
-        wc.lpszClassName = kDialogClass;
+        wc.lpszClassName = class_name.c_str();
         wc.hbrBackground = reinterpret_cast<HBRUSH>(GetStockObject(LTGRAY_BRUSH));
         if (RegisterClassExW(&wc) == 0) return false;
-        registered = true;
+        registered[class_name] = true;
     }
 
-    DialogState state{inout, false};
+    DialogState state{inout, false, options};
+    const wchar_t* title = options.title != nullptr ? options.title : kNeutralTitle;
     HWND dlg = CreateWindowExW(
-        WS_EX_DLGMODALFRAME, kDialogClass, L"RosPinyin 设置",
+        WS_EX_DLGMODALFRAME, class_name.c_str(), title,
         WS_CAPTION | WS_SYSMENU | WS_POPUP,
         CW_USEDEFAULT, CW_USEDEFAULT, kDialogWidth, kDialogHeight,
         parent, nullptr, inst, &state);

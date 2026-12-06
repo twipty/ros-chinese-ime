@@ -48,7 +48,11 @@ endif()
 # (vs 948,481 B) that shipped the built-in table only -- fewer candidates, no
 # polyphones, and no message anywhere. ROSPINYIN_REQUIRE_SYSTEM_TABLE compiles
 # the stub out, so the same mistake is now an undefined reference at link time.
-if(WIN32)
+# A host-suite configuration stays Windows-free even when CMake runs on a
+# Windows host: the file-backed backends below would make the in-memory tests
+# read the real system directory, and they shadow the weak test hooks. Only
+# shipped .ime builds get them (ROSPINYIN_BUILD_TESTS=OFF, the normal preset).
+if(WIN32 AND NOT ROSPINYIN_BUILD_TESTS)
     # Kept as a single-file call: tools/check_m1.py X2-e2 pins this exact form
     # so the data source cannot silently drift back to ime/CMakeLists.txt.
     target_sources(rospinyin-engine PRIVATE host/dat_source_win.cpp)

@@ -4,8 +4,10 @@
 #include <roxingma/shape_scheme.hpp>
 
 #include <roxingma/shape_session.hpp>
+#include <roxingma/settings_store.hpp>
 
 #include <imfw/punctuation.hpp>
+#include <imfw/settings_ui.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -23,6 +25,12 @@ constexpr wchar_t kUiServerClass[] = L"RosXingMaUI";
 constexpr wchar_t kCompositionClass[] = L"RosXingMaComp";
 constexpr wchar_t kCandidateClass[] = L"RosXingMaCand";
 constexpr wchar_t kToolbarClass[] = L"RosXingMaBar";
+// Shared-UI windows also need per-product class names: two IME DLLs in one
+// process must never register the same WndProc under the same class.
+constexpr wchar_t kSoftKeyboardClass[] = L"RosXingMaSoftKey";
+constexpr wchar_t kSettingsDialogClass[] = L"RosXingMaSettingsDlg";
+constexpr wchar_t kSettingsTitle[] = L"RosXingMa 设置";
+constexpr char kSettingsFileStem[] = "roxingma-settings.dat";
 
 template <std::size_t N>
 constexpr bool fits_ime_class(const wchar_t (&)[N]) noexcept {
@@ -57,6 +65,32 @@ const wchar_t* ShapeScheme::toolbar_state_label(bool open) const {
     return open ? L"开" : L"关";
 }
 
+// ---- shared-UI identity --------------------------------------------------
+
+const wchar_t* ShapeScheme::soft_keyboard_class() const {
+    return kSoftKeyboardClass;
+}
+const wchar_t* ShapeScheme::settings_dialog_class() const {
+    return kSettingsDialogClass;
+}
+const wchar_t* ShapeScheme::settings_title() const { return kSettingsTitle; }
+
+const wchar_t* const* ShapeScheme::deferred_settings_items(
+    std::size_t* count) const {
+    // No shape-specific deferred features: an empty list suppresses the whole
+    // placeholder section instead of showing pinyin's roadmap.
+    if (count != nullptr) *count = 0;
+    return nullptr;
+}
+
+const char* ShapeScheme::settings_file_stem() const {
+    return kSettingsFileStem;
+}
+
+imfw::Scheme::UiCapabilities ShapeScheme::ui_capabilities() const noexcept {
+    return {false, true};  // sentence is pinyin-only; soft keyboard is shared
+}
+
 // ---- key policy ---------------------------------------------------------
 
 char32_t ShapeScheme::input_char(std::uint32_t vk) const {
@@ -87,11 +121,41 @@ std::unique_ptr<imfw::Engine> ShapeScheme::create_engine() const {
     return std::make_unique<ShapeSession>(store_.current());
 }
 
-void ShapeScheme::reload_data() const { (void)store_.reload(); }
+void ShapeScheme::reload_data() const {
+    (void)store_.reload();
+    // An external config tool may have replaced the settings file too.
+    settings_loaded_ = false;
+}
+
+// ---- M6 settings ---------------------------------------------------------
+
+imfw::Settings ShapeScheme::settings() const {
+    if (!settings_loaded_) {
+        settings_ = load_settings();
+        settings_loaded_ = true;
+    }
+    return settings_;
+}
 
 bool ShapeScheme::configure(void* parent) const {
-    (void)parent;
-    return false;  // framework default until the P4 config tool is assembled
+    imfw::Settings edited = settings();
+    if (!imfw::edit_settings(parent, &edited)) return false;
+    (void)save_settings(edited);
+    settings_ = edited;
+    settings_loaded_ = true;
+    reload_data();
+    // True tells the framework to reload sessions from the new snapshot.
+    return true;
 }
+
+bool ShapeScheme::toggle_punctuation_mode() const {
+    imfw::Settings next = settings();
+    next.force_english_punctuation = !next.force_english_punctuation;
+    (void)save_settings(next);
+    settings_ = next;
+    return next.force_english_punctuation;
+}
+
+std::uint32_t ShapeScheme::accent_rgb() const noexcept { return 0x007C17DF; }
 
 }  // namespace roxingma

@@ -32,6 +32,19 @@ const wchar_t* const kFontFaces[] = {
     L"Arial Unicode MS",
 };
 
+// L1 font fallback: UI labels (soft-keyboard captions, settings dialog text)
+// are Chinese and are NOT covered by RoseSymbol, which only subsets the symbol
+// page glyphs. This list puts a real CJK face first; RoseSymbol stays the LAST
+// resort so an untranslated label is still paintable on a bare ReactOS box.
+const wchar_t* const kUiFontFaces[] = {
+    L"Droid Sans Fallback",
+    L"Noto Sans SC",
+    L"Microsoft YaHei",
+    L"SimSun",
+    L"Arial Unicode MS",
+    L"RoseSymbol",
+};
+
 bool ascii_iequal(const wchar_t* a, const wchar_t* b) {
     while (*a != L'\0' && *b != L'\0') {
         wchar_t ca = *a;
@@ -143,13 +156,24 @@ HFONT CreateUiFont(int pixel_height, bool bold) {
                        DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE, nullptr);
 }
 
+HFONT CreateUiTextFont(int pixel_height) {
+    for (const wchar_t* face : kUiFontFaces) {
+        HFONT font = CreateFontIfResolved(face, pixel_height, FW_NORMAL);
+        if (font != nullptr) return font;
+    }
+    return nullptr;
+}
+
 // M6: one font factory for both initial creation and a settings-driven
 // resize. Never called from DllMain; the window must already exist.
 // A plane font is cached ONLY when GDI really resolved that face. Missing
 // WenJin planes therefore fall back to the baseline RoseSymbol font, which
 // covers every soft-keyboard glyph instead of rendering tofu/blank keys.
-void create_window_fonts(HFONT& base, HFONT planes[4], int pixel_height) {
+void create_window_fonts(HFONT& base, HFONT& ui_text, HFONT planes[4],
+                         int pixel_height) {
     base = CreateUiFont(pixel_height);
+    ui_text = CreateUiTextFont(pixel_height);
+    if (ui_text == nullptr) ui_text = base;  // never leave a null HFONT
     for (imfw::WenJinPlane plane : {imfw::WenJinPlane::Plane0,
                                     imfw::WenJinPlane::Plane2,
                                     imfw::WenJinPlane::Plane3}) {
@@ -173,9 +197,15 @@ UiWindow::~UiWindow() {
         DestroyWindow(hwnd_);
         hwnd_ = nullptr;
     }
+    // ui_text may alias base (fallback); compare BEFORE either is deleted.
+    const bool ui_aliases_base = (ui_font_ == font_);
     if (font_ != nullptr) {
         DeleteObject(font_);
         font_ = nullptr;
+    }
+    if (ui_font_ != nullptr && !ui_aliases_base) {
+        DeleteObject(ui_font_);
+        ui_font_ = nullptr;
     }
     for (HFONT& plane_font : plane_fonts_) {
         if (plane_font != nullptr) {
@@ -204,7 +234,7 @@ bool UiWindow::ensure_created(HINSTANCE inst, const wchar_t* class_name,
     // GDI silently substitutes, so we now verify the face and leave the slot
     // null (baseline RoseSymbol) when it is unavailable. M6: the height comes
     // from Settings::ui_font_size.
-    create_window_fonts(font_, plane_fonts_, font_pixel_height_);
+    create_window_fonts(font_, ui_font_, plane_fonts_, font_pixel_height_);
     return true;
 }
 
@@ -213,13 +243,16 @@ void UiWindow::set_font_pixel_height(int height) {
     font_pixel_height_ = height;
     if (hwnd_ == nullptr) return;  // ensure_created() will use the new height
 
+    const bool ui_aliases_base = (ui_font_ == font_);
     if (font_ != nullptr) DeleteObject(font_);
     font_ = nullptr;
+    if (ui_font_ != nullptr && !ui_aliases_base) DeleteObject(ui_font_);
+    ui_font_ = nullptr;
     for (HFONT& plane_font : plane_fonts_) {
         if (plane_font != nullptr) DeleteObject(plane_font);
         plane_font = nullptr;
     }
-    create_window_fonts(font_, plane_fonts_, height);
+    create_window_fonts(font_, ui_font_, plane_fonts_, height);
 }
 
 // Returns the cached font for a plane run. None -> baseline font_ (the
@@ -266,6 +299,34 @@ int UiWindow::draw_text_runs(HDC dc, int x, int y, const wchar_t* text,
         if (old != nullptr) SelectObject(dc, old);
     }
     return advance;
+}
+
+int UiWindow::draw_ui_text(HDC dc, int x, int y, const wchar_t* text,
+                           std::size_t len) {
+    if (text == nullptr || len == 0) return 0;
+    const HGDIOBJ old = ui_font_ != nullptr ? SelectObject(dc, ui_font_)
+                                            : nullptr;
+    TextOutW(dc, x, y, text, static_cast<int>(len));
+    SIZE size{};
+    int width = 0;
+    if (GetTextExtentPoint32W(dc, text, static_cast<int>(len), &size)) {
+        width = size.cx;
+    }
+    if (old != nullptr) SelectObject(dc, old);
+    return width;
+}
+
+int UiWindow::measure_ui_text(HDC dc, const wchar_t* text, std::size_t len) {
+    if (text == nullptr || len == 0) return 0;
+    const HGDIOBJ old = ui_font_ != nullptr ? SelectObject(dc, ui_font_)
+                                            : nullptr;
+    SIZE size{};
+    int width = 0;
+    if (GetTextExtentPoint32W(dc, text, static_cast<int>(len), &size)) {
+        width = size.cx;
+    }
+    if (old != nullptr) SelectObject(dc, old);
+    return width;
 }
 
 int UiWindow::measure_text_runs(HDC dc, const wchar_t* text, std::size_t len,

@@ -33,7 +33,7 @@ enum class ToolbarIcon : int {
     Open = 0,          // 中/英：product badge SVG = open, ink "A" = English
     Width = 1,         // 半角/全角：crescent vs full moon (ASCII width only)
     Punctuation = 2,   // 中文「。，」vs 英文「,.」：punctuation language only
-    Glyph = 3,         // [快]/[全]：13 px themed text
+    Glyph = 3,         // [快]/[全]：预栅格位图（16x16 墨迹，photocraft 文字重生成）
     Sentence = 4,      // 整句输入：on/off, last line same length in both states
     Settings = 5,      // ⚙ 预栅格位图：click opens the dialog
     Keyboard = 6,      // ⌨ 预栅格位图：pressed = inverted colours
@@ -47,6 +47,10 @@ struct ToolbarState {
     bool english_punctuation = false;  // false = Chinese punctuation (active)
     bool full_glyph = false;
     bool sentence_enabled = true;
+    // Capability, not state: false removes the Sentence button from the strip
+    // instead of showing a switch that cannot do anything (shape IMEs have no
+    // whole-sentence decoder). pipa keeps the default true.
+    bool sentence_available = true;
     bool keyboard_visible = false;
     std::uint32_t accent_rgb = 0;  // 0x00RRGGBB; injected by the assembled Scheme, 0 = neutral
 

@@ -16,15 +16,31 @@
 
 #include <windows.h>
 
+#include <cstddef>
+
 namespace imfw {
 namespace ui {
+
+// Everything in the dialog that varies with the assembled product. The
+// framework owns the five real preference fields; the Scheme owns its window
+// class, caption and (optional) list of disabled placeholder features. No
+// product name is baked into this TU, so two IME DLLs can coexist.
+struct SettingsDialogOptions {
+    const wchar_t* window_class = nullptr;   // required on Win32
+    const wchar_t* title = nullptr;          // nullptr = neutral "设置"
+    const wchar_t* const* deferred_items = nullptr;
+    std::size_t deferred_count = 0;          // 0 = omit the whole section
+};
 
 // Modal edit of `inout`. Returns true and leaves the edited values in `inout`
 // when the user presses OK; returns false (leaving `inout` untouched) on Cancel
 // or if the window could not be created. `parent` may be nullptr.
 //
 // The dialog is created lazily on first call, never in DllMain (M0 red line).
-bool show_settings_dialog(HINSTANCE inst, HWND parent, Settings* inout);
+// An empty `options.window_class` makes the call fail loudly instead of
+// registering a second IME's window class under a shared, colliding name.
+bool show_settings_dialog(HINSTANCE inst, HWND parent, Settings* inout,
+                          const SettingsDialogOptions& options);
 
 }  // namespace ui
 }  // namespace imfw

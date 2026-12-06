@@ -199,7 +199,7 @@ def run(root: Path) -> int:
     else:
         text = raster.read_text(encoding="utf-8")
         pins = re.findall(r"// sha256\(([^)]+)\) = ([0-9a-f]{64})", text)
-        c.check("UI icon raster header pins all 8 source bitmaps", len(pins) == 8,
+        c.check("UI icon raster header pins all 12 source bitmaps", len(pins) == 12,
                 f"pins={len(pins)}")
         brand = root / "docs" / "icos" / "ui-icons"
         for rel, digest in pins:

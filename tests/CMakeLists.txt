@@ -225,3 +225,22 @@ if(TARGET mkdat AND ROSPINYIN_PYTHON)
 else()
     message(STATUS "mkdat or Python3 unavailable; mkdat-e2e skipped")
 endif()
+
+# On a Windows build host the core's edit_settings() stub is compiled out
+# (IMFW_HAS_WIN32_UI), and the real implementation lives in the Win32 UI
+# library. The host suite deliberately links no Win32 UI, so give every host
+# executable a no-dialog stub. On Linux the core already provides one and
+# this target is not created.
+if(WIN32)
+    add_library(imfw-host-settings-stub STATIC settings_ui_stub.cpp)
+    target_include_directories(imfw-host-settings-stub PUBLIC
+        "${PROJECT_SOURCE_DIR}/framework/include"
+        "${PROJECT_SOURCE_DIR}/pinyin/include")
+    target_compile_features(imfw-host-settings-stub PUBLIC cxx_std_17)
+    get_property(_host_test_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(_target IN LISTS _host_test_targets)
+        if(_target MATCHES "^rospinyin-")
+            target_link_libraries(${_target} PRIVATE imfw-host-settings-stub)
+        endif()
+    endforeach()
+endif()

@@ -1,9 +1,10 @@
 # 悬钩子（rubus / RosXingMa）UI 同步计划
 
-> 基线：pipa 侧 HEAD `67058fa`（2026-12-04，`feat(ui): sync M6/P9 rework snapshot (untested)`）。
+> 基线：pipa 侧 `1f0d762`（2026-12-06，`feat(ui): complete M6 soft-keyboard U6 rework and verification`，含双机验收记录）；仓库 HEAD `b61810e`（验收文档补记）。`67058fa` 是此前的未测试同步快照，已被 U6 验收取代。
 > 口径：用户所称 “rufus” 即本仓库的 **rubus / 悬钩子 / RosXingMa** 产品线，代码在 `xingma/`。
-> 定位：**执行计划**，不是已完成记录。实施前须经 owner 对 §5 的 S0 裁决门确认。
-> 纪律：助手只做构建、静态检查、文档与只读抓图；guest 内键鼠操作一律由 owner/协作者手工执行。
+> 定位：**执行计划 + 实施记录**。S0 三题已由 owner 于 2026-12-06 裁决（见 §10）；
+> S1 装配与 S2 的参数化收口已落码；**pipa M6 已于 2026-12-06 完成 6081/6082 双机验收**（见 §10.5），rubus 侧 S3 实机验收仍待执行。
+> 纪律：助手只做构建、静态检查、文档与只读抓图；guest 内键鼠操作一律由 owner/协作者手工执行。M6 验收由 AI 经 QMP 注入完成（owner 已确认、186 张截图归档），其效力边界见 §10.5。
 
 ## 0. 执行摘要
 
@@ -13,7 +14,7 @@
 2. **残余产品耦合**：共享 UI 里仍有 `L"RosPinyinSoftKey"`、`L"RosPinyinSettingsDlg"`、`"RosPinyin 设置"`、`C:\rospinyin-trace.log`，以及 8 个拼音专属的“待排期”占位项。两个 IME 同进程时窗口类名会撞车；直接复用会把拼音的假开关带进形码设置框。
 3. **非 Win32 预适配**：A0/A0.5、`ui_backend.hpp`、`Settings`/`SettingsUi`、`UiState` 和 `haiku-x86_64` preset 已就位，但 `UiBackend` 只有测试里的假实现，没有 Win32 后端，也没有 Haiku 平台源码。第二前端的“窄接口”还差最后一截接线。
 
-**总判定**：主体可复用，缺口集中在“装配 + 参数化 + 后端实现”，**不需要重写窗口层**。但 `67058fa` 是未实机验收快照（R23 包未上 6081/6082，dev-loop S2 停在 rev 13），因此本计划把“验收通过”设为 S3 门，而不是默认前提。
+**总判定**：主体可复用，缺口集中在“装配 + 参数化 + 后端实现”，**不需要重写窗口层**。pipa 侧 M6/U6 包已于 2026-12-06 完成 6081/6082 双机验收（§10.5），R23 键面在 6082 抽查 16/16 通过，DEF-008 的字母映射修复得到实机确认；但**通过结论只覆盖 pipa**，rubus 装配仍须独立走 S3 门，不得借用。
 
 ## 1. 基线与差距（逐项核对）
 
@@ -24,11 +25,11 @@
 | 编译宏 | `framework/CMakeLists.txt` 定义 `IMFW_HAS_WIN32_UI`，避免 `edit_settings()` 双定义 | rubus 独立工程**未定义该宏**，补 `settings_ui.cpp` 后会出现符号冲突 | 必须同步 |
 | Scheme 契约 | `PinyinScheme` 实现 `settings()`、`toggle_punctuation_mode()`、`toggle_character_width()`、`accent_rgb()`，并打开 `configure()` | `ShapeScheme` 仅实现身份/键策略/标点/引擎/`reload_data()`；`configure()` 仍 `return false`，其余走核心默认值 | 契约欠账 |
 | 工具条 | 7 枚纯图标、状态即图标、`ToolbarState::icon_active()`、OS 原生拖动、位置记忆、⌨ 右键 25 页菜单 | rubus 产物只含旧文本工具条；形码已有 `[快]/[全]` 分级需求（FR-1~FR-6），Sentence 图标对形码无意义 | 需能力开关 |
-| 软键盘 | 25 页（R23）、5×5 中文短名页签、`soft_keyboard_data.hpp` 62 KB、实体键联动、`UiSoftKeySymbol()` 直发 | 完全没有；数据表在 Win32 UI 层，无 OS 头、主机可测 | 可直接复用，但 R21/R23 未冻结 |
+| 软键盘 | 25 页（R23）、两排 9 格中文短名页签 +「其他」下拉 8 页（R22/U6）、实体键联动、`UiSoftKeySymbol()` 直发 | 完全没有；数据表在 Win32 UI 层，无 OS 头、主机可测 | 可直接复用；pipa 侧已实机验收，R21 由 R23 数据重做覆盖 |
 | 设置 | `imfw::Settings` 值对象 + serialize/deserialize；对话框 5 个真实项；R4/R11 去重；拼音专属存储 `rospinyin-settings.dat` | 无统一设置值对象；`rosxingma-config.exe` 只管码表，与 IME 属性入口未合流 | 需抽象存储缝 |
 | 非 Win32 | A0.5 已把 4 个窗口类名改为默认 `nullptr`；`check_core` 10/10；`haiku-x86_64` preset 已存在 | `ShapeScheme` 仍实现 IMM32 类名（合法但非必需）；无 rubus 侧 Windows-free Scheme 测试 | 预适配可低成本完成 |
-| 质量基线 | ctest 32/32 ×2、check_m1 130/130、check_core 10/10、check_docs 7/7、check_icons 29/29、seams 未越界、Win32 语法桩 0 error、交叉构建绿 | CI `xingma-build` 能构建+PE 导入检查，但未跑新框架测试/契约检查 | 门禁需扩面 |
-| 验收状态 | **R23 包未测**（6081/6082 无实机结论）；S2 rev13 pending；无 tag、无 release | 无 | 不得当作已验收能力同步 |
+| 质量基线 | ctest 32/32 ×2、check_m1 136/136、check_core 10/10、check_docs 7/7、check_icons 33/33、seams 未越界、Win32 语法桩 0 error、交叉构建绿 | CI `xingma-build` 能构建+PE 导入检查，未跑新框架测试/契约检查；本轮已加 rubus Scheme 契约测试 10/10 | 门禁需扩面 |
+| 验收状态 | **M6/U6 双机验收通过**（2026-12-06，AI QMP 注入 + 186 张截图；6082 核心全绿；6081 中文方框经后续 L1 字体回退修复）；R11/R14 已裁决维持 R14 优先 | 无 | pipa 已验收 ≠ rubus 已验收；rubus 仍走 S3（P0 清扫 + L1 回归见 §10.7） |
 
 ## 2. 工作包 A：可复用内容的抽象化
 
@@ -63,9 +64,10 @@
 
 ### A4 软键盘
 
-- 复用 `soft_keyboard_data.hpp` 与 `SoftKeyboardWindow`：25 页、5×5 页签、48 可打印槽位 + 功能槽位、一键双符号、实体键镜像/大小写联动、`symbol_for_vk()`。
+- 复用 `soft_keyboard_data.hpp` 与 `SoftKeyboardWindow`：25 页、两排 9 格常驻页签 +「其他」下拉 8 页（R22/U6 口径，早期 5×5 已废止）、可打印槽位 + 功能槽位、一键双符号、实体键镜像/大小写联动、`symbol_for_vk()`。
 - 分页表数据只有 Win32 一个消费者，**不下沉到 `include/imfw/`**；rubus 直接链接同一份头，不另建中文符号表。
-- ⚠️ R21（owner 说“另一个 agent 正在整理正确对应表”）与 R23（25 页布局未实机验收）尚无冻结结论。计划按“先接线、后冻结”：S3 之前不得把当前页/槽位映射写进跨产品契约或发版说明；若 owner 给出新表，只改这一份头，两侧同时受益。
+- R21 的“正确对应表”已由 R23 数据重做覆盖；U6 包在 6082 对 25 页键面抽查 16/16 通过（希腊 `q=α`、俄文 `q=а`、中文数字 `1=壹/一` 等），DEF-008 的 26 字母错映射修复得到实机确认。页签布局以 U6 的“两排 9 格 +「其他」下拉 8 页”为准，不再是早期 5×5。
+- ⚠️ 效力边界：该结论来自 pipa 的 `ROSPINYIN-M6U6.IME`；rubus 复用同一份数据头 ≠ 复用验收结论。S3 前 rubus 不冻结页表、不发版；若 owner 再给新表，只改这一份头，两侧同时受益。
 
 ### A5 设置界面与入口合流
 
@@ -126,18 +128,20 @@
 
 | 阶段 | 交付 | 出口门禁 | 需 owner 裁决 |
 |---|---|---|---|
-| **S0 契约门** | 本文确认；冻结 A2 的新缝签名与能力位 | 无代码改动；三题裁决落文档 | ① rubus 是否隐藏 Sentence 图标（建议隐藏）；② 设置框占位清单用形码语义还是空列表（建议空列表）；③ 设置存储缝选“框架 `SettingsStore`”还是“两产品各写薄封装”（建议前者） |
-| **S1 装配同步** | B1 CMake 清单、B2 Scheme 契约、rubus 设置存储后端 | 两套 ctest、`check_core`/`check_m1`/`check_docs`/`check_icons`、`seams.py` 全绿；Win32 交叉构建与 PE 导入检查绿；`rosxingma.ime` 可启动 | 无（纯工程同步） |
-| **S2 抽象收口** | A2/A3/A5 参数化；C2 Win32UiBackend；文档漂移修正 | 两个 IME 同进程窗口类名不冲突；设置框无拼音专属假开关；`ui_backend` 有生产实现；`check_core` 不退化 | R21 正确键位表是否到位；到位则同轮更新 `soft_keyboard_data.hpp` |
-| **S3 双产品验收** | pipa 与 rubus 的工具条/软键盘/设置操作单 | 6081（nightly）为主、6082（stable）只读回归；owner 手工键鼠、助手只读抓图；R23 未测包先补验收结论 | 验收排期与包版本（以 R23 为准还是等下一包） |
+| **S0 契约门** ✅ | 三题裁决 + 新缝签名冻结 | owner 2026-12-06 确认：隐藏 Sentence / 空占位列表 / 框架 `SettingsStore` | 已裁决，见 §10 |
+| **S1 装配同步** ✅ | B1 CMake 清单、B2 Scheme 契约、rubus 设置存储后端 | 两套 ctest、`check_core`/`check_m1`/`check_docs`/`check_icons`、`seams.py` 全绿；`rosxingma.ime` 已构建 | 无（纯工程同步） |
+| **S2 抽象收口** ⏳ | A2/A3/A5 参数化；C2 Win32UiBackend 桥接切换；文档漂移修正 | 窗口类名已隔离、占位列表已参数化；**`ui_backend` 生产桥接尚未切换**；`check_core` 未退化 | R21 正确键位表是否到位；到位则同轮更新 `soft_keyboard_data.hpp` |
+| **S3 rubus 验收** | ✅ pipa 操作单已归档 / ✅ rubus 前置烟测已过 / ⏳ 完整 S3 待 owner | pipa：6081/6082 双机 U6 包已验收（§10.5）；rubus：**6082 前置烟测已通过**（§10.6，QMP 注入 40 张截图），**P0 清扫 + L1 双档回归已完成**（§10.7）；正式 S3 仍按 6081 主、6082 只读回归，owner 手工键鼠 | ① R11/R14 已裁决维持 R14；② 6081 UI 文字已按 L1 修复复验（标题栏系统字体仍受限）；③ 验收包以 L1 版为准 |
 | **S4 非 Win32 预适配** | 核心+rubus Scheme Windows-free 编译、Haiku 交叉语法、A1 空 add-on 骨架、文档登记 | 双平台语法/构建绿；Win32 基线每阶段回归一次；不引入 ABI 冻结 | Haiku 真机环境是否可用（缺环境时用宿主侧推进，不卡关键路径） |
 
 ## 6. 风险登记
 
 | 风险 | 影响 | 缓解 |
 |---|---|---|
-| R23 快照未实机验收 | 同步进去的按钮/页签/键位可能有待修缺陷 | S0 明确“同步的是代码不是验收结论”；S3 前不冻结页表、不发版 |
-| R21 软键盘映射表待 owner 提供 | 25 页符号可能整体重做 | 单点数据头 `soft_keyboard_data.hpp`，不复制到 rubus；替换时两侧同时生效 |
+| pipa 通过被误当成 rubus 通过 | 未装配验证的产品被提前发版 | S3 对 rubus 独立执行；§10.5 明确验收只覆盖 pipa U6 包 |
+| R11/R14 优先级冲突：软键盘可见时物理键直出（R14）压过标点转换（R11） | 软键盘打开时 `.`/`,` 不出中文标点 | owner 已裁决维持 R14 优先（§10.7）；rubus 复用同一实现，不改代码 |
+| 6081 nightly 缺 CJK 字形 | 标题栏/页签/设置框中文显示方框 | 环境缺字非代码缺陷；装 `droid-font.reg` 或 CJK 字体后复验，不计为 M6 代码回归 |
+| R21 原始映射表曾被 R23 数据重做覆盖 | owner 若再给新表，25 页符号可能二次重做 | 单点数据头 `soft_keyboard_data.hpp`，不复制到 rubus；替换时两侧同时生效 |
 | 窗口类名/标题硬编码 pipa | 双 IME 同进程注册冲突、设置框标题错误 | A2 参数化 + Win32 非空断言；`check_m1` 增断言防止回退 |
 | 设置入口双头 | `rosxingma-config.exe` 与 IME 设置框覆盖彼此 | A5 明确一个真值源，工具只管码表 |
 | 补 TU 后 `edit_settings()` 双定义 / 链接失败 | S1 构建红 | 与框架同条件定义 `IMFW_HAS_WIN32_UI`；先做一次完整交叉构建再谈 UI 行为 |
@@ -160,7 +164,7 @@
 3. 全/半角、中/英标点、快/全三套开关互不联动；英文态全角覆盖字母、数字、符号；形码字母表在宽化路径里正确解析。
 4. 软键盘 25 页页签、一键双符号、系统标题栏、物理键联动、`UiSoftKeySymbol()` 上屏全部可用；页表以 owner 最新对应表为准。
 5. 两个 IME 同进程无窗口类名冲突，无新增全局状态，`check_core`/`check_m1`/`ctest`/`check_icons`/`check_docs`/`seams` 全绿，Win32 PE 导入表仍兼容 ReactOS 0.4.16。
-6. 6081/6082 实机操作单由 owner 手工执行后判读；未验收项在发布说明中显式标注，不得借用 pipa 的通过结论。
+6. rubus 的 6081/6082 实机操作单由 owner 手工执行后判读；pipa M6 的通过结论（§10.5）只覆盖 pipa U6 包，不得外推；未验收项在发布说明中显式标注。
 
 ## 9. 依据
 
@@ -170,3 +174,74 @@
 - [PLATFORM-ABSTRACTION-PLAN.md](PLATFORM-ABSTRACTION-PLAN.md) 与 [HAIKU-IME-PLAN.md](HAIKU-IME-PLAN.md)（A0/A0.5/A1–A5）
 - [framework/README.md](../../framework/README.md)、`framework/platform/win32/CMakeLists.txt`、`xingma/CMakeLists.txt`、`xingma/src/shape_scheme.cpp`
 - `xingma/docs/glyph-tier/FRAMEWORK-REQ.md`（FR-1~FR-6 的 `[快]/[全]` 既有语义）
+
+## 10. 实施记录（2026-12-06）
+
+### 10.1 S0 三题裁决与落码
+
+| 题 | owner 裁决 | 落码位置 |
+|---|---|---|
+| Sentence 图标 | rubus 隐藏 | `Scheme::UiCapabilities`（默认全开）；`ShapeScheme::ui_capabilities()` 返回 `{false, true}`；`ToolbarState::sentence_available` → `ToolbarWindow` 跳过该按钮并重排布局、右键菜单同步移除该项 |
+| 设置占位项 | rubus 空列表 | `Scheme::deferred_settings_items(count)`（默认 0）；`SettingsDialogOptions::deferred_count == 0` 时整段不绘制；`ShapeScheme` 返回 nullptr/0，`PinyinScheme` 保留原 8 项 |
+| 设置存储 | 框架 `SettingsStore` | `framework/include/imfw/settings_store.hpp`：`SettingsStore` 接口 + `MemorySettingsStore` + 框架唯一的 `load_settings/save_settings` 编排；两产品各自 `settings_store.cpp` 适配器与文件后端（pipa `rospinyin-settings.dat`、rubus `roxingma-settings.dat`），rubus 路径经 `imfw::Port::system_data_dir()` |
+
+### 10.2 共享 UI 的类名收口
+
+- 新增只读缝：`soft_keyboard_class()` / `settings_dialog_class()` / `settings_title()` / `deferred_settings_items()` / `settings_file_stem()` / `ui_capabilities()`，全部带 A0.5 式默认（`nullptr` / 0 / 全开），非 Win32 前端无需实现。
+- `ime_ui.cpp` 不再出现 `L"RosPinyinSoftKey"`；`settings_dialog.cpp` 不再出现 `L"RosPinyinSettingsDlg"` / `L"RosPinyin 设置"`，注册表按类名分键，两个 IME 同进程各自持有自己的 WndProc。
+- pipa 保持历史类名不变；rubus 用 `RosXingMaSoftKey` / `RosXingMaSettingsDlg` / `RosXingMa 设置`。
+- `tools/check_m1.py` 新增 5 条 S0 断言（现有 136/136），防止品牌名回渗到共享 UI。
+
+### 10.3 装配与构建状态
+
+- `xingma/CMakeLists.txt` 补齐 `settings.cpp` / `settings_store.cpp` / `settings_ui.cpp` / `port_win32.cpp` 与 4 个 UI TU，定义 `IMFW_HAS_WIN32_UI`；`rosxingma.ime` 实测可链接。
+- 宿主测试在 Windows 上原本会因为 `IMFW_HAS_WIN32_UI` / `ROSPINYIN_REQUIRE_SYSTEM_TABLE` 把 stub 编译掉而链接失败；现由测试专用 stub + 测试配置不加载文件后端修复，宿主套件保持 Windows-free。
+- 新增 `xingma/tests/scheme_contract_test.cpp`，固定形码侧默认值、能力位、品牌色、类名、空占位列表与标点往返。
+
+### 10.4 尚未收口（不得当作已完成）
+
+- **C2 的桥接切换**：`UiBackend` 目前只有测试假实现与平台无关接口，生产后端尚未接入 `ime_ui.cpp` 的主路径；现有窗口层继续直接调用 `Ui*`。接口形态（caption 字符串 vs 图标状态）与现有 P9 工具条不一致，切换需要单独一轮，不在本次类名手术范围内。
+- R21 原始映射已由 R23 数据重做覆盖，pipa 侧 6082 抽查通过；rubus 复用同一份数据头已在 6081 希腊页实测 q→α，按当前页表冻结（见 §10.7）。
+- rubus 完整 S3（R6–R23 逐项签字）仍待 owner 手工键鼠执行；已完成的 QMP 注入只覆盖 P0 清扫与抽样功能矩阵（见 §10.7），pipa 的通过结论不外推。
+
+### 10.5 pipa M6 验收结论（2026-12-06，owner 已确认）
+
+**事实**：M6/U6 包在 6081 nightly（0.4.17-dev-1420-g60a3898）与 6082 stable（0.4.16）完成双机实机验收。执行方式为 AI 经 QMP `input-send-event` 注入键鼠（非 owner 手操），owner 已确认验收状态。证据：
+
+- 报告：`m0/vm/evidence/m6-acceptance/REPORT.md`
+- 截图：`m0/vm/evidence/m6-acceptance/6081/`（51 张）、`6082/`（135 张），合计 186 张
+- 校验清单：`m0/vm/evidence/m6-acceptance/SHA256SUMS.txt`
+- 验收包：`ROSPINYIN-M6U6.IME`、`INSTALL-ROSPINYIN-GUI-M6U6.EXE`、`RoseSymbol.ttf`，两机下载后哈希逐字节一致
+
+**通过范围**：6082 stable 的 M6 核心功能全绿——安装器（含覆盖）、字体注册、7 枚工具条图标、系统标题栏与 × 关闭→图标重开、两排 9 格页签 +「其他」下拉、25 页抽查 16/16、点击/物理键直出、Caps 大小写、全/半角、右键 17 类菜单、OS 原生拖动、设置对话框 8 项禁用占位、RoseSymbol 键面符号。6081 同包功能可用。
+
+**保留项（不改写为通过）**：
+
+| 项 | 状态 | 处置 |
+|---|---|---|
+| R11 vs R14 优先级 | ⚠️ 冲突 → ✅ 已裁决 | 软键盘可见时物理键直出键面符号压过标点中英转换，`.`/`,` 不出中文标点；owner 裁决**维持 R14 优先**，rubus 沿用同一实现，不改代码（见 §10.7） |
+| 6081 中文 UI 文字 | ⚠️ 方框 | nightly 移除 Droid Sans Fallback，RoseSymbol 只覆盖键面符号；属环境缺字，装 CJK 字体后复验 UI 文字 |
+| 6081 物理键直出 / Caps / 右键菜单点击切页 / 实体键高亮 | ⚠️/⏸ | 窗口焦点不稳或注入下抓不到稳定态，建议 owner 在 6081 手操确认 |
+| 6081 IME 激活 | ⚠️ | 反复切语言后工具条/软键盘状态易丢，6080/6082 未复现，疑为 nightly 差异 |
+
+**效力边界**：`m0/vm/QMP-EQUIVALENCE-PROTOCOL.md` 的 A 组手操基线与 L2 字节级对照仍未完成，且协议纪律写明「6081/6082 验收机不做注入」——本次双机注入验收已由 owner 确认状态，但严格意义上的注入↔手操最终判定尚未闭环。本计划据此把 pipa M6 标为**已验收（注入实测）**，同时保留上表未决项；**绝不把该结论外推到 rubus**——rubus 的 S3 仍须独立执行，且 guest 内键鼠操作回归 owner 手工执行的纪律。
+
+**对同步计划的净影响**：① A4 的 R21/R23 数据可复用（pipa 已验），但页表不写入跨产品契约；② pipa 的既有类名/标题不作为 rubus 的验收依据，§10.2 的隔离仍必要；③ R11/R14 裁决成为 S3 的新前置；④ 计划 §1「验收状态」行与 §5 S3 门已按本结论更新。
+
+### 10.6 rubus S3 前置烟测（2026-12-06，6082 stable，QMP 注入）
+
+- 报告：`m0/vm/evidence/rubus-s3-precheck/REPORT.md`（40 张 PNG，6.5 MB）。owner 明确要求用 QMP 注入路径执行；战场为 6082 stable，非完整 S3 验收。
+- 构建：`xingma/build-s3` Release，63 目标、10/10 ctest 绿；IME SHA256 `20a21170…648c5`，自包含安装器 `49e168f8…8c8ec6`，guest 内 rhash 与 HTTP 端到端一致。
+- 实机通过：下载/哈希/安装（错误码 0）、布局注册与激活、**Sentence 图标隐藏（6 枚 vs pipa 7 枚）**、25 页页签（两排 9 格 +「其他」）、键面紫色主题绘制、点击键面上屏（`WM_IME_CHAR` 通道）、设置框 `RosXingMa 设置` + 空占位列表（仅 5 项）、双 IME 同进程无类名冲突；`check_m1` 136/136。
+- 教训已更正（见报告 §5）：量化基准证明整页绘制约 118ms，8 秒空白是 QEMU/ReactOS 帧缓冲呈现滞后（纯红窗对照同样复现），不是字体回退慢。已实施离屏位图缓存 + `show()` 预热 + `UpdateWindow` 同步首帧，消除 60ms 轮询造成的重绘堆积；取证不再依赖固定等待。
+- 边界：不等于完整 S3（不含 R6–R23 逐项、6081 主验收、R11/R14 裁决后复验）；上屏字符显示方框属 0.4.16 缺 CJK 字形；正式 S3 键鼠回归 owner 手工纪律，不得据此打 tag / 发 release。
+
+### 10.7 P0 清扫、owner 裁决与 L1 字体回退修复（2026-12-06）
+
+- 报告：`m0/vm/evidence/rubus-s3-full/REPORT.md`。owner 明确授权本轮 QMP 注入（"可以通过模拟鼠标键盘操作的，都由你操作"），覆盖 guest 键鼠手工纪律；战场 6081 nightly + 6082 stable。
+- **P0 四项**：R11/R14 冲突已 A/B 复现取证；6081 S3 功能矩阵抽样通过；6081 装 Noto Sans SC 后暴露代码层字体回退问题；R21 页表确认仍为 M6 U6 版（`1f0d762`），按当前表冻结。
+- **owner 裁决**：R11/R14 维持 R14 优先（软键盘可见时物理键 = 键面符号，不改 `symbol_for_vk()`）；字体回退问题新开 L1 轮次立即修。
+- **L1 修复**：共享 Win32 UI 层新增 `CreateUiTextFont()` / `kUiFontFaces[]`（Droid Sans Fallback → Noto Sans SC → Microsoft YaHei → SimSun → Arial Unicode MS → RoseSymbol 垫底），页签中文走 `draw_ui_text()`，设置框原生子控件经 `EnumChildWindows` + `WM_SETFONT` 应用 CJK 字体；**键面符号仍走 RoseSymbol，不动符号路径**。`ui_font_`/`font_` 别名释放已处理。
+- **验证**：rubus `ctest` 10/10、`check_core` 10/10、`check_m1` 136/136；6081 页签/设置框中文正常（标题栏系统字体仍方框，记为环境限制），6082 双档回归全过且希腊页 q→α 未退化。
+- **产物口径**：L1 版 IME `4aeb723a…ba9a7b10`（2,797,897 B）、安装包 `2d2f58c3…df5662`，取代 P0 基线 `a2e82c75…82dec6` / `82353f1f…76951f`；对外发布只认 L1 版。
+- **边界**：本轮为 P0 清扫 + 抽样矩阵 + L1 回归，不是 R6–R23 全量逐项 S3 签字；打 tag / 发 release 仍归 owner。

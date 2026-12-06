@@ -303,6 +303,32 @@ void load_builtin_table(imfw::CodeTable& out) {
 }
 #endif  // ROSPINYIN_BUILTIN_TABLE
 
+// ---- shared-UI identity --------------------------------------------------
+// These names moved out of the framework so a second IME can register its own
+// windows in the same process. The spellings are unchanged from the era when
+// they were hardcoded in framework/platform/win32/ui/.
+const wchar_t* PinyinScheme::soft_keyboard_class() const {
+    return L"RosPinyinSoftKey";
+}
+const wchar_t* PinyinScheme::settings_dialog_class() const {
+    return L"RosPinyinSettingsDlg";
+}
+const wchar_t* PinyinScheme::settings_title() const { return L"RosPinyin 设置"; }
+
+const wchar_t* const* PinyinScheme::deferred_settings_items(
+    std::size_t* count) const {
+    static constexpr const wchar_t* kDeferred[] = {
+        L"双拼", L"u 模式笔画", L"v 模式符号", L"自定义短语",
+        L"简繁字符集", L"导入/导出词库", L"拼音纠错", L"模糊音",
+    };
+    if (count != nullptr) *count = sizeof(kDeferred) / sizeof(kDeferred[0]);
+    return kDeferred;
+}
+
+const char* PinyinScheme::settings_file_stem() const {
+    return "rospinyin-settings.dat";
+}
+
 // The framework calls this before rebuilding sessions (ImeConfigure success
 // path): re-read the .dat (a config tool may have replaced it), keeping the
 // old table alive for sessions from the previous generation.

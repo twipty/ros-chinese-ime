@@ -26,6 +26,7 @@
 #include <imfw/engine.hpp>
 #include <imfw/settings.hpp>
 
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -70,6 +71,44 @@ public:
     virtual const wchar_t* composition_class() const { return nullptr; }
     virtual const wchar_t* candidate_class() const { return nullptr; }
     virtual const wchar_t* toolbar_class() const { return nullptr; }
+
+    // ---- non-IMM32 UI window classes (Win32 assembly only) ---------------
+    // The soft keyboard and the settings dialog are registered by the shared
+    // Win32 UI layer, but their class names must be per-product: two IME DLLs
+    // loaded in one process would otherwise fight over the same registered
+    // class (and the first registered WndProc would serve both). A frontend
+    // without these windows keeps the nullptr default; the Win32 bridge
+    // declines to create the window instead of passing nullptr to
+    // RegisterClassExW/CreateWindowExW.
+    virtual const wchar_t* soft_keyboard_class() const { return nullptr; }
+    virtual const wchar_t* settings_dialog_class() const { return nullptr; }
+    // Caption of the settings dialog. nullptr lets the UI use a neutral title.
+    virtual const wchar_t* settings_title() const { return nullptr; }
+
+    // Deferred ("待排期") rows shown as DISABLED placeholders in the settings
+    // dialog. A scheme with no deferred features returns nullptr/0: the UI
+    // then omits the whole section instead of showing somebody else's feature
+    // list under a neutral caption. The array is borrowed; it must outlive
+    // the call (a static table is the intended shape).
+    virtual const wchar_t* const* deferred_settings_items(
+        std::size_t* count) const {
+        if (count != nullptr) *count = 0;
+        return nullptr;
+    }
+
+    // Product-specific settings blob name, used by the framework's
+    // SettingsStore path (Port::system_data_dir() + this stem). Empty keeps a
+    // scheme out of the persistence layer entirely.
+    virtual const char* settings_file_stem() const { return nullptr; }
+
+    // Per-product toolbar features. Defaults keep pipa behaviour (everything
+    // on). A scheme whose engine has no such feature must turn it off here so
+    // the Win32 toolbar removes the button instead of showing a fake switch.
+    struct UiCapabilities {
+        bool sentence = true;
+        bool soft_keyboard = true;
+    };
+    virtual UiCapabilities ui_capabilities() const noexcept { return {}; }
 
     // Short label shown in the toolbar while this IME is active ("拼"). This
     // names the *input method*, not its state: the state is the next virtual.

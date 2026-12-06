@@ -36,6 +36,8 @@ namespace ui {
 
 class SoftKeyboardWindow final : public UiWindow {
 public:
+    ~SoftKeyboardWindow() override;
+
     using EmitHandler = void (*)(void* context, const std::u32string& text);
     using VisibilityHandler = void (*)(void* context);
 
@@ -88,6 +90,15 @@ protected:
 private:
     static constexpr int kPollTimerId = 1;
 
+    // 2026-12-06: paint the whole grid once into an offscreen bitmap and let
+    // WM_PAINT be a single BitBlt. Under ReactOS + TCG a full grid costs
+    // ~118 ms of TextOut/GetTextExtent work; the 60 ms physical-key poll can
+    // invalidate faster than that, so the window never caught up and looked
+    // half-drawn. Caching turns every repaint into a ~1 ms blit.
+    void paint_grid(HDC dc, const RECT& client);
+    bool ensure_cache(const RECT& client);
+    void release_cache();
+
     RECT slot_rect(std::size_t slot) const;
     RECT tab_rect(int page_index) const;
 
@@ -112,6 +123,17 @@ private:
     // Last mirrored state; -1 = no physical key currently held.
     int pressed_slot_ = -1;
     SoftKeyCase drawn_case_ = SoftKeyCase::Lower;
+
+    HDC cache_dc_ = nullptr;
+    HBITMAP cache_bmp_ = nullptr;
+    int cache_w_ = 0;
+    int cache_h_ = 0;
+    bool cache_valid_ = false;
+    SoftKeyPage cache_page_ = SoftKeyPage::Punctuation;
+    SoftKeyCase cache_case_ = SoftKeyCase::Lower;
+    int cache_pressed_ = -1;
+    COLORREF cache_accent_ = 0;
+    int cache_font_height_ = 0;
 };
 
 }  // namespace ui
