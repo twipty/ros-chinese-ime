@@ -7,6 +7,9 @@
 // key_char table; no GDI, no <windows.h>, no IMM32 here.
 
 #include <soft_keyboard_data.hpp>
+// DEF-010: the Win32 VK -> physical-key table and the physical-key scan list
+// are OS-header-free; pin them here without <windows.h> (A0-3 pattern).
+#include <soft_keyboard_vk_win32.hpp>
 
 #include <cstdio>
 #include <string>
@@ -408,6 +411,89 @@ int main() {
     check(imfw::soft_key_physical_from_ascii_upper('@') ==
               imfw::SoftKeyPhysicalKey::None,
           "non-letter has no physical key mapping");
+
+    // DEF-010: the FULL VK -> physical-key map is now host-testable. Pin every
+    // non-letter VK so a wrong constant can never silently break highlight or
+    // R14 physical-key output again. Letters are pinned above.
+    namespace SVK = imfw::soft_key_vk;
+    struct VkCase {
+        int vk;
+        imfw::SoftKeyPhysicalKey want;
+        const char* what;
+    };
+    static constexpr VkCase kVkCases[] = {
+        {SVK::Back, imfw::SoftKeyPhysicalKey::Backspace, "VK_BACK"},
+        {SVK::Oem3, imfw::SoftKeyPhysicalKey::Backquote, "VK_OEM_3 backquote"},
+        {SVK::OemMinus, imfw::SoftKeyPhysicalKey::Minus, "VK_OEM_MINUS"},
+        {SVK::OemPlus, imfw::SoftKeyPhysicalKey::Equal, "VK_OEM_PLUS"},
+        {SVK::Tab, imfw::SoftKeyPhysicalKey::Tab, "VK_TAB"},
+        {SVK::Oem4, imfw::SoftKeyPhysicalKey::BracketLeft, "VK_OEM_4"},
+        {SVK::Oem6, imfw::SoftKeyPhysicalKey::BracketRight, "VK_OEM_6"},
+        {SVK::Oem5, imfw::SoftKeyPhysicalKey::Backslash, "VK_OEM_5"},
+        {SVK::Capital, imfw::SoftKeyPhysicalKey::CapsLock, "VK_CAPITAL"},
+        {SVK::Oem1, imfw::SoftKeyPhysicalKey::Semicolon, "VK_OEM_1"},
+        {SVK::Oem7, imfw::SoftKeyPhysicalKey::Quote, "VK_OEM_7"},
+        {SVK::Return, imfw::SoftKeyPhysicalKey::Enter, "VK_RETURN"},
+        {SVK::LShift, imfw::SoftKeyPhysicalKey::Shift, "VK_LSHIFT"},
+        {SVK::Shift, imfw::SoftKeyPhysicalKey::Shift, "VK_SHIFT"},
+        {SVK::RShift, imfw::SoftKeyPhysicalKey::RightShift, "VK_RSHIFT"},
+        {SVK::OemComma, imfw::SoftKeyPhysicalKey::Comma, "VK_OEM_COMMA"},
+        {SVK::OemPeriod, imfw::SoftKeyPhysicalKey::Period, "VK_OEM_PERIOD"},
+        {SVK::Oem2, imfw::SoftKeyPhysicalKey::Slash, "VK_OEM_2"},
+        {SVK::Insert, imfw::SoftKeyPhysicalKey::Insert, "VK_INSERT"},
+        {SVK::Delete, imfw::SoftKeyPhysicalKey::Delete, "VK_DELETE"},
+        {SVK::Space, imfw::SoftKeyPhysicalKey::Space, "VK_SPACE"},
+        {SVK::Escape, imfw::SoftKeyPhysicalKey::Escape, "VK_ESCAPE"},
+    };
+    for (const VkCase& c : kVkCases) {
+        check(imfw::soft_key_physical_from_vk(c.vk) == c.want,
+              "VK maps to the expected physical key");
+        check(imfw::soft_key_slot_for_physical(c.want) >= 0,
+              "mapped physical key has a live slot");
+    }
+    // Digits: 0..9 VK map to Digit0..Digit9 (enum order is not numeric).
+    static constexpr imfw::SoftKeyPhysicalKey kDigitKeys[10] = {
+        imfw::SoftKeyPhysicalKey::Digit0, imfw::SoftKeyPhysicalKey::Digit1,
+        imfw::SoftKeyPhysicalKey::Digit2, imfw::SoftKeyPhysicalKey::Digit3,
+        imfw::SoftKeyPhysicalKey::Digit4, imfw::SoftKeyPhysicalKey::Digit5,
+        imfw::SoftKeyPhysicalKey::Digit6, imfw::SoftKeyPhysicalKey::Digit7,
+        imfw::SoftKeyPhysicalKey::Digit8, imfw::SoftKeyPhysicalKey::Digit9,
+    };
+    for (int d = 0; d < 10; ++d) {
+        const int vk = static_cast<int>(L'0') + d;
+        check(imfw::soft_key_physical_from_vk(vk) == kDigitKeys[d],
+              "digit VK maps to the identically numbered physical key");
+    }
+    // Letters go through the same full map, not just the ASCII helper.
+    for (int i = 0; i < 26; ++i) {
+        const int vk = static_cast<int>(L'A') + i;
+        check(imfw::soft_key_physical_from_vk(vk) == kAlphabet[i],
+              "letter VK resolves through the full map");
+    }
+    // DEF-010 regression: ASCII 0x60 is NOT a Win32 VK for backquote. The old
+    // scan list used it, so the key never highlighted; the map must reject it.
+    check(SVK::Oem3 == 0xC0, "backquote VK is 0xC0 (VK_OEM_3)");
+    check(imfw::soft_key_physical_from_vk(0x60) ==
+              imfw::SoftKeyPhysicalKey::None,
+          "ASCII 0x60 is not a mapped VK (never used as backquote again)");
+
+    // Every VK in the authoritative scan sequence must be a live, mapped key,
+    // and the backquote VK must be present in it. This cross-checks the two
+    // Win32-TU lists that used to diverge.
+    static_assert(imfw::kSoftKeyPhysicalScanCount == 57,
+                  "57 physical keys in the scan sequence");
+    bool backquote_scanned = false;
+    for (std::size_t i = 0; i < imfw::kSoftKeyPhysicalScanCount; ++i) {
+        const int vk = imfw::kSoftKeyPhysicalScanVks[i];
+        const imfw::SoftKeyPhysicalKey physical =
+            imfw::soft_key_physical_from_vk(vk);
+        check(physical != imfw::SoftKeyPhysicalKey::None,
+              "every scanned VK has a physical mapping");
+        check(imfw::soft_key_slot_for_physical(physical) >= 0,
+              "every scanned VK resolves to a live slot");
+        if (vk == SVK::Oem3) backquote_scanned = true;
+    }
+    check(backquote_scanned, "backquote VK is in the physical scan sequence");
 
     // 2026-12-06: one explicit emit case per key face. Both the click path
     // (soft_key_entry_text) and the physical-key path consume this contract,

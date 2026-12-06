@@ -21,9 +21,38 @@
 #include <cwchar>
 #include <string>
 
+// OS-free VK table (DEF-010): the mapping and scan list live in a host-testable
+// header; this TU only pins the numeric values to the real Win32 macros and
+// delegates. Silence any drift between the two at compile time.
+#include "soft_keyboard_vk_win32.hpp"
+
 namespace imfw {
 namespace ui {
 namespace {
+
+namespace SVK = soft_key_vk;
+static_assert(SVK::Back == VK_BACK, "VK_BACK drift");
+static_assert(SVK::Tab == VK_TAB, "VK_TAB drift");
+static_assert(SVK::Return == VK_RETURN, "VK_RETURN drift");
+static_assert(SVK::Shift == VK_SHIFT, "VK_SHIFT drift");
+static_assert(SVK::Capital == VK_CAPITAL, "VK_CAPITAL drift");
+static_assert(SVK::Escape == VK_ESCAPE, "VK_ESCAPE drift");
+static_assert(SVK::Space == VK_SPACE, "VK_SPACE drift");
+static_assert(SVK::Insert == VK_INSERT, "VK_INSERT drift");
+static_assert(SVK::Delete == VK_DELETE, "VK_DELETE drift");
+static_assert(SVK::LShift == VK_LSHIFT, "VK_LSHIFT drift");
+static_assert(SVK::RShift == VK_RSHIFT, "VK_RSHIFT drift");
+static_assert(SVK::Oem1 == VK_OEM_1, "VK_OEM_1 drift");
+static_assert(SVK::OemPlus == VK_OEM_PLUS, "VK_OEM_PLUS drift");
+static_assert(SVK::OemComma == VK_OEM_COMMA, "VK_OEM_COMMA drift");
+static_assert(SVK::OemMinus == VK_OEM_MINUS, "VK_OEM_MINUS drift");
+static_assert(SVK::OemPeriod == VK_OEM_PERIOD, "VK_OEM_PERIOD drift");
+static_assert(SVK::Oem2 == VK_OEM_2, "VK_OEM_2 drift");
+static_assert(SVK::Oem3 == VK_OEM_3, "VK_OEM_3 drift (backquote)");
+static_assert(SVK::Oem4 == VK_OEM_4, "VK_OEM_4 drift");
+static_assert(SVK::Oem5 == VK_OEM_5, "VK_OEM_5 drift");
+static_assert(SVK::Oem6 == VK_OEM_6, "VK_OEM_6 drift");
+static_assert(SVK::Oem7 == VK_OEM_7, "VK_OEM_7 drift");
 
 // R10/R23: larger keys and a clear gap between the physical key name and the
 // current page value. The row stays 30 half-units in the data layer; the
@@ -90,49 +119,11 @@ std::wstring utf32_to_wide(const char32_t* text) {
     return out;
 }
 
-// Win32 VK -> platform-free physical key. Kept in this TU: no VK constant
-// lives in soft_keyboard_data.hpp (S2 R9 seam).
+// Win32 VK -> platform-free physical key. The full table (DEF-008 letters +
+// DEF-010 digits/OEM/function keys) now lives in the OS-free header so the
+// host can pin it; this TU is a thin delegate. See soft_keyboard_vk_win32.hpp.
 SoftKeyPhysicalKey physical_from_vk(int vk) {
-    if (vk == VK_BACK) return SoftKeyPhysicalKey::Backspace;
-    if (vk == VK_OEM_3) return SoftKeyPhysicalKey::Backquote;
-    if (vk >= static_cast<int>(L'0') && vk <= static_cast<int>(L'9')) {
-        // Enumeration order is Digit1..Digit9, Digit0 — not numeric order.
-        static constexpr SoftKeyPhysicalKey kDigits[10] = {
-            SoftKeyPhysicalKey::Digit0, SoftKeyPhysicalKey::Digit1,
-            SoftKeyPhysicalKey::Digit2, SoftKeyPhysicalKey::Digit3,
-            SoftKeyPhysicalKey::Digit4, SoftKeyPhysicalKey::Digit5,
-            SoftKeyPhysicalKey::Digit6, SoftKeyPhysicalKey::Digit7,
-            SoftKeyPhysicalKey::Digit8, SoftKeyPhysicalKey::Digit9,
-        };
-        return kDigits[vk - static_cast<int>(L'0')];
-    }
-    if (vk == VK_OEM_MINUS) return SoftKeyPhysicalKey::Minus;
-    if (vk == VK_OEM_PLUS) return SoftKeyPhysicalKey::Equal;
-    if (vk == VK_TAB) return SoftKeyPhysicalKey::Tab;
-    if (vk >= static_cast<int>(L'A') && vk <= static_cast<int>(L'Z')) {
-        // Win32 letter VKs equal ASCII uppercase. The OS-free explicit switch
-        // in the data layer is the single source of truth (DEF-008: the old
-        // code indexed a QWERTY-ordered table with an A..Z offset).
-        return soft_key_physical_from_ascii_upper(vk);
-    }
-    if (vk == VK_OEM_4) return SoftKeyPhysicalKey::BracketLeft;
-    if (vk == VK_OEM_6) return SoftKeyPhysicalKey::BracketRight;
-    if (vk == VK_OEM_5) return SoftKeyPhysicalKey::Backslash;
-    if (vk == VK_CAPITAL) return SoftKeyPhysicalKey::CapsLock;
-    if (vk == VK_OEM_1) return SoftKeyPhysicalKey::Semicolon;
-    if (vk == VK_OEM_7) return SoftKeyPhysicalKey::Quote;
-    if (vk == VK_RETURN) return SoftKeyPhysicalKey::Enter;
-    if (vk == VK_LSHIFT || vk == VK_SHIFT)
-        return SoftKeyPhysicalKey::Shift;
-    if (vk == VK_RSHIFT) return SoftKeyPhysicalKey::RightShift;
-    if (vk == VK_OEM_COMMA) return SoftKeyPhysicalKey::Comma;
-    if (vk == VK_OEM_PERIOD) return SoftKeyPhysicalKey::Period;
-    if (vk == VK_OEM_2) return SoftKeyPhysicalKey::Slash;
-    if (vk == VK_INSERT) return SoftKeyPhysicalKey::Insert;
-    if (vk == VK_DELETE) return SoftKeyPhysicalKey::Delete;
-    if (vk == VK_SPACE) return SoftKeyPhysicalKey::Space;
-    if (vk == VK_ESCAPE) return SoftKeyPhysicalKey::Escape;
-    return SoftKeyPhysicalKey::None;
+    return soft_key_physical_from_vk(vk);
 }
 
 int vk_from_virtual_key(SoftKeyVirtualKey key) {
@@ -419,26 +410,9 @@ SoftKeyCase SoftKeyboardWindow::current_case() const {
 int SoftKeyboardWindow::physical_key_slot() const {
     // Scan the physical keys that have a soft counterpart. First held key
     // wins; a modifier is checked after the letter/digit it may modify.
-    static constexpr int kScan[] = {
-        static_cast<int>(L'`'), static_cast<int>(L'1'), static_cast<int>(L'2'),
-        static_cast<int>(L'3'), static_cast<int>(L'4'), static_cast<int>(L'5'),
-        static_cast<int>(L'6'), static_cast<int>(L'7'), static_cast<int>(L'8'),
-        static_cast<int>(L'9'), static_cast<int>(L'0'), VK_OEM_MINUS,
-        VK_OEM_PLUS, static_cast<int>(L'Q'), static_cast<int>(L'W'),
-        static_cast<int>(L'E'), static_cast<int>(L'R'), static_cast<int>(L'T'),
-        static_cast<int>(L'Y'), static_cast<int>(L'U'), static_cast<int>(L'I'),
-        static_cast<int>(L'O'), static_cast<int>(L'P'), VK_OEM_4, VK_OEM_6,
-        VK_OEM_5, static_cast<int>(L'A'), static_cast<int>(L'S'),
-        static_cast<int>(L'D'), static_cast<int>(L'F'), static_cast<int>(L'G'),
-        static_cast<int>(L'H'), static_cast<int>(L'J'), static_cast<int>(L'K'),
-        static_cast<int>(L'L'), VK_OEM_1, VK_OEM_7, static_cast<int>(L'Z'),
-        static_cast<int>(L'X'), static_cast<int>(L'C'), static_cast<int>(L'V'),
-        static_cast<int>(L'B'), static_cast<int>(L'N'), static_cast<int>(L'M'),
-        VK_OEM_COMMA, VK_OEM_PERIOD, VK_OEM_2, VK_SPACE, VK_BACK, VK_TAB,
-        VK_RETURN, VK_CAPITAL, VK_LSHIFT, VK_RSHIFT, VK_INSERT, VK_DELETE,
-        VK_ESCAPE,
-    };
-    for (const int vk : kScan) {
+    // The sequence is the OS-free kSoftKeyPhysicalScanVks table (DEF-010: its
+    // first entry is VK_OEM_3=0xC0, not ASCII 0x60).
+    for (const int vk : kSoftKeyPhysicalScanVks) {
         if ((GetAsyncKeyState(vk) & static_cast<short>(0x8000)) == 0) continue;
         const SoftKeyPhysicalKey physical = physical_from_vk(vk);
         if (physical == SoftKeyPhysicalKey::None) continue;

@@ -19,6 +19,7 @@ L1 仍须留最小验证证据（红绿测试或可复现步骤），但不开�
 | DEF-007 | 2026-12-04 | 软键盘第二排页签点不到 | L1 局部 | `soft_keyboard.cpp::hit_tab()` 先用一个整条 y 带做粗判，再只比较 x，未对每排 `tab_rect()` 做完整 y 判定；两排页签时第二排水桶失效 | `framework/platform/win32/ui/soft_keyboard.cpp`、`tools/check_m1.py`——均在 M6/P9 软键盘功能影响模块/既有门禁内 | 红：旧逻辑 `y` 只与整条页签带比较、`x` 才逐矩形比；绿：`hit_tab()` 改为逐 `tab_rect()` 做 x/y 双轴命中，`check_m1` 新增逐矩形命中断言，两配置 ctest 32/32 | 已修复，待 owner 实机复验 |
 | DEF-008 | 2026-12-06 | 软键盘打开时物理字母键上屏符号整体错位（希腊页按 q 出 π 而非 α） | L1 局部 | `soft_keyboard.cpp::physical_from_vk()` 用 `vk - 'A'`（字母序）索引一份 **QWERTY 序**的 `kPhysical[]`；26 个字母键全部错位，数字键正常。函数注释已写明枚举是 QWERTY 序却仍用错索引 | `framework/platform/win32/ui/soft_keyboard_data.hpp`（OS-free 显式 VK→物理键 switch）、`soft_keyboard.cpp`（删掉局部表，转调数据层）、`tests/soft_keyboard_data_test.cpp`（26 字母回归 + 每键面案例）、`tools/check_m1.py`（新布局门禁）——均在软键盘功能影响模块及既有测试内 | 红：6080 预验实机 `q→π / a→α / b→β / c→γ` 与错误索引推导逐项吻合；绿：`soft-key-data` 单测钉死 26 个字母映射、25 键面案例、空格与功能键约束；新包实机复验见 `m0/vm/evidence/m6-6080-precheck/REPORT-U1.md`；M6 双机验收 6082 希腊页 `q→α`、俄文页 `q→а` 逐项确认（报告 `m0/vm/evidence/m6-acceptance/REPORT.md`） | 已修复，6082 实机复验通过（6081 注入下受焦点不稳影响未稳定复现） |
 | DEF-009 | 2026-12-06 | 「其他」下拉菜单只绘制前 8/10 项，末 4/2 页签（韩文/拉丁/卢恩/希伯来）空白不可点 | L1 局部 | ReactOS 0.4.16 `TrackPopupMenu` 对命令 ID 有隐含上限：base=200 时 ID 208+ 的项文字不绘制（只 8/12），base=100 时 ID 110+ 不绘制（只 10/12）；菜单窗口高度正常、空白行仍在，属平台绘制限制而非数据缺失 | `framework/platform/win32/ui/soft_keyboard.cpp::show_other_menu()`（命令基址 200→100→1，12 项 ID 落在 1..12）——在软键盘功能影响模块内 | 6080 实机 A/B/C：`u3-09` base=200→8 项、`u4-35` base=100→10 项、`u5-09` base=1→**12 项全显示**（音标…希伯来），点击末项能高亮「其他」；`check_m1.py` 130/130 | 已修复，6080 实机确认 |
+| DEF-010 | 2026-12-06 | 反引号（`~）物理键在软键盘上不高亮、R14 直出不发符号 | L1 局部 | `physical_key_slot()` 的扫描序列首项写成 ASCII `L'`'`（0x60），而 Win32 反引号键的 VK 是 `VK_OEM_3`（0xC0）；`physical_from_vk()` 不认 0x60 → 返回 None，该键永不命中。与 DEF-008 同属「VK 数值用错」，但落在 `kScan` 而非字母表 | `framework/platform/win32/ui/soft_keyboard_vk_win32.hpp`（新增 OS-free 全量 VK→物理键表 + 唯一扫描序列，首项 0xC0）、`soft_keyboard.cpp`（删本地 `physical_from_vk`/`kScan` 转调新表 + 22 条 `static_assert` 钉死 VK 数值）、`tests/soft_keyboard_data_test.cpp`（全键位映射 + 扫描序列覆盖 + 0x60 拒绝回归）、`tools/check_m1.py`（DEF-010 门禁）——均在软键盘功能影响模块/既有测试内 | 红：把扫描首项改回 0x60 后 `soft-key-data` 报 3 项失败（映射/槽位/反引号缺扫描）；绿：恢复 0xC0 后 `soft-key-data` 通过、`check_m1.py` 137/137、`soft_keyboard.cpp` 语法检查（含 static_assert）通过 | 已修复，host 红绿验证 |
 
 ### DEF-001 详情
 
@@ -112,6 +113,21 @@ L1 仍须留最小验证证据（红绿测试或可复现步骤），但不开�
 - 修复：`show_other_menu()` 的 `kOtherCommandBase` 从 100 改为 1。这是私有 popup，命令值只经 `TrackPopupMenu` 返回值分发，不与主窗口命令 ID 冲突。
 - 验证：`check_m1.py` 130/130；6080 实机三次 A/B/C 截图对比；点击末项后「其他」按钮进入高亮态（`u5-10-select-hebrew.png`）。
 - dev-loop：L1，未开轮次；与 owner 布局调整同一功能影响模块。
+
+### DEF-010 详情
+
+- 来源：owner 2026-12-06 要求「修掉那个 VK 映射 bug 并补单测」。静态审查 `physical_key_slot()` 发现扫描序列首项用 `L'`'`（ASCII 0x60），而 `physical_from_vk()` 只认 `VK_OEM_3`（0xC0）。
+- 期望行为：反引号键在软键盘可见时应被扫描到 → 灰底高亮命中对应槽位，R14 物理键直出应发当前页该键符号（PC 页为 `` ` ``）。
+- 根因：Win32 反引号键的虚拟键码是 `VK_OEM_3 = 0xC0`，不是 ASCII 反引号码点 0x60。旧 `kScan` 把字符字面量 `L'`'`（0x60）与真正需要 VK 常量的 OEM 键混写；`physical_from_vk(0x60)` 返回 `None`，`continue` 跳过，该键既不高亮也不直出。数字键/字母键恰好「ASCII 码 == VK 码」才没暴露这个问题。
+- 修复方式：与 DEF-008/DEF-009 同属软键盘功能影响模块的 L1 局部修复：
+  - 新建 OS-header-free 的 `framework/platform/win32/ui/soft_keyboard_vk_win32.hpp`（沿 `key_char_win32.hpp` 的 A0-3 模式）：把全量 `soft_key_physical_from_vk()`（数字/字母/OEM/功能键）与唯一权威的 `kSoftKeyPhysicalScanVks[]`（57 项，首项 `SVK::Oem3`=0xC0）放一起，二者在同一头文件内可交叉校验。
+  - `soft_keyboard.cpp` 删本地 `physical_from_vk()` 与 `kScan[]`，改转调新表；新增 22 条 `static_assert` 把 OS-free 数值钉死到真实 `<windows.h>` 的 VK 宏，防数值漂移。
+  - `check_m1.py` 新增 DEF-010 门禁（137/137）。
+- 红绿验证（host，不依赖 guest）：
+  - 红：把扫描首项临时改回 `0x60` → `soft-key-data` 报 3 项失败（`every scanned VK has a physical mapping` / `resolves to a live slot` / `backquote VK is in the physical scan sequence`）。
+  - 绿：恢复 `SVK::Oem3`（0xC0）→ `soft-key-data` 通过；`check_m1.py` 137/137；CI 同款 `g++ -fsyntax-only` 对 `soft_keyboard.cpp`（含 22 条 static_assert）通过。
+- 未做的验证：guest 实机灰底高亮 / R14 反引号直出尚未在 6080/6082 复验（VM 已关闭）；按 L1 纪律留 host 红绿证据即可，实机复验并入下次 VM 会话。
+- dev-loop：L1，未开轮次；改动均在软键盘功能影响模块 + 既有单测/门禁内。
 
 ### D 批次统一回归（2026-11-30）
 

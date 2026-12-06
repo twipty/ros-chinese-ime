@@ -832,6 +832,23 @@ def run(root: Path) -> int:
             entry_win32.count("imfw::UiSoftKeySymbol(") == 2 and
             "emit_commit(lpTransMsgList, soft_symbol)" in entry_win32 and
             "every printable key has a symbol on every page" in soft_key_data_test)
+
+    # DEF-010 (2026-12-06): the physical-key scan list used ASCII 0x60 for the
+    # backquote key, but Win32's VK is VK_OEM_3=0xC0; the key never highlighted
+    # nor emitted. The full VK map + scan list now live in an OS-free header,
+    # host-tested against each other, with static_asserts pinning the numeric
+    # values to the real Win32 macros in the Win32 TU.
+    vk_hdr = read(root,
+        "framework/platform/win32/ui/soft_keyboard_vk_win32.hpp")
+    c.check("DEF-010: VK→物理键映射与扫描序列 OS-free 可测 + 反引号修复",
+            "soft_key_physical_from_vk(" in vk_hdr and
+            "kSoftKeyPhysicalScanVks" in vk_hdr and
+            "Oem3 = 0xC0" in vk_hdr and
+            "soft_key_vk::Oem3,  // DEF-010" in vk_hdr and
+            "SVK::Oem3 == VK_OEM_3" in soft_key_win32 and
+            "kSoftKeyPhysicalScanVks" in soft_key_win32 and
+            "ASCII 0x60 is not a mapped VK" in soft_key_data_test and
+            "backquote VK is in the physical scan sequence" in soft_key_data_test)
     # R19 (2026-12-02): the R18 client-area SetCapture/SetWindowPos loop was
     # replaced by the OS caption drag. Pin that the system owns the move (no
     # manual SetWindowPos in the mouse path) while a short press still clicks.
