@@ -51,6 +51,7 @@ using HWND      = void*;
 using HKL       = void*;
 using HKEY      = void*;
 using HDC       = void*;
+using HBITMAP   = void*;
 using HICON     = void*;
 using HCURSOR   = void*;
 using HBRUSH    = void*;
@@ -156,6 +157,7 @@ using LPCSTR = const char*;
 #define SPI_GETWORKAREA 0x0030
 #define HWND_TOPMOST reinterpret_cast<HWND>(static_cast<std::intptr_t>(-1))
 #define RGB(r, g, b) (static_cast<COLORREF>((r) | ((g) << 8) | ((b) << 16)))
+#define SRCCOPY 0x00CC0020u
 
 // Window styles, messages and GDI metrics used by framework/platform/win32/ui.
 // These used to be guessed in each production TU with #ifndef blocks (A-P2-11).
@@ -195,6 +197,7 @@ using LPCSTR = const char*;
 #define WM_CHAR            0x0102
 #define WM_COMMAND         0x0111
 #define WM_SETTEXT         0x000C
+#define WM_SETFONT         0x0030
 #define WM_GETTEXT         0x000D
 #define WM_GETTEXTLENGTH   0x000E
 #define WM_SETCURSOR       0x0020
@@ -403,6 +406,10 @@ COLORREF WINAPI SetTextColor(HDC, COLORREF);
 BOOL     WINAPI TextOutW(HDC, int, int, LPCWSTR, int);
 BOOL     WINAPI GetTextExtentPoint32W(HDC, LPCWSTR, int, SIZE*);
 BOOL     WINAPI InvalidateRect(HWND, const RECT*, BOOL);
+BOOL     WINAPI UpdateWindow(HWND);
+HBITMAP  WINAPI CreateCompatibleBitmap(HDC, int, int);
+BOOL     WINAPI BitBlt(HDC, int, int, int, int, HDC, int, int, DWORD);
+BOOL     WINAPI Polygon(HDC, const POINT*, int);
 
 // Soft-keyboard: poll physical key state and send virtual key events for the
 // function keys. Values/behaviour are irrelevant to a syntax-only check.
@@ -430,6 +437,7 @@ int      WINAPI GetDlgItemTextW(HWND, int, LPWSTR, int);
 BOOL     WINAPI SetDlgItemTextW(HWND, int, LPCWSTR);
 BOOL     WINAPI SetWindowTextW(HWND, LPCWSTR);
 BOOL     WINAPI AdjustWindowRectEx(RECT*, DWORD, BOOL, DWORD);
+BOOL     WINAPI EnumChildWindows(HWND, BOOL (CALLBACK*)(HWND, LPARAM), LPARAM);
 HWND     WINAPI GetDlgItem(HWND, int);
 BOOL     WINAPI EnableWindow(HWND, BOOL);
 HWND     WINAPI SetFocus(HWND);
@@ -454,6 +462,7 @@ VOID     WINAPI PostQuitMessage(int);
 #define MF_STRING       0x00000000L
 #define MF_SEPARATOR    0x00000800L
 #define TPM_RETURNCMD   0x0100L
+#define TPM_BOTTOMALIGN 0x0020L
 HMENU    WINAPI CreatePopupMenu(void);
 BOOL     WINAPI AppendMenuW(HMENU, UINT, UINT_PTR, LPCWSTR);
 UINT     WINAPI TrackPopupMenu(HMENU, UINT, int, int, int, HWND, const RECT*);

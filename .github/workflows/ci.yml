@@ -225,7 +225,7 @@ jobs:
             mingw-w64-i686-gcc
             mingw-w64-i686-cmake
             mingw-w64-i686-ninja
-            mingw-w64-i686-python3
+            mingw-w64-i686-python
       - name: Configure (independent top-level project)
         # Python3 is optional for CMake itself, but pack_payload.py needs an
         # interpreter to embed the four RCDATA payloads in setup-rosxingma.exe.
