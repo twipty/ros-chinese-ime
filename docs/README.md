@@ -123,6 +123,7 @@ tag 前缀决定说明所在目录，由 `tools/check_release_version.py` 强制
 | 文件 | 内容 |
 | --- | --- |
 | [rubus-v0.1.0.md](releases/rubus/rubus-v0.1.0.md) | 悬钩子首个里程碑 0.1.0（对应历史 tag `Rubus-v0.1.0`，2026-11-29 起统一小写前缀） |
+| [rubus-v0.2.0.md](releases/rubus/rubus-v0.2.0.md) | 0.2.0 正式发布说明（共享 UI 同步、S0 三项裁决、软键盘缓存与 L1 中文 UI 字体回退修复；6081/6082 双档回归） |
 
 ### icos/ — 输入法图标
 
