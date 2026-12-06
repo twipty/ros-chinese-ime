@@ -1,0 +1,68 @@
+# RosPinyin v0.2.1「墨」— 正式版
+
+RosPinyin 是 ReactOS 平台的独立第三方中文输入法软件包。本文只说明下载、安装、使用与字体依赖。
+
+相对 v0.1.2 的更新集中在 **M6 软键盘重构与验收**（U6 定稿），并修复一处物理键映射缺陷：
+
+- **软键盘布局（M6 U6）**：主区压到两排，页签缩为两行各 9 格中文短名 +「其他」下拉（余下 8 页）；标题栏显示 `Rose软键盘-<当前键面>`；功能键统一主题色大小写形式。
+- **25 页键面与案例**：序号/数字/音标/上下标/拉丁/希腊/卢恩/希伯来/纸牌/麻将/音乐等 25 页，每页配逐键上屏案例；空格归一为真正的空格。
+- **点击直出与大小写**：点击键面直接上屏，不经拼音候选；取前台线程焦点投递 `WM_CHAR`，Caps 切换输出对应大小写。
+- **字体覆盖**：新增 `RoseSymbol` 子集字体覆盖全部 1168 个键面码点，修复卢恩等符号页空白与部分键面显示不全；UI 文本采用 CJK 优先回退链。
+- **双机验收**：6082 stable（0.4.16）核心 M6 项全通过，6081 nightly（0.4.17-dev）功能可用；证据与哈希清单归档于 `m0/vm/evidence/m6-acceptance/`（本地证据，不随 release 分发）。
+- **DEF-010 修复**：物理键扫描表首项原用 ASCII `L'`'`（0x60），而反引号键真实 VK 为 `VK_OEM_3`（0xC0），导致该键永不灰底高亮、物理键直出不发符号。映射表抽到 OS-free 头文件 `soft_keyboard_vk_win32.hpp` 供宿主单测，22 条 `static_assert` 钉死 VK 数值；红绿验证通过。
+
+## 下载与校验
+
+| 文件 | 用途 |
+|---|---|
+| `install-rospinyin-gui.exe` | 首选：自包含 GUI 安装器，双击安装/卸载 |
+| `install-rospinyin.exe` | 诊断 CLI：`/step1..4`、`/status`、`/u`、`/fontinstall <DROID.TTF>` |
+| `rospinyin.ime` / `rospinyin.dat` | 输入法主体与 v2 单字码表，必须同源同版 |
+| `rospinyin-lexicon.dat` | CC-CEDICT 词组库，随安装器内嵌必装（单独提供仅作校验/离线用途） |
+| `rhash.exe` / `SHA256SUMS.txt` | 校验工具与本次 tag 的实际资产哈希 |
+| `LICENSE` | MIT 许可正文； NOTICE 第 1/5 条「见 LICENSE」所指文件，随包发布 |
+| `INFO.txt` | tag、source commit 与 workflow run |
+
+下载后先用 `SHA256SUMS.txt` 核对资产。GUI 安装器只在 ReactOS 上放行；Windows 真机请用 CLI `/step1..4`。
+
+**本 release 不包含字体**：文津三片字体、nightly Droid 字体包均按下方提示另行获取。
+
+## 安装与升级
+
+1. 运行 `install-rospinyin-gui.exe`，按提示安装；或在命令行按 `tools/install-rospinyin/README.md` 走 CLI 分步安装。
+2. 安装完成后**重启系统**，用 `Alt+Shift` 切到「中文(简体) - RosPinyin」。升级安装后若仍是旧 IME 驻留，务必重启 guest。
+3. 词组库由安装器内嵌必装，无需手动放置；`/status` 会显示词库的 SHA-256 核验结果。
+4. 卸载用 GUI「卸载」按钮或 `install-rospinyin.exe /u`。安装器只清理自己登记的内容，系统自带字体不会被删除；用户自学习词库与开关配置由安装器一并清理。
+
+## 字体依赖（重要）
+
+`[全]` 模式按码点平面使用文津明朝三片字体（P0/P2/P3）。**必须三字体齐备才能正常显示，缺少任意一个的后果不可预知。**
+
+- 字体不在本 release 资产内，请从[文津官方发布页](https://github.com/takushun-wu/WenJinMincho/releases/tag/v2.100)自行下载并校验后安装。
+- ReactOS 0.4.17-dev nightly 缺少 `DroidSansFallback.ttf`，中文 UI 会显示为方框；可选 Droid 字体包的制作、安装与清理见 `tools/droid-font-pack/README.md`；原版字体 SHA-256 为 `82a74d0ef369ec7979172023cfff87f04f0a617a2871c39ef6aeb0f399c5cdaf`。stable 0.4.16 自带 CJK 字体，无需处理。
+- 键面符号由 `RoseSymbol` 覆盖，不依赖系统字体；但标题栏由窗口管理器字体绘制，nightly 缺 CJK 字体时标题栏中文仍可能显示方框。
+- 字体包不入库、不随安装器或 release 分发，也不替换系统已有字体。安装后用 `install-rospinyin.exe /status` 可查看字体与注册状态。
+
+## 验证状态
+
+| 项 | 结果 |
+| --- | --- |
+| 宿主 ctest | 32/32 |
+| `check_m1` | 137/137 |
+| `check_docs` / `check_core` | 通过 |
+| CI 同款全量语法检查（含 22 条 VK `static_assert`） | 通过 |
+| DEF-010 红绿 | 回退 bug 时 3 项断言失败，恢复后通过 |
+| 实机 | 6082 stable 核心 M6 全通过；6081 nightly 功能可用（显示受缺 CJK 字体限制） |
+
+实机取证由 owner 授权下的 QMP 键鼠注入执行；注入与手操的等效性已在 6080 开发机验证。标 ⚠️/⏸ 的项（灰底高亮稳定态、IME 激活稳定性）建议手操复核。
+
+## 已知限制
+
+- R11（中英标点转换）与 R14（软键盘可见时物理键直出）按 owner 裁决**维持 R14 优先**：软键盘可见时物理键直出键面符号，标点键此时不做中英标点转换。这是既定行为，不是缺陷。
+- 6081 nightly 缺 Droid Sans Fallback，中文 UI（标题栏、页签名、工具条第 4 枚）显示为方框；`RoseSymbol` 仅覆盖键面符号。属环境问题，建议补装 CJK 字体后复验。
+- 灰底高亮为按下瞬态，键鼠注入下抓取不到稳定高亮态，建议手操确认。
+- P4 的 LRU / 延迟换表、P5 格式兼容性仍开放。
+
+## 适用版本
+
+ReactOS 0.4.16 stable 与 0.4.17-dev nightly；tag 版本不超过当前测试机的最高 ReactOS 版本（门禁实测 guest_max=0.4.17）。
