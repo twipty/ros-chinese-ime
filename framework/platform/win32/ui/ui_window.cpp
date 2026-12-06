@@ -19,10 +19,12 @@ namespace imfw {
 namespace ui {
 namespace {
 
-// ReactOS ships DroidSansFallback.ttf (covers ~16.5k Hanzi) but only mounts
-// the CJK font registry keys under a CJK locale. Try the common faces in order
-// and keep the one GDI actually resolved (GetTextFaceW reports substitutions).
+// RoseSymbol is a merged, subsetted font that covers every glyph on every
+// soft-keyboard page (Latin/Greek/Cyrillic, IPA, CJK, kana, Hangul, Hebrew,
+// Runic, arrows, box drawing, cards, mahjong and musical symbols). It is
+// installed by the owner-side M6 package; keep the older faces as fallbacks.
 const wchar_t* const kFontFaces[] = {
+    L"RoseSymbol",
     L"Droid Sans Fallback",
     L"Noto Sans SC",
     L"Microsoft YaHei",
@@ -108,24 +110,31 @@ UiStats ui_stats() { return ui_runtime().stats; }
 
 void note_invalidate() { ++ui_runtime().stats.invalidates; }
 
+HFONT CreateFontIfResolved(const wchar_t* face, int pixel_height, int weight) {
+    if (face == nullptr || face[0] == L'\0') return nullptr;
+    HFONT font = CreateFontW(pixel_height, 0, 0, 0, weight, FALSE, FALSE,
+                             FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
+                             CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
+                             DEFAULT_PITCH | FF_DONTCARE, face);
+    if (font == nullptr) return nullptr;
+
+    HDC dc = GetDC(nullptr);
+    HGDIOBJ old = SelectObject(dc, font);
+    wchar_t actual[LF_FACESIZE] = {};
+    GetTextFaceW(dc, LF_FACESIZE, actual);
+    SelectObject(dc, old);
+    ReleaseDC(nullptr, dc);
+
+    if (ascii_iequal(actual, face)) return font;
+    DeleteObject(font);
+    return nullptr;
+}
+
 HFONT CreateUiFont(int pixel_height, bool bold) {
     const int weight = bold ? 700 : FW_NORMAL;
     for (const wchar_t* face : kFontFaces) {
-        HFONT font = CreateFontW(pixel_height, 0, 0, 0, weight, FALSE, FALSE,
-                                 FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
-                                 CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY,
-                                 DEFAULT_PITCH | FF_DONTCARE, face);
-        if (font == nullptr) continue;
-
-        HDC dc = GetDC(nullptr);
-        HGDIOBJ old = SelectObject(dc, font);
-        wchar_t actual[LF_FACESIZE] = {};
-        GetTextFaceW(dc, LF_FACESIZE, actual);
-        SelectObject(dc, old);
-        ReleaseDC(nullptr, dc);
-
-        if (ascii_iequal(actual, face)) return font;
-        DeleteObject(font);
+        HFONT font = CreateFontIfResolved(face, pixel_height, weight);
+        if (font != nullptr) return font;
     }
     // Last resort: let GDI pick any font. At least Latin pinyin stays visible
     // on a bare ReactOS installation without a CJK font registry entry.
@@ -136,6 +145,9 @@ HFONT CreateUiFont(int pixel_height, bool bold) {
 
 // M6: one font factory for both initial creation and a settings-driven
 // resize. Never called from DllMain; the window must already exist.
+// A plane font is cached ONLY when GDI really resolved that face. Missing
+// WenJin planes therefore fall back to the baseline RoseSymbol font, which
+// covers every soft-keyboard glyph instead of rendering tofu/blank keys.
 void create_window_fonts(HFONT& base, HFONT planes[4], int pixel_height) {
     base = CreateUiFont(pixel_height);
     for (imfw::WenJinPlane plane : {imfw::WenJinPlane::Plane0,
@@ -143,10 +155,9 @@ void create_window_fonts(HFONT& base, HFONT planes[4], int pixel_height) {
                                     imfw::WenJinPlane::Plane3}) {
         const wchar_t* face = imfw::plane_face_name(plane);
         if (face == nullptr) continue;
-        planes[static_cast<int>(plane)] = CreateFontW(
-            pixel_height, 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE,
-            DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-            DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE, face);
+        HFONT font = CreateFontIfResolved(face, pixel_height, FW_NORMAL);
+        if (font == nullptr) continue;
+        planes[static_cast<int>(plane)] = font;
     }
 }
 
@@ -189,9 +200,10 @@ bool UiWindow::ensure_created(HINSTANCE inst, const wchar_t* class_name,
     SetWindowLongPtrW(hwnd_, GWLP_USERDATA,
                       reinterpret_cast<LONG_PTR>(this));
     // P1 [全] mode caches one HFONT per WenJin plane at creation time, never
-    // in WM_PAINT. Per the owner's decision we do NOT probe with GetTextFaceW:
-    // CreateFontW on a missing face returns a usable handle that GDI silently
-    // substitutes. M6: the height now comes from Settings::ui_font_size.
+    // in WM_PAINT. CreateFontW on a missing face returns a usable handle that
+    // GDI silently substitutes, so we now verify the face and leave the slot
+    // null (baseline RoseSymbol) when it is unavailable. M6: the height comes
+    // from Settings::ui_font_size.
     create_window_fonts(font_, plane_fonts_, font_pixel_height_);
     return true;
 }

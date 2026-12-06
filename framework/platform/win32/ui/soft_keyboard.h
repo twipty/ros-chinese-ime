@@ -92,7 +92,8 @@ private:
     RECT tab_rect(int page_index) const;
 
     bool hit_key(int x, int y, std::size_t* slot) const;
-    bool hit_tab(int x, int y, int* page_index) const;
+    bool hit_tab(int x, int y, int* tab_cell) const;
+    void show_other_menu();
     void emit_slot(std::size_t slot);
     void send_virtual_key(SoftKeyVirtualKey key);
 

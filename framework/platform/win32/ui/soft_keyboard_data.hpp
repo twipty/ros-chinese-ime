@@ -13,6 +13,12 @@
 // character so every displayed key remains live. Optional alt_label/alt_text
 // carries the gray/upper layer (Greek, Russian, kana, numerals, box drawing,
 // Chinese numerals, Latin special).
+//
+// 2026-12-06 (owner layout rework): only the first kPrimarySoftKeyPageCount
+// pages are shown as tabs, in TWO rows of NINE cells, with an extra "其他"
+// dropdown in the last cell for the rest. Five tab labels are shortened.
+// Every page's space key has an empty face and emits exactly one U+0020 —
+// no other symbol may be mapped there.
 
 #pragma once
 
@@ -60,12 +66,19 @@ struct SoftKeyEntry {
 
 inline constexpr int kSoftKeyPageCount = 25;
 
+// 2026-12-06: two rows of NINE tab cells. 17 commonly used pages remain on
+// the strip; the remaining 8 live behind the "其他" dropdown. The 18th strip
+// cell is the dropdown itself, so the UI draws 18 cells (2 rows x 9).
+inline constexpr int kPrimarySoftKeyPageCount = 17;
+inline constexpr int kSoftKeyTabCellCount = kPrimarySoftKeyPageCount + 1;
+inline constexpr int kOtherTabIndex = kPrimarySoftKeyPageCount;
+
 inline constexpr const wchar_t* const kSoftKeyTabLabels[kSoftKeyPageCount] = {
 
     L"PC", L"希腊", L"俄文", L"注音", L"拼音", L"平假", L"片假",
-    L"标点", L"数字序号", L"数学", L"制表", L"中文数字", L"特殊", L"国际音标",
-    L"纸牌", L"麻将", L"音乐", L"单位", L"货币", L"上标下标", L"箭头",
-    L"韩文", L"拉丁特殊", L"卢恩", L"希伯来",
+    L"标点", L"序号", L"数学", L"制表", L"数字", L"特殊", L"音标",
+    L"纸牌", L"麻将", L"音乐", L"单位", L"货币", L"上下标", L"箭头",
+    L"韩文", L"拉丁", L"卢恩", L"希伯来",
 };
 
 inline int soft_key_page_count() noexcept { return kSoftKeyPageCount; }
@@ -79,6 +92,10 @@ inline const wchar_t* soft_key_page_name(SoftKeyPage page) noexcept {
 inline const wchar_t* soft_key_tab_label(int index) noexcept {
     return index >= 0 && index < kSoftKeyPageCount ? kSoftKeyTabLabels[index]
                                                    : nullptr;
+}
+
+inline bool soft_key_page_is_primary(int index) noexcept {
+    return index >= 0 && index < kPrimarySoftKeyPageCount;
 }
 
 inline const wchar_t* soft_key_page_sample(SoftKeyPage page) noexcept {
@@ -306,6 +323,42 @@ inline int soft_key_slot_for_physical(SoftKeyPhysicalKey key) noexcept {
     return -1;
 }
 
+// Win32 VK values for A..Z are the ASCII uppercase code points. This mapping
+// is kept OS-header-free so the host test can pin every letter: the previous
+// in-TU table indexed a QWERTY-ordered array with an A..Z offset and silently
+// shifted all 26 letters. An explicit switch removes that whole class of bug.
+inline SoftKeyPhysicalKey soft_key_physical_from_ascii_upper(int ch) noexcept {
+    switch (ch) {
+    case 'A': return SoftKeyPhysicalKey::A;
+    case 'B': return SoftKeyPhysicalKey::B;
+    case 'C': return SoftKeyPhysicalKey::C;
+    case 'D': return SoftKeyPhysicalKey::D;
+    case 'E': return SoftKeyPhysicalKey::E;
+    case 'F': return SoftKeyPhysicalKey::F;
+    case 'G': return SoftKeyPhysicalKey::G;
+    case 'H': return SoftKeyPhysicalKey::H;
+    case 'I': return SoftKeyPhysicalKey::I;
+    case 'J': return SoftKeyPhysicalKey::J;
+    case 'K': return SoftKeyPhysicalKey::K;
+    case 'L': return SoftKeyPhysicalKey::L;
+    case 'M': return SoftKeyPhysicalKey::M;
+    case 'N': return SoftKeyPhysicalKey::N;
+    case 'O': return SoftKeyPhysicalKey::O;
+    case 'P': return SoftKeyPhysicalKey::P;
+    case 'Q': return SoftKeyPhysicalKey::Q;
+    case 'R': return SoftKeyPhysicalKey::R;
+    case 'S': return SoftKeyPhysicalKey::S;
+    case 'T': return SoftKeyPhysicalKey::T;
+    case 'U': return SoftKeyPhysicalKey::U;
+    case 'V': return SoftKeyPhysicalKey::V;
+    case 'W': return SoftKeyPhysicalKey::W;
+    case 'X': return SoftKeyPhysicalKey::X;
+    case 'Y': return SoftKeyPhysicalKey::Y;
+    case 'Z': return SoftKeyPhysicalKey::Z;
+    default:  return SoftKeyPhysicalKey::None;
+    }
+}
+
 namespace soft_keyboard_detail {
 
 // PC page keeps its curated slot map; all other pages use kPrintableSlots
@@ -363,7 +416,7 @@ inline constexpr SoftKeyEntry kPc[] = {
         {U"b", U"b"},
         {U"n", U"n"},
         {U"m", U"m"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
         {U"`", U"`", U"", U""},
         {U"-", U"-", U"_", U"_"},
         {U"=", U"=", U"+", U"+"},
@@ -425,7 +478,7 @@ inline constexpr SoftKeyEntry kGreek[] = {
         {U",", U","},
         {U".", U"."},
         {U"/", U"/"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kRussian[] = {
@@ -476,7 +529,7 @@ inline constexpr SoftKeyEntry kRussian[] = {
         {U"\u044D", U"\u044D", U"\u042D", U"\u042D"},
         {U"\u044E", U"\u044E", U"\u042E", U"\u042E"},
         {U"\u044F", U"\u044F", U"\u042F", U"\u042F"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kZhuyin[] = {
@@ -527,7 +580,7 @@ inline constexpr SoftKeyEntry kZhuyin[] = {
         {U"\u311D", U"\u311D"},
         {U"\u3121", U"\u3121"},
         {U"\u3125", U"\u3125"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kPinyin[] = {
@@ -578,7 +631,7 @@ inline constexpr SoftKeyEntry kPinyin[] = {
         {U"\u01DA", U"\u01DA"},
         {U"\u01DC", U"\u01DC"},
         {U"\u00FC", U"\u00FC"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kHira[] = {
@@ -629,7 +682,7 @@ inline constexpr SoftKeyEntry kHira[] = {
         {U"\u3088", U"\u3088", U"\u3087", U"\u3087"},
         {U"\u308F", U"\u308F", U"\u308E", U"\u308E"},
         {U"\u3092", U"\u3092", U"_", U"_"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kKata[] = {
@@ -680,7 +733,7 @@ inline constexpr SoftKeyEntry kKata[] = {
         {U"\u30E8", U"\u30E8", U"\u30E7", U"\u30E7"},
         {U"\u30EF", U"\u30EF", U"\u30EE", U"\u30EE"},
         {U"\u30F2", U"\u30F2", U"_", U"_"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kPunctuation[] = {
@@ -731,7 +784,7 @@ inline constexpr SoftKeyEntry kPunctuation[] = {
         {U"]", U"]"},
         {U"{", U"{"},
         {U"}", U"}"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kNumerals[] = {
@@ -782,7 +835,7 @@ inline constexpr SoftKeyEntry kNumerals[] = {
         {U"(8)", U"(8)", U"\u247B", U"\u247B"},
         {U"(9)", U"(9)", U"\u247C", U"\u247C"},
         {U"(10)", U"(10)", U"\u247D", U"\u247D"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kMath[] = {
@@ -833,7 +886,7 @@ inline constexpr SoftKeyEntry kMath[] = {
         {U",", U","},
         {U"\u221A", U"\u221A"},
         {U"/", U"/"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kBoxDrawing[] = {
@@ -884,7 +937,7 @@ inline constexpr SoftKeyEntry kBoxDrawing[] = {
         {U"\u2543", U"\u2543"},
         {U".", U"."},
         {U"/", U"/"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kChineseNum[] = {
@@ -935,7 +988,7 @@ inline constexpr SoftKeyEntry kChineseNum[] = {
         {U",", U","},
         {U".", U"."},
         {U"/", U"/"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kSpecial[] = {
@@ -986,7 +1039,7 @@ inline constexpr SoftKeyEntry kSpecial[] = {
         {U"\u2014", U"\u2014"},
         {U"\u2642", U"\u2642"},
         {U"\u2640", U"\u2640"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kIpa[] = {
@@ -1037,7 +1090,7 @@ inline constexpr SoftKeyEntry kIpa[] = {
         {U"a", U"a"},
         {U"\u0251", U"\u0251"},
         {U"\u0252", U"\u0252"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kCards[] = {
@@ -1088,7 +1141,7 @@ inline constexpr SoftKeyEntry kCards[] = {
         {U"\U0001F0D8", U"\U0001F0D8"},
         {U"\U0001F0D9", U"\U0001F0D9"},
         {U"\U0001F0DA", U"\U0001F0DA"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kMahjong[] = {
@@ -1139,7 +1192,7 @@ inline constexpr SoftKeyEntry kMahjong[] = {
         {U",", U","},
         {U".", U"."},
         {U"/", U"/"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kMusic[] = {
@@ -1190,7 +1243,7 @@ inline constexpr SoftKeyEntry kMusic[] = {
         {U"\U0001D12E", U"\U0001D12E"},
         {U"\U0001D12F", U"\U0001D12F"},
         {U"\U0001D130", U"\U0001D130"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kUnits[] = {
@@ -1241,7 +1294,7 @@ inline constexpr SoftKeyEntry kUnits[] = {
         {U"\u3383", U"\u3383"},
         {U"\u3384", U"\u3384"},
         {U"\u33DF", U"\u33DF"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kCurrency[] = {
@@ -1292,7 +1345,7 @@ inline constexpr SoftKeyEntry kCurrency[] = {
         {U"\u20B4", U"\u20B4"},
         {U"\uFDFC", U"\uFDFC"},
         {U"\u00A4", U"\u00A4"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kSuperSub[] = {
@@ -1343,7 +1396,7 @@ inline constexpr SoftKeyEntry kSuperSub[] = {
         {U"\u2093", U"\u2093"},
         {U"\u2094", U"\u2094"},
         {U"/", U"/"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kArrows[] = {
@@ -1394,7 +1447,7 @@ inline constexpr SoftKeyEntry kArrows[] = {
         {U"\u21B9", U"\u21B9"},
         {U"\u2194", U"\u2194"},
         {U"\u2195", U"\u2195"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kKorean[] = {
@@ -1445,7 +1498,7 @@ inline constexpr SoftKeyEntry kKorean[] = {
         {U"\u315D", U"\u315D"},
         {U"\u315E", U"\u315E"},
         {U"\u315F", U"\u315F"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kLatinSpecial[] = {
@@ -1496,7 +1549,7 @@ inline constexpr SoftKeyEntry kLatinSpecial[] = {
         {U"\u011B", U"\u011B", U"\u011A", U"\u011A"},
         {U"\u011D", U"\u011D", U"\u011C", U"\u011C"},
         {U"\u011F", U"\u011F", U"\u011E", U"\u011E"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kRunic[] = {
@@ -1547,7 +1600,7 @@ inline constexpr SoftKeyEntry kRunic[] = {
         {U"\u16CC", U"\u16CC"},
         {U"\u16CD", U"\u16CD"},
         {U"\u16CE", U"\u16CE"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline constexpr SoftKeyEntry kHebrew[] = {
@@ -1598,7 +1651,7 @@ inline constexpr SoftKeyEntry kHebrew[] = {
         {U",", U","},
         {U".", U"."},
         {U"/", U"/"},
-        {U"\u2423", U" "},
+        {U" ", U" "},
 };
 
 inline const SoftKeyEntry* page_entries(SoftKeyPage page, std::size_t* count) noexcept {

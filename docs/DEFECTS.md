@@ -17,6 +17,8 @@ L1 仍须留最小验证证据（红绿测试或可复现步骤），但不开�
 | DEF-005 | 2026-11-30 | 自学习词达到阈值后继续选择，重启后 `count` 回退到 3；词还在，但排序精修丢失 | L1 局部 | `pinyin/src/user_lexicon.cpp::observe()` 仅在 `count == kPromoteThreshold` 时调用一次 `save_hook`，之后 `count` 继续涨却不再落盘 | `pinyin/src/user_lexicon.cpp`、`tests/user_data_test.cpp`——均在 M5 S1 清单内 | 红：临时回退旧 `user_lexicon.cpp` 后 `ctest -R '^user-data$'` 报 2 项 P2-2 失败；绿：恢复修复后通过，断言 blob 含 `5\tjinxiedai` 且重载 `count == 5` | 已修复，待提交 |
 | DEF-006 | 2026-11-30 | 极端反复选择同一用户词时，词权 `kUserBase + count*1000` 无限增长，可压过 M4 词典层 | L1 局部 | `pinyin/src/sentence_decode.cpp` 对用户词 `count` 不设上限；100 次与 100000 次选择的解码分数相差 30 倍 | `pinyin/src/sentence_decode.cpp`、`tests/sentence_decode_test.cpp`——均在 M5 S1 清单内 | 红：临时回退旧 `sentence_decode.cpp` 后 `ctest -R '^sentence-decode$'` 报 P2-3 失败；绿：恢复修复后 100 次与 100000 次选择得到相同 decode score，且仍解出「金蟹贷」 | 已修复，待提交 |
 | DEF-007 | 2026-12-04 | 软键盘第二排页签点不到 | L1 局部 | `soft_keyboard.cpp::hit_tab()` 先用一个整条 y 带做粗判，再只比较 x，未对每排 `tab_rect()` 做完整 y 判定；两排页签时第二排水桶失效 | `framework/platform/win32/ui/soft_keyboard.cpp`、`tools/check_m1.py`——均在 M6/P9 软键盘功能影响模块/既有门禁内 | 红：旧逻辑 `y` 只与整条页签带比较、`x` 才逐矩形比；绿：`hit_tab()` 改为逐 `tab_rect()` 做 x/y 双轴命中，`check_m1` 新增逐矩形命中断言，两配置 ctest 32/32 | 已修复，待 owner 实机复验 |
+| DEF-008 | 2026-12-06 | 软键盘打开时物理字母键上屏符号整体错位（希腊页按 q 出 π 而非 α） | L1 局部 | `soft_keyboard.cpp::physical_from_vk()` 用 `vk - 'A'`（字母序）索引一份 **QWERTY 序**的 `kPhysical[]`；26 个字母键全部错位，数字键正常。函数注释已写明枚举是 QWERTY 序却仍用错索引 | `framework/platform/win32/ui/soft_keyboard_data.hpp`（OS-free 显式 VK→物理键 switch）、`soft_keyboard.cpp`（删掉局部表，转调数据层）、`tests/soft_keyboard_data_test.cpp`（26 字母回归 + 每键面案例）、`tools/check_m1.py`（新布局门禁）——均在软键盘功能影响模块及既有测试内 | 红：6080 预验实机 `q→π / a→α / b→β / c→γ` 与错误索引推导逐项吻合；绿：`soft-key-data` 单测钉死 26 个字母映射、25 键面案例、空格与功能键约束；新包实机复验见 `m0/vm/evidence/m6-6080-precheck/REPORT-U1.md` | 已修复，待实机复验 |
+| DEF-009 | 2026-12-06 | 「其他」下拉菜单只绘制前 8/10 项，末 4/2 页签（韩文/拉丁/卢恩/希伯来）空白不可点 | L1 局部 | ReactOS 0.4.16 `TrackPopupMenu` 对命令 ID 有隐含上限：base=200 时 ID 208+ 的项文字不绘制（只 8/12），base=100 时 ID 110+ 不绘制（只 10/12）；菜单窗口高度正常、空白行仍在，属平台绘制限制而非数据缺失 | `framework/platform/win32/ui/soft_keyboard.cpp::show_other_menu()`（命令基址 200→100→1，12 项 ID 落在 1..12）——在软键盘功能影响模块内 | 6080 实机 A/B/C：`u3-09` base=200→8 项、`u4-35` base=100→10 项、`u5-09` base=1→**12 项全显示**（音标…希伯来），点击末项能高亮「其他」；`check_m1.py` 130/130 | 已修复，6080 实机确认 |
 
 ### DEF-001 详情
 
@@ -89,6 +91,27 @@ L1 仍须留最小验证证据（红绿测试或可复现步骤），但不开�
 - 验证：`check_m1` 新增逐矩形命中字符串断言；两配置 ctest 32/32；R23 实机步骤要求逐行点击第二排 5 个页签。
 - 实机状态：**未测试**（owner 2026-12-04：`这周我来不及测了，先按这个状态同步远端，标记为未测试`）。静态修复已完成，但第二排页签点击与 25 页键面尚未在 6081/6082 实机确认。
 - dev-loop：L1，未开轮次；R23 的 25 页键面重做属同一功能影响模块，登记在 S2 报告。
+
+### DEF-008 详情
+
+- 来源：6080 开发机预验（`m0/vm/evidence/m6-6080-precheck/REPORT.md` §3）；实机希腊页按 `q/a/b/c` 分别上屏 `π/α/β/γ`。
+- 期望行为：软键盘可见时物理字母键输出**该键位当前页显示的符号**：希腊页 `q→α`、`a→κ`、`b→χ`、`c→υ`。
+- 根因：`physical_from_vk()` 里的 `kPhysical[]` 按 QWERTY 排布（`Q,W,E,...,M`），却用 `vk - 'A'`（A..Z 字母序）作下标，`vk Q→i=16→J` 槽位（希腊页 J=π），与实机四个采样完全一致。
+- 修复：把映射移进 OS-header-free 的 `soft_keyboard_data.hpp`，改为 26 个 `case` 的显式 switch `soft_key_physical_from_ascii_upper()`；Win32 TU 只负责 VK→ASCII 的转接。同时 `symbol_for_vk()` 改用 `soft_key_entry_text()`，与鼠标点击共用同一取值路径，上层的 `alt_text`（假名/中文数字/拉丁）不再被大小写近似覆盖。
+- 验证：`tests/soft_keyboard_data_test.cpp` 新增 26 字母逐项回归、25 键面 emit 案例、空格/功能键约束；`check_m1.py` 新增两排+「其他」下拉门禁，130/130 通过；`soft-key-data` ctest 通过。实机复验另见 `REPORT-U1.md`。
+
+### DEF-009 详情
+
+- 来源：owner 2026-12-06 布局调整要求「新增『其他』下拉按钮，其余页签归入」；6080 预验时发现下拉菜单绘制不全。
+- 期望行为：「其他」下拉列出全部 12 个次级页签，每项文字可见且可点击切页。
+- 根因：ReactOS 0.4.16 的 `TrackPopupMenu` 在菜单命令 ID 越过某个隐含阈值后不再绘制该项文字，但菜单窗口仍为其保留空白行。三次实测锁定阈值与 ID 数值强相关：
+  - U3 base=200：ID 200..211，只绘制 200..207 共 8 项（音标…箭头），韩文/拉丁/卢恩/希伯来空白（`u3-09-other-menu.png`）。
+  - U4 base=100：ID 100..111，只绘制 100..109 共 10 项（音标…拉丁），末 2 项空白（`u4-35-other-menu.png`）。
+  - U5 base=1：ID 1..12，**12 项全部绘制**（`u5-09-other-menu.png`）。
+- 排除项：不是字体缺字 —— 同菜单里"韩文""拉丁"在 base=100 时已能显示，说明中文字形齐备；空白是 ID 越界导致绘制跳过，不是字形缺失。
+- 修复：`show_other_menu()` 的 `kOtherCommandBase` 从 100 改为 1。这是私有 popup，命令值只经 `TrackPopupMenu` 返回值分发，不与主窗口命令 ID 冲突。
+- 验证：`check_m1.py` 130/130；6080 实机三次 A/B/C 截图对比；点击末项后「其他」按钮进入高亮态（`u5-10-select-hebrew.png`）。
+- dev-loop：L1，未开轮次；与 owner 布局调整同一功能影响模块。
 
 ### D 批次统一回归（2026-11-30）
 

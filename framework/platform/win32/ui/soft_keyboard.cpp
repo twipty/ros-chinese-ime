@@ -4,10 +4,11 @@
 //
 // See soft_keyboard.h. The window has a REAL Win32 caption (WS_CAPTION |
 // WS_SYSMENU), so the close button and caption drag are system-provided. The
-// client area is a 13-button page tab strip plus a full QWERTY key body where
-// each printable key shows its physical label (small, top-left) and the
-// current page symbol (large, below). Function keys send real VK events, and
-// a timer mirrors Caps/Shift plus the held physical key onto the drawn keys.
+// client area is a two-row, 9-column tab strip (17 page tabs + an "其他"
+// dropdown) plus a full QWERTY key body where each printable key shows its
+// physical label (small, top-left) and the current page symbol (large, below).
+// Function keys send real VK events, and a timer mirrors Caps/Shift plus the
+// held physical key onto the drawn keys.
 // Page contents come from soft_keyboard_data.hpp. Painting and
 // hit-testing both call slot_rect()/tab_rect(), so a click can never land on
 // a different key than the glyph the user sees.
@@ -41,10 +42,15 @@ constexpr int kKeyboardWidth = kKeyboardUnits * kHalfUnit + 2 * kMargin;
 constexpr int kBodyHeight = kSoftKeyRowCount * kRowPitch -
                             (kRowPitch - kSlotHeight) + kMargin;
 
-// R16/R23: Chinese short names do not fit the old 30 px numbered buttons.
-// 25 pages use a centred 5×5 grid; painting and hit-testing share tab_rect().
-constexpr int kTabsPerRow = 5;
-constexpr int kTabRows = (kSoftKeyPageCount + kTabsPerRow - 1) / kTabsPerRow;
+// 2026-12-06: owner wants the tab strip reduced to TWO rows of NINE shorter
+// tabs. The 17 common pages stay visible; the remaining 8 are reached via
+// the "其他" dropdown occupying the 18th cell. Painting and hit-testing
+// share tab_rect(), including the pseudo index kOtherTabIndex.
+constexpr int kTabsPerRow = 9;
+constexpr int kTabRows = 2;
+static_assert(kSoftKeyTabCellCount == kTabsPerRow * kTabRows,
+              "tab cells must fill exactly two rows");
+static_assert(kSoftKeyPageCount > kOtherTabIndex, "other is not a page");
 constexpr int kTabGapX = 3;
 constexpr int kTabGapY = 2;
 constexpr int kTabTop = 2;
@@ -62,7 +68,11 @@ constexpr DWORD kWindowStyle = WS_POPUP | WS_CAPTION | WS_SYSMENU |
                                WS_CLIPSIBLINGS;
 constexpr DWORD kWindowExStyle = WS_EX_TOOLWINDOW | WS_EX_TOPMOST |
                                  WS_EX_NOACTIVATE;
-const wchar_t kWindowTitle[] = L"Rose 软键盘";
+std::wstring window_title(SoftKeyPage page) {
+    const wchar_t* name = soft_key_page_name(page);
+    return std::wstring(L"Rose软键盘-") +
+           (name != nullptr ? name : L"");
+}
 
 std::wstring utf32_to_wide(const char32_t* text) {
     std::wstring out;
@@ -100,25 +110,10 @@ SoftKeyPhysicalKey physical_from_vk(int vk) {
     if (vk == VK_OEM_PLUS) return SoftKeyPhysicalKey::Equal;
     if (vk == VK_TAB) return SoftKeyPhysicalKey::Tab;
     if (vk >= static_cast<int>(L'A') && vk <= static_cast<int>(L'Z')) {
-        // Enum members are in QWERTY order (Q..P, A..L, Z..M), not A..Z.
-        static constexpr SoftKeyPhysicalKey kPhysical[] = {
-            SoftKeyPhysicalKey::Q, SoftKeyPhysicalKey::W,
-            SoftKeyPhysicalKey::E, SoftKeyPhysicalKey::R,
-            SoftKeyPhysicalKey::T, SoftKeyPhysicalKey::Y,
-            SoftKeyPhysicalKey::U, SoftKeyPhysicalKey::I,
-            SoftKeyPhysicalKey::O, SoftKeyPhysicalKey::P,
-            SoftKeyPhysicalKey::A, SoftKeyPhysicalKey::S,
-            SoftKeyPhysicalKey::D, SoftKeyPhysicalKey::F,
-            SoftKeyPhysicalKey::G, SoftKeyPhysicalKey::H,
-            SoftKeyPhysicalKey::J, SoftKeyPhysicalKey::K,
-            SoftKeyPhysicalKey::L, SoftKeyPhysicalKey::Z,
-            SoftKeyPhysicalKey::X, SoftKeyPhysicalKey::C,
-            SoftKeyPhysicalKey::V, SoftKeyPhysicalKey::B,
-            SoftKeyPhysicalKey::N, SoftKeyPhysicalKey::M,
-        };
-        const std::size_t i = static_cast<std::size_t>(
-            vk - static_cast<int>(L'A'));
-        return kPhysical[i];
+        // Win32 letter VKs equal ASCII uppercase. The OS-free explicit switch
+        // in the data layer is the single source of truth (DEF-008: the old
+        // code indexed a QWERTY-ordered table with an A..Z offset).
+        return soft_key_physical_from_ascii_upper(vk);
     }
     if (vk == VK_OEM_4) return SoftKeyPhysicalKey::BracketLeft;
     if (vk == VK_OEM_6) return SoftKeyPhysicalKey::BracketRight;
@@ -161,13 +156,12 @@ int vk_from_virtual_key(SoftKeyVirtualKey key) {
 // Geometry: painting and hit-testing share these rects.
 // ---------------------------------------------------------------------------
 
-RECT SoftKeyboardWindow::tab_rect(int page_index) const {
-    if (page_index < 0 || page_index >= kSoftKeyPageCount) return RECT{0, 0, 0, 0};
-    const int row = page_index / kTabsPerRow;
-    const int local = page_index % kTabsPerRow;
-    const int in_row = row + 1 < kTabRows
-                           ? kTabsPerRow
-                           : kSoftKeyPageCount - row * kTabsPerRow;
+RECT SoftKeyboardWindow::tab_rect(int tab_cell) const {
+    if (tab_cell < 0 || tab_cell >= kSoftKeyTabCellCount)
+        return RECT{0, 0, 0, 0};
+    const int row = tab_cell / kTabsPerRow;
+    const int local = tab_cell % kTabsPerRow;
+    const int in_row = kTabsPerRow;  // 2 x 9 is a full rectangle
     const int used = in_row * kTabWidth + (in_row - 1) * kTabGapX;
     const int left = kMargin + (kKeyboardWidth - 2 * kMargin - used) / 2 +
                      local * (kTabWidth + kTabGapX);
@@ -197,15 +191,14 @@ bool SoftKeyboardWindow::hit_key(int x, int y, std::size_t* slot) const {
     return false;
 }
 
-bool SoftKeyboardWindow::hit_tab(int x, int y, int* page_index) const {
-    // R23: hit the exact rect of every row. The old y-band check accepted the
-    // whole strip but only compared x, which made the second row unreliable
-    // once short names and multiple rows were in play.
-    for (int i = 0; i < kSoftKeyPageCount; ++i) {
+bool SoftKeyboardWindow::hit_tab(int x, int y, int* tab_cell) const {
+    // Hit the exact rect of every row, including the "其他" pseudo cell.
+    // A y-band shortcut previously made the second row unreliable.
+    for (int i = 0; i < kSoftKeyTabCellCount; ++i) {
         const RECT cell = tab_rect(i);
         if (x >= cell.left && x < cell.right && y >= cell.top &&
             y < cell.bottom) {
-            if (page_index != nullptr) *page_index = i;
+            if (tab_cell != nullptr) *tab_cell = i;
             return true;
         }
     }
@@ -226,11 +219,12 @@ void SoftKeyboardWindow::show(HINSTANCE inst, const wchar_t* class_name) {
     const int window_w = adjusted.right - adjusted.left;
     const int window_h = adjusted.bottom - adjusted.top;
     const bool was_visible = visible();
-    if (!ensure_created(inst, class_name, kWindowTitle, window_w, window_h,
+    const std::wstring title = window_title(page_);
+    if (!ensure_created(inst, class_name, title.c_str(), window_w, window_h,
                         kWindowStyle, kWindowExStyle)) {
         return;
     }
-    SetWindowTextW(hwnd_, kWindowTitle);
+    SetWindowTextW(hwnd_, title.c_str());
 
     RECT work{};
     int left = 0, bottom = 0;
@@ -325,7 +319,10 @@ bool SoftKeyboardWindow::symbol_for_vk(UINT vk, std::u32string* out) const {
     const SoftKeyEntry* entry =
         soft_key_at(page_, static_cast<std::size_t>(index));
     if (entry == nullptr || entry->text == nullptr) return false;
-    const std::u32string text = soft_key_case_text(entry->text, current_case());
+    // Use the same entry text as a mouse click: upper pages with an explicit
+    // alt_text (kana, Chinese numerals, Latin special, ...) must emit exactly
+    // the glyph painted on the key, not a case-conversion approximation.
+    const std::u32string text = soft_key_entry_text(entry, current_case());
     if (text.empty()) return false;
     if (out != nullptr) *out = text;
     return true;
@@ -335,8 +332,44 @@ void SoftKeyboardWindow::select_page(int page_index) {
     if (page_index < 0 || page_index >= kSoftKeyPageCount) return;
     page_ = static_cast<SoftKeyPage>(page_index);
     if (hwnd_ != nullptr) {
+        const std::wstring title = window_title(page_);
+        SetWindowTextW(hwnd_, title.c_str());
         InvalidateRect(hwnd_, nullptr, TRUE);
         note_invalidate();
+    }
+}
+
+void SoftKeyboardWindow::show_other_menu() {
+    HMENU menu = CreatePopupMenu();
+    if (menu == nullptr || hwnd_ == nullptr) {
+        if (menu != nullptr) DestroyMenu(menu);
+        return;
+    }
+    // ReactOS silently stopped painting menu items once command IDs climb
+    // past a small threshold (observed: base 200 -> only 8/12 items painted,
+    // base 100 -> only 10/12). Start at 1 so all 12 IDs stay in 1..12 and
+    // every label is drawn. Window command IDs 1..12 are unused here: this
+    // is a private popup handled entirely by TrackPopupMenu's return value.
+    constexpr UINT kOtherCommandBase = 1;
+    for (int i = kPrimarySoftKeyPageCount; i < kSoftKeyPageCount; ++i) {
+        const wchar_t* label = soft_key_tab_label(i);
+        AppendMenuW(menu, MF_STRING,
+                    kOtherCommandBase + (i - kPrimarySoftKeyPageCount),
+                    label != nullptr ? label : L"");
+    }
+    const RECT cell = tab_rect(kOtherTabIndex);
+    POINT pt{cell.left, cell.bottom};
+    ClientToScreen(hwnd_, &pt);
+    // The soft keyboard docks at the bottom of the work area. A downward
+    // popup would be clipped by the screen edge (only 7 of 12 pages visible),
+    // so grow it upward from the button's bottom edge instead.
+    const UINT cmd = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_BOTTOMALIGN,
+                                    pt.x, pt.y, 0, hwnd_, nullptr);
+    DestroyMenu(menu);
+    if (cmd >= kOtherCommandBase &&
+        cmd < kOtherCommandBase +
+                  (kSoftKeyPageCount - kPrimarySoftKeyPageCount)) {
+        select_page(kPrimarySoftKeyPageCount + (cmd - kOtherCommandBase));
     }
 }
 
@@ -345,9 +378,12 @@ void SoftKeyboardWindow::on_click(int x, int y, bool right_button) {
         dismiss();
         return;
     }
-    int page_index = -1;
-    if (hit_tab(x, y, &page_index)) {
-        select_page(page_index);
+    int tab_cell = -1;
+    if (hit_tab(x, y, &tab_cell)) {
+        if (tab_cell == kOtherTabIndex)
+            show_other_menu();
+        else
+            select_page(tab_cell);
         return;
     }
     std::size_t slot = 0;
@@ -426,11 +462,15 @@ void SoftKeyboardWindow::on_paint(HDC dc, const RECT& client) {
              reinterpret_cast<HBRUSH>(GetStockObject(LTGRAY_BRUSH)));
     SetBkMode(dc, TRANSPARENT);
 
-    // R13/R16/R23: the title bar is native; the client starts with a centred
-    // 5×5 grid of Chinese short-name tabs. No numeric 1..9/A..C labels remain.
-    for (int i = 0; i < kSoftKeyPageCount; ++i) {
+    // 2026-12-06: native title bar; a centred 2×7 strip of short-name tabs,
+    // where the last cell is the "其他" dropdown holding the remaining pages.
+    for (int i = 0; i < kSoftKeyTabCellCount; ++i) {
         const RECT cell = tab_rect(i);
-        const bool selected = static_cast<int>(page_) == i;
+        const bool is_other = i == kOtherTabIndex;
+        const bool selected = is_other
+                                  ? static_cast<int>(page_) >=
+                                        kPrimarySoftKeyPageCount
+                                  : static_cast<int>(page_) == i;
         FillRect(dc, &cell, reinterpret_cast<HBRUSH>(
                                 GetStockObject(selected ? WHITE_BRUSH
                                                         : LTGRAY_BRUSH)));
@@ -440,14 +480,26 @@ void SoftKeyboardWindow::on_paint(HDC dc, const RECT& client) {
         Rectangle(dc, cell.left, cell.top, cell.right, cell.bottom);
         SelectObject(dc, old);
         DeleteObject(pen);
-        const wchar_t* label = soft_key_tab_label(i);
+        const wchar_t* label = is_other ? L"其他" : soft_key_tab_label(i);
         if (label == nullptr || label[0] == L'\0') continue;
         const std::size_t len = std::char_traits<wchar_t>::length(label);
         const int text_w = measure_text_runs(dc, label, len, false);
-        int tx = cell.left + (cell.right - cell.left - text_w) / 2;
+        int tx = cell.left + (cell.right - cell.left - text_w) / 2 -
+                 (is_other ? 5 : 0);
         if (tx < cell.left) tx = cell.left;
         SetTextColor(dc, selected ? accent_ : RGB(60, 60, 60));
         draw_text_runs(dc, tx, cell.top + 2, label, len, false);
+        if (is_other) {
+            // A small GDI triangle: no font glyph dependency for the arrow.
+            const int ax = tx + text_w + 4;
+            const int ay = cell.top + 7;
+            POINT tri[3] = {{ax, ay}, {ax + 6, ay}, {ax + 3, ay + 4}};
+            HBRUSH old_brush = reinterpret_cast<HBRUSH>(
+                SelectObject(dc, GetStockObject(
+                                     selected ? BLACK_BRUSH : GRAY_BRUSH)));
+            Polygon(dc, tri, 3);
+            SelectObject(dc, old_brush);
+        }
     }
     // 2026-12-02: the page-name/sample line between the tabs and the keys is
     // gone (owner: "标签和按键区之间的标题可以去掉"). The selected tab is
@@ -468,10 +520,17 @@ void SoftKeyboardWindow::on_paint(HDC dc, const RECT& client) {
         Rectangle(dc, cell.left, cell.top, cell.right, cell.bottom);
 
         const char32_t* physical = soft_key_label(slot);
-        const std::u32string physical_u32 =
-            soft_key_case_text(physical, current_case());
+        const bool function_key = index < 0;
+        // 2026-12-06: function-key names are fixed identifiers (Tab, Shift,
+        // Bksp, ...). Never case-fold them with Caps/Shift; force the first
+        // letter upper-case and paint them in the IME accent colour.
+        std::u32string physical_u32 =
+            function_key ? soft_key_literal(physical)
+                         : soft_key_case_text(physical, current_case());
+        if (function_key && !physical_u32.empty())
+            physical_u32[0] = soft_key_upper_char(physical_u32[0]);
         const std::wstring physical_label = utf32_to_wide(physical_u32.c_str());
-        if (index < 0) {
+        if (function_key) {
             // Function key: one centered label, still fully live on click.
             if (!physical_label.empty()) {
                 SIZE size{};
@@ -484,7 +543,7 @@ void SoftKeyboardWindow::on_paint(HDC dc, const RECT& client) {
                     ty = cell.top +
                          (cell.bottom - cell.top - size.cy) / 2;
                 }
-                SetTextColor(dc, RGB(70, 70, 70));
+                SetTextColor(dc, accent_);
                 draw_text_runs(dc, tx < cell.left ? cell.left : tx,
                                ty < cell.top ? cell.top : ty,
                                physical_label.c_str(), physical_label.size(),

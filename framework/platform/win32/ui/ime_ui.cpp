@@ -221,12 +221,24 @@ void on_toolbar_select_page(int page_index, void* context) {
 // same WM_IME_CHAR messages ImeToAsciiEx would have returned.
 void emit_soft_key(void* context, const std::u32string& text) {
     (void)context;
-    const HWND focus = GetFocus();
+    // 2026-12-06: the soft keyboard is WS_EX_NOACTIVATE. GetFocus() on the
+    // IME thread can be NULL (or name an IME-owned window) when the click
+    // comes from the floating tool window, so ask the FOREGROUND thread for
+    // its focus instead. Fall back to GetFocus() only if that fails.
+    HWND focus = nullptr;
+    GUITHREADINFO info{};
+    info.cbSize = sizeof(info);
+    if (GetGUIThreadInfo(0, &info) != FALSE && info.hwndFocus != nullptr)
+        focus = info.hwndFocus;
+    if (focus == nullptr) focus = GetFocus();
     if (focus == nullptr) return;
     const std::u16string units = to_utf16_units(text);
+    // A soft-key click is finished text, not a composition: send the plain
+    // WM_CHAR the edit control already handles for typed characters. Going
+    // through WM_IME_CHAR here was silently dropped by ReactOS's EDIT while
+    // a physical key (which IMM32 turns into VK_PROCESSKEY first) worked.
     for (const char16_t unit : units) {
-        SendMessageW(focus, static_cast<UINT>(kImeCharMessage),
-                     static_cast<WPARAM>(unit), 1);
+        SendMessageW(focus, WM_CHAR, static_cast<WPARAM>(unit), 1);
     }
 }
 

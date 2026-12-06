@@ -217,7 +217,9 @@ def run(root: Path) -> int:
         for p in sorted((root / d).rglob("*")):
             if p.is_file() and p.suffix in SOURCE_SUFFIXES:
                 source_files.append(p)
-                rel = str(p.relative_to(root))
+                # KANA_DATA_FILES / vendored_unlicense are POSIX-style paths;
+                # on Windows relative_to() uses backslashes, so normalise.
+                rel = str(p.relative_to(root)).replace("\\", "/")
                 head = "\n".join(p.read_text(encoding="utf-8").splitlines()[:6])
                 if "SPDX-License-Identifier: MIT" not in head:
                     if not (rel in vendored_unlicense and
@@ -239,7 +241,7 @@ def run(root: Path) -> int:
     for p in source_files:
         text = p.read_text(encoding="utf-8")
         hits = [w for w in JAPANESE_WORDS if w in text]
-        rel = str(p.relative_to(root))
+        rel = str(p.relative_to(root)).replace("\\", "/")
         if kana.search(text) and rel not in KANA_DATA_FILES:
             hits.append("kana characters")
         if hits:
@@ -784,24 +786,43 @@ def run(root: Path) -> int:
             "every symbol page now fills all 48 printable slots" in soft_key_data and
             "each page fills all 48 printable keys" in soft_key_data_test)
 
-    # R16/R18/R23: Chinese page labels replace 1..9/A..C in one data table,
-    # 25 tabs render as a centred 5×5 grid, and the WHOLE toolbar is draggable
-    # with a click/drag threshold instead of a 4 px HTCAPTION grip.
+    # R16/R18/R23 + 2026-12-06 owner rework: Chinese page labels replace
+    # 1..9/A..C in one data table; the strip is now TWO rows of 9 cells with
+    # an "其他" dropdown holding every page past the first 17; the caption
+    # carries "Rose软键盘-<page>"; the WHOLE toolbar is draggable with a
+    # click/drag threshold instead of a 4 px grip.
     ui_window_hdr = read(root, "framework/platform/win32/ui/ui_window.h")
     ui_window_src = strip_cpp_comments(
         read(root, "framework/platform/win32/ui/ui_window.cpp"))
-    c.check("R16/R23: 25 页签改中文短名且 5×5 网格共用绘制/命中",
+    c.check("R16/R23/2026-12-06: 中文短名页签两排 + 其他下拉共用绘制/命中",
             "kSoftKeyTabLabels" in soft_key_data and
             "soft_key_tab_label(" in soft_key_data and
             "kSoftKeyMenuKeys" not in soft_key_data and
             "soft_key_menu_key" not in soft_key_data and
-            "kTabsPerRow = 5" in soft_key_win32 and
-            "kTabRows = (kSoftKeyPageCount + kTabsPerRow - 1) / kTabsPerRow"
-                in soft_key_win32 and
+            "kPrimarySoftKeyPageCount = 17" in soft_key_data and
+            "soft_key_page_is_primary(" in soft_key_data and
+            "L\"序号\"" in soft_key_data and
+            "L\"数字\"" in soft_key_data and
+            "L\"音标\"" in soft_key_data and
+            "L\"上下标\"" in soft_key_data and
+            "L\"拉丁\"" in soft_key_data and
+            "kTabsPerRow = 9" in soft_key_win32 and
+            "kTabRows = 2" in soft_key_win32 and
+            "kSoftKeyTabCellCount == kTabsPerRow * kTabRows" in soft_key_win32 and
+            "kOtherTabIndex" in soft_key_win32 and
+            "std::wstring window_title(SoftKeyPage page)" in soft_key_win32 and
+            "L\"Rose软键盘-\"" in soft_key_win32 and
+            "show_other_menu" in soft_key_win32 and
+            "TrackPopupMenu" in soft_key_win32 and
+            "TPM_BOTTOMALIGN" in soft_key_win32 and
             "x >= cell.left && x < cell.right && y >= cell.top"
                 in soft_key_win32 and
             "soft_key_tab_label(i)" in soft_key_win32 and
-            "tab label matches the Chinese short name" in soft_key_data_test)
+            "tab label matches the Chinese short name" in soft_key_data_test and
+            "exactly one space key per page" in soft_key_data_test and
+            "every key face has a case" in soft_key_data_test and
+            "L\"RoseSymbol\"" in ui_window_src and
+            "CreateFontIfResolved" in ui_window_src)
     c.check("R17: 软键盘可见时物理键直发当前页符号（回归钉死）",
             "bool SoftKeyboardWindow::symbol_for_vk(" in soft_key_win32 and
             entry_win32.count("imfw::UiSoftKeySymbol(") == 2 and

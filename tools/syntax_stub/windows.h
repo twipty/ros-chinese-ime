@@ -353,6 +353,18 @@ void WINAPI LeaveCriticalSection(CRITICAL_SECTION*);
 
 // Caret / cursor anchoring (ui/ime_ui.cpp).
 HWND WINAPI GetFocus(void);
+struct GUITHREADINFO {
+    DWORD cbSize;
+    DWORD flags;
+    HWND hwndActive;
+    HWND hwndFocus;
+    HWND hwndCapture;
+    HWND hwndMenuOwner;
+    HWND hwndMoveSize;
+    HWND hwndCaret;
+    RECT rcCaret;
+};
+BOOL WINAPI GetGUIThreadInfo(DWORD, GUITHREADINFO*);
 BOOL WINAPI GetCaretPos(POINT*);
 BOOL WINAPI GetCursorPos(POINT*);
 BOOL WINAPI ClientToScreen(HWND, POINT*);

@@ -46,9 +46,9 @@ int main() {
     check(imfw::soft_key_page_count() == 25, "25 soft-keyboard pages");
     const wchar_t* expected_labels[25] = {
         L"PC", L"希腊", L"俄文", L"注音", L"拼音", L"平假", L"片假",
-        L"标点", L"数字序号", L"数学", L"制表", L"中文数字", L"特殊",
-        L"国际音标", L"纸牌", L"麻将", L"音乐", L"单位", L"货币",
-        L"上标下标", L"箭头", L"韩文", L"拉丁特殊", L"卢恩", L"希伯来",
+        L"标点", L"序号", L"数学", L"制表", L"数字", L"特殊",
+        L"音标", L"纸牌", L"麻将", L"音乐", L"单位", L"货币",
+        L"上下标", L"箭头", L"韩文", L"拉丁", L"卢恩", L"希伯来",
     };
     for (int i = 0; i < imfw::soft_key_page_count(); ++i) {
         check(wide_is(imfw::kSoftKeyTabLabels[i], expected_labels[i]),
@@ -63,6 +63,59 @@ int main() {
           "tab label before first is null");
     check(imfw::soft_key_tab_label(imfw::kSoftKeyPageCount) == nullptr,
           "tab label past last is null");
+
+    // 2026-12-06 layout: 17 visible tabs + one "其他" dropdown = 18 cells
+    // in exactly two rows of nine. Everything from 单位 onward is behind it.
+    check(imfw::kPrimarySoftKeyPageCount == 17, "17 visible page tabs");
+    check(imfw::kSoftKeyTabCellCount == 18, "18 tab cells including dropdown");
+    check(imfw::kOtherTabIndex == 17, "dropdown is the 18th cell");
+    for (int i = 0; i < imfw::kSoftKeyPageCount; ++i)
+        check(imfw::soft_key_page_is_primary(i) == (i < 17),
+              "primary/overflow split is stable");
+    check(!imfw::soft_key_page_is_primary(-1) &&
+              !imfw::soft_key_page_is_primary(imfw::kSoftKeyPageCount),
+          "out-of-range pages are not primary");
+
+    // 2026-12-06: space is space on EVERY key face, in both cases.
+    for (int p = 0; p < imfw::soft_key_page_count(); ++p) {
+        const SoftKeyPage page = static_cast<SoftKeyPage>(p);
+        const std::size_t n = imfw::soft_key_count(page);
+        // The PC page uses a curated slot map, so its space entry is not the
+        // last array item. Locate it by its emitted text on every page.
+        const imfw::SoftKeyEntry* space = nullptr;
+        std::size_t space_count = 0;
+        for (std::size_t i = 0; i < n; ++i) {
+            if (u32_is(imfw::soft_key_at(page, i)->text, U" ")) {
+                space = imfw::soft_key_at(page, i);
+                ++space_count;
+            }
+        }
+        check(space_count == 1, "exactly one space key per page");
+        if (space == nullptr) continue;
+        check(u32_is(space->label, U" "), "space face is blank");
+        check(u32_is(space->text, U" "), "space emits exactly one space");
+        check(space->alt_label == nullptr && space->alt_text == nullptr,
+              "space has no shifted mapping");
+        check(imfw::soft_key_entry_text(space, imfw::SoftKeyCase::Lower) == U" ",
+              "lower space emits a space");
+        check(imfw::soft_key_entry_text(space, imfw::SoftKeyCase::Upper) == U" ",
+              "upper space emits a space");
+        check(imfw::soft_key_entry_label(space, imfw::SoftKeyCase::Lower) == U" ",
+              "lower space face is blank");
+        check(imfw::soft_key_entry_label(space, imfw::SoftKeyCase::Upper) == U" ",
+              "upper space face is blank");
+    }
+
+    // 2026-12-06: function-key names are identifiers, not case-folded text.
+    for (std::size_t slot = 0; slot < imfw::kSoftKeySlotCount; ++slot) {
+        if (imfw::soft_key_entry_index(SoftKeyPage::Pc, slot) >= 0) continue;
+        const char32_t* label = imfw::soft_key_label(slot);
+        check(label != nullptr && label[0] != U'\0',
+              "function key has a printed name");
+        if (label == nullptr || label[0] == U'\0') continue;
+        check(label[0] >= U'A' && label[0] <= U'Z',
+              "function key name starts with an upper-case letter");
+    }
 
     for (int p = 0; p < imfw::soft_key_page_count(); ++p) {
         const SoftKeyPage page = static_cast<SoftKeyPage>(p);
@@ -326,10 +379,93 @@ int main() {
               imfw::SoftKeyPhysicalKey::None,
           "out-of-range slot has no physical key");
 
+    // DEF-008 regression: VK Q/A/B/C must resolve to Q/A/B/C, not to the
+    // QWERTY-array entries at the A..Z offset (which emitted π/α/β/γ on the
+    // Greek page). The mapping now lives in this OS-free header so the host
+    // can pin all 26 letters instead of trusting a Win32-only TU.
+    const imfw::SoftKeyPhysicalKey kAlphabet[26] = {
+        imfw::SoftKeyPhysicalKey::A, imfw::SoftKeyPhysicalKey::B,
+        imfw::SoftKeyPhysicalKey::C, imfw::SoftKeyPhysicalKey::D,
+        imfw::SoftKeyPhysicalKey::E, imfw::SoftKeyPhysicalKey::F,
+        imfw::SoftKeyPhysicalKey::G, imfw::SoftKeyPhysicalKey::H,
+        imfw::SoftKeyPhysicalKey::I, imfw::SoftKeyPhysicalKey::J,
+        imfw::SoftKeyPhysicalKey::K, imfw::SoftKeyPhysicalKey::L,
+        imfw::SoftKeyPhysicalKey::M, imfw::SoftKeyPhysicalKey::N,
+        imfw::SoftKeyPhysicalKey::O, imfw::SoftKeyPhysicalKey::P,
+        imfw::SoftKeyPhysicalKey::Q, imfw::SoftKeyPhysicalKey::R,
+        imfw::SoftKeyPhysicalKey::S, imfw::SoftKeyPhysicalKey::T,
+        imfw::SoftKeyPhysicalKey::U, imfw::SoftKeyPhysicalKey::V,
+        imfw::SoftKeyPhysicalKey::W, imfw::SoftKeyPhysicalKey::X,
+        imfw::SoftKeyPhysicalKey::Y, imfw::SoftKeyPhysicalKey::Z,
+    };
+    for (int i = 0; i < 26; ++i) {
+        const int vk = static_cast<int>(L'A') + i;
+        check(imfw::soft_key_physical_from_ascii_upper(vk) == kAlphabet[i],
+              "VK maps to the identically named physical key");
+        check(imfw::soft_key_slot_for_physical(kAlphabet[i]) >= 0,
+              "mapped physical key has a live slot");
+    }
+    check(imfw::soft_key_physical_from_ascii_upper('@') ==
+              imfw::SoftKeyPhysicalKey::None,
+          "non-letter has no physical key mapping");
+
+    // 2026-12-06: one explicit emit case per key face. Both the click path
+    // (soft_key_entry_text) and the physical-key path consume this contract,
+    // so a wrong page entry or a broken upper layer is caught here.
+    struct PageCase {
+        SoftKeyPage page;
+        std::size_t slot;
+        const char32_t* lower;
+        const char32_t* upper;
+    };
+    static constexpr PageCase kPageCases[] = {
+        {SoftKeyPage::Pc, 15, U"q", U"Q"},
+        {SoftKeyPage::Greek, 15, U"\u03B1", U"\u0391"},
+        {SoftKeyPage::Russian, 15, U"\u0430", U"\u0410"},
+        {SoftKeyPage::Zhuyin, 1, U"\u3105", U"\u3105"},
+        {SoftKeyPage::Pinyin, 15, U"\u0101", U"\u0101"},
+        {SoftKeyPage::Hira, 0, U"\u3042", U"\u3041"},
+        {SoftKeyPage::Kata, 0, U"\u30A2", U"\u30A1"},
+        {SoftKeyPage::Punctuation, 0, U"\u3002", U"\u3002"},
+        {SoftKeyPage::Numerals, 0, U"\u2160", U"\u2160"},
+        {SoftKeyPage::Math, 0, U"\u2248", U"\u2248"},
+        {SoftKeyPage::BoxDrawing, 0, U"\u250C", U"\u250C"},
+        {SoftKeyPage::ChineseNum, 1, U"\u4E00", U"\u58F9"},
+        {SoftKeyPage::Special, 15, U"\u00A7", U"\u00A7"},
+        {SoftKeyPage::Ipa, 0, U"p", U"P"},
+        {SoftKeyPage::Cards, 0, U"\U0001F0A1", U"\U0001F0A1"},
+        {SoftKeyPage::Mahjong, 0, U"\U0001F000", U"\U0001F000"},
+        {SoftKeyPage::Music, 0, U"\U0001D100", U"\U0001D100"},
+        {SoftKeyPage::Units, 0, U"\u3373", U"\u3373"},
+        {SoftKeyPage::Currency, 15, U"$", U"$"},
+        {SoftKeyPage::SuperSub, 0, U"\u207F", U"\u207F"},
+        {SoftKeyPage::Arrows, 0, U"\u2190", U"\u2190"},
+        {SoftKeyPage::Korean, 0, U"\u3131", U"\u3131"},
+        {SoftKeyPage::LatinSpecial, 0, U"\u00E0", U"\u00C0"},
+        {SoftKeyPage::Runic, 0, U"\u16A0", U"\u16A0"},
+        {SoftKeyPage::Hebrew, 15, U"\u05D0", U"\u05D0"},
+    };
+    static_assert(sizeof(kPageCases)/sizeof(kPageCases[0]) == 25,
+                  "every key face has a case");
+    for (const PageCase& c : kPageCases) {
+        const int index = imfw::soft_key_entry_index(c.page, c.slot);
+        check(index >= 0, "case slot is live on its page");
+        if (index < 0) continue;
+        const imfw::SoftKeyEntry* entry = imfw::soft_key_at(c.page, index);
+        check(entry != nullptr, "case entry exists");
+        if (entry == nullptr) continue;
+        check(u32_is(imfw::soft_key_entry_text(
+                         entry, imfw::SoftKeyCase::Lower).c_str(), c.lower),
+              "page emits the expected lower symbol");
+        check(u32_is(imfw::soft_key_entry_text(
+                         entry, imfw::SoftKeyCase::Upper).c_str(), c.upper),
+              "page emits the expected upper symbol");
+    }
+
     if (failures != 0) {
         std::fprintf(stderr, "%d soft keyboard data test(s) failed\n", failures);
         return 1;
     }
-    std::printf("RosPinyin soft keyboard data OK (13 pages, 57 slots)\n");
+    std::printf("RosPinyin soft keyboard data OK (25 pages, 13 tabs + other, 57 slots)\n");
     return 0;
 }
