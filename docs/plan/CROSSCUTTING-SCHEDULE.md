@@ -58,7 +58,7 @@ K0 的两个 S1 待定假设已由 owner 拍板并落地：**CLI `/step1..4` 同
 | G3 | **C ABI 运行期插件工厂** | 由 X3 源码级接入替代 | 出现“第三方二进制、单独发版”需求 | 才冻结 ABI；不得提前写接口 | `PLAN-MODULARIZATION.md:555-556`、`FRAMEWORK-ROUTE-A-REVIEW.md:243` |
 | G4 | **上游 64 位 / ARM64 兼容性** | 观察列表，不进 v1.0 支持矩阵 | CORE-18200 到“user-mode apps work”且 IMM32 启用有证据 | 阶段 0 宿主侧排雷：修 `offsetof` 断言、trace include、CI 加 64 位语法检查 | `PORTABILITY-UPSTREAM-64BIT-ARM64.md:13-14,140,148-167` |
 | G5 | **Windows GUI 白名单登记 + 免费签名通道** | 本轮不做 / 可选 | 完成 5 项 Windows 真机最小验证；或误报成为真实阻塞 | 先验证清单，再谈 SignPath Foundation；不购买 EV/OV 证书 | `WINDOWS-GUI-COMPATIBILITY-ASSESSMENT.md:7-9,26-32`、`GUI-INSTALLER-FP-AND-WINDOWS-GUARD.md:36-42` |
-| G6 | **TSF / Cicero 支持** | 明确非目标 | 仅在上游 TSF 落地后作为新项目评估 TIP 封装 | 不在本计划内启动 | `HANDOVER.md:37`、`ROADMAP.md:197` |
+| G6 | **TSF / Cicero 支持** | **LiberNT 专项已触发**（ReactOS 仍不启用） | owner 2026-12-08 指令启动 IMM32 + TSF/TIP 双轨；T0 空 TIP 四项全过后再接引擎 | `libernt/DEVELOPMENT-PLAN.md` §3.2；TIP 与 IMM 安装互斥，不写默认输入法 | `libernt/DEVELOPMENT-PLAN.md`、`HANDOVER.md:38` |
 | G7 | **`tools/snapshot_sizes.py`** | 不排期 / 可选 | X4 触发需重做 MANIFEST 时 | 优先把行数并进 `ctest` / `check_m1` 输出 | `PLAN-MODULARIZATION.md:622-624`、`ARCH-AUDIT-VERIFICATION.md:186-189` |
 
 ## 7. 并行关系图

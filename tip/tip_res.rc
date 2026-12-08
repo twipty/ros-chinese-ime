@@ -1,0 +1,41 @@
+// RosPinyin TIP - version resource
+// SPDX-License-Identifier: MIT
+// Version comes from ime/version.h: the TIP is a second frontend, not a
+// second version truth. No second version literal is allowed here.
+
+#include "version.h"
+#include <windows.h>
+
+#ifdef _MSC_VER
+#pragma code_page(65001)
+#endif
+
+LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED
+
+1 VERSIONINFO
+FILEVERSION     ROSPINYIN_VERSION_COMMA
+PRODUCTVERSION  ROSPINYIN_VERSION_COMMA
+FILEFLAGSMASK   0x3fL
+FILEOS          0x40004L
+FILETYPE        VFT_DLL
+FILESUBTYPE     VFT2_UNKNOWN
+{
+    BLOCK "StringFileInfo"
+    {
+        BLOCK "080404b0"
+        {
+            VALUE "CompanyName",      "RosPinyin contributors\0"
+            VALUE "FileDescription", "RosPinyin LiberNT TSF/TIP probe (T0)\0"
+            VALUE "FileVersion",     ROSPINYIN_VERSION_STRING "\0"
+            VALUE "InternalName",    "rospinyin-tip\0"
+            VALUE "LegalCopyright",  "Copyright (c) 2026 RosPinyin contributors. MIT.\0"
+            VALUE "OriginalFilename","rospinyin-tip.dll\0"
+            VALUE "ProductName",     "RosPinyin\0"
+            VALUE "ProductVersion",  ROSPINYIN_VERSION_STRING "\0"
+        }
+    }
+    BLOCK "VarFileInfo"
+    {
+        VALUE "Translation", 0x0804, 1200
+    }
+}

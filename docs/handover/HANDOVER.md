@@ -34,7 +34,7 @@
 
 ### 1.5 明确不做（非目标）
 
-TSF/Cicero 支持、云候选/账号/皮肤、繁体与其他方言、真实 Windows 上的产品级输入法（Windows VM 仅作对照验证）。
+TSF/Cicero 支持在 **ReactOS 侧仍是非目标**；LiberNT 侧已按 owner 指令启动专项（T0 空 TIP 先行，见 `libernt/DEVELOPMENT-PLAN.md`）。云候选/账号/皮肤、繁体与其他方言、真实 Windows 上的产品级输入法仍是非目标（Windows VM 仅作对照验证）。
 
 ### 1.6 里程碑
 

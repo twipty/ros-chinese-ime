@@ -343,7 +343,18 @@ def run(root: Path) -> int:
     c.check("G1 ABI: messages written via list->TransMsg with uMsgCount capacity",
             "lpTransMsgList->TransMsg" in key_translate and
             "lpTransMsgList->uMsgCount" in key_translate and
-            "offsetof(rpimm_list, TransMsg) == sizeof(UINT)" in key_translate)
+            any(needle in key_translate for needle in (
+                "offsetof(rpimm_list, TransMsg) == sizeof(UINT)",
+                "offsetof(rpimm_list, TransMsg) == sizeof(void*)")))
+    # LiberNT x64 (A1): the ILP32 offset assertion used to be guarded by
+    # `_WIN32 || __i686__ || __i386__`, which is also true on x64 and made
+    # every 64-bit build fail with (8 == 4). Require BOTH width branches so a
+    # later cleanup cannot silently drop one of them.
+    c.check("G1 ABI: TRANSMSGLIST offset assertion is width-aware (Win32/Win64)",
+            "defined(_WIN32) && !defined(_WIN64)" in key_translate and
+            "defined(_WIN64)" in key_translate and
+            "offsetof(rpimm_list, TransMsg) == sizeof(UINT)" in key_translate and
+            "offsetof(rpimm_list, TransMsg) == sizeof(void*)" in key_translate)
     # G1 hardening: the emission logic is host-testable in imfw-engine, and
     # the host delegates instead of re-implementing the UTF-16 conversion.
     c.check("G1: WM_IME_CHAR emission lives in imfw-engine (host-tested)",
@@ -1435,12 +1446,15 @@ def run(root: Path) -> int:
     # while build-win-trace-en had them ON).
     presets = json.loads(read(root, "CMakePresets.json"))
     preset_names = {p["name"] for p in presets["configurePresets"]}
-    required = {"linux-ci", "win32-mingw", "win32-trace"}
+    required = {"linux-ci", "win32-mingw", "win32-trace",
+                "win64-mingw", "win64-cross"}
     ci_yml = read(root, ".github/workflows/ci.yml")
     c.check("X2-e3: presets exist and CI configures through them",
             required <= preset_names and
             "cmake --preset linux-ci" in ci_yml and
             "cmake --preset win32-mingw" in ci_yml and
+            "cmake --preset win64-mingw" in ci_yml and
+            "windows-x64-build" in ci_yml and
             required <= {p["name"] for p in presets.get("buildPresets", [])},
             f"missing presets: {sorted(required - preset_names)}")
 

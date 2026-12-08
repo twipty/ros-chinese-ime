@@ -40,6 +40,22 @@
       }
     },
     {
+      "name": "win64-mingw",
+      "displayName": "MinGW-w64 x86_64: LiberNT targets (rospinyin.ime + rospinyin-tip.dll)",
+      "description": "Run from a MINGW64 shell so g++/windres are the x86_64 ones. The i686 ReactOS build stays in win32-mingw; both share the engine and data.",
+      "inherits": "release-base",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-standalone64",
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "gcc",
+        "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_RC_COMPILER": "windres",
+        "ROSPINYIN_BUILD_TESTS": "OFF",
+        "ROSPINYIN_BUILTIN_TABLE": "OFF",
+        "ROSPINYIN_BUILD_TIP": "ON"
+      }
+    },
+    {
       "name": "win32-trace",
       "displayName": "MinGW-w64 i686: standalone with the trace channel",
       "description": "Same product plus C:\\rospinyin-trace.log lines. Bigger binary; never shipped. Keeps the built-in fallback table: a diagnostic build with a missing .dat must still fall back to real data.",
@@ -84,6 +100,20 @@
       }
     },
     {
+      "name": "win64-cross",
+      "displayName": "Linux to x86_64-w64-mingw32 cross build",
+      "description": "For machines without a MINGW64 shell. Requires ROSPINYIN_MINGW64_TOOLCHAIN to point at presets/x86_64-w64-mingw32.cmake.",
+      "inherits": "release-base",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-cross64",
+      "toolchainFile": "$env{ROSPINYIN_MINGW64_TOOLCHAIN}",
+      "cacheVariables": {
+        "ROSPINYIN_BUILD_TESTS": "OFF",
+        "ROSPINYIN_BUILTIN_TABLE": "OFF",
+        "ROSPINYIN_BUILD_TIP": "ON"
+      }
+    },
+    {
       "name": "haiku-x86_64",
       "displayName": "Linux to Haiku x86_64 cross build (add-on skeleton)",
       "description": "Haiku IME plan A1. clang native x86_64-unknown-haiku target + Haiku SDK headers; requires ROSPINYIN_HAIKU_TOOLCHAIN to point at presets/haiku-x86_64.cmake and ROSPINYIN_HAIKU_HOME at the local toolchain dir. Currently configure/syntax/object only - the Haiku platform sources (platform/haiku/) and runtime libs arrive in A1. Win32 product build is unaffected.",
@@ -109,6 +139,10 @@
       "configurePreset": "win32-mingw"
     },
     {
+      "name": "win64-mingw",
+      "configurePreset": "win64-mingw"
+    },
+    {
       "name": "win32-trace",
       "configurePreset": "win32-trace"
     },
@@ -123,6 +157,10 @@
     {
       "name": "win32-cross",
       "configurePreset": "win32-cross"
+    },
+    {
+      "name": "win64-cross",
+      "configurePreset": "win64-cross"
     },
     {
       "name": "haiku-x86_64",

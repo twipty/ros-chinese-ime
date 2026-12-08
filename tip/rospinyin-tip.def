@@ -1,0 +1,13 @@
+; RosPinyin TIP - LiberNT TSF/TIP probe (T0)
+; SPDX-License-Identifier: MIT
+;
+; Undecorated exports on x64. DllRegisterServer / DllUnregisterServer are the
+; T0 probe entry points; neither writes a default input method.
+
+LIBRARY ROSPINYTIP
+
+EXPORTS
+    DllCanUnloadNow
+    DllGetClassObject
+    DllRegisterServer
+    DllUnregisterServer

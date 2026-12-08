@@ -22,7 +22,10 @@
 #
 # MSVC is kept for the historical toolchain only: its static CRT imports
 # kernel32!InitializeCriticalSectionEx, which ReactOS 0.4.16 does not export.
-# MinGW is the supported build (see .github/workflows/ci.yml).
+# MinGW is the supported build (see .github/workflows/ci.yml). The x64
+# LiberNT targets (A9) use the same static link: it is simpler to keep one
+# runtime policy and assert the PE import table per target in CI than to
+# introduce an architecture-dependent CRT path.
 function(rospinyin_static_runtime target lang)
     if(MSVC)
         set_property(TARGET ${target} PROPERTY

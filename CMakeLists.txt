@@ -40,6 +40,10 @@ project(RosPinyin VERSION ${ROSPINYIN_PROJECT_VERSION} LANGUAGES C CXX)
 # option open without committing to it.
 option(ROSPINYIN_IN_TREE     "Build as ReactOS modules/optional component" OFF)
 option(ROSPINYIN_BUILD_TESTS "Build engine unit tests"                     ON)
+# LiberNT TSF/TIP probe (T0). OFF everywhere by default: ReactOS ships only
+# the IMM32 .ime and must not gain a second text-service entity. The win64
+# presets turn it on; T0 targets amd64 only (tip/CMakeLists.txt enforces it).
+option(ROSPINYIN_BUILD_TIP   "Build rospinyin-tip.dll (LiberNT TSF/TIP T0)" OFF)
 # Diagnostic channel: when ON, every IMM32 entry-point call appends a line to
 # C:\rospinyin-trace.log (framework/platform/win32/imm32). Off by default so a
 # shipped .ime carries no trace code at all. Declared here, not in ime/: the
@@ -113,6 +117,12 @@ add_subdirectory(pinyin)
 # IMM32 layer: Windows/ReactOS only.
 if(WIN32)
     add_subdirectory(ime)
+endif()
+# LiberNT TSF/TIP is a separate frontend, never part of the ReactOS .ime
+# build. It shares the engine/data but is only compiled when explicitly
+# requested by a x64 preset, so i686 products do not change at all.
+if(WIN32 AND ROSPINYIN_BUILD_TIP)
+    add_subdirectory(tip)
 endif()
 # Standalone package extras. The in-tree form does not build them: ReactOS's own
 # build machinery owns registration there.
