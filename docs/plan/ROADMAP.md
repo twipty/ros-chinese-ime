@@ -117,7 +117,7 @@ v0.1「墨」→ v0.2「联」→ v0.3「全」→ v1.0「正」
 ## 横切与并行工作统一排期（非 xingma，2026-11-26）
 
 > 原先散在 `PLAN.md` §10/§11、`PLAN-MODULARIZATION.md` 与本文 X/F 段的「横切 / 并行 / 待排期 / 只立门」事项已统一排期。逐条状态、依赖、退出判据与估时见 [CROSSCUTTING-SCHEDULE.md](CROSSCUTTING-SCHEDULE.md)；`PLAN.md` §13 是总计划入口。
-> **`xingma/` 全部排除**；dev-loop「M4 落地」轮次仍停在 S0 待确认，本次只改计划文档，不推进轮次。
+> **`xingma/` 全部排除**；dev-loop「M4 落地」轮次早已走完 S0–S7 并归档（第08轮），本次只改计划文档，不推进轮次。
 
 | 窗口 | 编号 | 内容 | 关键依赖 |
 |---|---|---|---|
@@ -169,7 +169,7 @@ v0.1「墨」→ v0.2「联」→ v0.3「全」→ v1.0「正」
 
 **M4 实现结果（2026-11-26）**：`tools/mklex/build_lexicon_dat.py` 从固定哈希的 CC-CEDICT 快照生成 `rospinyin-lexicon.dat`（109,428 词 / 6,530,601 B，CC-BY-SA），词组候选优先、整词提交。`code-table` 与 `pinyin-session` 测试覆盖「你好」「计算机」2/2 首选命中；单字基线 46.2% 不变。**部署链路已打通（同日）**：词库作为第 4 个 RCDATA payload 内嵌 GUI/CLI 安装器，写入 `system32\` 并做 size + SHA-256 双校验（`a89ec5e5…c1c6a`）；缺失/截断/结构损坏/哈希不符四类失败时 `load_system_table()` 返回 nullptr、release 构建不回退内置表、返回空表不崩溃（trace 写明原因）。宿主 ctest 两配置 24/24，`check_m1` 120/120。`v0.1.0.md` 是已发布版本的历史记录，其「词库可选」口径不改写。
 
-> **破坏性升级**：v0.1.0 存量安装无词库，覆盖安装后必须重启；若词库未正确写入，IME 不产候选而非退回单字。owner 已接受。6080 开发机与 6081 nightly 实机已由 owner 截图闭环（6080 安装校验 + `zhongwen→中文`；6081 `cizu→词组`）；仅 6082 milestone 对照待补。
+> **破坏性升级**：v0.1.0 存量安装无词库，覆盖安装后必须重启；若词库未正确写入，IME 不产候选而非退回单字。owner 已接受。6080 开发机、6081 nightly 与 6082 stable 实机均已由 owner 截图闭环（6080 安装校验 + `zhongwen→中文`；6081 `cizu→词组`；6082 `m4-enter-6082-stable-20261127.png` 验「词组+Enter」）。
 
 ## M5 整句与自学习（3-5 周）
 

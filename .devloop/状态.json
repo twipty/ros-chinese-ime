@@ -1,5 +1,5 @@
 {
-  "stage": "S2",
+  "stage": "S0",
   "history": [
     {
       "at": "2026-11-26 09:01:05",
@@ -215,197 +215,16 @@
       "at": "2026-12-01 21:18:00",
       "stage": "S2",
       "note": "S1 已确认，进入 TDD 实现"
+    },
+    {
+      "at": "2026-12-08 09:28:05",
+      "stage": "S0",
+      "note": "新一轮：v0.2.1 已发布基线（M6/P9 软键盘 U6 双机验收收口归档）"
     }
   ],
-  "open_items": [
-    {
-      "item": "C1 | framework/include/imfw/settings.hpp | 增 | 缺统一设置值对象，各开关散落无法一次读写",
-      "at": "2026-11-30 21:51:15",
-      "done": false
-    },
-    {
-      "item": "C2 | framework/src/settings.cpp | 增 | Settings 默认值与序列化需平台无关实现供宿主测",
-      "at": "2026-11-30 21:51:15",
-      "done": false
-    },
-    {
-      "item": "C3 | pinyin/include/rospinyin/settings_store.hpp | 增 | 需声明 load/save 弱符号缝供宿主替身",
-      "at": "2026-11-30 21:51:15",
-      "done": false
-    },
-    {
-      "item": "C4 | pinyin/host/settings_store_win.cpp | 增 | Win32 同目录读写须落 host 层不污染 framework",
-      "at": "2026-11-30 21:51:16",
-      "done": false
-    },
-    {
-      "item": "C5 | pinyin/src/dat_source.cpp | 改 | host-off 配置需内存替身否则链接失败",
-      "at": "2026-11-30 21:51:16",
-      "done": false
-    },
-    {
-      "item": "C6 | pinyin/include/rospinyin/dat_source.hpp | 改 | 声明新 weak 缝对齐 C4/C5 签名",
-      "at": "2026-11-30 21:51:16",
-      "done": false
-    },
-    {
-      "item": "C7 | pinyin/src/scheme.cpp | 改 | 未 override configure 致配置链路整体断开",
-      "at": "2026-11-30 21:51:16",
-      "done": false
-    },
-    {
-      "item": "C8 | pinyin/include/rospinyin/scheme.hpp | 改 | 声明 configure override 与设置成员",
-      "at": "2026-11-30 21:51:17",
-      "done": false
-    },
-    {
-      "item": "C9 | framework/include/imfw/scheme.hpp | 改 | 翻页键方案等需 scheme 虚函数承载",
-      "at": "2026-11-30 21:51:17",
-      "done": false
-    },
-    {
-      "item": "C10 | framework/platform/win32/imm32/session_store.cpp | 改 | reload 需重读设置且明确状态重置语义",
-      "at": "2026-11-30 21:51:17",
-      "done": false
-    },
-    {
-      "item": "C11 | framework/include/imfw/session_state.hpp | 改 | 缺独立全半角字段；sentence 硬编码 true 与 scheme 不一致",
-      "at": "2026-11-30 21:51:17",
-      "done": false
-    },
-    {
-      "item": "C12 | framework/include/imfw/candidate_pager.hpp | 改 | kPageSize=9 写死，候选数 3/5/9 无处配",
-      "at": "2026-11-30 21:51:17",
-      "done": false
-    },
-    {
-      "item": "C13 | framework/src/candidate_pager.cpp | 改 | 页大小算法需读实例成员而非常量",
-      "at": "2026-11-30 21:51:18",
-      "done": false
-    },
-    {
-      "item": "C14 | framework/src/host_key.cpp | 改 | LanguageToggle 当前 no-op，P2 需真正翻转全半角",
-      "at": "2026-11-30 21:51:18",
-      "done": false
-    },
-    {
-      "item": "C15 | framework/src/key_route.cpp | 改 | 翻页键方案需按设置解析",
-      "at": "2026-11-30 21:51:18",
-      "done": false
-    },
-    {
-      "item": "C16 | framework/include/imfw/punctuation.hpp | 改 | 强制英文标点需按设置切换标点表",
-      "at": "2026-11-30 21:51:18",
-      "done": false
-    },
-    {
-      "item": "C17 | framework/include/imfw/ui_backend.hpp | 增 | P9 S0 裁决提前落地 UI 抽象便于宿主测",
-      "at": "2026-11-30 21:51:18",
-      "done": false
-    },
-    {
-      "item": "C18 | framework/platform/win32/ui/ui_backend_win32.cpp | 增 | Win32 点击/菜单后端实现",
-      "at": "2026-11-30 21:51:19",
-      "done": false
-    },
-    {
-      "item": "C19 | framework/platform/win32/ui/ui_window.h | 改 | 需加 on_click 虚方法与命中测试",
-      "at": "2026-11-30 21:51:19",
-      "done": false
-    },
-    {
-      "item": "C20 | framework/platform/win32/ui/ui_window.cpp | 改 | wnd_proc 需分发鼠标消息与右键菜单",
-      "at": "2026-11-30 21:51:19",
-      "done": false
-    },
-    {
-      "item": "C21 | framework/platform/win32/ui/toolbar_window.h | 增 | 现有 toolbar 纯绘制，P9 需可点击常驻条",
-      "at": "2026-11-30 21:51:19",
-      "done": false
-    },
-    {
-      "item": "C22 | framework/platform/win32/ui/toolbar_window.cpp | 增 | 分按钮绘制/命中/宽度重算",
-      "at": "2026-11-30 21:51:20",
-      "done": false
-    },
-    {
-      "item": "C23 | framework/platform/win32/ui/soft_keyboard.h | 增 | 软键盘符号页窗口声明",
-      "at": "2026-11-30 21:51:20",
-      "done": false
-    },
-    {
-      "item": "C24 | framework/platform/win32/ui/soft_keyboard.cpp | 增 | 符号页窗口实现与 emit_text 上屏",
-      "at": "2026-11-30 21:51:20",
-      "done": false
-    },
-    {
-      "item": "C25 | framework/include/imfw/soft_keyboard_data.hpp | 增 | 符号页数据平台无关供宿主测",
-      "at": "2026-11-30 21:51:20",
-      "done": false
-    },
-    {
-      "item": "C26 | framework/platform/win32/ui/candidate_window.cpp | 改 | 候选窗横纵排/字号/颜色需按设置绘制",
-      "at": "2026-11-30 21:51:20",
-      "done": false
-    },
-    {
-      "item": "C27 | framework/src/toolbar_text.cpp | 改 | 工具栏需显示全半角段",
-      "at": "2026-11-30 21:51:21",
-      "done": false
-    },
-    {
-      "item": "C28 | framework/include/imfw/toolbar_text.hpp | 改 | 声明扩展的 toolbar_text 签名",
-      "at": "2026-11-30 21:51:21",
-      "done": false
-    },
-    {
-      "item": "C29 | framework/platform/win32/ui/settings_dialog.h | 增 | 设置对话框窗口声明三入口共用",
-      "at": "2026-11-30 21:51:21",
-      "done": false
-    },
-    {
-      "item": "C30 | framework/platform/win32/ui/settings_dialog.cpp | 增 | 对话框本体；8 项待排期禁用渲染",
-      "at": "2026-11-30 21:51:21",
-      "done": false
-    },
-    {
-      "item": "C31 | tools/install-rospinyin/install.cpp | 改 | 开始菜单快捷方式需安装器创建",
-      "at": "2026-11-30 21:51:22",
-      "done": false
-    },
-    {
-      "item": "C32 | tools/seams.py | 改 | 新增 Ui*/engine 调用点需提额登记非放宽",
-      "at": "2026-11-30 21:51:22",
-      "done": false
-    },
-    {
-      "item": "C33 | tests/settings_test.cpp | 增 | 配置往返/回退缺测试",
-      "at": "2026-11-30 21:51:22",
-      "done": false
-    },
-    {
-      "item": "C34 | tests/candidate_pager_test.cpp | 改 | 现断言钉死 9 条/页，改可配需同步",
-      "at": "2026-11-30 21:51:22",
-      "done": false
-    },
-    {
-      "item": "C35 | tests/host_key_test.cpp | 改 | LanguageToggle no-op 用例需改为全半角翻转",
-      "at": "2026-11-30 21:51:22",
-      "done": false
-    },
-    {
-      "item": "C36 | tests/toolbar_text_test.cpp | 改 | 工具栏新增全半角段需补断言",
-      "at": "2026-11-30 21:51:23",
-      "done": false
-    },
-    {
-      "item": "C37 | framework/platform/win32/imm32/imm_entry.cpp | 改 | 右键菜单/属性入口接线与 ImeGetImeMenuItems",
-      "at": "2026-11-30 21:51:23",
-      "done": false
-    }
-  ],
+  "open_items": [],
   "created_at": "2026-11-23 15:40:40",
-  "updated_at": "2026-12-04 11:13:37",
+  "updated_at": "2026-12-08 11:39:47",
   "rounds": [
     {
       "at": "2026-11-23 15:40:49",
@@ -624,8 +443,199 @@
       "at": "2026-12-01 21:10:36",
       "name": "软键盘中文页签名 + 符号直发态 + 工具条拖拽",
       "items": []
+    },
+    {
+      "at": "2026-12-08 09:28:05",
+      "name": "v0.2.1 已发布基线（M6/P9 软键盘 U6 双机验收收口归档）",
+      "items": [
+        {
+          "item": "C1 | framework/include/imfw/settings.hpp | 增 | 缺统一设置值对象，各开关散落无法一次读写",
+          "at": "2026-11-30 21:51:15",
+          "done": false
+        },
+        {
+          "item": "C2 | framework/src/settings.cpp | 增 | Settings 默认值与序列化需平台无关实现供宿主测",
+          "at": "2026-11-30 21:51:15",
+          "done": false
+        },
+        {
+          "item": "C3 | pinyin/include/rospinyin/settings_store.hpp | 增 | 需声明 load/save 弱符号缝供宿主替身",
+          "at": "2026-11-30 21:51:15",
+          "done": false
+        },
+        {
+          "item": "C4 | pinyin/host/settings_store_win.cpp | 增 | Win32 同目录读写须落 host 层不污染 framework",
+          "at": "2026-11-30 21:51:16",
+          "done": false
+        },
+        {
+          "item": "C5 | pinyin/src/dat_source.cpp | 改 | host-off 配置需内存替身否则链接失败",
+          "at": "2026-11-30 21:51:16",
+          "done": false
+        },
+        {
+          "item": "C6 | pinyin/include/rospinyin/dat_source.hpp | 改 | 声明新 weak 缝对齐 C4/C5 签名",
+          "at": "2026-11-30 21:51:16",
+          "done": false
+        },
+        {
+          "item": "C7 | pinyin/src/scheme.cpp | 改 | 未 override configure 致配置链路整体断开",
+          "at": "2026-11-30 21:51:16",
+          "done": false
+        },
+        {
+          "item": "C8 | pinyin/include/rospinyin/scheme.hpp | 改 | 声明 configure override 与设置成员",
+          "at": "2026-11-30 21:51:17",
+          "done": false
+        },
+        {
+          "item": "C9 | framework/include/imfw/scheme.hpp | 改 | 翻页键方案等需 scheme 虚函数承载",
+          "at": "2026-11-30 21:51:17",
+          "done": false
+        },
+        {
+          "item": "C10 | framework/platform/win32/imm32/session_store.cpp | 改 | reload 需重读设置且明确状态重置语义",
+          "at": "2026-11-30 21:51:17",
+          "done": false
+        },
+        {
+          "item": "C11 | framework/include/imfw/session_state.hpp | 改 | 缺独立全半角字段；sentence 硬编码 true 与 scheme 不一致",
+          "at": "2026-11-30 21:51:17",
+          "done": false
+        },
+        {
+          "item": "C12 | framework/include/imfw/candidate_pager.hpp | 改 | kPageSize=9 写死，候选数 3/5/9 无处配",
+          "at": "2026-11-30 21:51:17",
+          "done": false
+        },
+        {
+          "item": "C13 | framework/src/candidate_pager.cpp | 改 | 页大小算法需读实例成员而非常量",
+          "at": "2026-11-30 21:51:18",
+          "done": false
+        },
+        {
+          "item": "C14 | framework/src/host_key.cpp | 改 | LanguageToggle 当前 no-op，P2 需真正翻转全半角",
+          "at": "2026-11-30 21:51:18",
+          "done": false
+        },
+        {
+          "item": "C15 | framework/src/key_route.cpp | 改 | 翻页键方案需按设置解析",
+          "at": "2026-11-30 21:51:18",
+          "done": false
+        },
+        {
+          "item": "C16 | framework/include/imfw/punctuation.hpp | 改 | 强制英文标点需按设置切换标点表",
+          "at": "2026-11-30 21:51:18",
+          "done": false
+        },
+        {
+          "item": "C17 | framework/include/imfw/ui_backend.hpp | 增 | P9 S0 裁决提前落地 UI 抽象便于宿主测",
+          "at": "2026-11-30 21:51:18",
+          "done": false
+        },
+        {
+          "item": "C18 | framework/platform/win32/ui/ui_backend_win32.cpp | 增 | Win32 点击/菜单后端实现",
+          "at": "2026-11-30 21:51:19",
+          "done": false
+        },
+        {
+          "item": "C19 | framework/platform/win32/ui/ui_window.h | 改 | 需加 on_click 虚方法与命中测试",
+          "at": "2026-11-30 21:51:19",
+          "done": false
+        },
+        {
+          "item": "C20 | framework/platform/win32/ui/ui_window.cpp | 改 | wnd_proc 需分发鼠标消息与右键菜单",
+          "at": "2026-11-30 21:51:19",
+          "done": false
+        },
+        {
+          "item": "C21 | framework/platform/win32/ui/toolbar_window.h | 增 | 现有 toolbar 纯绘制，P9 需可点击常驻条",
+          "at": "2026-11-30 21:51:19",
+          "done": false
+        },
+        {
+          "item": "C22 | framework/platform/win32/ui/toolbar_window.cpp | 增 | 分按钮绘制/命中/宽度重算",
+          "at": "2026-11-30 21:51:20",
+          "done": false
+        },
+        {
+          "item": "C23 | framework/platform/win32/ui/soft_keyboard.h | 增 | 软键盘符号页窗口声明",
+          "at": "2026-11-30 21:51:20",
+          "done": false
+        },
+        {
+          "item": "C24 | framework/platform/win32/ui/soft_keyboard.cpp | 增 | 符号页窗口实现与 emit_text 上屏",
+          "at": "2026-11-30 21:51:20",
+          "done": false
+        },
+        {
+          "item": "C25 | framework/include/imfw/soft_keyboard_data.hpp | 增 | 符号页数据平台无关供宿主测",
+          "at": "2026-11-30 21:51:20",
+          "done": false
+        },
+        {
+          "item": "C26 | framework/platform/win32/ui/candidate_window.cpp | 改 | 候选窗横纵排/字号/颜色需按设置绘制",
+          "at": "2026-11-30 21:51:20",
+          "done": false
+        },
+        {
+          "item": "C27 | framework/src/toolbar_text.cpp | 改 | 工具栏需显示全半角段",
+          "at": "2026-11-30 21:51:21",
+          "done": false
+        },
+        {
+          "item": "C28 | framework/include/imfw/toolbar_text.hpp | 改 | 声明扩展的 toolbar_text 签名",
+          "at": "2026-11-30 21:51:21",
+          "done": false
+        },
+        {
+          "item": "C29 | framework/platform/win32/ui/settings_dialog.h | 增 | 设置对话框窗口声明三入口共用",
+          "at": "2026-11-30 21:51:21",
+          "done": false
+        },
+        {
+          "item": "C30 | framework/platform/win32/ui/settings_dialog.cpp | 增 | 对话框本体；8 项待排期禁用渲染",
+          "at": "2026-11-30 21:51:21",
+          "done": false
+        },
+        {
+          "item": "C31 | tools/install-rospinyin/install.cpp | 改 | 开始菜单快捷方式需安装器创建",
+          "at": "2026-11-30 21:51:22",
+          "done": false
+        },
+        {
+          "item": "C32 | tools/seams.py | 改 | 新增 Ui*/engine 调用点需提额登记非放宽",
+          "at": "2026-11-30 21:51:22",
+          "done": false
+        },
+        {
+          "item": "C33 | tests/settings_test.cpp | 增 | 配置往返/回退缺测试",
+          "at": "2026-11-30 21:51:22",
+          "done": false
+        },
+        {
+          "item": "C34 | tests/candidate_pager_test.cpp | 改 | 现断言钉死 9 条/页，改可配需同步",
+          "at": "2026-11-30 21:51:22",
+          "done": false
+        },
+        {
+          "item": "C35 | tests/host_key_test.cpp | 改 | LanguageToggle no-op 用例需改为全半角翻转",
+          "at": "2026-11-30 21:51:22",
+          "done": false
+        },
+        {
+          "item": "C36 | tests/toolbar_text_test.cpp | 改 | 工具栏新增全半角段需补断言",
+          "at": "2026-11-30 21:51:23",
+          "done": false
+        },
+        {
+          "item": "C37 | framework/platform/win32/imm32/imm_entry.cpp | 改 | 右键菜单/属性入口接线与 ImeGetImeMenuItems",
+          "at": "2026-11-30 21:51:23",
+          "done": false
+        }
+      ]
     }
   ],
-  "round": "软键盘中文页签名 + 符号直发态 + 工具条拖拽",
-  "note": "owner 2026-12-04：这周我来不及测了，先按这个状态同步远端，标记为未测试；R23 新包未测试，S2 仍待确认"
+  "round": "v0.2.1 已发布基线（M6/P9 软键盘 U6 双机验收收口归档）",
+  "note": "owner 2026-12-08 原话「整理现有devloop进度并收口」，选定「整轮归档收口」：以已发布 v0.2.1 为新基线；同日追加原话「R23确认在其他电脑上验收通过，这部分功能现在收口；然后清理没有更新的各项状态标记」；再追加口径「现在模拟键鼠测试已经走通，调整项目管控口径：模拟键鼠操作和我手打测试等效」。远端 12-06 已标记 6081/6082 双机验收完成（b61810e，DEF-008/009/010 有实机证据），R23 已获 owner 确认并在另一台电脑验收通过；本机 12-04「未测试」为状态漂移。第13轮产物整体归档到 归档/第14轮，确认门重置；陈旧状态标记已清理。现行验收口径：6080/6081/6082 三台的 guestctl/QMP 注入与 owner 手打等效，注入结果直接计入验收证据，A/B 手操基线与 L2 字节级对照不再是门禁；QMP-EQUIVALENCE-PROTOCOL.md 头部与 §5 已标注 12-06 口径失效；6084 LiberNT 仍需单独授权。已同步 COMPATIBILITY-TEST-PLAN §2.2、PLAN、RUBUS-UI-SYNC-PLAN、UI-ICON-REQUIREMENTS、WINDOWS-SETUP、GUESTCTL-GUIDE、HANDOVER、pipa-v0.2.1 发布说明、LiberNT 计划与 IME-CLAIM-VERIFICATION。报告与截图仍在验收电脑，未同步本机。"
 }
