@@ -61,6 +61,16 @@ InstallLayoutOrTip: NOT FOUND (GetLastError=0x000007F)
 
 **注入经验**：长命令连续输入时首个字符偶发被吞（`reg`→`eg`），先用一次空 `ret` 稳定焦点、并把 `type_text` 延迟提到 90 ms 后稳定（`t0-34` 失败、`t0-35` 成功）；带下划线/连字符的下载文件名偶发失败，改用 8.3 风格短名（`probe.exe`、`chk.bat`）可靠。失败帧已在对应条目注明，不作证据。
 
+## 授权重测：放开 Preload 约束（owner 2026-12-08 裁决）
+
+- owner 在 T0 受阻后裁决「放开 Preload 约束重测（需授权）」，按诊断性操作执行并承诺完成后清理。
+- 原值 `HKCU\Keyboard Layout\Preload` = `1 REG_SZ 00000409`；写入 `2 REG_SZ 00000804`（`t0-37`），重启 guest。
+- 重启后重新 `regsvr32 rospinyin-tip.dll`（仍 `0x8007007F`，但 COM 注册写入，`t0-39`），再把 Profile `Enable` 置 1（`t0-40`），第二次重启。
+- 重启后 `intl.cpl` → Languages → Details 的 Installed services **仍只有 `EN English (United States) → Keyboard → US`**，无 `RosPinyin TIP T0`、无 Chinese (PRC)（`t0-42`）。
+- 记事本按 `Ctrl+Shift` 切输入法后注入 `Shift+A`，编辑区仍为 `Ab`（大写 `A` + 小写 `b`），状态栏 Line 1, column 3（`t0-43`）——TIP 未被激活，T0.3 依然未执行。
+- **结论**：即使放开「T0 不写 Preload」约束，LiberNT 的语言栏/TSF 仍不枚举该 TIP，平台限制无法用这条路径绕过。T0 门禁仍为四项未全过，不进入 T1。
+- **清理已完成**：删除 `Preload` 值 2，回读恢复为仅 `1 REG_SZ 00000409`（`t0-48`）；`regsvr32 /u` 卸载（仍返回 `0x8007007F`，`t0-49`）；`CTF\TIP` 回读为空、无目标 GUID（`t0-50`）。Guest 已恢复干净状态。
+
 ## 已知平台限制
 
 - **已实测**：LiberNT `input.dll` 不导出 `InstallLayoutOrTip`（`GetLastError=0x7F`），导致 `regsvr32`/`regsvr32 /u` 都返回 `0x8007007F`；TSF 本体（`msctf.dll`）与 `TF_CreateInputProcessorProfiles` 正常。这是 T0.2/T0.3 的阻塞点，不是 TIP 代码缺陷。
@@ -83,4 +93,4 @@ python3 ../qmp.py --port 6614 --inject click <x> <y> <w> <h> left
 - assert: AC2 CMakePresets.json 含 win64-mingw / win64-cross；ci.yml 含独立 MINGW64 job 且 i686 严格导入断言原样保留。
 - assert: AC3 6084 记事本按 A 上屏固定字符 a；输入语言对话框可见并可勾选 TIP（**未通过**：TIP 未进入语言列表，无法激活，上屏未执行）。
 - assert: AC4 卸载后 CTF\TIP 与 CTF\SortOrder\AssemblyItem 中目标 CLSID/GUID 无残留，Preload 值未变（**通过**：两表无残留，Preload 仍为 00000409）。
-- assert: T0 门禁四项未全过，按 §3.2 不进入 T1；需 owner 裁决是否在 LiberNT 上放开「不写 Preload」约束以启用 TIP。
+- assert: T0 门禁四项未全过，按 §3.2 不进入 T1；owner 已裁决并实测放开 Preload 仍无效，平台限制无法绕过。下一步建议转 A 泳道 IMM32 x64 或向 LiberNT 上游反馈 `InstallLayoutOrTip` 缺失。
