@@ -30,6 +30,14 @@
 
 **与 T0 验收的关系**：以上只证明注入通道和 guest 输入基线可用，**不等于 AC3/AC4 通过**。当前 `rospinyin-tip.dll` 未构建（本机无 x64 交叉编译器，CI MINGW64 产物未回传），未执行 regsvr32/InstallLayoutOrTip，故 T0.1–T0.4 仍为未取证。`kb-05` 是未装 TIP 时的对照：装 TIP 后按 `Shift+A` 应上屏 `a` 而非 `A`，届时以同样注入步骤复测。
 
+## x64 交叉编译环境搭建（2026-12-08）
+
+- 本机是 Arch Linux、无 apt、sudo 不可用；`libernt/setup-cross-toolchain.sh` 从清华 Arch 镜像下载 5 个 MinGW-w64 包（gcc 16.2.0 / binutils 2.47 / crt 14.0.0 / headers 14.0.0 / winpthreads 14.0.0），解压到 `~/.workbuddy/binaries/mingw-w64-x86_64/sysroot`（1.7 GB），无需 root、脚本幂等。
+- Arch 的 x64 CRT 包缺少 `libmsctf.a`（i686 包里有）：脚本从 i686 导入库提取 82 个导出符号，用 `x86_64-w64-mingw32-dlltool` 重建 x64 版；TIP 实际只引用 `TF_CreateInputProcessorProfiles`。
+- 交叉编译器开箱可用（hello.exe 为 PE32+）；`cmake --preset win64-cross` + `cmake --build --preset win64-cross --parallel` 67/67 目标成功，无需改仓库 toolchain 文件。
+- 产物：`build-cross64/ime/rospinyin.ime` 3.2 MB、`build-cross64/tip/rospinyin-tip.dll` 842 KB，`file` 均报 PE32+ x86-64。已复制到 `m0/share/rospinyin-x64.ime` 与 `m0/share/rospinyin-tip.dll`（guest 经 HTTP 8000 下载），未覆盖 i386 的 `rospinyin.ime`。
+- 导入表差异：本地 Arch 工具链默认链接 UCRT，多出 `api-ms-win-crt-*.dll`（Windows 10+ 系统 API-set）；CI 的 MSYS2 MINGW64 用 `msvcrt.dll`。CI A7 白名单保持原样，本地检查须把 UCRT API-set 视为允许项；两者都是合法 Windows x64 产物。是否能在 LiberNT 加载由实机 T0 回答。
+
 ## 已知平台限制
 
 - LiberNT 的 `ITfInputProcessorProfiles::RemoveLanguageProfile` 与 `SubstituteKeyboardLayout`
