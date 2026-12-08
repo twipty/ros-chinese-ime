@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S2 · 实现（TDD）</title><style>
+:root{
+  --bg:#f5f6f8; --surface:#fff; --surface-2:#fafbfc;
+  --ink:#15181d; --ink-2:#3b424e; --ink-3:#5b6371;
+  --line:#e2e5ea; --line-2:#c9cfd9;
+  --accent:#1d4ed8; --accent-soft:#e9effc; --accent-line:#c4d3f7;
+  --ok:#05603a; --ok-soft:#e6f6ee; --ok-line:#b3e2c7;
+  --warn:#92400e; --warn-soft:#fdf4e3; --warn-line:#f0d5a8;
+  --bad:#9f1b12; --bad-soft:#fdecea; --bad-line:#f3c2bc;
+  --code-bg:#11151b; --code-ink:#e6e9ee;
+  --code-inline-bg:#eef1f5; --code-inline-ink:#2b3240; --row-alt:#fbfcfd;
+  --fs-h1:27px; --fs-h2:19px; --fs-h3:14px; --fs-body:14.5px;
+  --fs-sm:12.5px; --fs-xs:11.5px;
+  --sp-1:6px; --sp-2:10px; --sp-3:14px; --sp-4:20px; --sp-5:28px; --sp-6:40px;
+  --r-1:6px; --r-2:9px; --r-3:12px; --r-pill:999px; --max:1060px;
+  --font:-apple-system,"Segoe UI Variable Text","Segoe UI","Microsoft YaHei",
+    "PingFang SC","Hiragino Sans GB",sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SF Mono","Microsoft YaHei",monospace
+}
+html,body{overflow-x:clip}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink-2);
+  font:var(--fs-body)/1.75 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,th,.gate .nm{color:var(--ink);overflow-wrap:break-word}
+.wrap{max-width:var(--max);margin:0 auto;padding:var(--sp-6) var(--sp-5) 64px}
+
+header.top{position:relative;padding:0 0 var(--sp-4);margin:0 0 var(--sp-4);
+  border-bottom:1px solid var(--line-2)}
+header.top::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--sp-6));
+  height:3px;background:var(--accent)}
+h1{font-size:var(--fs-h1);line-height:1.25;font-weight:650;letter-spacing:-.015em;
+  margin:0 0 var(--sp-1)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--ink-3);font-size:var(--fs-sm);
+  font-variant-numeric:tabular-nums}
+
+.pill{display:inline-block;padding:2px 9px;border-radius:var(--r-pill);
+  font-size:var(--fs-xs);font-weight:600;line-height:1.6;white-space:nowrap;
+  background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.pill.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok-line)}
+.pill.warn{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+.pill.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad-line)}
+.pill.gray{background:var(--surface-2);color:var(--ink-3);border-color:var(--line)}
+
+/* 阶段条：一整块面板 + 1px 分隔线，不做 8 张等高等宽的卡片 */
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:1px;
+  margin:0 0 var(--sp-5);background:var(--line);border:1px solid var(--line);
+  border-radius:var(--r-2);overflow:hidden}
+.gate{background:var(--surface);padding:var(--sp-3);min-width:0}
+.gate .st{font-family:var(--mono);font-size:var(--fs-xs);color:var(--ink-3);
+  letter-spacing:.02em;display:flex;gap:6px;align-items:baseline}
+.gate .st .rev{color:var(--line-2)}
+.gate .nm{font-size:13.5px;font-weight:600;line-height:1.45;margin:3px 0 var(--sp-2)}
+.gate .note{margin-top:var(--sp-1);font-size:var(--fs-xs);color:var(--ink-3);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 统计：一行数字，不套卡片 */
+.stats{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-5);margin:0 0 var(--sp-4);
+  padding:0 0 var(--sp-3);border-bottom:1px solid var(--line)}
+.stat{display:flex;align-items:baseline;gap:7px}
+.stat b{font-size:19px;line-height:1.2;color:var(--ink);font-weight:650;
+  font-variant-numeric:tabular-nums}
+.stat span{font-size:var(--fs-sm);color:var(--ink-3)}
+
+/* 报告块 */
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-3);
+  padding:var(--sp-5);margin-bottom:var(--sp-4)}
+section.card>h2{margin:0 0 3px;font-size:var(--fs-h2);line-height:1.35;font-weight:650;
+  letter-spacing:-.01em}
+section.card>.src{font-family:var(--mono);font-size:var(--fs-xs);color:var(--ink-3);
+  margin-bottom:var(--sp-4)}
+h3{font-size:var(--fs-h3);font-weight:650;margin:var(--sp-5) 0 var(--sp-1);
+  padding-left:9px;border-left:3px solid var(--accent-line)}
+h4,h5,h6{font-size:var(--fs-body);font-weight:600;margin:var(--sp-3) 0 var(--sp-1)}
+p{margin:var(--sp-1) 0}
+code{background:var(--code-inline-bg);padding:1px 5px;border-radius:4px;font-size:12.5px;
+  font-family:var(--mono);color:var(--code-inline-ink)}
+pre.code{background:var(--code-bg);color:var(--code-ink);padding:var(--sp-3) var(--sp-4);
+  border-radius:var(--r-1);overflow:auto;font-size:12.5px;line-height:1.65;
+  font-family:var(--mono)}
+pre.code code{background:none;color:inherit;padding:0;font-size:inherit}
+
+.nav{display:flex;flex-wrap:wrap;gap:var(--sp-1);align-items:center;margin:0 0 var(--sp-4);
+  font-size:var(--fs-sm);color:var(--ink-3)}
+.nav a{color:var(--ink-2);text-decoration:none;padding:3px 10px;border-radius:var(--r-pill);
+  background:var(--surface);border:1px solid var(--line)}
+.nav a:hover{border-color:var(--line-2);color:var(--ink);background:var(--surface-2)}
+
+figure.diagram{margin:var(--sp-3) 0;padding:var(--sp-3);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-2);overflow:auto}
+figure.diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}
+figure.diagram details{margin-top:var(--sp-1)}
+figure.diagram summary{cursor:pointer;color:var(--ink-3);font-size:var(--fs-xs)}
+figure.diagram pre.code{margin-top:var(--sp-2)}
+
+.table-wrap{overflow-x:auto;margin:var(--sp-3) 0;border:1px solid var(--line);
+  border-radius:var(--r-1)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.6}
+th,td{padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface-2);font-weight:600;white-space:nowrap;
+  border-bottom:1px solid var(--line-2)}
+td{border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:var(--row-alt)}
+
+blockquote{margin:var(--sp-3) 0;padding:var(--sp-2) var(--sp-4);background:var(--surface-2);
+  border-left:3px solid var(--accent-line);color:var(--ink-2);border-radius:0 var(--r-1) var(--r-1) 0}
+hr{border:0;border-top:1px solid var(--line);margin:var(--sp-4) 0}
+ul,ol{margin:var(--sp-1) 0;padding-left:22px}
+li{margin:3px 0}
+a{color:var(--accent)}
+.empty{color:var(--ink-3);font-style:italic}
+footer{color:var(--ink-3);font-size:var(--fs-xs);text-align:center;
+  margin-top:var(--sp-6);padding-top:var(--sp-4);border-top:1px solid var(--line)}
+
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;
+  border-radius:4px}
+.nav a,.pill{transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+
+@media (max-width:820px){
+  .wrap{padding:var(--sp-4) var(--sp-3) var(--sp-5)}
+  header.top::before{top:calc(-1 * var(--sp-4))}
+  h1{font-size:22px}
+  section.card{padding:var(--sp-4)}
+  .gates{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  .gates{grid-template-columns:1fr}
+  .stats{gap:var(--sp-1) var(--sp-4)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style></head>
+<body><div class="wrap">
+<header class="top">
+  <h1>S2 · 实现（TDD）</h1>
+  <div class="meta">
+    <span>dev-loop 1.17.2</span>
+    <span>阶段 S2</span>
+    <span>轮次 LiberNT 双轨启动：A1 x64 构建门禁 + T0 空 TIP + 6084 QMP 通道</span>
+    
+    <span>生成于 2026-12-08 16:19:55</span>
+    
+  </div>
+</header>
+<div class="gates"><div class="gate"><div class="st">S2<span class="rev">v1</span></div><div class="nm">实现（TDD）</div><span class="pill ok">已确认</span><div class="note" title="双轨按计划推进，T0 空 TIP 起步；AC1/AC2 通过，AC3/AC4 按未验处置并等 6084 注入取证">双轨按计划推进，T0 空 TIP 起步；AC1/AC2 通过，AC3/AC4 按未验处置并等 6084 注入取证</div></div></div>
+<div class="stats"><div class="stat"><b>3</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>0</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>0</b><span>未闭环项</span></div></div>
+<div class="nav"><a href="看板.html">← 看整本看板</a><span>本页只含 S2 阶段的报告</span></div>
+<section class="card" id="stage-S2"><h2>S2 · 实现（TDD）</h2><div class="src">.devloop/S2-实现.md</div><h2>S2 实现（TDD）</h2>
+<ul>
+<li>生成时间：2026-12-08 16:18:14</li>
+<li>对比基线：HEAD (<code>7813d8d</code>)</li>
+</ul>
+<h3>验收标准与测试映射</h3>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>验收标准</th><th>测试（文件::用例）</th><th>先红（失败输出摘要）</th><th>后绿（通过输出摘要）</th></tr></thead><tbody>
+<tr><td>AC1</td><td>g++ <code>-fsyntax-only</code> 退出码 0，<code>check_m1.py</code> ≥137/137 通过</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md::AC1 断言</code></td><td>Error: <code>静态断言错误：TRANSMSGLIST.TransMsg must follow uMsgCount directly (no padding) on the Win32 ABI；比较 reduces to (8 == 4)</code></td><td><code>g++ -fsyntax-only -D_WIN32 -D_WIN64 ...</code> exit=0；<code>138/138 checks passed</code></td></tr>
+<tr><td>AC2</td><td>存在 <code>win64-mingw</code>/<code>win64-cross</code> configure+build preset；<code>ci.yml</code> 有独立 MINGW64 job；i686 两 job 严格导入断言原样保留</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md::AC2 断言</code></td><td>Error: 改前 <code>required = {linux-ci, win32-mingw, win32-trace}</code>，不含 x64 preset/job 断言（代码审查红）</td><td><code>138/138 checks passed</code>；<code>cmake --list-presets</code> 列出两个 win64 preset；<code>yaml.safe_load(ci.yml)</code> OK</td></tr>
+<tr><td>AC3</td><td>记事本上屏一个固定字符 <code>A</code>；输入语言对话框可见并可勾选 TIP</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md::AC3 断言</code></td><td>Error: 未取证：6084 QMP 6614 尚未启动，TIP 未在 guest 注册</td><td>未取证（本地已用 COM/TSF 签名桩对 6 个 TIP 源文件 <code>-fsyntax-only</code> 通过）</td></tr>
+<tr><td>AC4</td><td><code>CTF\TIP</code> 与 <code>CTF\SortOrder\AssemblyItem</code> 中目标 CLSID/GUID 无残留；Preload 值未变</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md::AC4 断言</code></td><td>Error: 未取证：卸载路径尚未在 6084 执行；LiberNT <code>RemoveLanguageProfile=E_NOTIMPL</code> 已知风险</td><td>未取证（<code>DllUnregisterServer</code> 已实现并输出 hr 到调试日志）</td></tr>
+</tbody></table></div>
+<h3>改动文件</h3>
+<ul>
+<li><code>framework/platform/win32/imm32/key_translate.cpp</code> — A1 宽度感知槽位断言</li>
+<li><code>tools/check_m1.py</code> — A2/A8 门禁参数化与 x64 preset/CI 断言</li>
+<li><code>CMakePresets.json</code>、<code>presets/x86_64-w64-mingw32.cmake</code> — A3/A4 x64 构建入口</li>
+<li><code>.github/workflows/ci.yml</code> — A5/A6/A7 MINGW64 job、Win64 语法检查、导入分档</li>
+<li><code>cmake/StaticRuntime.cmake</code>、<code>CMakeLists.txt</code> — A9 TIP 构建开关</li>
+<li><code>tip/</code>（10 个文件）— T5 探针 + T0 空 TIP</li>
+<li><code>m0/vm/libernt/start-libernt.sh</code>、<code>m0/vm/libernt/README.md</code> — QMP 6614 与授权口径</li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> — T0 四步证据模板</li>
+<li><code>docs/plan/CROSSCUTTING-SCHEDULE.md</code>、<code>docs/handover/HANDOVER.md</code> — G6/TIP 口径</li>
+</ul>
+<h3>测试结果</h3>
+<ul>
+<li><code>python3 tools/check_m1.py --root .</code> → <strong>138/138 checks passed</strong>（新增 1 条宽度感知断言）。</li>
+<li><code>python3 tools/check_docs.py .</code> → 7/7；<code>python3 tools/check_core.py</code> → 10/10；<code>python3 tools/check_icons.py</code> → 33/33。</li>
+<li><code>cmake --list-presets</code> → 列出 <code>win64-mingw</code>、<code>win64-cross</code> 及对应 buildPreset；JSON 解析通过。</li>
+<li>CI YAML 用隔离环境 <code>yaml.safe_load</code> 解析通过。</li>
+<li>Win64 全量语法检查：原命令 + <code>-D_WIN32 -D_WIN64</code>，21 个 TU，<code>exit=0</code>（红：改前 <code>key_translate.cpp:106 (8 == 4)</code>）。</li>
+<li>TIP 源码 6 个 <code>.cpp</code> 用 COM/TSF 签名桩（按 mingw-w64 <code>msctf.h</code> 核对）<code>-fsyntax-only</code> 通过；真实 MinGW 编译待 CI。</li>
+<li><code>devloop verify</code> → 10 项自测清单，退出码 0（<code>.devloop/验证报告.md</code>）。</li>
+</ul>
+<h3>用户验收单</h3>
+<div class="table-wrap"><table><thead><tr><th>改造点</th><th>AC</th><th>测试场景</th><th>期望</th><th>实测结果</th><th>证据</th><th>结论</th></tr></thead><tbody>
+<tr><td>C1/C2</td><td>AC1</td><td>Win64 语法检查 + check_m1</td><td>exit=0，138/138</td><td>exit=0，138/138</td><td>本文件「测试结果」</td><td>通过</td></tr>
+<tr><td>C3/C4/C5/C6</td><td>AC2</td><td>presets/CI 断言</td><td>两个 win64 preset + 独立 MINGW64 job，i686 不动</td><td>均存在；i686 job 文本未改</td><td><code>cmake --list-presets</code>、<code>.github/workflows/ci.yml</code></td><td>通过</td></tr>
+<tr><td>C7</td><td>AC3</td><td>6084 记事本按 <code>A</code></td><td>上屏 <code>a</code>，对话框可见 TIP</td><td>未取证</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md</code></td><td>未验</td></tr>
+<tr><td>C8/C9</td><td>AC4</td><td>卸载后回读 CTF 两表</td><td>无残留，Preload 未变</td><td>未取证</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md</code></td><td>未验</td></tr>
+</tbody></table></div>
+<h3>未通过与未验</h3>
+<div class="table-wrap"><table><thead><tr><th>AC</th><th>原因</th><th>影响</th><th>处置</th></tr></thead><tbody>
+<tr><td>AC3</td><td>6084 QEMU 未启动、TIP 未在 guest 注册；本机无 x64 交叉编译器，产物待 CI</td><td>T0.1–T0.3 不能判通过</td><td>下一步启动 6084（QMP 6614），用 qmp.py 注入取证；产物从 CI MINGW64 job 下载</td></tr>
+<tr><td>AC4</td><td>卸载路径未在 guest 执行；LiberNT <code>RemoveLanguageProfile=E_NOTIMPL</code></td><td>可能存在 CTF 表残留</td><td>按 <code>DEVELOPMENT-PLAN.md</code> §3.2 走直删表路径，回读两表后判定</td></tr>
+</tbody></table></div>
+<h3>界面自查</h3>
+<ul>
+<li>结论：<code>devloop ui --files framework/platform/win32/imm32/key_translate.cpp,tip/tsf_register.cpp,tip/tsf_key_sink.cpp</code> → 没有前端文件（.vue/.tsx/.jsx/.svelte/.css/.html），跳过 UI 检查。</li>
+<li>验证界面：6084 的输入语言对话框与记事本；截图路径待 T0 取证后填入 <code>result.md</code>，当前标「未取证」。</li>
+</ul>
+<h3>豁免</h3>
+<ul>
+<li>TIP 源码的 <code>msctf.h</code> 真实头编译无法在本机验证（无 MinGW-w64 x64 工具链）；用签名桩语法自检 + CI MINGW64 job 兜底，不计为豁免，AC3/AC4 保持未验。</li>
+</ul></section>
+<footer>由 dev-loop 生成 · 报告只读，改动请在 .devloop/ 下的 Markdown 里做</footer>
+</div></body></html>

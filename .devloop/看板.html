@@ -139,25 +139,900 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-of
   <h1>研发闭环 · 报告看板</h1>
   <div class="meta">
     <span>dev-loop 1.17.2</span>
-    <span>阶段 S0</span>
-    <span>轮次 v0.2.1 已发布基线（M6/P9 软键盘 U6 双机验收收口归档）</span>
-    <span>第 333 版</span>
-    <span>生成于 2026-12-08 09:28:05</span>
-    <span><a href="看板历史/看板-20261204-111338-332.html">← 上一版</a></span>
+    <span>阶段 S7</span>
+    <span>轮次 LiberNT 双轨启动：A1 x64 构建门禁 + T0 空 TIP + 6084 QMP 通道</span>
+    <span>第 364 版</span>
+    <span>生成于 2026-12-08 16:31:15</span>
+    <span><a href="看板历史/看板-20261208-163114-363.html">← 上一版</a></span>
   </div>
 </header>
-<div class="gates"><div class="gate"><div class="st">S0</div><div class="nm">需求澄清</div><span class="pill gray">未登记</span></div><div class="gate"><div class="st">S1</div><div class="nm">需求影响面与技术方案</div><span class="pill gray">未登记</span></div><div class="gate"><div class="st">S2</div><div class="nm">实现（TDD）</div><span class="pill gray">未登记</span></div><div class="gate"><div class="st">S3</div><div class="nm">变更审计</div><span class="pill gray">未登记</span></div><div class="gate"><div class="st">S4</div><div class="nm">文档同步</div><span class="pill gray">未登记</span></div><div class="gate"><div class="st">S5</div><div class="nm">健康检查</div><span class="pill gray">未登记</span></div><div class="gate"><div class="st">S6</div><div class="nm">缺陷定位与修复</div><span class="pill gray">未登记</span></div><div class="gate"><div class="st">S7</div><div class="nm">提交</div><span class="pill gray">未登记</span></div></div>
-<div class="stats"><div class="stat"><b>0</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>0</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>0</b><span>未闭环项</span></div></div>
+<div class="gates"><div class="gate"><div class="st">S0<span class="rev">v1</span></div><div class="nm">需求澄清</div><span class="pill ok">已确认</span><div class="note" title="开始按 liberNT 平台分支的计划实施开发；双轨按计划推进、先提交为基线、授权注入（qmp.py）、T0 空 TIP 起步；验收和约束都确认">开始按 liberNT 平台分支的计划实施开发；双轨按计划推进、先提交为基线、授权注入（qmp.py）、T0 空 TIP 起步；验收和约束都确认</div></div><div class="gate"><div class="st">S1<span class="rev">v1</span></div><div class="nm">需求影响面与技术方案</div><span class="pill ok">已确认</span><div class="note" title="双轨按计划推进，T0 空 TIP 起步，按 liberNT 平台分支的计划实施开发">双轨按计划推进，T0 空 TIP 起步，按 liberNT 平台分支的计划实施开发</div></div><div class="gate"><div class="st">S2<span class="rev">v1</span></div><div class="nm">实现（TDD）</div><span class="pill ok">已确认</span><div class="note" title="双轨按计划推进，T0 空 TIP 起步；AC1/AC2 通过，AC3/AC4 按未验处置并等 6084 注入取证">双轨按计划推进，T0 空 TIP 起步；AC1/AC2 通过，AC3/AC4 按未验处置并等 6084 注入取证</div></div><div class="gate"><div class="st">S3<span class="rev">v2</span></div><div class="nm">变更审计</div><span class="pill ok">已确认</span><div class="note" title="按计划推进，审计报告与豁免理由已核对，无 P0">按计划推进，审计报告与豁免理由已核对，无 P0</div></div><div class="gate"><div class="st">S4<span class="rev">v1</span></div><div class="nm">文档同步</div><span class="pill ok">已确认</span><div class="note" title="文档判定已核对，按计划同步">文档判定已核对，按计划同步</div></div><div class="gate"><div class="st">S5<span class="rev">v1</span></div><div class="nm">健康检查</div><span class="pill ok">已确认</span><div class="note" title="健康检查结论已核对，无 P0">健康检查结论已核对，无 P0</div></div><div class="gate"><div class="st">S6</div><div class="nm">缺陷定位与修复</div><span class="pill gray">不适用</span><div class="note" title="本轮无缺陷定位与修复任务；S5 的 P1 项均由门禁、CI 与 6084 实机取证兜底">本轮无缺陷定位与修复任务；S5 的 P1 项均由门禁、CI 与 6084 实机取证兜底</div></div><div class="gate"><div class="st">S7<span class="rev">v2</span></div><div class="nm">提交</div><span class="pill ok">已确认</span><div class="note" title="清单已核对，haiku 资产已排除；按 liberNT 计划本地提交，不推送不打 tag">清单已核对，haiku 资产已排除；按 liberNT 计划本地提交，不推送不打 tag</div></div></div>
+<div class="stats"><div class="stat"><b>8</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>0</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>0</b><span>未闭环项</span></div></div>
 <div class="nav"><span>跳到阶段：</span><a href="#stage-S0">S0 需求澄清</a><a href="#stage-S1">S1 需求影响面与技术方案</a><a href="#stage-S2">S2 实现（TDD）</a><a href="#stage-S3">S3 变更审计</a><a href="#stage-S4">S4 文档同步</a><a href="#stage-S5">S5 健康检查</a><a href="#stage-S6">S6 缺陷定位与修复</a><a href="#stage-S7">S7 提交</a></div>
-<section class="card" id="file-实现质量.md"><h2>实现质量</h2><div class="src">.devloop/实现质量.md</div><h2>实现质量</h2>
+<section class="card" id="stage-S0"><h2>S0 · 需求澄清</h2><div class="src">.devloop/S0-需求澄清.md</div><h2>S0 需求澄清</h2>
 <ul>
-<li>生成时间：2026-11-30 14:44:59</li>
-<li>对比基线：HEAD~1</li>
-<li>改动文件：71 个，新增 16766 行</li>
-<li>结果：<strong>P0 0 / P1 0 / P2 0</strong></li>
+<li>生成时间：2026-12-08 16:05:09</li>
+<li>轮次：LiberNT 双轨启动：A1 x64 构建门禁 + T0 空 TIP + 6084 QMP 通道</li>
+<li>技术栈：C++(92)、JavaScript(74)、TypeScript(24)、Python(23)、C/C++(16)、C(14)</li>
+<li>测试命令：<code>python3 tools/check_m1.py --root .</code>；<code>python3 tools/check_docs.py .</code>；<code>g++ -std=c++17 -fsyntax-only -D_WIN32 -D_WIN64 ...</code></li>
 </ul>
-<p>没有命中任何实现质量规则。</p>
-<blockquote>这只说明没有常见硬伤，不等于实现没问题——设计、命名、边界条件仍要人看。</blockquote></section><section class="card" id="file-UI质量.md"><h2>业务 UI 质量</h2><div class="src">.devloop/UI质量.md</div><h2>UI 质量</h2>
+<h3>需求原话</h3>
+<blockquote>开始按 liberNT 平台分支的计划实施开发。</blockquote>
+<blockquote>开工前结构化裁决（owner 2026-12-08）：① 双轨按计划推进（推荐）；② 先提交为基线（推荐）；③ 授权注入（qmp.py）；④ T0 空 TIP 起步（推荐）。</blockquote>
+<h3>问答表</h3>
+<div class="table-wrap"><table><thead><tr><th>类别</th><th>问题</th><th>用户答案</th><th>对方案的影响</th></tr></thead><tbody>
+<tr><td>目标范围</td><td>这次要解决的具体问题是什么？（谁、什么场景、现在怎么难受）</td><td>「开始按 liberNT 平台分支的计划实施开发」；按 <code>libernt/DEVELOPMENT-PLAN.md</code> 双轨推进</td><td>先把 A1 的 x64 工具链/CI 门禁与 T-prep/T0 空 TIP 落地，解除「LiberNT 只有评估、没有可编译产物」的状态</td></tr>
+<tr><td>目标范围</td><td>涉及哪些入口（接口/页面/定时任务/消息）？有没有明确不做的范围？</td><td>「双轨按计划推进」「T0 空 TIP 起步」；计划明确 T0 不接引擎</td><td>入口 = CMakePresets/CI job、tip/ TIP DLL、6084 QMP 取证；不做 B1–B12 安装器 64 位化、C8–C10 句柄抽象、T1 引擎接入、T2 双包、i386 TIP</td></tr>
+<tr><td>边界异常</td><td>空值、默认值、超大值、重复提交分别怎么处理？</td><td>按计划「T0 四项全过才接引擎」，未取到证据标「未取证」，不假定通过</td><td>T0 四项任一失败即停在 T0；CI/语法检查失败即不登记完成；证据缺失写未取证，不写「通过」</td></tr>
+<tr><td>边界异常</td><td>失败/超时/重试要不要幂等？事务边界卡在哪一层？</td><td>「先提交为基线」；<code>stash@{0}</code> 保留、不整包 pop</td><td>基线 <code>7813d8d</code> 已提交；旧 stash 逐文件挑拣，不与新轮次混在一起；安装/卸载注册走幂等 API，重复注册不产生第二份实体</td></tr>
+<tr><td>验收标准</td><td>怎么判断做完了？逐条给可测的标准（带数值或可观察结果）。</td><td>owner 选择「T0 空 TIP 起步」，验收按计划 T0.1–T0.4 与 A1/A6 门禁</td><td>见下表 AC1–AC4：编译检查零错误、presets/CI 断言齐备、TIP 四步链路上屏、卸载无残留</td></tr>
+<tr><td>验收标准</td><td>谁来验、在哪个环境验、用什么数据验？</td><td>「授权注入（qmp.py）」；6084 VM 由 QMP 注入取证</td><td>我跑宿主静态检查与门禁；6084 用 <code>qmp.py --port 6614 --inject</code> 操作，截图与注册表回读存 <code>m0/vm/libernt/evidence/tsf-t0/</code></td></tr>
+<tr><td>约束兼容</td><td>存量数据和老接口要不要兼容？能否加表、加字段、改签名？</td><td>「按 liberNT 平台分支的计划实施开发」= 遵守计划 §0.3 不变量</td><td>i686 ReactOS 路径、16 个 IMM 导出、<code>.dat</code> v2 格式与冻结资产不动；TIP 为新增独立 DLL，不改引擎/数据/键策略</td></tr>
+<tr><td>约束兼容</td><td>性能、权限、审计日志有硬要求吗？能不能引入新依赖？</td><td>owner 未额外加码；计划 M0 红线与白名单证据门禁保持</td><td>不写 Preload、不设默认输入法；白名单仍只认 <code>ReactOS</code>；新增 <code>ole32</code>/<code>msctf</code> 仅在 x64/LiberNT 导入白名单内放行</td></tr>
+</tbody></table></div>
+<h3>约束清单</h3>
+<div class="table-wrap"><table><thead><tr><th>编号</th><th>类型</th><th>内容</th><th>用户原话</th><th>锚点</th></tr></thead><tbody>
+<tr><td>K1</td><td>范围</td><td>本轮双轨并行且 TIP 只做 T0 四项，不接引擎、不做双包</td><td>「双轨按计划推进」「T0 空 TIP 起步」</td><td><code>tip/</code>、<code>libernt/DEVELOPMENT-PLAN.md:168-177</code></td></tr>
+<tr><td>K2</td><td>必须</td><td>先把 12-08 改动提交为基线，stash 保留不 pop</td><td>「先提交为基线（推荐）」</td><td><code>git log -1 7813d8d</code></td></tr>
+<tr><td>K3</td><td>必须</td><td>6084 注入用 qmp.py，结果计入验收证据</td><td>「授权注入（qmp.py）」</td><td><code>m0/vm/qmp.py</code>、<code>start-libernt.sh:QMP</code></td></tr>
+<tr><td>K4</td><td>禁止</td><td>不写默认输入法、不写 <code>HKCU\Keyboard Layout\Preload</code>、不改冻结资产</td><td>「按 liberNT 平台分支的计划实施开发」（计划 §0.3 不变量）</td><td><code>tools/check_m1.py:479-495</code>、<code>payload_base64.hpp</code></td></tr>
+<tr><td>K5</td><td>必须</td><td>i686 ReactOS CI job 与严格导入断言保持原样，x64 单独分档</td><td>「双轨按计划推进」</td><td><code>.github/workflows/ci.yml:windows-build</code></td></tr>
+</tbody></table></div>
+<h3>验收标准</h3>
+<div class="table-wrap"><table><thead><tr><th>编号</th><th>场景</th><th>期望（可观察）</th><th>反例（不满足时）</th></tr></thead><tbody>
+<tr><td>AC1</td><td>Linux 宿主语法检查加 <code>-D_WIN32 -D_WIN64</code>，编译 <code>key_translate.cpp</code> 等 Win32 TU</td><td>g++ <code>-fsyntax-only</code> 退出码 0，<code>check_m1.py</code> ≥137/137 通过</td><td>出现 <code>(8 == 4)</code> 静态断言失败，或门禁条目数下降</td></tr>
+<tr><td>AC2</td><td>检查 <code>CMakePresets.json</code> 与 <code>ci.yml</code></td><td>存在 <code>win64-mingw</code>/<code>win64-cross</code> configure+build preset；<code>ci.yml</code> 有独立 MINGW64 job；i686 两 job 严格导入断言原样保留</td><td>只有 i686 preset/job，或 x64 产物没有单独导入表断言</td></tr>
+<tr><td>AC3</td><td>6084 上注册最小 TIP 并输入固定触发键</td><td>记事本上屏一个固定字符 <code>A</code>；输入语言对话框可见并可勾选 TIP</td><td>TIP 不在对话框、激活失败或按键不上屏</td></tr>
+<tr><td>AC4</td><td>卸载 TIP 后复查注册表</td><td><code>CTF\TIP</code> 与 <code>CTF\SortOrder\AssemblyItem</code> 中目标 CLSID/GUID 无残留；Preload 值未变</td><td>仍有目标 GUID 条目，或 Preload 被写入</td></tr>
+</tbody></table></div>
+<h3>待定与假设</h3>
+<ol>
+<li>x64 产物由 CI MINGW64 job 验证；本机无交叉编译器，CI 回传前不报「已验收」。</li>
+<li><code>msctf.h</code> 在 MinGW-w64 固定版本的接口覆盖未实测；T5 探针失败时按 T5 补自带头并登记许可证。</li>
+<li>T0 实机取证前 6084 差分盘需 <code>reset</code> 到干净基底；截图未取到一律标「未取证」。</li>
+<li><code>RemoveLanguageProfile=E_NOTIMPL</code> 为平台限制，卸载走 <code>UnregisterProfile</code> 直删表路径并记录。</li>
+<li>TIP CLSID / LanguageProfile GUID 固定在 <code>tip/guids.hpp</code>，后续发布不得更改。</li>
+</ol>
+<h3>弹窗记录</h3>
+<div class="table-wrap"><table><thead><tr><th>轮次</th><th>时间</th><th>问了什么</th><th>用户怎么回</th></tr></thead><tbody>
+<tr><td>1</td><td>2026-12-08 15:45</td><td>实施范围 / 工作区基线 / 6084 注入授权 / TIP 首轮深度（四项结构化选择）</td><td>双轨按计划推进；先提交为基线；授权注入（qmp.py）；T0 空 TIP 起步</td></tr>
+</tbody></table></div></section><section class="card" id="stage-S1"><h2>S1 · 需求影响面与技术方案</h2><div class="src">.devloop/S1-影响面与方案.md</div><h2>S1 影响面与方案</h2>
+<ul>
+<li>时间：2026-12-08 16:05:09</li>
+<li>轮次：LiberNT 双轨启动：A1 x64 构建门禁 + T0 空 TIP + 6084 QMP 通道</li>
+<li>素材：<code>.devloop/S1-素材.md</code>（影响面/依赖图/静态盲区/敏感预检）</li>
+<li>约束来源：S0 K1–K5</li>
+</ul>
+<h3>评价维度</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>权重</th><th>判据</th><th>来源</th></tr></thead><tbody>
+<tr><td>不变量守护</td><td>40%</td><td>不写 Preload/默认输入法，冻结资产与 i686 ReactOS 路径零改动</td><td>K4</td></tr>
+<tr><td>范围可控</td><td>35%</td><td>TIP 只做 T0 四项，不接引擎、不做双包、不做 i386 TIP</td><td>K1</td></tr>
+<tr><td>可验证性</td><td>25%</td><td>6084 可用 qmp.py 注入取证，未取到明确标「未取证」</td><td>K3</td></tr>
+</tbody></table></div>
+<h3>技术路线</h3>
+<div class="table-wrap"><table><thead><tr><th>路线</th><th>做法</th><th>不变量守护</th><th>范围可控</th><th>可验证性</th><th>加权分</th><th>结论</th></tr></thead><tbody>
+<tr><td>A 宽度感知 + 独立 TIP</td><td>复用现有 <code>framework/platform/win32/imm32/key_translate.cpp::emit_commit</code> 的槽位断言并新增 x64 分支；新增独立 <code>rospinyin-tip.dll</code>，i686 路径不改</td><td>5（K4 门禁可核，冻结资产不动）</td><td>5（只做 T0 四项）</td><td>4（CI 待回传，宿主可先红绿）</td><td>4.75</td><td>采纳（最高分）</td></tr>
+<tr><td>B 宿主平台开关</td><td>新增抽象到 IMM32 宿主，64 位 IME 与 TIP 共用入口</td><td>2（平台分支进宿主，K4 输）</td><td>2（要做 C8–C10，超出 T0）</td><td>3（TIP 与 IME 耦合，取证难分离）</td><td>2.25</td><td>否决：不变量守护与范围可控不达标</td></tr>
+<tr><td>C 仅 CI 无宿主门禁</td><td>只在 CI 加 MINGW64 job，不加 <code>-D_WIN32 -D_WIN64</code> 语法检查</td><td>4（CI 隔离好）</td><td>4（不碰宿主）</td><td>1（本地无法红绿，AC1 不满足）</td><td>3.25</td><td>否决：可验证性不达标</td></tr>
+</tbody></table></div>
+<h3>实现流程</h3>
+<ol>
+<li>红灯：<code>g++ -fsyntax-only -D_WIN32 -D_WIN64 key_translate.cpp</code> 复现 <code>(8 == 4)</code>；补 <code>check_m1.py</code> 宽度感知断言后确认门禁失败。</li>
+<li>A 组：A1 ABI 双分支 → A2/A8 门禁参数化 → A3/A4 x64 presets 与 toolchain → A5/A7 MINGW64 job 与导入白名单 → A6 语法检查加 define → A9 TIP 构建开关。</li>
+<li>绿灯：宿主语法桩全量编译 + <code>check_m1.py</code>/<code>check_docs.py</code>/<code>check_core.py</code>/<code>check_icons.py</code> 全绿。</li>
+<li>T-prep/T0：T5 接口探针 → <code>tip/</code> 最小 DLL（COM/激活/按键/固定字符上屏/注册卸载）→ CI 编译断言。</li>
+<li>6084：QMP 端口 6614 → <code>reset</code>/<code>start</code> → <code>--inject</code> 四步取证 → 证据目录记录；未取到标「未取证」。</li>
+<li>S2 验收单逐条判定 AC1–AC4；S3 审计；S4 文档同步；S7 清单与提交。</li>
+</ol>
+<h3>架构图</h3>
+<figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1379 240" width="100%" style="max-width:1379px;height:auto" role="img" aria-label="架构图">
+<defs><marker id="dl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748B"/></marker></defs>
+<path d="M244,59 L300,81" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M480,81 L592,42" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M480,81 L592,120" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M219,128 L592,120" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M219,128 L300,150" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M536,150 L592,198" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M135,190 L592,198" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M828,198 L884,120" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M1118,120 L1174,120" fill="none" stroke="#64748B" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#dl-arrow)"/>
+<rect x="16" y="33" width="228" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="130" y="55" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">宿主静态门禁&lt;br/&gt;check_m1 + 语</text>
+<text x="130" y="72" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">法桩</text>
+<rect x="300" y="64" width="180" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="390" y="86" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">框架/IMM32 宽度感知 ABI</text>
+<rect x="592" y="16" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="708" y="38" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">i686 rospinyin.ime&lt;br/&gt;ReactO</text>
+<text x="708" y="55" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">S 原路径</text>
+<rect x="592" y="94" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="708" y="116" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">x64 rospinyin.ime&lt;br/&gt;CI MING</text>
+<text x="708" y="133" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">W64</text>
+<rect x="16" y="111" width="203" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="118" y="133" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">win64 presets + toolchain</text>
+<rect x="300" y="124" width="237" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="418" y="146" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">rospinyin-tip.dll&lt;br/&gt;T0 空 TI</text>
+<text x="418" y="164" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">P</text>
+<rect x="592" y="172" width="236" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="710" y="194" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">LiberNT TSF&lt;br/&gt;注册/激活/上屏/</text>
+<text x="710" y="211" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">卸载</text>
+<rect x="16" y="172" width="119" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="76" y="194" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">6084 QMP 6614</text>
+<rect x="884" y="94" width="234" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="1001" y="116" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">evidence/tsf-t0/&lt;br/&gt;截图 + 注</text>
+<text x="1001" y="133" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">册表回读</text>
+<rect x="1174" y="102" width="190" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="1268" y="124" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">ENG[T1 接引擎（本轮不做）</text>
+</svg><details><summary>mermaid 源码</summary><pre class="code"><code>flowchart LR
+    S[宿主静态门禁&lt;br/&gt;check_m1 + 语法桩] --&gt; A[框架/IMM32 宽度感知 ABI]
+    A --&gt; IME32[i686 rospinyin.ime&lt;br/&gt;ReactOS 原路径]
+    A --&gt; IME64[x64 rospinyin.ime&lt;br/&gt;CI MINGW64]
+    P[win64 presets + toolchain] --&gt; IME64
+    P --&gt; TIP[rospinyin-tip.dll&lt;br/&gt;T0 空 TIP]
+    TIP --&gt; TSF[LiberNT TSF&lt;br/&gt;注册/激活/上屏/卸载]
+    Q[6084 QMP 6614] --&gt; TSF
+    TSF --&gt; E[evidence/tsf-t0/&lt;br/&gt;截图 + 注册表回读]
+    E -.不闭环.-&gt; ENG[T1 接引擎（本轮不做）]</code></pre></details></figure>
+<h3>约束核对</h3>
+<div class="table-wrap"><table><thead><tr><th>约束</th><th>类型</th><th>核对结论</th></tr></thead><tbody>
+<tr><td>K1</td><td>硬（范围）</td><td>满足：TIP 只做 T0 四项，i386 TIP/引擎接入/双包均不在改造清单</td></tr>
+<tr><td>K2</td><td>硬（必须）</td><td>满足：基线 <code>7813d8d</code> 已提交，stash 未 pop</td></tr>
+<tr><td>K3</td><td>硬（必须）</td><td>满足：QMP 6614 + qmp.py 注入写进方案与证据模板</td></tr>
+<tr><td>K4</td><td>硬（禁止）</td><td>满足：allowlist、Preload、冻结资产不改；TIP 不写默认值</td></tr>
+<tr><td>K5</td><td>硬（必须）</td><td>满足：i686 两 job 严格断言逐字保留，x64 独立 job</td></tr>
+</tbody></table></div>
+<h3>改造清单</h3>
+<div class="table-wrap"><table><thead><tr><th>编号</th><th>文件</th><th>动作</th><th>支撑</th></tr></thead><tbody>
+<tr><td>C1</td><td><code>framework/platform/win32/imm32/key_translate.cpp</code></td><td>改：TRANSMSGLIST 槽位断言按 32/64 位分支</td><td>AC1 / K4 / K5</td></tr>
+<tr><td>C2</td><td><code>tools/check_m1.py</code></td><td>改：G1 断言参数化 + 宽度感知硬断言 + x64 preset/CI 引用</td><td>AC1 / AC2 / K4</td></tr>
+<tr><td>C3</td><td><code>CMakePresets.json</code></td><td>改：win64-mingw / win64-cross configure+build preset</td><td>AC2 / K1</td></tr>
+<tr><td>C4</td><td><code>presets/x86_64-w64-mingw32.cmake</code></td><td>增：可入库 x64 toolchain</td><td>AC2 / K1</td></tr>
+<tr><td>C5</td><td><code>.github/workflows/ci.yml</code></td><td>改：语法检查加 <code>-D_WIN32 -D_WIN64</code>；新增 MINGW64 job 与导入分档</td><td>AC1 / AC2 / K5</td></tr>
+<tr><td>C6</td><td><code>cmake/StaticRuntime.cmake</code>、<code>CMakeLists.txt</code></td><td>改：<code>ROSPINYIN_BUILD_TIP</code> 选项与静态链说明</td><td>AC2 / K1</td></tr>
+<tr><td>C7</td><td><code>tip/</code>（新建：guids.hpp、tsf_server.cpp、tsf_text_service.cpp、tsf_key_sink.cpp、tsf_edit_session.cpp、tsf_register.cpp、tsf_probe.cpp、rospinyin-tip.def、tip_res.rc、CMakeLists.txt）</td><td>增：T0 空 TIP 与目标</td><td>AC3 / AC4 / K1</td></tr>
+<tr><td>C8</td><td><code>m0/vm/libernt/start-libernt.sh</code></td><td>改：QMP 端口 6614 与状态输出</td><td>AC3 / K3</td></tr>
+<tr><td>C9</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md</code></td><td>增：T0 四步证据模板与未取证标记</td><td>AC3 / AC4 / K3</td></tr>
+<tr><td>C10</td><td><code>docs/plan/CROSSCUTTING-SCHEDULE.md</code>、<code>docs/handover/HANDOVER.md</code></td><td>改：G6 状态与 TIP/IMM 互斥口径</td><td>K1 / K4</td></tr>
+<tr><td>C11</td><td><code>.devloop/*</code></td><td>改：S0–S7 流程产物</td><td>AC1 / AC2 / AC3 / AC4</td></tr>
+</tbody></table></div>
+<h3>静态盲区</h3>
+<p>脚本报 0 处。人工盲区：CI MINGW64 的 <code>msctf.h</code> 接口覆盖、LiberNT 的 TSF 运行时行为、DWM 候选定位（T1 才用）无法静态验证；用 T5 探针 + 6084 实机取证兜底。</p>
+<h3>实现约束</h3>
+<ul>
+<li>K4：<code>tools/check_m1.py</code> 三键 allowlist 不动；TIP 注册不得写 Preload/默认输入法；冻结资产不动。</li>
+<li>K5：i686 两个 CI job 的严格导入断言必须逐字保留；x64 只增白名单。</li>
+<li>A1：<code>TransMsgSlot</code> 已宽度中性，不改；只收紧 TRANSMSGLIST 偏移断言。</li>
+<li>T0：不接引擎/数据/Scheme；上屏固定字符 <code>A</code>；卸载必须复查 CTF 两表。</li>
+<li>6084：注入仅在 owner 已授权范围内（本轮 qmp.py），注入证据直接计入验收。</li>
+</ul>
+<h3>界面方案</h3>
+<p>本轮无前端 UI 改动：TIP 的注册/激活/上屏均为 Windows API 链路，候选窗口属 T1，不在本轮改造清单。</p>
+<ul>
+<li>页面与路由：无新增页面与路由；验证界面是 6084 的输入语言对话框与记事本。</li>
+<li>组件拆分：无前端组件拆分；TIP COM 组件属后端链路，证据为截图。</li>
+<li>加载·空·错误三态：不适用（无前端数据加载）；TSF 激活失败按未取证记录。</li>
+<li>断点：无响应式断点变更。</li>
+<li>token 来源：无新增 UI token。</li>
+</ul>
+<h3>最优解的成立条件</h3>
+<p>假设：CI MINGW64 的 <code>msctf.h</code> 覆盖 <code>ITfTextInputProcessor</code>/<code>ITfKeyEventSink</code>/<code>ITfInsertAtSelection</code>，且 LiberNT TSF 栈支持 <code>InstallLayoutOrTip</code>。若不成立：T5 探针失败则按 T5 补自带头并登记许可证；若 T0 实机四项任一失败，B 泳道停在 T0，A 泳道继续 IMM32（计划 §3.3）。信息缺口：CI x64 产物尚未回传、6084 差分盘旧状态未确认，均在 S2 验收单标「未取证」。</p>
+<h3>代价与风险</h3>
+<ul>
+<li>失败模式：x64 静态断言仍不成立；<code>msctf.h</code> 缺接口；TIP 注册成功但无法上屏；卸载残留 CTF 表项。</li>
+<li>爆炸半径：仅限新增 x64 preset/CI job 与 <code>tip/</code> 目录；i686 ReactOS 产物与冻结资产不受影响，回滚 = 撤销 C1–C11 的 diff。</li>
+<li>不可逆操作：6084 <code>reset</code> 丢弃差分工作盘（仅测试状态）；TIP 注册表写入需 <code>UnregisterProfile</code> + <code>ILOT_UNINSTALL</code> 可回滚，卸载后复查两表。</li>
+</ul></section><section class="card" id="stage-S2"><h2>S2 · 实现（TDD）</h2><div class="src">.devloop/S2-实现.md</div><h2>S2 实现（TDD）</h2>
+<ul>
+<li>生成时间：2026-12-08 16:18:14</li>
+<li>对比基线：HEAD (<code>7813d8d</code>)</li>
+</ul>
+<h3>验收标准与测试映射</h3>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>验收标准</th><th>测试（文件::用例）</th><th>先红（失败输出摘要）</th><th>后绿（通过输出摘要）</th></tr></thead><tbody>
+<tr><td>AC1</td><td>g++ <code>-fsyntax-only</code> 退出码 0，<code>check_m1.py</code> ≥137/137 通过</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md::AC1 断言</code></td><td>Error: <code>静态断言错误：TRANSMSGLIST.TransMsg must follow uMsgCount directly (no padding) on the Win32 ABI；比较 reduces to (8 == 4)</code></td><td><code>g++ -fsyntax-only -D_WIN32 -D_WIN64 ...</code> exit=0；<code>138/138 checks passed</code></td></tr>
+<tr><td>AC2</td><td>存在 <code>win64-mingw</code>/<code>win64-cross</code> configure+build preset；<code>ci.yml</code> 有独立 MINGW64 job；i686 两 job 严格导入断言原样保留</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md::AC2 断言</code></td><td>Error: 改前 <code>required = {linux-ci, win32-mingw, win32-trace}</code>，不含 x64 preset/job 断言（代码审查红）</td><td><code>138/138 checks passed</code>；<code>cmake --list-presets</code> 列出两个 win64 preset；<code>yaml.safe_load(ci.yml)</code> OK</td></tr>
+<tr><td>AC3</td><td>记事本上屏一个固定字符 <code>A</code>；输入语言对话框可见并可勾选 TIP</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md::AC3 断言</code></td><td>Error: 未取证：6084 QMP 6614 尚未启动，TIP 未在 guest 注册</td><td>未取证（本地已用 COM/TSF 签名桩对 6 个 TIP 源文件 <code>-fsyntax-only</code> 通过）</td></tr>
+<tr><td>AC4</td><td><code>CTF\TIP</code> 与 <code>CTF\SortOrder\AssemblyItem</code> 中目标 CLSID/GUID 无残留；Preload 值未变</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md::AC4 断言</code></td><td>Error: 未取证：卸载路径尚未在 6084 执行；LiberNT <code>RemoveLanguageProfile=E_NOTIMPL</code> 已知风险</td><td>未取证（<code>DllUnregisterServer</code> 已实现并输出 hr 到调试日志）</td></tr>
+</tbody></table></div>
+<h3>改动文件</h3>
+<ul>
+<li><code>framework/platform/win32/imm32/key_translate.cpp</code> — A1 宽度感知槽位断言</li>
+<li><code>tools/check_m1.py</code> — A2/A8 门禁参数化与 x64 preset/CI 断言</li>
+<li><code>CMakePresets.json</code>、<code>presets/x86_64-w64-mingw32.cmake</code> — A3/A4 x64 构建入口</li>
+<li><code>.github/workflows/ci.yml</code> — A5/A6/A7 MINGW64 job、Win64 语法检查、导入分档</li>
+<li><code>cmake/StaticRuntime.cmake</code>、<code>CMakeLists.txt</code> — A9 TIP 构建开关</li>
+<li><code>tip/</code>（10 个文件）— T5 探针 + T0 空 TIP</li>
+<li><code>m0/vm/libernt/start-libernt.sh</code>、<code>m0/vm/libernt/README.md</code> — QMP 6614 与授权口径</li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> — T0 四步证据模板</li>
+<li><code>docs/plan/CROSSCUTTING-SCHEDULE.md</code>、<code>docs/handover/HANDOVER.md</code> — G6/TIP 口径</li>
+</ul>
+<h3>测试结果</h3>
+<ul>
+<li><code>python3 tools/check_m1.py --root .</code> → <strong>138/138 checks passed</strong>（新增 1 条宽度感知断言）。</li>
+<li><code>python3 tools/check_docs.py .</code> → 7/7；<code>python3 tools/check_core.py</code> → 10/10；<code>python3 tools/check_icons.py</code> → 33/33。</li>
+<li><code>cmake --list-presets</code> → 列出 <code>win64-mingw</code>、<code>win64-cross</code> 及对应 buildPreset；JSON 解析通过。</li>
+<li>CI YAML 用隔离环境 <code>yaml.safe_load</code> 解析通过。</li>
+<li>Win64 全量语法检查：原命令 + <code>-D_WIN32 -D_WIN64</code>，21 个 TU，<code>exit=0</code>（红：改前 <code>key_translate.cpp:106 (8 == 4)</code>）。</li>
+<li>TIP 源码 6 个 <code>.cpp</code> 用 COM/TSF 签名桩（按 mingw-w64 <code>msctf.h</code> 核对）<code>-fsyntax-only</code> 通过；真实 MinGW 编译待 CI。</li>
+<li><code>devloop verify</code> → 10 项自测清单，退出码 0（<code>.devloop/验证报告.md</code>）。</li>
+</ul>
+<h3>用户验收单</h3>
+<div class="table-wrap"><table><thead><tr><th>改造点</th><th>AC</th><th>测试场景</th><th>期望</th><th>实测结果</th><th>证据</th><th>结论</th></tr></thead><tbody>
+<tr><td>C1/C2</td><td>AC1</td><td>Win64 语法检查 + check_m1</td><td>exit=0，138/138</td><td>exit=0，138/138</td><td>本文件「测试结果」</td><td>通过</td></tr>
+<tr><td>C3/C4/C5/C6</td><td>AC2</td><td>presets/CI 断言</td><td>两个 win64 preset + 独立 MINGW64 job，i686 不动</td><td>均存在；i686 job 文本未改</td><td><code>cmake --list-presets</code>、<code>.github/workflows/ci.yml</code></td><td>通过</td></tr>
+<tr><td>C7</td><td>AC3</td><td>6084 记事本按 <code>A</code></td><td>上屏 <code>a</code>，对话框可见 TIP</td><td>未取证</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md</code></td><td>未验</td></tr>
+<tr><td>C8/C9</td><td>AC4</td><td>卸载后回读 CTF 两表</td><td>无残留，Preload 未变</td><td>未取证</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md</code></td><td>未验</td></tr>
+</tbody></table></div>
+<h3>未通过与未验</h3>
+<div class="table-wrap"><table><thead><tr><th>AC</th><th>原因</th><th>影响</th><th>处置</th></tr></thead><tbody>
+<tr><td>AC3</td><td>6084 QEMU 未启动、TIP 未在 guest 注册；本机无 x64 交叉编译器，产物待 CI</td><td>T0.1–T0.3 不能判通过</td><td>下一步启动 6084（QMP 6614），用 qmp.py 注入取证；产物从 CI MINGW64 job 下载</td></tr>
+<tr><td>AC4</td><td>卸载路径未在 guest 执行；LiberNT <code>RemoveLanguageProfile=E_NOTIMPL</code></td><td>可能存在 CTF 表残留</td><td>按 <code>DEVELOPMENT-PLAN.md</code> §3.2 走直删表路径，回读两表后判定</td></tr>
+</tbody></table></div>
+<h3>界面自查</h3>
+<ul>
+<li>结论：<code>devloop ui --files framework/platform/win32/imm32/key_translate.cpp,tip/tsf_register.cpp,tip/tsf_key_sink.cpp</code> → 没有前端文件（.vue/.tsx/.jsx/.svelte/.css/.html），跳过 UI 检查。</li>
+<li>验证界面：6084 的输入语言对话框与记事本；截图路径待 T0 取证后填入 <code>result.md</code>，当前标「未取证」。</li>
+</ul>
+<h3>豁免</h3>
+<ul>
+<li>TIP 源码的 <code>msctf.h</code> 真实头编译无法在本机验证（无 MinGW-w64 x64 工具链）；用签名桩语法自检 + CI MINGW64 job 兜底，不计为豁免，AC3/AC4 保持未验。</li>
+</ul></section><section class="card" id="stage-S3"><h2>S3 · 变更审计</h2><div class="src">.devloop/S3-变更审计.md</div><h2>S3 变更审计</h2>
+<ul>
+<li>生成时间：2026-12-08 16:20:03</li>
+<li>对比基线：HEAD</li>
+</ul>
+<h3>人工判定（越界/漏改/测试缺口）</h3>
+<ul>
+<li><strong>漏改豁免</strong>：<code>m0/vm/libernt/start-libernt.sh</code> 实际已改 QMP 6614，但整个 <code>m0/vm/libernt/</code> 在 <code>.git/info/exclude</code> 内，<code>git diff</code> 看不到；S7 用 <code>git add -f</code> 纳入提交。</li>
+<li><strong>越界豁免 1</strong>：<code>.devloop/*</code> 是 dev-loop 流程自身产物（S0–S7 看板、状态、素材），不是业务改动，由工具自动生成。</li>
+<li><strong>越界豁免 2</strong>：<code>m0/vm/haiku/*</code> 是另一会话留下的未跟踪资产，本轮不提交，S7 清单排除。</li>
+<li><strong>越界豁免 3</strong>：<code>presets/x86_64-w64-mingw32.cmake</code>、<code>CMakeLists.txt</code>、<code>cmake/StaticRuntime.cmake</code>、<code>tip/</code> 下逐文件在 S1 改造清单里以 C4/C6/C7 的目录/整组形式列出，审计按单文件路径比对所以显示为越界；内容与 S1 方案一致，非镀金。</li>
+<li><strong>P1 测试缺口理由</strong>：本轮回归由 <code>tools/check_m1.py</code> 新增的 G1 宽度感知断言、A6 宿主语法桩（<code>-D_WIN32 -D_WIN64</code>）、<code>tip/tsf_probe.cpp</code> 的 COM 接口编译期断言共同承担；TSF 运行时行为只能由 6084 实机取证（当前未取证，S2 已标未验），宿主单元测试在 T1 接引擎时补齐。无 P0。</li>
+</ul>
+<h3>漏改</h3>
+<ul>
+<li><code>m0/vm/libernt/start-libernt.sh</code>　← S1 登记：m0/vm/libernt/start-libernt.sh</li>
+</ul>
+<h3>越界</h3>
+<ul>
+<li><code>.devloop/依赖图.json</code> </li>
+<li><code>.devloop/依赖图.mmd</code> </li>
+<li><code>.devloop/影响面.json</code> </li>
+<li><code>.devloop/状态.json</code> </li>
+<li><code>.devloop/看板.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-090042-324.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-092928-325.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-092941-326.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-132528-327.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-132949-328.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-135756-329.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-165956-330.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-175809-331.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261204-111338-332.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261208-092805-333.html</code> </li>
+<li><code>.devloop/静态盲区.json</code> </li>
+<li><code>CMakeLists.txt</code> </li>
+<li><code>cmake/StaticRuntime.cmake</code> </li>
+<li><code>m0/vm/haiku/common.sh</code> （新增文件）</li>
+<li><code>m0/vm/haiku/haiku.qcow2</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/haiku-boot.png</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/haiku-boot.ppm</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/haiku-reboot.png</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/haiku-reboot.ppm</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/haiku-serial.log</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/qemu.out</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/qemu.pid</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/websockify.out</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/websockify.pid</code> （新增文件）</li>
+<li><code>m0/vm/haiku/prepare-iso.sh</code> （新增文件）</li>
+<li><code>m0/vm/haiku/start-haiku.sh</code> （新增文件）</li>
+<li><code>presets/x86_64-w64-mingw32.cmake</code> （新增文件）</li>
+<li><code>tip/CMakeLists.txt</code> （新增文件）</li>
+<li><code>tip/guids.hpp</code> （新增文件）</li>
+<li><code>tip/rospinyin-tip.def</code> （新增文件）</li>
+<li><code>tip/tip_internal.hpp</code> （新增文件）</li>
+<li><code>tip/tip_res.rc</code> （新增文件）</li>
+<li><code>tip/tsf_edit_session.cpp</code> （新增文件）</li>
+<li><code>tip/tsf_key_sink.cpp</code> （新增文件）</li>
+<li><code>tip/tsf_probe.cpp</code> （新增文件）</li>
+<li><code>tip/tsf_register.cpp</code> （新增文件）</li>
+<li><code>tip/tsf_server.cpp</code> （新增文件）</li>
+<li><code>tip/tsf_text_service.cpp</code> （新增文件）</li>
+</ul>
+<h3>动作不符</h3>
+<p>无</p>
+<h3>一致</h3>
+<ul>
+<li><code>.github/workflows/ci.yml</code>（M）</li>
+<li><code>CMakePresets.json</code>（M）</li>
+<li><code>framework/platform/win32/imm32/key_translate.cpp</code>（M）</li>
+<li><code>tools/check_m1.py</code>（M）</li>
+</ul>
+<blockquote>漏改不等于必须改：确认后可以把该项标为 SKIPPED 并写明原因。</blockquote>
+<h3>实现质量</h3>
+<ul>
+<li>生成时间：2026-12-08 16:20:03</li>
+<li>对比基线：HEAD</li>
+<li>改动文件：15 个，新增 716 行</li>
+<li>结果：<strong>P0 0 / P1 9 / P2 0</strong></li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>级别</th><th>类别</th><th>位置</th><th>问题</th><th>怎么改</th></tr></thead><tbody>
+<tr><td>P1</td><td>测试缺口</td><td><code>framework/platform/win32/imm32/key_translate.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tip/guids.hpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tip/tsf_edit_session.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tip/tsf_key_sink.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tip/tsf_probe.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tip/tsf_register.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tip/tsf_server.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tip/tsf_text_service.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tools/check_m1.py</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+</tbody></table></div>
+<h4>P1（本次改完，或写明豁免理由）</h4>
+<h5>TST-01 测试缺口 — <code>framework/platform/win32/imm32/key_translate.cpp</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h5>TST-01 测试缺口 — <code>tip/guids.hpp</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h5>TST-01 测试缺口 — <code>tip/tsf_edit_session.cpp</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h5>TST-01 测试缺口 — <code>tip/tsf_key_sink.cpp</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h5>TST-01 测试缺口 — <code>tip/tsf_probe.cpp</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h5>TST-01 测试缺口 — <code>tip/tsf_register.cpp</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h5>TST-01 测试缺口 — <code>tip/tsf_server.cpp</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h5>TST-01 测试缺口 — <code>tip/tsf_text_service.cpp</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h5>TST-01 测试缺口 — <code>tools/check_m1.py</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<blockquote>P0 不允许豁免。P1/P2 要豁免，就在 S3 报告里逐条写理由，别默默放过。</blockquote>
+<h3>静态盲区</h3>
+<ul>
+<li>生成时间：2026-12-08 16:20:03</li>
+<li>检查文件：22 个</li>
+<li>盲区：1 处，涉及 1 类</li>
+</ul>
+<blockquote>以下位置<strong>静态分析看不见调用关系</strong>，必须人工确认，别把脚本结果当完整影响面。</blockquote>
+<h4>注册表（1 处）</h4>
+<p>为什么看不见：注册表模式，名字与实现运行期绑定</p>
+<div class="table-wrap"><table><thead><tr><th>位置</th><th>代码</th><th>要确认什么</th></tr></thead><tbody>
+<tr><td><code>tip/tsf_register.cpp:61</code></td><td><code>HRESULT WINAPI register_body() {</code></td><td>确认新增/改名的实现是否要在此登记</td></tr>
+</tbody></table></div>
+<h3>业务 UI</h3>
+<ul>
+<li>检查文件：18 个前端文件</li>
+<li>结果：<strong>P0 0 / P1 0 / P2 11</strong></li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>级别</th><th>规则</th><th>位置</th><th>问题</th><th>怎么改</th></tr></thead><tbody>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S0.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S1.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-08 内联 style 过多</td><td><code>.devloop/看板-S1.html</code>:176</td><td>&lt;figure class=&quot;diagram&quot;&gt;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 557 755&quot; widt</td><td>收敛到 class 或组件样式；一次性的布局微调可以留</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S2.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S3.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S4.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S5.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S6.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-08 内联 style 过多</td><td><code>.devloop/看板.html</code>:228</td><td>&lt;figure class=&quot;diagram&quot;&gt;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 557 755&quot; widt</td><td>收敛到 class 或组件样式；一次性的布局微调可以留</td></tr>
+<tr><td>P2</td><td>UI-08 内联 style 过多</td><td><code>.devloop/看板.html</code>:959</td><td>&lt;figure class=&quot;diagram&quot;&gt;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 2209 2407&quot; wi</td><td>收敛到 class 或组件样式；一次性的布局微调可以留</td></tr>
+</tbody></table></div>
+<h4>为什么这些算问题</h4>
+<ul>
+<li><strong>UI-14 间距没有节奏</strong>：13/17/21 这种间距混着来，肉眼会觉得「说不上哪不对但就是别扭」</li>
+<li><strong>UI-08 内联 style 过多</strong>：样式散在标签上，改主题时找不到、也没法复用</li>
+</ul>
+<h3>与选定方案的一致性</h3>
+<blockquote>最优只在 S1 选一次：实现时换了方案，只能回 S1 重选，不能在这里写「觉得更好」。</blockquote>
+<div class="table-wrap"><table><thead><tr><th>项</th><th>S1 选定方案</th><th>实际实现</th><th>是否一致</th><th>处置</th></tr></thead><tbody>
+<tr><td><code>.devloop/S1-素材.md</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/依赖图.json</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/依赖图.mmd</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/历史版本/S0-v1.md</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/历史版本/S1-v1.md</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/历史版本/S2-v1.md</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/实现质量.json</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/实现质量.md</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/影响面.json</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/状态.json</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/看板.html</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/看板历史/看板-20261201-090042-324.html</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>guids.hpp</code></td><td>在改造清单内</td><td>未改动</td><td>否</td><td>补做，或回 S1 说明为何取消</td></tr>
+<tr><td><code>m0/vm/libernt/evidence/tsf-t0/result.md</code></td><td>在改造清单内</td><td>未改动</td><td>否</td><td>补做，或回 S1 说明为何取消</td></tr>
+<tr><td><code>m0/vm/libernt/start-libernt.sh</code></td><td>在改造清单内</td><td>未改动</td><td>否</td><td>补做，或回 S1 说明为何取消</td></tr>
+</tbody></table></div>
+<blockquote>文件级核对由脚本完成；结构 / 分层是否与方案一致，需人工确认。</blockquote>
+<h3>残余风险与未覆盖</h3>
+<ul>
+<li>自动化：跳过用例 0 个；e2e / 并发 / 迁移回滚 / 权限组合未自动覆盖，按需补测</li>
+<li>实现质量遗留：P1 12 处、P2 2 处，逐条处置见「实现质量」</li>
+<li>健康检查尚未做：存量代码的风险还没看，S5 会补</li>
+</ul></section><section class="card" id="stage-S4"><h2>S4 · 文档同步</h2><div class="src">.devloop/S4-文档同步.md</div><h2>S4 文档同步（脚本初稿）</h2>
+<ul>
+<li>生成时间：2026-12-08 16:20:40</li>
+</ul>
+<h3>文档现状</h3>
+<h2>文档漂移报告</h2>
+<ul>
+<li>生成时间：2026-12-08 16:20:40</li>
+<li>扫描文档：36 个</li>
+<li>疑似失配：1149 条</li>
+</ul>
+<h3>本次改动涉及的文档（需人工确认是否更新）</h3>
+<ul>
+<li><code>framework/platform/win32/imm32/key_translate.cpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>framework/platform/win32/imm32/key_translate.cpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>framework/platform/win32/imm32/key_translate.cpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>CMakeLists.txt</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/README.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/font/FONT-PLAN-REVIEW.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/milestones/M0-REDLINE-REVIEW.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/milestones/M1-REPORT.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/milestones/m2/M2-DATA-PLAN.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/milestones/m2/M2-EXIT-GAP.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/milestones/m2/M2-REMAINING.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/milestones/m2/M2-REPORT.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/plan/CROSSCUTTING-SCHEDULE.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/plan/PLAN.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/plan/ROADMAP.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/projectoverall.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/reviews/FRAMEWORK-ROUTE-A-REVIEW.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/reviews/GUI-INSTALLER-FP-AND-WINDOWS-GUARD.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/reviews/WINDOWS-GUI-COMPATIBILITY-ASSESSMENT.md</code></li>
+<li><code>CMakePresets.json</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>CMakePresets.json</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>CMakePresets.json</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>CMakePresets.json</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>CMakeLists.txt</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/README.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/icos/README.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/milestones/M0-REPORT.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/milestones/M1-REPORT.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/milestones/m2/M2-DATA-PLAN.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/reviews/PORTABILITY-UPSTREAM-64BIT-ARM64.md</code></li>
+<li><code>cmake/StaticRuntime.cmake</code> ← <code>CMakeLists.txt</code></li>
+<li><code>cmake/StaticRuntime.cmake</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>cmake/StaticRuntime.cmake</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>cmake/StaticRuntime.cmake</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> ← <code>docs/README.md</code></li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> ← <code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> ← <code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> ← <code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> ← <code>docs/milestones/m2/M2-ACCEPTANCE.md</code></li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> ← <code>docs/milestones/m2/M2-EXIT-GAP.md</code></li>
+</ul>
+<h3>失配明细</h3>
+<div class="table-wrap"><table><thead><tr><th>文档</th><th>行</th><th>类型</th><th>内容</th><th>问题</th></tr></thead><tbody>
+<tr><td><code>README.md</code></td><td>15</td><td>symbol</td><td><code>pipa-</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>README.md</code></td><td>15</td><td>symbol</td><td><code>rubus-</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>README.md</code></td><td>38</td><td>path</td><td><code>[快]/[全]</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>40</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>40</td><td>path</td><td><code>C:\ReactOS\system32</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>61</td><td>path</td><td><code>RosXingMa-Pack-Shape86/98</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>80</td><td>path</td><td><code>docs/releases/pipa/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>81</td><td>path</td><td><code>docs/releases/rubus/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>83</td><td>symbol</td><td><code>release-pipa</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>README.md</code></td><td>83</td><td>symbol</td><td><code>release-rubus</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/README.md</code></td><td>14</td><td>path</td><td><code>docs/releases/&lt;product&gt;/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>30</td><td>path</td><td><code>pipa/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>30</td><td>path</td><td><code>rubus/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>31</td><td>path</td><td><code>ui-icons/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>66</td><td>path</td><td><code>framework/host/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>67</td><td>path</td><td><code>framework/ui/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>67</td><td>path</td><td><code>framework/platform/win32/{imm32,ui}/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>153</td><td>path</td><td><code>milestones/&lt;Mx&gt;/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>156</td><td>path</td><td><code>releases/pipa/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>156</td><td>path</td><td><code>releases/rubus/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>164</td><td>path</td><td><code>docs/releases/&lt;product&gt;/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>168</td><td>path</td><td><code>[X](../milestones/M0-REPORT.md)</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>20</td><td>symbol</td><td><code>AddFontResourceW</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>23</td><td>symbol</td><td><code>AddFontResource</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>23</td><td>path</td><td><code>HKLM\...\Fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>34</td><td>path</td><td><code>framework/platform/win32/ui/ui_window.cpp:104-113</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>53</td><td>path</td><td><code>m0/share/NotoSansSC-subset.ttf</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>53</td><td>symbol</td><td><code>NotoSansCJKsc-Regular</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>56</td><td>symbol</td><td><code>HANDOVER.md:376</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>57</td><td>symbol</td><td><code>ime_ui.cpp:239-246</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>61</td><td>path</td><td><code>framework/platform/win32/ui/ime_ui.cpp:231-298</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>65</td><td>path</td><td><code>framework/platform/win32/imm32/imm_entry.cpp:344-365</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>67</td><td>symbol</td><td><code>HANDOVER.md:805</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>70</td><td>symbol</td><td><code>candidate_window.cpp:109-113</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>71</td><td>symbol</td><td><code>composition_window.cpp:55-57</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>72</td><td>symbol</td><td><code>toolbar.cpp:84-90</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>72</td><td>path</td><td><code>pinyin/src/scheme.cpp:179</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>78</td><td>path</td><td><code>tools/install-rospinyin/install.cpp:27</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>78</td><td>path</td><td><code>/step1</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>78</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>80</td><td>path</td><td><code>docs/milestones/m2/M2-ACCEPTANCE.md:84</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>81</td><td>symbol</td><td><code>NOTICE.txt:49-53</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>87</td><td>path</td><td><code>/step4</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>87</td><td>symbol</td><td><code>WM_FONTCHANGE</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>95</td><td>path</td><td><code>Sans/LICENSE</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>112</td><td>path</td><td><code>lib/gdi32/objects/font.c:741-744</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>112</td><td>symbol</td><td><code>NtGdiAddFontResource</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>113</td><td>path</td><td><code>reactos.org/forum/viewtopic.php?t=15777</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>140</td><td>path</td><td><code>/with-font</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>146</td><td>path</td><td><code>tests/CMakeLists.txt:5-71</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>146</td><td>path</td><td><code>docs/milestones/m2/M2-ACCEPTANCE.md:83-86</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>147</td><td>path</td><td><code>~/.workbuddy/tmp/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>147</td><td>symbol</td><td><code>HANDOVER.md:825</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>157</td><td>path</td><td><code>tools/mkdat/build_dat.sh:25-31</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>158</td><td>symbol</td><td><code>pyftsubset</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>161</td><td>path</td><td><code>/u</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>198</td><td>symbol</td><td><code>kFontFileName</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>199</td><td>path</td><td><code>.github/workflows/ci.yml</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>200</td><td>path</td><td><code>tools/font/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>214</td><td>path</td><td><code>ime/rospinyin_res.rc:24,57,74-75</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>214</td><td>path</td><td><code>ime/rospinyin.h:13-16</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/ui_window.cpp:104-113,115-126,173-196,231</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/ui_window.h:20-23</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/candidate_window.cpp:109-113</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/composition_window.cpp:55-57,65</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/toolbar.cpp:84-90</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/imm32/imm_entry.cpp:344-382,402</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>tools/install-rospinyin/install.cpp:27,43-44,70-81,117-124,176-203,326-350,371-385</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>tools/check_m1.py:36-46,371-385</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>.github/workflows/ci.yml:39-49,123-145,172-188,194-196,205-211</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>symbol</td><td><code>NOTICE.txt:43-53</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>44</td><td>symbol</td><td><code>glyphID</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>96</td><td>symbol</td><td><code>AddFontResourceW</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>96</td><td>path</td><td><code>HKLM\...\Fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>104</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>119</td><td>symbol</td><td><code>WM_FONTCHANGE</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>119</td><td>path</td><td><code>/u</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>129</td><td>symbol</td><td><code>show_rare</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>130</td><td>symbol</td><td><code>AddFontResourceW</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>130</td><td>path</td><td><code>HKLM\...\CurrentVersion\Fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>130</td><td>symbol</td><td><code>WM_FONTCHANGE</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>132</td><td>symbol</td><td><code>glyphID</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>136</td><td>path</td><td><code>framework/platform/win32/ui/candidate_window.cpp:133-149</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>145</td><td>path</td><td><code>framework/platform/win32/ui/ime_ui.cpp:237-298</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>149</td><td>path</td><td><code>dc_/font_</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>158</td><td>symbol</td><td><code>show_rare</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>158</td><td>symbol</td><td><code>TailLimited</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>167</td><td>symbol</td><td><code>candidate_window.cpp:33-47</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>168</td><td>symbol</td><td><code>emit_text_test.cpp:73-82</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>169</td><td>symbol</td><td><code>ime_ui.cpp:258-260</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>188</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>202</td><td>symbol</td><td><code>BLOCKS</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>205</td><td>path</td><td><code>m0/share/NotoSansSC-subset.ttf</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>208</td><td>path</td><td><code>~/.workbuddy/tmp/analyze_dat_coverage.py</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>208</td><td>path</td><td><code>~/.workbuddy/tmp/measure_full_noto.py</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>216</td><td>path</td><td><code>/step1</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>216</td><td>path</td><td><code>/u</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>226</td><td>symbol</td><td><code>RarePolicy</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>35</td><td>symbol</td><td><code>ce5f70a96bc8756512df9c460d6d8b516d126d7f5215d0db53bba1b1ac772466</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>47</td><td>path</td><td><code>pixel_selftest=OK/FAIL</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>53</td><td>path</td><td><code>GDI32/KERNEL32/msvcrt/USER32</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>78</td><td>path</td><td><code>C:\fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>86</td><td>path</td><td><code>C:\glyph-probe.exe</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>102</td><td>path</td><td><code>C:\glyph-probe-result.txt</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>122</td><td>path</td><td><code>KERNEL32/USER32/WS2_32/msvcrt</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>125</td><td>symbol</td><td><code>show_rare</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>125</td><td>symbol</td><td><code>TailLimited</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>symbol</td><td><code>AddFontResourceW</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>path</td><td><code>HKLM\...\Fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>symbol</td><td><code>WM_FONTCHANGE</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>path</td><td><code>/u</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>158</td><td>path</td><td><code>~/.workbuddy/tmp/analyze_dat_coverage.py</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>158</td><td>path</td><td><code>~/.workbuddy/tmp/wenjin/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>158</td><td>path</td><td><code>~/.workbuddy/tmp/jigmo/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>41</td><td>path</td><td><code>pinyin/include/rospinyin/pinyin_session.hpp:56-60</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>42</td><td>symbol</td><td><code>HANDOVER.md:805</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>43</td><td>path</td><td><code>tests/emit_text_test.cpp:76</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>48</td><td>path</td><td><code>framework/src/code_table.cpp:191-200</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>61</td><td>path</td><td><code>pinyin/src/pinyin_session.cpp:134-136</code></td><td>文档引用的路径不存在</td></tr>
+</tbody></table></div>
+<h3>逐文档判定</h3>
+<div class="table-wrap"><table><thead><tr><th>文档</th><th>新建/更新/不改</th><th>依据</th></tr></thead><tbody>
+<tr><td><code>docs/plan/CROSSCUTTING-SCHEDULE.md</code></td><td>更新</td><td>G6 从「明确非目标」改为「LiberNT 专项已触发，ReactOS 仍不启用」，对齐 owner 指令与 S1 约束 K1</td></tr>
+<tr><td><code>docs/handover/HANDOVER.md</code></td><td>更新</td><td>§1.5 明确非目标段落区分 ReactOS 与 LiberNT；TIP 与 IMM 互斥口径</td></tr>
+<tr><td><code>m0/vm/libernt/README.md</code></td><td>更新</td><td>QMP 6614 与 owner 授权注入口径，替换旧的「不注入键鼠」纪律</td></tr>
+<tr><td><code>m0/vm/libernt/evidence/tsf-t0/result.md</code></td><td>新建</td><td>T0 四步证据模板、平台限制与命令模板；当前全表未取证</td></tr>
+<tr><td><code>.devloop/S0-需求澄清.md</code>、<code>S1-影响面与方案.md</code>、<code>S2-实现.md</code>、<code>S3-变更审计.md</code>、<code>S4-文档同步.md</code></td><td>新建</td><td>本轮 dev-loop 流程产物，由工具生成/人工填充</td></tr>
+<tr><td><code>libernt/DEVELOPMENT-PLAN.md</code></td><td>不改</td><td>计划原文已覆盖 A1–A9/T0，本轮是执行而非改计划；<code>docs/README.md</code> 已索引它</td></tr>
+<tr><td><code>docs/README.md</code></td><td>不改</td><td>已索引 <code>libernt/DEVELOPMENT-PLAN.md</code>（基线条目 144），无新增顶层文档</td></tr>
+<tr><td><code>docs/handover/CHANGELOG.md</code></td><td>不改</td><td>本轮未发版、未改版本真值；发布说明属 T2</td></tr>
+<tr><td><code>docs/plan/PLAN.md</code>、<code>ROADMAP.md</code>、<code>PLAN-MODULARIZATION.md</code>、<code>docs/reviews/<em></code>、<code>docs/font/</em></code>、<code>docs/milestones/*</code></td><td>不改</td><td>漂移报告的行号失配是历史引用，非本轮语义变更；本轮无 ReactOS 路线/功能变化</td></tr>
+<tr><td><code>m0/vm/haiku/*</code></td><td>不改</td><td>另一会话未跟踪资产，明确排除本轮</td></tr>
+</tbody></table></div></section><section class="card" id="stage-S5"><h2>S5 · 健康检查</h2><div class="src">.devloop/S5-健康检查.md</div><h2>S5 健康检查（脚本初稿）</h2>
+<ul>
+<li>生成时间：2026-12-08 16:21:16</li>
+<li>范围：本次改动 7 个文件</li>
+</ul>
+<h3>健康指标</h3>
+<h3>代码指标</h3>
+<ul>
+<li>仓库：<code>/home/twipty/WorkBuddy/2026-11-12-20-02-47/ros-pinyin</code></li>
+<li>扫描文件：363 个（其中 Python 38 个）</li>
+</ul>
+<h4>函数热点（Python 精确指标）</h4>
+<div class="table-wrap"><table><thead><tr><th>文件:行</th><th>函数</th><th>行数</th><th>参数</th><th>分支</th><th>嵌套</th></tr></thead><tbody>
+<tr><td><code>tools/check_m1.py:207</code></td><td><code>run (极长/分支多/深嵌套)</code></td><td>1389</td><td>1</td><td>336</td><td>5</td></tr>
+<tr><td><code>xingma/tools/check_shape_dat.py:57</code></td><td><code>check (极长/分支多)</code></td><td>156</td><td>1</td><td>65</td><td>3</td></tr>
+<tr><td><code>tools/artifact_hashes.py:124</code></td><td><code>main (极长/分支多)</code></td><td>123</td><td>0</td><td>36</td><td>4</td></tr>
+<tr><td><code>xingma/tools/mkdat-shape/make_pack.py:190</code></td><td><code>cmd_verify (超长/分支多)</code></td><td>96</td><td>1</td><td>34</td><td>3</td></tr>
+<tr><td><code>tests/check_mkdat.py:140</code></td><td><code>main (极长/分支多)</code></td><td>117</td><td>0</td><td>26</td><td>3</td></tr>
+<tr><td><code>tools/install-rospinyin/pack_payload.py:62</code></td><td><code>pack (极长/参数多/分支多)</code></td><td>146</td><td>7</td><td>13</td><td>4</td></tr>
+<tr><td><code>m0/vm/m6_step.py:36</code></td><td><code>main (超长/分支多/深嵌套)</code></td><td>72</td><td>0</td><td>17</td><td>15</td></tr>
+<tr><td><code>tools/check_core.py:69</code></td><td><code>run (极长/分支多)</code></td><td>102</td><td>1</td><td>24</td><td>3</td></tr>
+<tr><td><code>xingma/tools/table-convert/rime2csv.py:120</code></td><td><code>read_dict (超长/分支多)</code></td><td>89</td><td>5</td><td>25</td><td>3</td></tr>
+<tr><td><code>m0/vm/guestctl.py:338</code></td><td><code>main (超长/分支多/深嵌套)</code></td><td>85</td><td>1</td><td>17</td><td>8</td></tr>
+<tr><td><code>xingma/tools/table-convert/rime2csv.py:45</code></td><td><code>parse_yaml_header (超长/分支多)</code></td><td>73</td><td>2</td><td>26</td><td>4</td></tr>
+<tr><td><code>tests/check_mkdat.py:51</code></td><td><code>decode (超长/分支多)</code></td><td>87</td><td>1</td><td>23</td><td>2</td></tr>
+<tr><td><code>m0/vm/guestctl.py:484</code></td><td><code>selftest (极长/分支多)</code></td><td>108</td><td>0</td><td>14</td><td>3</td></tr>
+<tr><td><code>m0/vm/qmp.py:170</code></td><td><code>main (超长/分支多/深嵌套)</code></td><td>70</td><td>0</td><td>13</td><td>11</td></tr>
+<tr><td><code>m0/vm/guestctl_e2e_test.py:90</code></td><td><code>main (极长/分支多)</code></td><td>107</td><td>0</td><td>13</td><td>2</td></tr>
+<tr><td><code>tools/compare_ime.py:131</code></td><td><code>main (超长/分支多/深嵌套)</code></td><td>70</td><td>0</td><td>18</td><td>6</td></tr>
+<tr><td><code>tools/check_release_version.py:73</code></td><td><code>pe_file_version (超长/分支多)</code></td><td>83</td><td>1</td><td>18</td><td>2</td></tr>
+<tr><td><code>tools/ime_chain_diff.py:78</code></td><td><code>norm (超长/分支多)</code></td><td>63</td><td>1</td><td>24</td><td>2</td></tr>
+<tr><td><code>tools/check_docs.py:110</code></td><td><code>run (超长/分支多)</code></td><td>72</td><td>1</td><td>18</td><td>3</td></tr>
+<tr><td><code>xingma/tools/mkdat-shape/make_pack.py:113</code></td><td><code>cmd_build (超长/分支多)</code></td><td>75</td><td>1</td><td>13</td><td>4</td></tr>
+</tbody></table></div>
+<h4>长文件</h4>
+<div class="table-wrap"><table><thead><tr><th>文件</th><th>总行</th><th>代码行</th><th>TODO</th><th>最长行</th></tr></thead><tbody>
+<tr><td><code>tools/install-rospinyin/payload_base64.hpp</code></td><td>351230</td><td>351153</td><td>0</td><td>119</td></tr>
+<tr><td><code>tools/install-rospinyin/miniz.h</code></td><td>9521</td><td>6761</td><td>14</td><td>363</td></tr>
+<tr><td><code>xingma/tools/install-gui/miniz.h</code></td><td>9521</td><td>6761</td><td>14</td><td>363</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/tests/test.rfb.js</code></td><td>5217</td><td>4094</td><td>11</td><td>136</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/core/rfb.js</code></td><td>3249</td><td>2382</td><td>7</td><td>130</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/app/ui.js</code></td><td>1778</td><td>1258</td><td>3</td><td>127</td></tr>
+<tr><td><code>framework/platform/win32/ui/soft_keyboard_data.hpp</code></td><td>1716</td><td>1611</td><td>0</td><td>125</td></tr>
+<tr><td><code>tools/check_m1.py</code></td><td>1608</td><td>1104</td><td>0</td><td>100</td></tr>
+<tr><td><code>xingma/tools/install-gui/gui.cpp</code></td><td>1038</td><td>935</td><td>0</td><td>91</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/tests/test.gesturehandler.js</code></td><td>1026</td><td>760</td><td>0</td><td>87</td></tr>
+<tr><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td>968</td><td>93</td><td>0</td><td>239</td></tr>
+<tr><td><code>build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td>968</td><td>93</td><td>0</td><td>239</td></tr>
+<tr><td><code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td>968</td><td>93</td><td>0</td><td>239</td></tr>
+<tr><td><code>build-standalone/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td>968</td><td>93</td><td>0</td><td>239</td></tr>
+<tr><td><code>build-tdd/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td>968</td><td>93</td><td>0</td><td>239</td></tr>
+<tr><td><code>build-tdd/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td>968</td><td>93</td><td>0</td><td>239</td></tr>
+<tr><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td>959</td><td>88</td><td>0</td><td>239</td></tr>
+<tr><td><code>build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td>959</td><td>88</td><td>0</td><td>239</td></tr>
+<tr><td><code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td>959</td><td>88</td><td>0</td><td>239</td></tr>
+<tr><td><code>build-standalone/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td>959</td><td>88</td><td>0</td><td>239</td></tr>
+</tbody></table></div>
+<h4>TODO / FIXME 堆积</h4>
+<div class="table-wrap"><table><thead><tr><th>文件</th><th>数量</th></tr></thead><tbody>
+<tr><td><code>tools/install-rospinyin/miniz.h</code></td><td>14</td></tr>
+<tr><td><code>xingma/tools/install-gui/miniz.h</code></td><td>14</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/tests/test.rfb.js</code></td><td>11</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/core/rfb.js</code></td><td>7</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/tests/test.util.js</code></td><td>4</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/app/ui.js</code></td><td>3</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/core/websock.js</code></td><td>2</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/app/localization.js</code></td><td>1</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/core/decoders/tight.js</code></td><td>1</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/core/display.js</code></td><td>1</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/core/inflator.js</code></td><td>1</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/core/input/fixedkeys.js</code></td><td>1</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/core/input/gesturehandler.js</code></td><td>1</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/core/input/keyboard.js</code></td><td>1</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/core/input/util.js</code></td><td>1</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/core/util/cursor.js</code></td><td>1</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/tests/test.display.js</code></td><td>1</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/tests/test.localization.js</code></td><td>1</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/tests/test.rre.js</code></td><td>1</td></tr>
+<tr><td><code>m0/vm/noVNC-1.5.0/tests/test.webutil.js</code></td><td>1</td></tr>
+</tbody></table></div>
+<h4>重复代码块（连续 6 行完全相同）</h4>
+<div class="table-wrap"><table><thead><tr><th>出现次数</th><th>位置</th></tr></thead><tbody>
+<tr><td>52</td><td><code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:1493</code>, <code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:1494</code>, <code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:1495</code>, <code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:1496</code></td></tr>
+<tr><td>22</td><td><code>m0/vm/noVNC-1.5.0/tests/test.copyrect.js:63</code>, <code>m0/vm/noVNC-1.5.0/tests/test.copyrect.js:82</code>, <code>m0/vm/noVNC-1.5.0/tests/test.hextile.js:70</code>, <code>m0/vm/noVNC-1.5.0/tests/test.hextile.js:82</code></td></tr>
+<tr><td>17</td><td><code>m0/vm/noVNC-1.5.0/tests/test.copyrect.js:83</code>, <code>m0/vm/noVNC-1.5.0/tests/test.hextile.js:71</code>, <code>m0/vm/noVNC-1.5.0/tests/test.hextile.js:169</code>, <code>m0/vm/noVNC-1.5.0/tests/test.hextile.js:233</code></td></tr>
+<tr><td>17</td><td><code>m0/vm/noVNC-1.5.0/tests/test.copyrect.js:84</code>, <code>m0/vm/noVNC-1.5.0/tests/test.hextile.js:72</code>, <code>m0/vm/noVNC-1.5.0/tests/test.hextile.js:170</code>, <code>m0/vm/noVNC-1.5.0/tests/test.hextile.js:234</code></td></tr>
+<tr><td>17</td><td><code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:3966</code>, <code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:3981</code>, <code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:3994</code>, <code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:4007</code></td></tr>
+<tr><td>17</td><td><code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:3967</code>, <code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:3982</code>, <code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:3995</code>, <code>m0/vm/noVNC-1.5.0/tests/test.rfb.js:4008</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:16</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:10</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:16</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:10</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:22</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:16</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:22</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:16</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:33</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:27</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:33</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:27</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:46</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:40</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:46</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:40</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:480</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:454</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:480</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:454</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:481</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:455</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:481</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:455</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:490</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:464</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:490</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:464</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:491</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:465</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:491</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:465</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:492</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:466</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:492</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:466</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:493</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:467</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:493</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:467</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:495</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:469</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:495</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:469</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:499</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:473</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:499</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:473</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:503</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:477</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:503</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:477</code></td></tr>
+<tr><td>12</td><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:622</code>, <code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:596</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c:622</code>, <code>build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp:596</code></td></tr>
+</tbody></table></div>
+<h4>判读提示</h4>
+<ul>
+<li>指标是证据，不是结论：长函数不一定是坏代码，但要能说清为什么长。</li>
+<li>函数级指标只覆盖 Python；其他语言仅文件级。</li>
+<li>重复块可能是有意为之（测试夹具、协议实现），命中后人工确认。</li>
+</ul>
+<h3>五维结论</h3>
+<blockquote>每个维度一行结论 + 依据；没涉及的写「未涉及」并说明为什么。</blockquote>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>结论</th><th>依据</th></tr></thead><tbody>
+<tr><td>正确性</td><td>本地静态面通过，运行时未验</td><td>check_m1 138/138、Win64 全量语法检查 exit=0、TIP 源码签名桩语法通过；AC3/AC4 仍待 6084 实机取证</td></tr>
+<tr><td>安全</td><td>无高危写操作越界，注册表行为需实机复核</td><td>TIP 只注册自身 CLSID/Profile；不写 Preload/默认输入法；<code>tsf_register.cpp</code> 的注册表调用属静态盲区，T0.4 回读两表确认</td></tr>
+<tr><td>性能</td><td>未涉及热路径改动</td><td>本轮只改编译期断言、构建配置和 T0 COM 外壳；引擎与按键热路径零改动</td></tr>
+<tr><td>可维护性</td><td>可接受，有 4 项 P1 待 T1/CI 收口</td><td>新增 <code>tip/</code> 自包含；<code>check_m1.py::run</code> 已是 1389 行热点，本轮仅 +12 行断言，不新增架构债务</td></tr>
+<tr><td>架构</td><td>符合「一份引擎，两个前端」</td><td>TIP 不引用引擎/Scheme/数据；i686 ReactOS 路径保持原样；x64 job 独立</td></tr>
+</tbody></table></div>
+<h3>问题</h3>
+<div class="table-wrap"><table><thead><tr><th>等级</th><th>文件:行</th><th>问题</th><th>影响</th><th>修复建议</th></tr></thead><tbody>
+<tr><td>P1</td><td><code>framework/platform/win32/imm32/key_translate.cpp:101-116</code></td><td>宽度感知断言无独立单元测试</td><td>以后改 ABI 只能靠 check_m1 + CI 语法检查</td><td>保持两条硬断言；T1 再补宿主契约测试</td></tr>
+<tr><td>P1</td><td><code>tools/check_m1.py:207</code></td><td>既有 <code>run()</code> 1389 行热点，本轮 +12 行</td><td>门禁维护成本上升，但非本轮引入</td><td>不拆分（超出本轮范围）；下轮评估分文件</td></tr>
+<tr><td>P1</td><td><code>tip/tsf_probe.cpp:1-60</code></td><td>本机无 MinGW-w64 x64 头，仅用签名桩语法自检</td><td>真实头若有差异会在 CI 才暴露</td><td>CI MINGW64 job 编译该 TU；失败时按 T5 补自带头</td></tr>
+<tr><td>P1</td><td><code>tip/tsf_register.cpp:60-110</code></td><td><code>RemoveLanguageProfile</code> 在 LiberNT 可能 <code>E_NOTIMPL</code></td><td>T0.4 可能有 CTF 表残留</td><td>已输出 hr 到调试日志；按计划 §3.2 走直删表路径取证</td></tr>
+<tr><td>P1</td><td><code>tip/tsf_register.cpp:30-42</code></td><td><code>InstallLayoutOrTip</code> 动态解析，注册表写入是静态盲区</td><td>脚本查不到实际写效果</td><td>T0.2/T0.4 在 6084 回读对话框与注册表</td></tr>
+</tbody></table></div>
+<h3>P0</h3>
+<p>无。P1 项均已给出兜底门禁或实机取证路径。</p>
+<h3>P1</h3>
+<p>见上表 5 项：2 项由现有门禁兜底，2 项待 CI/6084 取证，1 项为既有热点本轮不扩张。</p></section><section class="card" id="stage-S7"><h2>S7 · 提交</h2><div class="src">.devloop/S7-提交清单.md</div><h2>提交清单（待确认）</h2>
+<ul>
+<li>生成时间：2026-12-08 16:31:07</li>
+<li>文件数：23（+10157 / -23491）</li>
+<li>分支：main</li>
+<li>当前 HEAD：7813d8d</li>
+</ul>
+<h3>提交内容</h3>
+<div class="table-wrap"><table><thead><tr><th>状态</th><th>文件</th><th>增/删</th></tr></thead><tbody>
+<tr><td></td><td><strong>(根目录)</strong>（2）</td><td></td></tr>
+<tr><td>M</td><td><code>CMakeLists.txt</code></td><td>+10/-0</td></tr>
+<tr><td>M</td><td><code>CMakePresets.json</code></td><td>+38/-0</td></tr>
+<tr><td></td><td><strong>.github</strong>（1）</td><td></td></tr>
+<tr><td>M</td><td><code>.github/workflows/ci.yml</code></td><td>+73/-2</td></tr>
+<tr><td></td><td><strong>cmake</strong>（1）</td><td></td></tr>
+<tr><td>M</td><td><code>cmake/StaticRuntime.cmake</code></td><td>+4/-1</td></tr>
+<tr><td></td><td><strong>docs</strong>（2）</td><td></td></tr>
+<tr><td>M</td><td><code>docs/handover/HANDOVER.md</code></td><td>+1/-1</td></tr>
+<tr><td>M</td><td><code>docs/plan/CROSSCUTTING-SCHEDULE.md</code></td><td>+1/-1</td></tr>
+<tr><td></td><td><strong>framework</strong>（1）</td><td></td></tr>
+<tr><td>M</td><td><code>framework/platform/win32/imm32/key_translate.cpp</code></td><td>+11/-5</td></tr>
+<tr><td></td><td><strong>m0</strong>（3）</td><td></td></tr>
+<tr><td>A</td><td><code>m0/vm/libernt/README.md</code></td><td>+95/-0</td></tr>
+<tr><td>A</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md</code></td><td>+37/-0</td></tr>
+<tr><td>A</td><td><code>m0/vm/libernt/start-libernt.sh</code></td><td>+210/-0</td></tr>
+<tr><td></td><td><strong>presets</strong>（1）</td><td></td></tr>
+<tr><td>??</td><td><code>presets/x86_64-w64-mingw32.cmake</code></td><td>+31/-0</td></tr>
+<tr><td></td><td><strong>tip</strong>（11）</td><td></td></tr>
+<tr><td>??</td><td><code>tip/CMakeLists.txt</code></td><td>+40/-0</td></tr>
+<tr><td>??</td><td><code>tip/guids.hpp</code></td><td>+64/-0</td></tr>
+<tr><td>??</td><td><code>tip/rospinyin-tip.def</code></td><td>+13/-0</td></tr>
+<tr><td>??</td><td><code>tip/tip_internal.hpp</code></td><td>+95/-0</td></tr>
+<tr><td>??</td><td><code>tip/tip_res.rc</code></td><td>+41/-0</td></tr>
+<tr><td>??</td><td><code>tip/tsf_edit_session.cpp</code></td><td>+50/-0</td></tr>
+<tr><td>??</td><td><code>tip/tsf_key_sink.cpp</code></td><td>+70/-0</td></tr>
+<tr><td>??</td><td><code>tip/tsf_probe.cpp</code></td><td>+66/-0</td></tr>
+<tr><td>??</td><td><code>tip/tsf_register.cpp</code></td><td>+140/-0</td></tr>
+<tr><td>??</td><td><code>tip/tsf_server.cpp</code></td><td>+84/-0</td></tr>
+<tr><td>??</td><td><code>tip/tsf_text_service.cpp</code></td><td>+88/-0</td></tr>
+<tr><td></td><td><strong>tools</strong>（1）</td><td></td></tr>
+<tr><td>M</td><td><code>tools/check_m1.py</code></td><td>+16/-2</td></tr>
+</tbody></table></div>
+<h3>敏感文件提醒</h3>
+<div class="table-wrap"><table><thead><tr><th>级别</th><th>类别</th><th>文件</th></tr></thead><tbody>
+<tr><td>高危</td><td>CI/CD</td><td><code>.github/workflows/ci.yml</code></td></tr>
+</tbody></table></div>
+<p>高危文件需逐个确认已获授权，见 <code>references/sensitive-files.md</code>。</p>
+<h3>验收结论</h3>
+<ul>
+<li>AC 4 条：通过 2 / 未通过 0 / 未验 2</li>
+</ul>
+<ul>
+<li>AC1：通过</li>
+<li>AC2：通过</li>
+<li>AC3：未验</li>
+<li>AC4：未验</li>
+</ul>
+<h3>S0 硬约束遵守结论</h3>
+<div class="table-wrap"><table><thead><tr><th>约束</th><th>类型</th><th>内容</th><th>核对方式</th></tr></thead><tbody>
+<tr><td>K1</td><td>范围</td><td>本轮双轨并行且 TIP 只做 T0 四项，不接引擎、不做</td><td>自动（锚点 `<code>tip/</code>、<code>libernt/DEVELOPMENT-PLAN.md:168-177</code>`）</td></tr>
+<tr><td>K2</td><td>必须</td><td>先把 12-08 改动提交为基线，stash 保留不 p</td><td>自动（锚点 `<code>git log -1 7813d8d</code>`）</td></tr>
+<tr><td>K3</td><td>必须</td><td>6084 注入用 qmp.py，结果计入验收证据</td><td>自动（锚点 `<code>m0/vm/qmp.py</code>、<code>start-libernt.sh:QMP</code>`）</td></tr>
+<tr><td>K4</td><td>禁止</td><td>不写默认输入法、不写 `HKCU\Keyboard La</td><td>自动（锚点 `<code>tools/check_m1.py:479-495</code>、<code>payload_base64.hpp</code>`）</td></tr>
+<tr><td>K5</td><td>必须</td><td>i686 ReactOS CI job 与严格导入断言保</td><td>自动（锚点 `<code>.github/workflows/ci.yml:windows-build</code>`）</td></tr>
+</tbody></table></div>
+<h3>回滚方式</h3>
+<p>revert 本提交；若 6084 已注册 TIP，先执行 DllUnregisterServer 再回滚</p>
+<h3>建议提交信息</h3>
+<pre class="code"><code>feat(libernt): 启动双轨开发：x64 构建门禁与 T0 空 TIP 探针</code></pre>
+<h3>是否重大改动</h3>
+<p><strong>是</strong>：改动 23 个文件（≥10）；增减 33648 行（≥300）；涉及高危文件：.github/workflows/ci.yml</p>
+<p>建议打标签：<code>v0.1.0</code></p>
+<h3>确认项</h3>
+<ul>
+<li>[ ] 文件清单无误，没有遗漏或多带</li>
+<li>[ ] 提交信息描述准确</li>
+<li>[ ] 验证已通过（<code>.devloop/验证报告.md</code>）</li>
+<li>[ ] 敏感文件已获授权</li>
+<li>[ ] 验收结论已告知（通过 / 未通过 / 未验，未验项怎么跟进）</li>
+<li>[ ] 回滚方式已告知</li>
+<li>[ ] 重大改动已打标签</li>
+</ul>
+<h3>清单指纹</h3>
+<p><code>f8c64b5930c1baa2</code></p>
+<p>用户看过这份清单之后，如果文件集合、提交信息或 HEAD 有任何变化，指纹就对不上，提交会被拒绝——需要重新生成清单再看一次。</p></section><section class="card" id="file-实现质量.md"><h2>实现质量</h2><div class="src">.devloop/实现质量.md</div><h2>实现质量</h2>
+<ul>
+<li>生成时间：2026-12-08 16:21:13</li>
+<li>对比基线：HEAD</li>
+<li>改动文件：7 个，新增 354 行</li>
+<li>结果：<strong>P0 0 / P1 4 / P2 0</strong></li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>级别</th><th>类别</th><th>位置</th><th>问题</th><th>怎么改</th></tr></thead><tbody>
+<tr><td>P1</td><td>测试缺口</td><td><code>framework/platform/win32/imm32/key_translate.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tip/tsf_probe.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tip/tsf_register.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tools/check_m1.py</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+</tbody></table></div>
+<h3>P1（本次改完，或写明豁免理由）</h3>
+<h4>TST-01 测试缺口 — <code>framework/platform/win32/imm32/key_translate.cpp</code></h4>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h4>TST-01 测试缺口 — <code>tip/tsf_probe.cpp</code></h4>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h4>TST-01 测试缺口 — <code>tip/tsf_register.cpp</code></h4>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h4>TST-01 测试缺口 — <code>tools/check_m1.py</code></h4>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<blockquote>P0 不允许豁免。P1/P2 要豁免，就在 S3 报告里逐条写理由，别默默放过。</blockquote></section><section class="card" id="file-UI质量.md"><h2>业务 UI 质量</h2><div class="src">.devloop/UI质量.md</div><h2>UI 质量</h2>
 <ul>
 <li>检查文件：18 个前端文件</li>
 <li>结果：<strong>P0 0 / P1 0 / P2 11</strong></li>
@@ -181,12 +1056,1041 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-of
 <li><strong>UI-08 内联 style 过多</strong>：样式散在标签上，改主题时找不到、也没法复用</li>
 </ul></section><section class="card" id="file-静态盲区.md"><h2>静态分析盲区</h2><div class="src">.devloop/静态盲区.md</div><h2>静态分析盲区</h2>
 <ul>
-<li>生成时间：2026-11-30 21:42:43</li>
-<li>检查文件：5 个</li>
-<li>盲区：0 处</li>
+<li>生成时间：2026-12-08 16:21:13</li>
+<li>检查文件：7 个</li>
+<li>盲区：1 处，涉及 1 类</li>
 </ul>
-<p>这些文件里没有发现动态调用、反射、DI、拼装路由等写法。</p>
-<blockquote>只代表「没有命中已知模式」。跨服务的调用、配置驱动的行为，静态分析一律看不见。</blockquote></section><section class="card" id="file-文档基线.md"><h2>文档基线</h2><div class="src">.devloop/文档基线.md</div><h2>文档基线</h2>
+<blockquote>以下位置<strong>静态分析看不见调用关系</strong>，必须人工确认，别把脚本结果当完整影响面。</blockquote>
+<h3>注册表（1 处）</h3>
+<p>为什么看不见：注册表模式，名字与实现运行期绑定</p>
+<div class="table-wrap"><table><thead><tr><th>位置</th><th>代码</th><th>要确认什么</th></tr></thead><tbody>
+<tr><td><code>tip/tsf_register.cpp:61</code></td><td><code>HRESULT WINAPI register_body() {</code></td><td>确认新增/改名的实现是否要在此登记</td></tr>
+</tbody></table></div></section><section class="card" id="file-敏感文件预检.md"><h2>敏感文件预检</h2><div class="src">.devloop/敏感文件预检.md</div><h2>敏感文件预检</h2>
+<ul>
+<li>生成时间：2026-12-08 16:06:01</li>
+<li>检查文件：6 个</li>
+<li>需授权：1 个（高危 1 / 中危 0）</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>级别</th><th>类别</th><th>文件</th><th>确认方式</th></tr></thead><tbody>
+<tr><td>高危</td><td>CI/CD</td><td><code>.github/workflows/ci.yml</code></td><td>逐文件单独确认</td></tr>
+</tbody></table></div>
+<p>把这些项写进 S1 的「待确认项」，改动前先拿到明确同意。</p></section><section class="card" id="file-代码对账.md"><h2>代码项对账</h2><div class="src">.devloop/代码对账.md</div><h2>变更审计对账</h2>
+<ul>
+<li>生成时间：2026-12-08 16:20:03</li>
+<li>对比基线：HEAD</li>
+<li>对账范围：代码</li>
+<li>计划文件：5 个（来自 gate S1 的 files（state 里没有明细清单））</li>
+<li>实际变更：47 个文件</li>
+</ul>
+<h3>漏改（计划里有、diff 里没有）</h3>
+<ul>
+<li><code>m0/vm/libernt/start-libernt.sh</code>　← S1 登记：m0/vm/libernt/start-libernt.sh</li>
+</ul>
+<h3>越界（diff 里有、计划里没有）</h3>
+<ul>
+<li><code>.devloop/依赖图.json</code> </li>
+<li><code>.devloop/依赖图.mmd</code> </li>
+<li><code>.devloop/影响面.json</code> </li>
+<li><code>.devloop/状态.json</code> </li>
+<li><code>.devloop/看板.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-090042-324.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-092928-325.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-092941-326.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-132528-327.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-132949-328.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-135756-329.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-165956-330.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-175809-331.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261204-111338-332.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261208-092805-333.html</code> </li>
+<li><code>.devloop/静态盲区.json</code> </li>
+<li><code>CMakeLists.txt</code> </li>
+<li><code>cmake/StaticRuntime.cmake</code> </li>
+<li><code>m0/vm/haiku/common.sh</code> （新增文件）</li>
+<li><code>m0/vm/haiku/haiku.qcow2</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/haiku-boot.png</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/haiku-boot.ppm</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/haiku-reboot.png</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/haiku-reboot.ppm</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/haiku-serial.log</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/qemu.out</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/qemu.pid</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/websockify.out</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/websockify.pid</code> （新增文件）</li>
+<li><code>m0/vm/haiku/prepare-iso.sh</code> （新增文件）</li>
+<li><code>m0/vm/haiku/start-haiku.sh</code> （新增文件）</li>
+<li><code>presets/x86_64-w64-mingw32.cmake</code> （新增文件）</li>
+<li><code>tip/CMakeLists.txt</code> （新增文件）</li>
+<li><code>tip/guids.hpp</code> （新增文件）</li>
+<li><code>tip/rospinyin-tip.def</code> （新增文件）</li>
+<li><code>tip/tip_internal.hpp</code> （新增文件）</li>
+<li><code>tip/tip_res.rc</code> （新增文件）</li>
+<li><code>tip/tsf_edit_session.cpp</code> （新增文件）</li>
+<li><code>tip/tsf_key_sink.cpp</code> （新增文件）</li>
+<li><code>tip/tsf_probe.cpp</code> （新增文件）</li>
+<li><code>tip/tsf_register.cpp</code> （新增文件）</li>
+<li><code>tip/tsf_server.cpp</code> （新增文件）</li>
+<li><code>tip/tsf_text_service.cpp</code> （新增文件）</li>
+</ul>
+<h3>动作不符（文件对上了，做的事不一样）</h3>
+<p>无</p>
+<h3>一致</h3>
+<ul>
+<li><code>.github/workflows/ci.yml</code>（M）</li>
+<li><code>CMakePresets.json</code>（M）</li>
+<li><code>framework/platform/win32/imm32/key_translate.cpp</code>（M）</li>
+<li><code>tools/check_m1.py</code>（M）</li>
+</ul>
+<blockquote>漏改不等于必须改：确认后可以把该项标为 SKIPPED 并写明原因。</blockquote></section><section class="card" id="file-文档对账.md"><h2>文档项对账</h2><div class="src">.devloop/文档对账.md</div><h2>变更审计对账</h2>
+<ul>
+<li>生成时间：2026-12-08 16:20:40</li>
+<li>对比基线：HEAD</li>
+<li>对账范围：文档</li>
+<li>计划文件：1 个（来自 gate S1 的 files（state 里没有明细清单））</li>
+<li>实际变更：10 个文件</li>
+</ul>
+<h3>漏改（计划里有、diff 里没有）</h3>
+<p>无</p>
+<h3>越界（diff 里有、计划里没有）</h3>
+<ul>
+<li><code>.devloop/S1-素材.md</code> </li>
+<li><code>.devloop/历史版本/S0-v1.md</code> </li>
+<li><code>.devloop/历史版本/S1-v1.md</code> </li>
+<li><code>.devloop/历史版本/S2-v1.md</code> </li>
+<li><code>.devloop/历史版本/S3-v1.md</code> </li>
+<li><code>.devloop/历史版本/S3-v2.md</code> </li>
+<li><code>.devloop/实现质量.md</code> </li>
+<li><code>.devloop/静态盲区.md</code> </li>
+<li><code>docs/handover/HANDOVER.md</code> </li>
+</ul>
+<h3>动作不符（文件对上了，做的事不一样）</h3>
+<p>无</p>
+<h3>一致</h3>
+<ul>
+<li><code>docs/plan/CROSSCUTTING-SCHEDULE.md</code>（M）</li>
+</ul>
+<blockquote>漏改不等于必须改：确认后可以把该项标为 SKIPPED 并写明原因。</blockquote></section><section class="card" id="file-验证报告.md"><h2>验证结果</h2><div class="src">.devloop/验证报告.md</div><h2>验证报告</h2>
+<ul>
+<li>生成时间：2026-12-08 16:22:34</li>
+<li>项目根：<code>/home/twipty/WorkBuddy/2026-11-12-20-02-47/ros-pinyin</code></li>
+<li>涉及改动：36 个文件</li>
+</ul>
+<h3>结果</h3>
+<ul>
+<li>命令：<code>python3 tools/check_m1.py --root . &amp;&amp; python3 tools/check_docs.py . &amp;&amp; python3 tools/check_core.py &amp;&amp; python3 tools/check_icons.py</code></li>
+<li>退出码：0</li>
+<li>耗时：2.6s</li>
+<li>结论：<strong>通过</strong></li>
+</ul>
+<h3>本次未覆盖</h3>
+<ul>
+<li>跳过的用例：0 个（无）</li>
+<li>自动化覆盖不到的类型：e2e / 真机 / 并发 / 迁移回滚 / 权限组合——这次没做的逐条写「为什么不做、怎么补」</li>
+<li>全绿不等于全覆盖：上面的自测清单里带 □ 的项，都还没有人跑过</li>
+</ul>
+<h3>建议用户自测清单</h3>
+<div class="table-wrap"><table><thead><tr><th>✓</th><th>场景</th><th>怎么测</th><th>涉及文件</th></tr></thead><tbody>
+<tr><td>□</td><td>分支条件</td><td>新条件的两条路径各走一次，确认默认分支没错</td><td><code>tip/tsf_text_service.cpp</code></td></tr>
+<tr><td>□</td><td>分支条件</td><td>新条件的两条路径各走一次，确认默认分支没错</td><td><code>tip/tsf_server.cpp</code></td></tr>
+<tr><td>□</td><td>分支条件</td><td>新条件的两条路径各走一次，确认默认分支没错</td><td><code>tip/tsf_register.cpp</code></td></tr>
+<tr><td>□</td><td>分支条件</td><td>新条件的两条路径各走一次，确认默认分支没错</td><td><code>tip/tsf_key_sink.cpp</code></td></tr>
+<tr><td>□</td><td>分支条件</td><td>新条件的两条路径各走一次，确认默认分支没错</td><td><code>tip/tsf_edit_session.cpp</code></td></tr>
+<tr><td>□</td><td>分支条件</td><td>新条件的两条路径各走一次，确认默认分支没错</td><td><code>tip/tip_internal.hpp</code></td></tr>
+<tr><td>□</td><td>签名变化</td><td>调用方要跟着改：入参、返回值、异常各验一次</td><td><code>tip/tip_internal.hpp</code></td></tr>
+<tr><td>□</td><td>分支条件</td><td>新条件的两条路径各走一次，确认默认分支没错</td><td><code>tip/CMakeLists.txt</code></td></tr>
+<tr><td>□</td><td>分支条件</td><td>新条件的两条路径各走一次，确认默认分支没错</td><td><code>presets/x86_64-w64-mingw32.cmake</code></td></tr>
+<tr><td>□</td><td>分支条件</td><td>新条件的两条路径各走一次，确认默认分支没错</td><td><code>m0/vm/haiku/start-haiku.sh</code></td></tr>
+</tbody></table></div>
+<h3>输出尾部（最后 40 行）</h3>
+<pre class="code"><code>[PASS] A0-4: to_utf16_units is a core service
+[PASS] A0.5: core Scheme has no mandatory window-class names
+[PASS] A0.5: Win32 assembly asserts non-null window classes
+[PASS] A0-6: UI state lives in context objects
+[PASS] MIT SPDX header on core source files
+10/10 core checks passed
+[PASS] pinyin b64 truth is valid base64
+[PASS] pinyin b64 decodes to ime/rospinyin.ico
+[PASS] ime/rospinyin.ico == ico/rospinyin.ico
+[PASS] xingma/ime/rosxingma.ico == ico/rosxingma.ico
+[PASS] rospinyin.ico is a single-frame 16x16 32bpp DIB (not PNG)
+[PASS] rosxingma.ico is a single-frame 16x16 32bpp DIB (not PNG)
+[PASS] ico/pinyin-512.png exists with 512x512 IHDR
+[PASS] ico/pinyin-button-48.png exists with 48x48 IHDR
+[PASS] ico/pinyin-32.png exists with 32x32 IHDR
+[PASS] ico/pinyin-toolbar-24.png exists with 24x24 IHDR
+[PASS] ico/pinyin-tray-16.png exists with 16x16 IHDR
+[PASS] ico/xingma-512.png exists with 512x512 IHDR
+[PASS] ico/xingma-button-48.png exists with 48x48 IHDR
+[PASS] ico/xingma-32.png exists with 32x32 IHDR
+[PASS] ico/xingma-toolbar-24.png exists with 24x24 IHDR
+[PASS] ico/xingma-tray-16.png exists with 16x16 IHDR
+[PASS] ime/rospinyin_res.rc references rospinyin.ico
+[PASS] xingma/ime/rosxingma_res.rc references rosxingma.ico
+[PASS] ime/CMakeLists.txt: rospinyin_res.rc OBJECT_DEPENDS includes rospinyin.ico
+[PASS] xingma/CMakeLists.txt: rosxingma_res.rc OBJECT_DEPENDS includes rosxingma.ico
+[PASS] UI icon raster header pins all 12 source bitmaps
+[PASS] UI icon raster source _build/inverted-bitmaps/pinyin.png matches pin
+[PASS] UI icon raster source _build/gear-bitmaps/pinyin.png matches pin
+[PASS] UI icon raster source _build/keyboard-bitmaps/pinyin-on.png matches pin
+[PASS] UI icon raster source _build/keyboard-bitmaps/pinyin-off.png matches pin
+[PASS] UI icon raster source _build/inverted-bitmaps/xingma.png matches pin
+[PASS] UI icon raster source _build/gear-bitmaps/xingma.png matches pin
+[PASS] UI icon raster source _build/keyboard-bitmaps/xingma-on.png matches pin
+[PASS] UI icon raster source _build/keyboard-bitmaps/xingma-off.png matches pin
+[PASS] UI icon raster source pinyin/toolbar-glyph-quick.png matches pin
+[PASS] UI icon raster source pinyin/toolbar-glyph-full.png matches pin
+[PASS] UI icon raster source xingma/toolbar-glyph-quick.png matches pin
+[PASS] UI icon raster source xingma/toolbar-glyph-full.png matches pin
+33/33 checks passed</code></pre></section><section class="card" id="file-文档漂移.md"><h2>文档漂移</h2><div class="src">.devloop/文档漂移.md</div><h2>文档漂移报告</h2>
+<ul>
+<li>生成时间：2026-12-08 16:20:40</li>
+<li>扫描文档：36 个</li>
+<li>疑似失配：1149 条</li>
+</ul>
+<h3>本次改动涉及的文档（需人工确认是否更新）</h3>
+<ul>
+<li><code>framework/platform/win32/imm32/key_translate.cpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>framework/platform/win32/imm32/key_translate.cpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>framework/platform/win32/imm32/key_translate.cpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>CMakeLists.txt</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/README.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/font/FONT-PLAN-REVIEW.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/milestones/M0-REDLINE-REVIEW.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/milestones/M1-REPORT.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/milestones/m2/M2-DATA-PLAN.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/milestones/m2/M2-EXIT-GAP.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/milestones/m2/M2-REMAINING.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/milestones/m2/M2-REPORT.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/plan/CROSSCUTTING-SCHEDULE.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/plan/PLAN.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/plan/ROADMAP.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/projectoverall.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/reviews/FRAMEWORK-ROUTE-A-REVIEW.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/reviews/GUI-INSTALLER-FP-AND-WINDOWS-GUARD.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/reviews/WINDOWS-GUI-COMPATIBILITY-ASSESSMENT.md</code></li>
+<li><code>CMakePresets.json</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>CMakePresets.json</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>CMakePresets.json</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>CMakePresets.json</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>CMakeLists.txt</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/README.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/icos/README.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/milestones/M0-REPORT.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/milestones/M1-REPORT.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/milestones/m2/M2-DATA-PLAN.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/reviews/PORTABILITY-UPSTREAM-64BIT-ARM64.md</code></li>
+<li><code>cmake/StaticRuntime.cmake</code> ← <code>CMakeLists.txt</code></li>
+<li><code>cmake/StaticRuntime.cmake</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>cmake/StaticRuntime.cmake</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>cmake/StaticRuntime.cmake</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> ← <code>docs/README.md</code></li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> ← <code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> ← <code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> ← <code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> ← <code>docs/milestones/m2/M2-ACCEPTANCE.md</code></li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> ← <code>docs/milestones/m2/M2-EXIT-GAP.md</code></li>
+</ul>
+<h3>失配明细</h3>
+<div class="table-wrap"><table><thead><tr><th>文档</th><th>行</th><th>类型</th><th>内容</th><th>问题</th></tr></thead><tbody>
+<tr><td><code>README.md</code></td><td>15</td><td>symbol</td><td><code>pipa-</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>README.md</code></td><td>15</td><td>symbol</td><td><code>rubus-</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>README.md</code></td><td>38</td><td>path</td><td><code>[快]/[全]</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>40</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>40</td><td>path</td><td><code>C:\ReactOS\system32</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>61</td><td>path</td><td><code>RosXingMa-Pack-Shape86/98</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>80</td><td>path</td><td><code>docs/releases/pipa/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>81</td><td>path</td><td><code>docs/releases/rubus/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>83</td><td>symbol</td><td><code>release-pipa</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>README.md</code></td><td>83</td><td>symbol</td><td><code>release-rubus</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/README.md</code></td><td>14</td><td>path</td><td><code>docs/releases/&lt;product&gt;/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>30</td><td>path</td><td><code>pipa/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>30</td><td>path</td><td><code>rubus/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>31</td><td>path</td><td><code>ui-icons/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>66</td><td>path</td><td><code>framework/host/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>67</td><td>path</td><td><code>framework/ui/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>67</td><td>path</td><td><code>framework/platform/win32/{imm32,ui}/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>153</td><td>path</td><td><code>milestones/&lt;Mx&gt;/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>156</td><td>path</td><td><code>releases/pipa/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>156</td><td>path</td><td><code>releases/rubus/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>164</td><td>path</td><td><code>docs/releases/&lt;product&gt;/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>168</td><td>path</td><td><code>[X](../milestones/M0-REPORT.md)</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>20</td><td>symbol</td><td><code>AddFontResourceW</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>23</td><td>symbol</td><td><code>AddFontResource</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>23</td><td>path</td><td><code>HKLM\...\Fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>34</td><td>path</td><td><code>framework/platform/win32/ui/ui_window.cpp:104-113</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>53</td><td>path</td><td><code>m0/share/NotoSansSC-subset.ttf</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>53</td><td>symbol</td><td><code>NotoSansCJKsc-Regular</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>56</td><td>symbol</td><td><code>HANDOVER.md:376</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>57</td><td>symbol</td><td><code>ime_ui.cpp:239-246</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>61</td><td>path</td><td><code>framework/platform/win32/ui/ime_ui.cpp:231-298</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>65</td><td>path</td><td><code>framework/platform/win32/imm32/imm_entry.cpp:344-365</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>67</td><td>symbol</td><td><code>HANDOVER.md:805</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>70</td><td>symbol</td><td><code>candidate_window.cpp:109-113</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>71</td><td>symbol</td><td><code>composition_window.cpp:55-57</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>72</td><td>symbol</td><td><code>toolbar.cpp:84-90</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>72</td><td>path</td><td><code>pinyin/src/scheme.cpp:179</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>78</td><td>path</td><td><code>tools/install-rospinyin/install.cpp:27</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>78</td><td>path</td><td><code>/step1</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>78</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>80</td><td>path</td><td><code>docs/milestones/m2/M2-ACCEPTANCE.md:84</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>81</td><td>symbol</td><td><code>NOTICE.txt:49-53</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>87</td><td>path</td><td><code>/step4</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>87</td><td>symbol</td><td><code>WM_FONTCHANGE</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>95</td><td>path</td><td><code>Sans/LICENSE</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>112</td><td>path</td><td><code>lib/gdi32/objects/font.c:741-744</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>112</td><td>symbol</td><td><code>NtGdiAddFontResource</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>113</td><td>path</td><td><code>reactos.org/forum/viewtopic.php?t=15777</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>140</td><td>path</td><td><code>/with-font</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>146</td><td>path</td><td><code>tests/CMakeLists.txt:5-71</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>146</td><td>path</td><td><code>docs/milestones/m2/M2-ACCEPTANCE.md:83-86</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>147</td><td>path</td><td><code>~/.workbuddy/tmp/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>147</td><td>symbol</td><td><code>HANDOVER.md:825</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>157</td><td>path</td><td><code>tools/mkdat/build_dat.sh:25-31</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>158</td><td>symbol</td><td><code>pyftsubset</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>161</td><td>path</td><td><code>/u</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>198</td><td>symbol</td><td><code>kFontFileName</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>199</td><td>path</td><td><code>.github/workflows/ci.yml</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>200</td><td>path</td><td><code>tools/font/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>214</td><td>path</td><td><code>ime/rospinyin_res.rc:24,57,74-75</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>214</td><td>path</td><td><code>ime/rospinyin.h:13-16</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/ui_window.cpp:104-113,115-126,173-196,231</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/ui_window.h:20-23</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/candidate_window.cpp:109-113</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/composition_window.cpp:55-57,65</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/toolbar.cpp:84-90</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/imm32/imm_entry.cpp:344-382,402</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>tools/install-rospinyin/install.cpp:27,43-44,70-81,117-124,176-203,326-350,371-385</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>tools/check_m1.py:36-46,371-385</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>.github/workflows/ci.yml:39-49,123-145,172-188,194-196,205-211</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>symbol</td><td><code>NOTICE.txt:43-53</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>44</td><td>symbol</td><td><code>glyphID</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>96</td><td>symbol</td><td><code>AddFontResourceW</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>96</td><td>path</td><td><code>HKLM\...\Fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>104</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>119</td><td>symbol</td><td><code>WM_FONTCHANGE</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>119</td><td>path</td><td><code>/u</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>129</td><td>symbol</td><td><code>show_rare</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>130</td><td>symbol</td><td><code>AddFontResourceW</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>130</td><td>path</td><td><code>HKLM\...\CurrentVersion\Fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>130</td><td>symbol</td><td><code>WM_FONTCHANGE</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>132</td><td>symbol</td><td><code>glyphID</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>136</td><td>path</td><td><code>framework/platform/win32/ui/candidate_window.cpp:133-149</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>145</td><td>path</td><td><code>framework/platform/win32/ui/ime_ui.cpp:237-298</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>149</td><td>path</td><td><code>dc_/font_</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>158</td><td>symbol</td><td><code>show_rare</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>158</td><td>symbol</td><td><code>TailLimited</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>167</td><td>symbol</td><td><code>candidate_window.cpp:33-47</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>168</td><td>symbol</td><td><code>emit_text_test.cpp:73-82</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>169</td><td>symbol</td><td><code>ime_ui.cpp:258-260</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>188</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>202</td><td>symbol</td><td><code>BLOCKS</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>205</td><td>path</td><td><code>m0/share/NotoSansSC-subset.ttf</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>208</td><td>path</td><td><code>~/.workbuddy/tmp/analyze_dat_coverage.py</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>208</td><td>path</td><td><code>~/.workbuddy/tmp/measure_full_noto.py</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>216</td><td>path</td><td><code>/step1</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>216</td><td>path</td><td><code>/u</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>226</td><td>symbol</td><td><code>RarePolicy</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>35</td><td>symbol</td><td><code>ce5f70a96bc8756512df9c460d6d8b516d126d7f5215d0db53bba1b1ac772466</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>47</td><td>path</td><td><code>pixel_selftest=OK/FAIL</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>53</td><td>path</td><td><code>GDI32/KERNEL32/msvcrt/USER32</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>78</td><td>path</td><td><code>C:\fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>86</td><td>path</td><td><code>C:\glyph-probe.exe</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>102</td><td>path</td><td><code>C:\glyph-probe-result.txt</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>122</td><td>path</td><td><code>KERNEL32/USER32/WS2_32/msvcrt</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>125</td><td>symbol</td><td><code>show_rare</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>125</td><td>symbol</td><td><code>TailLimited</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>symbol</td><td><code>AddFontResourceW</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>path</td><td><code>HKLM\...\Fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>symbol</td><td><code>WM_FONTCHANGE</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>path</td><td><code>/u</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>158</td><td>path</td><td><code>~/.workbuddy/tmp/analyze_dat_coverage.py</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>158</td><td>path</td><td><code>~/.workbuddy/tmp/wenjin/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>158</td><td>path</td><td><code>~/.workbuddy/tmp/jigmo/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>41</td><td>path</td><td><code>pinyin/include/rospinyin/pinyin_session.hpp:56-60</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>42</td><td>symbol</td><td><code>HANDOVER.md:805</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>43</td><td>path</td><td><code>tests/emit_text_test.cpp:76</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>48</td><td>path</td><td><code>framework/src/code_table.cpp:191-200</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>61</td><td>path</td><td><code>pinyin/src/pinyin_session.cpp:134-136</code></td><td>文档引用的路径不存在</td></tr>
+</tbody></table></div></section><section class="card" id="file-影响面.md"><h2>影响面</h2><div class="src">.devloop/影响面.md</div><h2>变更影响面报告</h2>
+<ul>
+<li>生成时间：2026-12-08 16:06:01</li>
+<li>对比基线：HEAD</li>
+<li>改动文件：6 个</li>
+<li>整体风险：<strong>中</strong>（最高 42/100）</li>
+</ul>
+<h3>framework/platform/win32/imm32/key_translate.cpp  ·  M  ·  风险 42</h3>
+<p>风险来源：被 4 个文件引用 (+12)；触碰数据层/表结构 (+20)；被 8 个文档描述 (+10) 改动：+0 / -0，0 个 hunk 涉及符号：<code>key_translate</code> <strong>调用方（3）</strong></p>
+<ul>
+<li><code>tools/check_m1.py</code>:272 — key_translate</li>
+<li><code>framework/platform/win32/imm32/imm_entry.cpp</code>:9 — key_translate</li>
+<li><code>framework/platform/win32/imm32/key_char_win32.hpp</code>:5 — key_translate</li>
+</ul>
+<p><strong>相关测试（1）</strong></p>
+<ul>
+<li><code>tests/key_char_test.cpp</code>:5 — key_translate</li>
+</ul>
+<p><strong>相关文档（8）</strong></p>
+<ul>
+<li><code>docs/handover/HANDOVER.md</code>:82 — key_translate</li>
+<li><code>libernt/DEVELOPMENT-PLAN.md</code>:53 — key_translate</li>
+<li><code>docs/plan/PLAN-MODULARIZATION.md</code>:58 — key_translate</li>
+<li><code>docs/handover/CHANGELOG.md</code>:59 — key_translate</li>
+<li><code>xingma/CMakeLists.txt</code>:204 — key_translate</li>
+<li><code>xingma/docs/phase0/PHASE0-PLAN.md</code>:181 — key_translate</li>
+<li><code>framework/README.md</code>:16 — key_translate</li>
+<li><code>framework/platform/win32/CMakeLists.txt</code>:28 — key_translate</li>
+</ul>
+<h3>tools/check_m1.py  ·  M  ·  风险 40</h3>
+<p>风险来源：被 50 个文件引用 (+30)；被 25 个文档描述 (+10) 改动：+0 / -0，0 个 hunk 涉及符号：<code>strip_cpp_comments</code>, <code>def_symbols</code>, <code>function_body</code>, <code>strip_trace_blocks</code>, <code>calls_in</code>, <code>call_arguments</code>, <code>split_top_level</code>, <code>reg_key_writes</code>, <code>Checker</code>, <code>check</code>, <code>summary</code>, <code>strip_cmake_comments</code> <strong>调用方（25）</strong></p>
+<ul>
+<li><code>tools/check_core.py</code>:7 — Checker, check, check_m1, summary</li>
+<li><code>tools/check_icons.py</code>:53 — Checker, check, summary</li>
+<li><code>tools/check_docs.py</code>:66 — Checker, check, summary</li>
+<li><code>tools/check_release_version.py</code>:35 — check, check_m1</li>
+<li><code>tools/install-rospinyin/install.cpp</code>:11 — check, check_m1</li>
+<li><code>xingma/tools/check_shape_dat.py</code>:12 — check, summary</li>
+<li><code>m0/vm/haiku/start-haiku.sh</code>:9 — check</li>
+<li><code>tools/ime_chain_diff.py</code>:158 — summary</li>
+<li><code>tools/artifact_hashes.py</code>:13 — check</li>
+<li><code>tools/syntax_stub/windows.h</code>:7 — check</li>
+<li><code>tools/rhash/rhash.c</code>:8 — check</li>
+<li><code>docs/icos/ui-icons/_build/draw_ui_icons.py</code>:113 — check</li>
+</ul>
+<p><strong>相关测试（25）</strong></p>
+<ul>
+<li><code>tests/host_key_test.cpp</code>:37 — check</li>
+<li><code>tests/soft_keyboard_data_test.cpp</code>:21 — check</li>
+<li><code>tests/installer_logic_test.cpp</code>:38 — check</li>
+<li><code>tests/code_table_test.cpp</code>:13 — check</li>
+<li><code>tests/pinyin_session_test.cpp</code>:20 — check</li>
+<li><code>xingma/tests/install_gui_logic_test.cpp</code>:13 — check</li>
+<li><code>xingma/tests/scheme_store_test.cpp</code>:29 — check</li>
+<li><code>tests/candidate_pager_test.cpp</code>:15 — check</li>
+<li><code>tests/settings_test.cpp</code>:23 — check</li>
+<li><code>xingma/tests/shape_session_test.cpp</code>:25 — check</li>
+<li><code>tests/scheme_test.cpp</code>:24 — check</li>
+<li><code>xingma/tests/table_io_test.cpp</code>:25 — check</li>
+</ul>
+<p><strong>相关文档（25）</strong></p>
+<ul>
+<li><code>docs/handover/HANDOVER.md</code>:48 — check, check_m1, strip_trace_blocks</li>
+<li><code>docs/plan/PLAN-MODULARIZATION.md</code>:28 — check, check_m1</li>
+<li><code>docs/handover/CHANGELOG.md</code>:15 — check, check_m1</li>
+<li><code>xingma/docs/phase0/PHASE0-PLAN.md</code>:11 — check_m1</li>
+<li><code>docs/DEFECTS.md</code>:19 — check_m1</li>
+<li><code>docs/milestones/M0-REDLINE-REVIEW.md</code>:4 — check_m1</li>
+<li><code>xingma/archive/XINGMA-PLAN-v2.3-DRAFT.md</code>:83 — check, check_m1</li>
+<li><code>libernt/DEVELOPMENT-PLAN.md</code>:20 — check_m1</li>
+<li><code>xingma/docs/glyph-tier/FRAMEWORK-REQ.md</code>:4 — check_m1</li>
+<li><code>docs/plan/PLATFORM-ABSTRACTION-PLAN.md</code>:5 — check_m1</li>
+<li><code>docs/plan/RUBUS-UI-SYNC-PLAN.md</code>:31 — check_m1</li>
+<li><code>docs/plan/PLAN.md</code>:37 — check, check_m1</li>
+</ul>
+<h3>CMakePresets.json  ·  M  ·  风险 28</h3>
+<p>风险来源：被 1 个文件引用 (+3)；无测试引用 (+15)；被 7 个文档描述 (+10) 改动：+0 / -0，0 个 hunk 涉及符号：<code>CMakePresets</code> <strong>调用方（1）</strong></p>
+<ul>
+<li><code>tools/check_m1.py</code>:1394 — CMakePresets</li>
+</ul>
+<p><strong>相关测试（0）</strong></p>
+<ul>
+<li>无</li>
+</ul>
+<p><strong>相关文档（7）</strong></p>
+<ul>
+<li><code>docs/plan/PLAN-MODULARIZATION.md</code>:84 — CMakePresets</li>
+<li><code>docs/plan/HAIKU-IME-PLAN.md</code>:9 — CMakePresets</li>
+<li><code>docs/handover/HANDOVER.md</code>:323 — CMakePresets</li>
+<li><code>libernt/DEVELOPMENT-PLAN.md</code>:76 — CMakePresets</li>
+<li><code>docs/plan/PLATFORM-ABSTRACTION-PLAN.md</code>:182 — CMakePresets</li>
+<li><code>docs/handover/CHANGELOG.md</code>:328 — CMakePresets</li>
+<li><code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code>:40 — CMakePresets</li>
+</ul>
+<h3>m0/vm/libernt/start-libernt.sh  ·  M  ·  风险 25</h3>
+<p>风险来源：无测试引用 (+15)；被 2 个文档描述 (+10) 改动：+0 / -0，0 个 hunk 涉及符号：<code>start-libernt</code> <strong>调用方（0）</strong></p>
+<ul>
+<li>无</li>
+</ul>
+<p><strong>相关测试（0）</strong></p>
+<ul>
+<li>无</li>
+</ul>
+<p><strong>相关文档（2）</strong></p>
+<ul>
+<li><code>m0/vm/libernt/README.md</code>:28 — start-libernt</li>
+<li><code>libernt/DEVELOPMENT-PLAN.md</code>:121 — start-libernt</li>
+</ul>
+<h3>docs/plan/CROSSCUTTING-SCHEDULE.md  ·  M  ·  风险 25</h3>
+<p>风险来源：无测试引用 (+15)；被 10 个文档描述 (+10) 改动：+0 / -0，0 个 hunk 涉及符号：<code>CROSSCUTTING-SCHEDULE</code> <strong>调用方（0）</strong></p>
+<ul>
+<li>无</li>
+</ul>
+<p><strong>相关测试（0）</strong></p>
+<ul>
+<li>无</li>
+</ul>
+<p><strong>相关文档（10）</strong></p>
+<ul>
+<li><code>docs/plan/PLAN.md</code>:162 — CROSSCUTTING-SCHEDULE</li>
+<li><code>docs/plan/ROADMAP.md</code>:75 — CROSSCUTTING-SCHEDULE</li>
+<li><code>libernt/DEVELOPMENT-PLAN.md</code>:7 — CROSSCUTTING-SCHEDULE</li>
+<li><code>docs/handover/HANDOVER.md</code>:53 — CROSSCUTTING-SCHEDULE</li>
+<li><code>libernt/DUAL-STACK-FEASIBILITY.md</code>:6 — CROSSCUTTING-SCHEDULE</li>
+<li><code>docs/reviews/TOOLBAR-P9-READINESS-ASSESSMENT.md</code>:6 — CROSSCUTTING-SCHEDULE</li>
+<li><code>libernt/WINDOWS-LIBERNT-UNIFICATION.md</code>:119 — CROSSCUTTING-SCHEDULE</li>
+<li><code>docs/README.md</code>:48 — CROSSCUTTING-SCHEDULE</li>
+<li><code>docs/plan/HAIKU-IME-PLAN.md</code>:276 — CROSSCUTTING-SCHEDULE</li>
+<li><code>docs/plan/PLATFORM-ABSTRACTION-PLAN.md</code>:226 — CROSSCUTTING-SCHEDULE</li>
+</ul>
+<h3>.github/workflows/ci.yml  ·  M  ·  风险 15</h3>
+<p>风险来源：无测试引用 (+15) 改动：+0 / -0，0 个 hunk <strong>调用方（0）</strong></p>
+<ul>
+<li>无</li>
+</ul>
+<p><strong>相关测试（0）</strong></p>
+<ul>
+<li>无</li>
+</ul>
+<p><strong>相关文档（0）</strong></p>
+<ul>
+<li>无</li>
+</ul></section><section class="card" id="file-依赖图.md"><h2>依赖图</h2><div class="src">.devloop/依赖图.md</div><h2>改造清单依赖图</h2>
+<ul>
+<li>生成时间：2026-12-08 16:06:01</li>
+<li>改造文件：6 个</li>
+<li>关联文件：34 个（展开 2 层）</li>
+</ul>
+<blockquote>节点过多，已按层级截断 315 个；可收紧 --files 或降低 --depth。</blockquote>
+<h3>终端视图</h3>
+<pre class="code"><code>改造范围（L0）
+├─ .github/workflows/ci.yml
+├─ CMakePresets.json
+│   ├── ← .github/workflows/ci.yml　(L0，CMakePresets)
+│   └── ← tools/check_m1.py　(L0，CMakePresets)
+├─ docs/plan/CROSSCUTTING-SCHEDULE.md
+├─ framework/platform/win32/imm32/key_translate.cpp
+│   ├── ← .github/workflows/ci.yml　(L0，key_translate)
+│   ├── ← framework/platform/win32/imm32/imm_entry.cpp　(L1，key_translate)
+│   ├── ← framework/platform/win32/imm32/key_char_win32.hpp　(L1，key_translate)
+│   ├── ← tests/key_char_test.cpp　(L1，key_translate)
+│   └── ← tools/check_m1.py　(L0，key_translate)
+├─ m0/vm/libernt/start-libernt.sh
+├─ tools/check_m1.py
+│   ├── ← .github/workflows/ci.yml　(L0，check, check_m1)
+│   ├── ← CMakePresets.json　(L0，check_m1)
+│   ├── ← docs/icos/ui-icons/_build/draw_ui_icons.py　(L1，check, read)
+│   ├── ← docs/icos/ui-icons/_build/validate.py　(L1，read)
+│   ├── ← docs/plan/CROSSCUTTING-SCHEDULE.md　(L0，check, check_m1)
+│   ├── ← framework/include/imfw/candidate_pager.hpp　(L1，read)
+│   ├── ← framework/include/imfw/code_table.hpp　(L1，read)
+│   └── ← framework/include/imfw/dat_format.hpp　(L1，read)
+│   └── …… 另有 125 个依赖方</code></pre>
+<h3>图（Mermaid）</h3>
+<figure class="diagram"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 956 2722" width="100%" style="max-width:956px;height:auto" role="img" aria-label="架构图">
+<defs><marker id="dl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748B"/></marker></defs>
+<path d="M212,34 L303,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="212" y="688" width="92" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="258" y="701" text-anchor="middle" font-size="11" fill="#475569">CMakePresets</text>
+<path d="M212,34 L709,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="411" y="688" width="99" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="460" y="701" text-anchor="middle" font-size="11" fill="#475569">key_translate</text>
+<path d="M212,34 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="302" y="688" width="113" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="359" y="701" text-anchor="middle" font-size="11" fill="#475569">check, check_m1</text>
+<path d="M450,1361 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="446" y="1352" width="64" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="478" y="1365" text-anchor="middle" font-size="11" fill="#475569">check_m1</text>
+<path d="M247,259 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="334" y="801" width="85" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="814" text-anchor="middle" font-size="11" fill="#475569">check, read</text>
+<path d="M247,337 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="358" y="840" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="853" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M247,103 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="320" y="723" width="113" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="736" text-anchor="middle" font-size="11" fill="#475569">check, check_m1</text>
+<path d="M247,415 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="358" y="879" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="892" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M247,493 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="358" y="918" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="931" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M247,571 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="358" y="957" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="970" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M247,649 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="358" y="996" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="1009" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M247,727 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="358" y="1035" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="1048" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M247,805 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="358" y="1074" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="1087" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M247,883 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="344" y="1113" width="64" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="1126" text-anchor="middle" font-size="11" fill="#475569">check_m1</text>
+<path d="M247,961 L709,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="428" y="1152" width="99" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="478" y="1165" text-anchor="middle" font-size="11" fill="#475569">key_translate</text>
+<path d="M247,1039 L709,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="428" y="1191" width="99" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="478" y="1204" text-anchor="middle" font-size="11" fill="#475569">key_translate</text>
+<path d="M940,1361 C966,1343 480,1343 506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="705" y="1352" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="723" y="1365" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M247,1117 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="355" y="1230" width="43" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="1243" text-anchor="middle" font-size="11" fill="#475569">check</text>
+<path d="M247,1195 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="358" y="1269" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="1282" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M247,1273 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="358" y="1308" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="1321" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M247,1351 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="358" y="1347" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="1360" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M247,1429 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="358" y="1386" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="1399" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M240,1498 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="352" y="1421" width="43" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="373" y="1434" text-anchor="middle" font-size="11" fill="#475569">check</text>
+<path d="M226,1560 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="344" y="1451" width="43" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="366" y="1464" text-anchor="middle" font-size="11" fill="#475569">check</text>
+<path d="M247,1629 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="358" y="1486" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="1499" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M149,1698 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="296" y="1521" width="64" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="328" y="1534" text-anchor="middle" font-size="11" fill="#475569">check_m1</text>
+<path d="M184,1760 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="327" y="1551" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="345" y="1564" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M226,1820 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="324" y="1582" width="85" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="366" y="1595" text-anchor="middle" font-size="11" fill="#475569">check, read</text>
+<path d="M226,1882 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="344" y="1612" width="43" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="366" y="1625" text-anchor="middle" font-size="11" fill="#475569">check</text>
+<path d="M205,1942 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="338" y="1643" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="356" y="1656" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M233,2004 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="327" y="1673" width="85" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="370" y="1686" text-anchor="middle" font-size="11" fill="#475569">check, read</text>
+<path d="M247,2073 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="358" y="1708" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="1721" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M247,2142 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="334" y="1743" width="85" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="1756" text-anchor="middle" font-size="11" fill="#475569">check, read</text>
+<path d="M247,2212 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="355" y="1778" width="43" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="1790" text-anchor="middle" font-size="11" fill="#475569">check</text>
+<path d="M247,2290 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="358" y="1816" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="1830" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M247,2368 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="334" y="1856" width="85" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="1868" text-anchor="middle" font-size="11" fill="#475569">check, read</text>
+<path d="M247,2446 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="358" y="1894" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="1908" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M247,2524 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="358" y="1934" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="1946" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M247,2602 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="358" y="1972" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="1986" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M247,2680 L506,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="358" y="2012" width="36" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="376" y="2024" text-anchor="middle" font-size="11" fill="#475569">read</text>
+<path d="M653,1361 C679,1343 277,1343 303,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="432" y="1352" width="92" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="478" y="1365" text-anchor="middle" font-size="11" fill="#475569">CMakePresets</text>
+<path d="M653,1361 L709,1361" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="632" y="1352" width="99" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="681" y="1365" text-anchor="middle" font-size="11" fill="#475569">key_translate</text>
+<rect x="16" y="16" width="196" height="35" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4"/>
+<text x="114" y="38" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#1E3A8A">.github/workflows/ci.yml</text>
+<rect x="303" y="1344" width="147" height="35" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4"/>
+<text x="376" y="1366" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#1E3A8A">CMakePresets.json</text>
+<rect x="16" y="77" width="231" height="52" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4"/>
+<text x="132" y="99" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#1E3A8A">docs/plan/CROSSCUTTING-SCHEDU</text>
+<text x="132" y="116" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#1E3A8A">LE.md</text>
+<rect x="709" y="1335" width="231" height="52" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4"/>
+<text x="824" y="1357" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#1E3A8A">…rm/win32/imm32/key_translate</text>
+<text x="824" y="1374" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#1E3A8A">.cpp</text>
+<rect x="16" y="155" width="231" height="52" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4"/>
+<text x="132" y="177" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#1E3A8A">m0/vm/libernt/start-libernt.s</text>
+<text x="132" y="194" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#1E3A8A">h</text>
+<rect x="506" y="1344" width="147" height="35" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4"/>
+<text x="580" y="1366" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#1E3A8A">tools/check_m1.py</text>
+<rect x="16" y="233" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="255" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">…ui-icons/_build/draw_ui_icon</text>
+<text x="132" y="272" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">s.py</text>
+<rect x="16" y="311" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="333" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">…icos/ui-icons/_build/validat</text>
+<text x="132" y="350" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">e.py</text>
+<rect x="16" y="389" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="411" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">…include/imfw/candidate_pager</text>
+<text x="132" y="428" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">.hpp</text>
+<rect x="16" y="467" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="489" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">…work/include/imfw/code_table</text>
+<text x="132" y="506" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">.hpp</text>
+<rect x="16" y="545" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="567" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">…work/include/imfw/dat_format</text>
+<text x="132" y="584" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">.hpp</text>
+<rect x="16" y="623" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="645" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">framework/include/imfw/host.h</text>
+<text x="132" y="662" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">pp</text>
+<rect x="16" y="701" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="723" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">framework/include/imfw/port.h</text>
+<text x="132" y="740" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">pp</text>
+<rect x="16" y="779" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="801" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">framework/include/imfw/scheme</text>
+<text x="132" y="818" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">.hpp</text>
+<rect x="16" y="857" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="879" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">…platform/win32/imm32/dllmain</text>
+<text x="132" y="896" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">.cpp</text>
+<rect x="16" y="935" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="957" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">…atform/win32/imm32/imm_entry</text>
+<text x="132" y="974" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">.cpp</text>
+<rect x="16" y="1013" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="1035" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">…m/win32/imm32/key_char_win32</text>
+<text x="132" y="1052" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">.hpp</text>
+<rect x="16" y="1091" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="1113" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">…rm/win32/imm32/session_store</text>
+<text x="132" y="1130" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">.cpp</text>
+<rect x="16" y="1169" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="1191" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">…latform/win32/imm32/win32_ho</text>
+<text x="132" y="1208" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">st.h</text>
+<rect x="16" y="1247" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="1269" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">…tform/win32/ui/soft_keyboard</text>
+<text x="132" y="1286" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">.cpp</text>
+<rect x="16" y="1325" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="1347" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">…atform/win32/ui/toolbar_wind</text>
+<text x="132" y="1364" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">ow.h</text>
+<rect x="16" y="1403" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="1425" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">…rk/platform/win32/ui/ui_wind</text>
+<text x="132" y="1442" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">ow.h</text>
+<rect x="16" y="1481" width="224" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="128" y="1503" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">framework/src/code_table.cpp</text>
+<rect x="16" y="1542" width="210" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="121" y="1564" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">framework/src/host_key.cpp</text>
+<rect x="16" y="1603" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="1625" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">framework/src/scheme_registry</text>
+<text x="132" y="1642" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">.cpp</text>
+<rect x="16" y="1681" width="133" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="82" y="1703" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">ime/rospinyin.h</text>
+<rect x="16" y="1742" width="168" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="100" y="1764" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">m0/vm/ftp_receive.py</text>
+<rect x="16" y="1803" width="210" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="121" y="1825" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">m0/vm/guestctl_e2e_test.py</text>
+<rect x="16" y="1864" width="210" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="121" y="1886" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">m0/vm/haiku/start-haiku.sh</text>
+<rect x="16" y="1925" width="189" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="111" y="1947" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">m0/vm/make_tools_iso.py</text>
+<rect x="16" y="1986" width="217" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="125" y="2008" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">m0/vm/noVNC-1.5.0/app/ui.js</text>
+<rect x="16" y="2047" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="2069" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">m0/vm/noVNC-1.5.0/app/webutil</text>
+<text x="132" y="2086" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">.js</text>
+<rect x="16" y="2125" width="231" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="2147" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">m0/vm/noVNC-1.5.0/core/rfb.js</text>
+<rect x="16" y="2186" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="2208" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">…/noVNC-1.5.0/core/util/curso</text>
+<text x="132" y="2225" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">r.js</text>
+<rect x="16" y="2264" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="2286" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">m0/vm/noVNC-1.5.0/core/websoc</text>
+<text x="132" y="2303" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">k.js</text>
+<rect x="16" y="2342" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="2364" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">…-1.5.0/snap/local/svc_wrappe</text>
+<text x="132" y="2381" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">r.sh</text>
+<rect x="16" y="2420" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="2442" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">…oVNC-1.5.0/tests/test.browse</text>
+<text x="132" y="2459" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">r.js</text>
+<rect x="16" y="2498" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="2520" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">…noVNC-1.5.0/tests/test.helpe</text>
+<text x="132" y="2537" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">r.js</text>
+<rect x="16" y="2576" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="2598" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">…VNC-1.5.0/tests/test.keyboar</text>
+<text x="132" y="2615" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">d.js</text>
+<rect x="16" y="2654" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="132" y="2676" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">…1.5.0/tests/test.localizatio</text>
+<text x="132" y="2693" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">n.js</text>
+</svg><details><summary>mermaid 源码</summary><pre class="code"><code>flowchart LR
+  n0[&quot;.github/workflows/ci.yml&quot;]
+  n1[&quot;CMakePresets.json&quot;]
+  n2[&quot;docs/plan/CROSSCUTTING-SCHEDULE.md&quot;]
+  n3[&quot;…rm/win32/imm32/key_translate.cpp&quot;]
+  n4[&quot;m0/vm/libernt/start-libernt.sh&quot;]
+  n5[&quot;tools/check_m1.py&quot;]
+  n6[&quot;…ui-icons/_build/draw_ui_icons.py&quot;]
+  n7[&quot;…icos/ui-icons/_build/validate.py&quot;]
+  n8[&quot;…include/imfw/candidate_pager.hpp&quot;]
+  n9[&quot;…work/include/imfw/code_table.hpp&quot;]
+  n10[&quot;…work/include/imfw/dat_format.hpp&quot;]
+  n11[&quot;framework/include/imfw/host.hpp&quot;]
+  n12[&quot;framework/include/imfw/port.hpp&quot;]
+  n13[&quot;framework/include/imfw/scheme.hpp&quot;]
+  n14[&quot;…platform/win32/imm32/dllmain.cpp&quot;]
+  n15[&quot;…atform/win32/imm32/imm_entry.cpp&quot;]
+  n16[&quot;…m/win32/imm32/key_char_win32.hpp&quot;]
+  n17[&quot;…rm/win32/imm32/session_store.cpp&quot;]
+  n18[&quot;…latform/win32/imm32/win32_host.h&quot;]
+  n19[&quot;…tform/win32/ui/soft_keyboard.cpp&quot;]
+  n20[&quot;…atform/win32/ui/toolbar_window.h&quot;]
+  n21[&quot;…rk/platform/win32/ui/ui_window.h&quot;]
+  n22[&quot;framework/src/code_table.cpp&quot;]
+  n23[&quot;framework/src/host_key.cpp&quot;]
+  n24[&quot;framework/src/scheme_registry.cpp&quot;]
+  n25[&quot;ime/rospinyin.h&quot;]
+  n26[&quot;m0/vm/ftp_receive.py&quot;]
+  n27[&quot;m0/vm/guestctl_e2e_test.py&quot;]
+  n28[&quot;m0/vm/haiku/start-haiku.sh&quot;]
+  n29[&quot;m0/vm/make_tools_iso.py&quot;]
+  n30[&quot;m0/vm/noVNC-1.5.0/app/ui.js&quot;]
+  n31[&quot;m0/vm/noVNC-1.5.0/app/webutil.js&quot;]
+  n32[&quot;m0/vm/noVNC-1.5.0/core/rfb.js&quot;]
+  n33[&quot;…/noVNC-1.5.0/core/util/cursor.js&quot;]
+  n34[&quot;m0/vm/noVNC-1.5.0/core/websock.js&quot;]
+  n35[&quot;…-1.5.0/snap/local/svc_wrapper.sh&quot;]
+  n36[&quot;…oVNC-1.5.0/tests/test.browser.js&quot;]
+  n37[&quot;…noVNC-1.5.0/tests/test.helper.js&quot;]
+  n38[&quot;…VNC-1.5.0/tests/test.keyboard.js&quot;]
+  n39[&quot;…1.5.0/tests/test.localization.js&quot;]
+  n0 --&gt;|&quot;CMakePresets&quot;| n1
+  n0 --&gt;|&quot;key_translate&quot;| n3
+  n0 --&gt;|&quot;check, check_m1&quot;| n5
+  n1 --&gt;|&quot;check_m1&quot;| n5
+  n6 --&gt;|&quot;check, read&quot;| n5
+  n7 --&gt;|&quot;read&quot;| n5
+  n2 --&gt;|&quot;check, check_m1&quot;| n5
+  n8 --&gt;|&quot;read&quot;| n5
+  n9 --&gt;|&quot;read&quot;| n5
+  n10 --&gt;|&quot;read&quot;| n5
+  n11 --&gt;|&quot;read&quot;| n5
+  n12 --&gt;|&quot;read&quot;| n5
+  n13 --&gt;|&quot;read&quot;| n5
+  n14 --&gt;|&quot;check_m1&quot;| n5
+  n15 --&gt;|&quot;key_translate&quot;| n3
+  n16 --&gt;|&quot;key_translate&quot;| n3
+  n3 --&gt;|&quot;read&quot;| n5
+  n17 --&gt;|&quot;check&quot;| n5
+  n18 --&gt;|&quot;read&quot;| n5
+  n19 --&gt;|&quot;read&quot;| n5
+  n20 --&gt;|&quot;read&quot;| n5
+  n21 --&gt;|&quot;read&quot;| n5
+  n22 --&gt;|&quot;check&quot;| n5
+  n23 --&gt;|&quot;check&quot;| n5
+  n24 --&gt;|&quot;read&quot;| n5
+  n25 --&gt;|&quot;check_m1&quot;| n5
+  n26 --&gt;|&quot;read&quot;| n5
+  n27 --&gt;|&quot;check, read&quot;| n5
+  n28 --&gt;|&quot;check&quot;| n5
+  n29 --&gt;|&quot;read&quot;| n5
+  n30 --&gt;|&quot;check, read&quot;| n5
+  n31 --&gt;|&quot;read&quot;| n5
+  n32 --&gt;|&quot;check, read&quot;| n5
+  n33 --&gt;|&quot;check&quot;| n5
+  n34 --&gt;|&quot;read&quot;| n5
+  n35 --&gt;|&quot;check, read&quot;| n5
+  n36 --&gt;|&quot;read&quot;| n5
+  n37 --&gt;|&quot;read&quot;| n5
+  n38 --&gt;|&quot;read&quot;| n5
+  n39 --&gt;|&quot;read&quot;| n5
+  n5 --&gt;|&quot;CMakePresets&quot;| n1
+  n5 --&gt;|&quot;key_translate&quot;| n3
+  classDef target fill:#DBEAFE,stroke:#2563EB,stroke-width:2px,color:#1E3A8A
+  classDef dep fill:#F8FAFC,stroke:#CBD5E1,color:#334155
+  classDef newone fill:#FFFBEB,stroke:#F59E0B,stroke-dasharray:5 3,color:#92400E
+  class n3,n5,n1,n0,n4,n2 target
+  class n6,n7,n8,n9,n10,n11,n12,n13,n14,n15,n16,n17,n18,n19,n20,n21,n22,n23,n24,n25,n26,n27,n28,n29,n30,n31,n32,n33,n34,n35,n36,n37,n38,n39 dep</code></pre></details></figure>
+<h3>分层</h3>
+<p><strong>改造范围（S1 清单内）</strong>（6）</p>
+<ul>
+<li><code>.github/workflows/ci.yml</code></li>
+<li><code>CMakePresets.json</code></li>
+<li><code>docs/plan/CROSSCUTTING-SCHEDULE.md</code></li>
+<li><code>framework/platform/win32/imm32/key_translate.cpp</code></li>
+<li><code>m0/vm/libernt/start-libernt.sh</code></li>
+<li><code>tools/check_m1.py</code></li>
+</ul>
+<p><strong>直接受影响</strong>（34）</p>
+<ul>
+<li><code>docs/icos/ui-icons/_build/draw_ui_icons.py</code></li>
+<li><code>docs/icos/ui-icons/_build/validate.py</code></li>
+<li><code>framework/include/imfw/candidate_pager.hpp</code></li>
+<li><code>framework/include/imfw/code_table.hpp</code></li>
+<li><code>framework/include/imfw/dat_format.hpp</code></li>
+<li><code>framework/include/imfw/host.hpp</code></li>
+<li><code>framework/include/imfw/port.hpp</code></li>
+<li><code>framework/include/imfw/scheme.hpp</code></li>
+<li><code>framework/platform/win32/imm32/dllmain.cpp</code></li>
+<li><code>framework/platform/win32/imm32/imm_entry.cpp</code></li>
+<li><code>framework/platform/win32/imm32/key_char_win32.hpp</code></li>
+<li><code>framework/platform/win32/imm32/session_store.cpp</code></li>
+<li><code>framework/platform/win32/imm32/win32_host.h</code></li>
+<li><code>framework/platform/win32/ui/soft_keyboard.cpp</code></li>
+<li><code>framework/platform/win32/ui/toolbar_window.h</code></li>
+<li><code>framework/platform/win32/ui/ui_window.h</code></li>
+<li><code>framework/src/code_table.cpp</code></li>
+<li><code>framework/src/host_key.cpp</code></li>
+<li><code>framework/src/scheme_registry.cpp</code></li>
+<li><code>ime/rospinyin.h</code></li>
+<li><code>m0/vm/ftp_receive.py</code></li>
+<li><code>m0/vm/guestctl_e2e_test.py</code></li>
+<li><code>m0/vm/haiku/start-haiku.sh</code></li>
+<li><code>m0/vm/make_tools_iso.py</code></li>
+<li><code>m0/vm/noVNC-1.5.0/app/ui.js</code></li>
+<li><code>m0/vm/noVNC-1.5.0/app/webutil.js</code></li>
+<li><code>m0/vm/noVNC-1.5.0/core/rfb.js</code></li>
+<li><code>m0/vm/noVNC-1.5.0/core/util/cursor.js</code></li>
+<li><code>m0/vm/noVNC-1.5.0/core/websock.js</code></li>
+<li><code>m0/vm/noVNC-1.5.0/snap/local/svc_wrapper.sh</code></li>
+<li><code>m0/vm/noVNC-1.5.0/tests/test.browser.js</code></li>
+<li><code>m0/vm/noVNC-1.5.0/tests/test.helper.js</code></li>
+<li><code>m0/vm/noVNC-1.5.0/tests/test.keyboard.js</code></li>
+<li><code>m0/vm/noVNC-1.5.0/tests/test.localization.js</code></li>
+</ul>
+<h3>依赖关系</h3>
+<div class="table-wrap"><table><thead><tr><th>依赖方</th><th>被依赖</th><th>引用符号</th></tr></thead><tbody>
+<tr><td><code>.github/workflows/ci.yml</code></td><td><code>CMakePresets.json</code></td><td>CMakePresets</td></tr>
+<tr><td><code>.github/workflows/ci.yml</code></td><td><code>framework/platform/win32/imm32/key_translate.cpp</code></td><td>key_translate</td></tr>
+<tr><td><code>.github/workflows/ci.yml</code></td><td><code>tools/check_m1.py</code></td><td>check, check_m1, read</td></tr>
+<tr><td><code>CMakePresets.json</code></td><td><code>tools/check_m1.py</code></td><td>check_m1</td></tr>
+<tr><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>framework/platform/win32/imm32/session_store.cpp</code></td><td>Store</td></tr>
+<tr><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>m0/vm/noVNC-1.5.0/core/util/cursor.js</code></td><td>change</td></tr>
+<tr><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>tools/artifact_hashes.py</code></td><td>when</td></tr>
+<tr><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>tools/syntax_stub/windows.h</code></td><td>windows</td></tr>
+<tr><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>framework/platform/win32/imm32/session_store.cpp</code></td><td>Store</td></tr>
+<tr><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>m0/vm/noVNC-1.5.0/core/util/cursor.js</code></td><td>change</td></tr>
+<tr><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>tools/artifact_hashes.py</code></td><td>when</td></tr>
+<tr><td><code>build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>tools/syntax_stub/windows.h</code></td><td>windows</td></tr>
+<tr><td><code>build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>framework/platform/win32/imm32/session_store.cpp</code></td><td>Store</td></tr>
+<tr><td><code>build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>m0/vm/noVNC-1.5.0/core/util/cursor.js</code></td><td>change</td></tr>
+<tr><td><code>build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>tools/artifact_hashes.py</code></td><td>when</td></tr>
+<tr><td><code>build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>tools/syntax_stub/windows.h</code></td><td>windows</td></tr>
+<tr><td><code>build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>framework/platform/win32/imm32/session_store.cpp</code></td><td>Store</td></tr>
+<tr><td><code>build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>m0/vm/noVNC-1.5.0/core/util/cursor.js</code></td><td>change</td></tr>
+<tr><td><code>build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>tools/artifact_hashes.py</code></td><td>when</td></tr>
+<tr><td><code>build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>tools/syntax_stub/windows.h</code></td><td>windows</td></tr>
+<tr><td><code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>framework/platform/win32/imm32/session_store.cpp</code></td><td>Store</td></tr>
+<tr><td><code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>m0/vm/noVNC-1.5.0/core/util/cursor.js</code></td><td>change</td></tr>
+<tr><td><code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>tools/artifact_hashes.py</code></td><td>when</td></tr>
+<tr><td><code>build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>tools/syntax_stub/windows.h</code></td><td>windows</td></tr>
+<tr><td><code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>framework/platform/win32/imm32/session_store.cpp</code></td><td>Store</td></tr>
+<tr><td><code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>m0/vm/noVNC-1.5.0/core/util/cursor.js</code></td><td>change</td></tr>
+<tr><td><code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>tools/artifact_hashes.py</code></td><td>when</td></tr>
+<tr><td><code>build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>tools/syntax_stub/windows.h</code></td><td>windows</td></tr>
+<tr><td><code>build-host-off/pinyin/CMakeFiles/rospinyin-engine.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-builtin-gate.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-candidate-pager.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-character-width.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-code-table.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-emit-text.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-glyph-plane.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-glyph-probe-logic.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-host-key.dir/compiler_depend.ts</code></td><td><code>framework/include/imfw/host.hpp</code></td><td>host</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-host-key.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-host-key.dir/compiler_depend.ts</code></td><td><code>m0/vm/qmp.py</code></td><td>key</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-host-smoke.dir/compiler_depend.ts</code></td><td><code>framework/include/imfw/host.hpp</code></td><td>host</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-host-smoke.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-installer-logic.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-key-char.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-key-char.dir/compiler_depend.ts</code></td><td><code>m0/vm/qmp.py</code></td><td>key</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-key-route.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-key-route.dir/compiler_depend.ts</code></td><td><code>m0/vm/qmp.py</code></td><td>key</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-lexicon-guard.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-pinyin-session.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-pinyin-session.dir/compiler_depend.ts</code></td><td><code>pinyin/include/rospinyin/pinyin.hpp</code></td><td>pinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-pinyin.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-pinyin.dir/compiler_depend.ts</code></td><td><code>pinyin/include/rospinyin/pinyin.hpp</code></td><td>pinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-punctuation.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-scheme-registry.dir/compiler_depend.ts</code></td><td><code>framework/include/imfw/scheme.hpp</code></td><td>scheme</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-scheme-registry.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-scheme.dir/compiler_depend.ts</code></td><td><code>framework/include/imfw/scheme.hpp</code></td><td>scheme</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-scheme.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-sentence-decode.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-sentence-decode.dir/compiler_depend.ts</code></td><td><code>tests/check_mkdat.py</code></td><td>decode</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-session-m5.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-session.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-settings.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-smoke.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-soft-key-data.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-soft-key-data.dir/compiler_depend.ts</code></td><td><code>m0/vm/qmp.py</code></td><td>key</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-toolbar-state.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-toolbar-text.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-toy-scheme.dir/compiler_depend.ts</code></td><td><code>framework/include/imfw/scheme.hpp</code></td><td>scheme</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-toy-scheme.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-ui-backend.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-user-data.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-host-off/tests/CMakeFiles/rospinyin-utf8.dir/compiler_depend.ts</code></td><td><code>ime/rospinyin.h</code></td><td>rospinyin</td></tr>
+<tr><td><code>build-standalone/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>framework/platform/win32/imm32/session_store.cpp</code></td><td>Store</td></tr>
+<tr><td><code>build-standalone/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>m0/vm/noVNC-1.5.0/core/util/cursor.js</code></td><td>change</td></tr>
+<tr><td><code>build-standalone/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>tools/artifact_hashes.py</code></td><td>when</td></tr>
+<tr><td><code>build-standalone/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>tools/syntax_stub/windows.h</code></td><td>windows</td></tr>
+<tr><td><code>build-standalone/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>framework/platform/win32/imm32/session_store.cpp</code></td><td>Store</td></tr>
+<tr><td><code>build-standalone/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>m0/vm/noVNC-1.5.0/core/util/cursor.js</code></td><td>change</td></tr>
+<tr><td><code>build-standalone/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>tools/artifact_hashes.py</code></td><td>when</td></tr>
+<tr><td><code>build-standalone/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>tools/syntax_stub/windows.h</code></td><td>windows</td></tr>
+<tr><td><code>build-tdd/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>framework/platform/win32/imm32/session_store.cpp</code></td><td>Store</td></tr>
+<tr><td><code>build-tdd/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>m0/vm/noVNC-1.5.0/core/util/cursor.js</code></td><td>change</td></tr>
+<tr><td><code>build-tdd/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>tools/artifact_hashes.py</code></td><td>when</td></tr>
+<tr><td><code>build-tdd/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>tools/syntax_stub/windows.h</code></td><td>windows</td></tr>
+<tr><td><code>build-tdd/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>framework/platform/win32/imm32/session_store.cpp</code></td><td>Store</td></tr>
+<tr><td><code>build-tdd/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>m0/vm/noVNC-1.5.0/core/util/cursor.js</code></td><td>change</td></tr>
+<tr><td><code>build-tdd/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>tools/artifact_hashes.py</code></td><td>when</td></tr>
+<tr><td><code>build-tdd/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>tools/syntax_stub/windows.h</code></td><td>windows</td></tr>
+<tr><td><code>build-tdd/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>framework/platform/win32/imm32/session_store.cpp</code></td><td>Store</td></tr>
+<tr><td><code>build-tdd/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>m0/vm/noVNC-1.5.0/core/util/cursor.js</code></td><td>change</td></tr>
+<tr><td><code>build-tdd/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>tools/artifact_hashes.py</code></td><td>when</td></tr>
+<tr><td><code>build-tdd/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c</code></td><td><code>tools/syntax_stub/windows.h</code></td><td>windows</td></tr>
+<tr><td><code>build-tdd/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>framework/platform/win32/imm32/session_store.cpp</code></td><td>Store</td></tr>
+<tr><td><code>build-tdd/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>m0/vm/noVNC-1.5.0/core/util/cursor.js</code></td><td>change</td></tr>
+<tr><td><code>build-tdd/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>tools/artifact_hashes.py</code></td><td>when</td></tr>
+<tr><td><code>build-tdd/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp</code></td><td><code>tools/syntax_stub/windows.h</code></td><td>windows</td></tr>
+<tr><td><code>docs/icos/ui-icons/_build/draw_ui_icons.py</code></td><td><code>tools/check_m1.py</code></td><td>check, read</td></tr>
+<tr><td><code>docs/icos/ui-icons/_build/validate.py</code></td><td><code>tools/check_m1.py</code></td><td>read</td></tr>
+<tr><td><code>docs/plan/CROSSCUTTING-SCHEDULE.md</code></td><td><code>tools/check_m1.py</code></td><td>check, check_m1</td></tr>
+<tr><td><code>framework/include/imfw/candidate_pager.hpp</code></td><td><code>tools/check_m1.py</code></td><td>read</td></tr>
+<tr><td><code>framework/include/imfw/character_width.hpp</code></td><td><code>framework/include/imfw/host.hpp</code></td><td>host</td></tr>
+<tr><td><code>framework/include/imfw/character_width.hpp</code></td><td><code>framework/include/imfw/scheme.hpp</code></td><td>scheme</td></tr>
+<tr><td><code>framework/include/imfw/code_table.hpp</code></td><td><code>tools/check_m1.py</code></td><td>read</td></tr>
+<tr><td><code>framework/include/imfw/dat_format.hpp</code></td><td><code>tools/check_m1.py</code></td><td>read</td></tr>
+<tr><td><code>framework/include/imfw/emit_text.hpp</code></td><td><code>framework/include/imfw/host.hpp</code></td><td>host</td></tr>
+<tr><td><code>framework/include/imfw/emit_text.hpp</code></td><td><code>pinyin/include/rospinyin/pinyin.hpp</code></td><td>pinyin</td></tr>
+<tr><td><code>framework/include/imfw/emit_text.hpp</code></td><td><code>tools/artifact_hashes.py</code></td><td>when</td></tr>
+<tr><td><code>framework/include/imfw/emit_text.hpp</code></td><td><code>tools/compare_ime.py</code></td><td>runs</td></tr>
+<tr><td><code>framework/include/imfw/emit_text.hpp</code></td><td><code>tools/push_via_api.py</code></td><td>call</td></tr>
+<tr><td><code>framework/include/imfw/engine.hpp</code></td><td><code>docs/icos/ui-icons/_build/draw_ui_icons.py</code></td><td>font</td></tr>
+<tr><td><code>framework/include/imfw/engine.hpp</code></td><td><code>framework/include/imfw/host.hpp</code></td><td>host</td></tr>
+<tr><td><code>framework/include/imfw/engine.hpp</code></td><td><code>m0/vm/noVNC-1.5.0/core/util/cursor.js</code></td><td>clear</td></tr>
+<tr><td><code>framework/include/imfw/engine.hpp</code></td><td><code>m0/vm/qmp.py</code></td><td>key</td></tr>
+<tr><td><code>framework/include/imfw/engine.hpp</code></td><td><code>pinyin/include/rospinyin/pinyin.hpp</code></td><td>pinyin</td></tr>
+<tr><td><code>framework/include/imfw/engine.hpp</code></td><td><code>tools/artifact_hashes.py</code></td><td>when</td></tr>
+<tr><td><code>framework/include/imfw/glyph_plane.hpp</code></td><td><code>docs/icos/ui-icons/_build/draw_ui_icons.py</code></td><td>font</td></tr>
+<tr><td><code>framework/include/imfw/glyph_plane.hpp</code></td><td><code>framework/include/imfw/host.hpp</code></td><td>host</td></tr>
+<tr><td><code>framework/include/imfw/glyph_plane.hpp</code></td><td><code>pinyin/include/rospinyin/pinyin.hpp</code></td><td>pinyin</td></tr>
+<tr><td><code>framework/include/imfw/glyph_plane.hpp</code></td><td><code>tests/glyph_plane_test.cpp</code></td><td>glyph_plane_test</td></tr>
+<tr><td><code>framework/include/imfw/glyph_plane.hpp</code></td><td><code>tools/compare_ime.py</code></td><td>runs</td></tr>
+<tr><td><code>framework/include/imfw/glyph_plane.hpp</code></td><td><code>tools/ime_chain_diff.py</code></td><td>pick</td></tr>
+</tbody></table></div></section><section class="card" id="file-文档基线.md"><h2>文档基线</h2><div class="src">.devloop/文档基线.md</div><h2>文档基线</h2>
 <ul>
 <li>生成时间：2026-11-30 12:39:50</li>
 <li>提交：d3f611d</li>

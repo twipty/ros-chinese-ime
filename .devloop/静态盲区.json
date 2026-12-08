@@ -1,12 +1,25 @@
 {
   "files": [
-    "framework/include/imfw/scheme.hpp",
-    "framework/include/imfw/session_state.hpp",
-    "pinyin/src/scheme.cpp",
-    "framework/src/host_key.cpp",
-    "framework/platform/win32/imm32/key_translate.cpp"
+    "framework/platform/win32/imm32/key_translate.cpp",
+    "tools/check_m1.py",
+    "CMakePresets.json",
+    "CMakeLists.txt",
+    ".github/workflows/ci.yml",
+    "tip/tsf_register.cpp",
+    "tip/tsf_probe.cpp"
   ],
-  "count": 0,
-  "by_category": {},
-  "spots": []
+  "count": 1,
+  "by_category": {
+    "注册表": 1
+  },
+  "spots": [
+    {
+      "category": "注册表",
+      "line": 61,
+      "code": "HRESULT WINAPI register_body() {",
+      "why": "注册表模式，名字与实现运行期绑定",
+      "action": "确认新增/改名的实现是否要在此登记",
+      "file": "tip/tsf_register.cpp"
+    }
+  ]
 }

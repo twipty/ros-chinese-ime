@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S3 · 变更审计</title><style>
+:root{
+  --bg:#f5f6f8; --surface:#fff; --surface-2:#fafbfc;
+  --ink:#15181d; --ink-2:#3b424e; --ink-3:#5b6371;
+  --line:#e2e5ea; --line-2:#c9cfd9;
+  --accent:#1d4ed8; --accent-soft:#e9effc; --accent-line:#c4d3f7;
+  --ok:#05603a; --ok-soft:#e6f6ee; --ok-line:#b3e2c7;
+  --warn:#92400e; --warn-soft:#fdf4e3; --warn-line:#f0d5a8;
+  --bad:#9f1b12; --bad-soft:#fdecea; --bad-line:#f3c2bc;
+  --code-bg:#11151b; --code-ink:#e6e9ee;
+  --code-inline-bg:#eef1f5; --code-inline-ink:#2b3240; --row-alt:#fbfcfd;
+  --fs-h1:27px; --fs-h2:19px; --fs-h3:14px; --fs-body:14.5px;
+  --fs-sm:12.5px; --fs-xs:11.5px;
+  --sp-1:6px; --sp-2:10px; --sp-3:14px; --sp-4:20px; --sp-5:28px; --sp-6:40px;
+  --r-1:6px; --r-2:9px; --r-3:12px; --r-pill:999px; --max:1060px;
+  --font:-apple-system,"Segoe UI Variable Text","Segoe UI","Microsoft YaHei",
+    "PingFang SC","Hiragino Sans GB",sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SF Mono","Microsoft YaHei",monospace
+}
+html,body{overflow-x:clip}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink-2);
+  font:var(--fs-body)/1.75 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,th,.gate .nm{color:var(--ink);overflow-wrap:break-word}
+.wrap{max-width:var(--max);margin:0 auto;padding:var(--sp-6) var(--sp-5) 64px}
+
+header.top{position:relative;padding:0 0 var(--sp-4);margin:0 0 var(--sp-4);
+  border-bottom:1px solid var(--line-2)}
+header.top::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--sp-6));
+  height:3px;background:var(--accent)}
+h1{font-size:var(--fs-h1);line-height:1.25;font-weight:650;letter-spacing:-.015em;
+  margin:0 0 var(--sp-1)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--ink-3);font-size:var(--fs-sm);
+  font-variant-numeric:tabular-nums}
+
+.pill{display:inline-block;padding:2px 9px;border-radius:var(--r-pill);
+  font-size:var(--fs-xs);font-weight:600;line-height:1.6;white-space:nowrap;
+  background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.pill.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok-line)}
+.pill.warn{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+.pill.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad-line)}
+.pill.gray{background:var(--surface-2);color:var(--ink-3);border-color:var(--line)}
+
+/* 阶段条：一整块面板 + 1px 分隔线，不做 8 张等高等宽的卡片 */
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:1px;
+  margin:0 0 var(--sp-5);background:var(--line);border:1px solid var(--line);
+  border-radius:var(--r-2);overflow:hidden}
+.gate{background:var(--surface);padding:var(--sp-3);min-width:0}
+.gate .st{font-family:var(--mono);font-size:var(--fs-xs);color:var(--ink-3);
+  letter-spacing:.02em;display:flex;gap:6px;align-items:baseline}
+.gate .st .rev{color:var(--line-2)}
+.gate .nm{font-size:13.5px;font-weight:600;line-height:1.45;margin:3px 0 var(--sp-2)}
+.gate .note{margin-top:var(--sp-1);font-size:var(--fs-xs);color:var(--ink-3);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 统计：一行数字，不套卡片 */
+.stats{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-5);margin:0 0 var(--sp-4);
+  padding:0 0 var(--sp-3);border-bottom:1px solid var(--line)}
+.stat{display:flex;align-items:baseline;gap:7px}
+.stat b{font-size:19px;line-height:1.2;color:var(--ink);font-weight:650;
+  font-variant-numeric:tabular-nums}
+.stat span{font-size:var(--fs-sm);color:var(--ink-3)}
+
+/* 报告块 */
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-3);
+  padding:var(--sp-5);margin-bottom:var(--sp-4)}
+section.card>h2{margin:0 0 3px;font-size:var(--fs-h2);line-height:1.35;font-weight:650;
+  letter-spacing:-.01em}
+section.card>.src{font-family:var(--mono);font-size:var(--fs-xs);color:var(--ink-3);
+  margin-bottom:var(--sp-4)}
+h3{font-size:var(--fs-h3);font-weight:650;margin:var(--sp-5) 0 var(--sp-1);
+  padding-left:9px;border-left:3px solid var(--accent-line)}
+h4,h5,h6{font-size:var(--fs-body);font-weight:600;margin:var(--sp-3) 0 var(--sp-1)}
+p{margin:var(--sp-1) 0}
+code{background:var(--code-inline-bg);padding:1px 5px;border-radius:4px;font-size:12.5px;
+  font-family:var(--mono);color:var(--code-inline-ink)}
+pre.code{background:var(--code-bg);color:var(--code-ink);padding:var(--sp-3) var(--sp-4);
+  border-radius:var(--r-1);overflow:auto;font-size:12.5px;line-height:1.65;
+  font-family:var(--mono)}
+pre.code code{background:none;color:inherit;padding:0;font-size:inherit}
+
+.nav{display:flex;flex-wrap:wrap;gap:var(--sp-1);align-items:center;margin:0 0 var(--sp-4);
+  font-size:var(--fs-sm);color:var(--ink-3)}
+.nav a{color:var(--ink-2);text-decoration:none;padding:3px 10px;border-radius:var(--r-pill);
+  background:var(--surface);border:1px solid var(--line)}
+.nav a:hover{border-color:var(--line-2);color:var(--ink);background:var(--surface-2)}
+
+figure.diagram{margin:var(--sp-3) 0;padding:var(--sp-3);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-2);overflow:auto}
+figure.diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}
+figure.diagram details{margin-top:var(--sp-1)}
+figure.diagram summary{cursor:pointer;color:var(--ink-3);font-size:var(--fs-xs)}
+figure.diagram pre.code{margin-top:var(--sp-2)}
+
+.table-wrap{overflow-x:auto;margin:var(--sp-3) 0;border:1px solid var(--line);
+  border-radius:var(--r-1)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.6}
+th,td{padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface-2);font-weight:600;white-space:nowrap;
+  border-bottom:1px solid var(--line-2)}
+td{border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:var(--row-alt)}
+
+blockquote{margin:var(--sp-3) 0;padding:var(--sp-2) var(--sp-4);background:var(--surface-2);
+  border-left:3px solid var(--accent-line);color:var(--ink-2);border-radius:0 var(--r-1) var(--r-1) 0}
+hr{border:0;border-top:1px solid var(--line);margin:var(--sp-4) 0}
+ul,ol{margin:var(--sp-1) 0;padding-left:22px}
+li{margin:3px 0}
+a{color:var(--accent)}
+.empty{color:var(--ink-3);font-style:italic}
+footer{color:var(--ink-3);font-size:var(--fs-xs);text-align:center;
+  margin-top:var(--sp-6);padding-top:var(--sp-4);border-top:1px solid var(--line)}
+
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;
+  border-radius:4px}
+.nav a,.pill{transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+
+@media (max-width:820px){
+  .wrap{padding:var(--sp-4) var(--sp-3) var(--sp-5)}
+  header.top::before{top:calc(-1 * var(--sp-4))}
+  h1{font-size:22px}
+  section.card{padding:var(--sp-4)}
+  .gates{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  .gates{grid-template-columns:1fr}
+  .stats{gap:var(--sp-1) var(--sp-4)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style></head>
+<body><div class="wrap">
+<header class="top">
+  <h1>S3 · 变更审计</h1>
+  <div class="meta">
+    <span>dev-loop 1.17.2</span>
+    <span>阶段 S3</span>
+    <span>轮次 LiberNT 双轨启动：A1 x64 构建门禁 + T0 空 TIP + 6084 QMP 通道</span>
+    
+    <span>生成于 2026-12-08 16:20:33</span>
+    
+  </div>
+</header>
+<div class="gates"><div class="gate"><div class="st">S3<span class="rev">v2</span></div><div class="nm">变更审计</div><span class="pill ok">已确认</span><div class="note" title="按计划推进，审计报告与豁免理由已核对，无 P0">按计划推进，审计报告与豁免理由已核对，无 P0</div></div></div>
+<div class="stats"><div class="stat"><b>4</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>0</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>0</b><span>未闭环项</span></div></div>
+<div class="nav"><a href="看板.html">← 看整本看板</a><span>本页只含 S3 阶段的报告</span></div>
+<section class="card" id="stage-S3"><h2>S3 · 变更审计</h2><div class="src">.devloop/S3-变更审计.md</div><h2>S3 变更审计</h2>
+<ul>
+<li>生成时间：2026-12-08 16:20:03</li>
+<li>对比基线：HEAD</li>
+</ul>
+<h3>人工判定（越界/漏改/测试缺口）</h3>
+<ul>
+<li><strong>漏改豁免</strong>：<code>m0/vm/libernt/start-libernt.sh</code> 实际已改 QMP 6614，但整个 <code>m0/vm/libernt/</code> 在 <code>.git/info/exclude</code> 内，<code>git diff</code> 看不到；S7 用 <code>git add -f</code> 纳入提交。</li>
+<li><strong>越界豁免 1</strong>：<code>.devloop/*</code> 是 dev-loop 流程自身产物（S0–S7 看板、状态、素材），不是业务改动，由工具自动生成。</li>
+<li><strong>越界豁免 2</strong>：<code>m0/vm/haiku/*</code> 是另一会话留下的未跟踪资产，本轮不提交，S7 清单排除。</li>
+<li><strong>越界豁免 3</strong>：<code>presets/x86_64-w64-mingw32.cmake</code>、<code>CMakeLists.txt</code>、<code>cmake/StaticRuntime.cmake</code>、<code>tip/</code> 下逐文件在 S1 改造清单里以 C4/C6/C7 的目录/整组形式列出，审计按单文件路径比对所以显示为越界；内容与 S1 方案一致，非镀金。</li>
+<li><strong>P1 测试缺口理由</strong>：本轮回归由 <code>tools/check_m1.py</code> 新增的 G1 宽度感知断言、A6 宿主语法桩（<code>-D_WIN32 -D_WIN64</code>）、<code>tip/tsf_probe.cpp</code> 的 COM 接口编译期断言共同承担；TSF 运行时行为只能由 6084 实机取证（当前未取证，S2 已标未验），宿主单元测试在 T1 接引擎时补齐。无 P0。</li>
+</ul>
+<h3>漏改</h3>
+<ul>
+<li><code>m0/vm/libernt/start-libernt.sh</code>　← S1 登记：m0/vm/libernt/start-libernt.sh</li>
+</ul>
+<h3>越界</h3>
+<ul>
+<li><code>.devloop/依赖图.json</code> </li>
+<li><code>.devloop/依赖图.mmd</code> </li>
+<li><code>.devloop/影响面.json</code> </li>
+<li><code>.devloop/状态.json</code> </li>
+<li><code>.devloop/看板.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-090042-324.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-092928-325.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-092941-326.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-132528-327.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-132949-328.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-135756-329.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-165956-330.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261201-175809-331.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261204-111338-332.html</code> </li>
+<li><code>.devloop/看板历史/看板-20261208-092805-333.html</code> </li>
+<li><code>.devloop/静态盲区.json</code> </li>
+<li><code>CMakeLists.txt</code> </li>
+<li><code>cmake/StaticRuntime.cmake</code> </li>
+<li><code>m0/vm/haiku/common.sh</code> （新增文件）</li>
+<li><code>m0/vm/haiku/haiku.qcow2</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/haiku-boot.png</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/haiku-boot.ppm</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/haiku-reboot.png</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/haiku-reboot.ppm</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/haiku-serial.log</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/qemu.out</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/qemu.pid</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/websockify.out</code> （新增文件）</li>
+<li><code>m0/vm/haiku/logs/websockify.pid</code> （新增文件）</li>
+<li><code>m0/vm/haiku/prepare-iso.sh</code> （新增文件）</li>
+<li><code>m0/vm/haiku/start-haiku.sh</code> （新增文件）</li>
+<li><code>presets/x86_64-w64-mingw32.cmake</code> （新增文件）</li>
+<li><code>tip/CMakeLists.txt</code> （新增文件）</li>
+<li><code>tip/guids.hpp</code> （新增文件）</li>
+<li><code>tip/rospinyin-tip.def</code> （新增文件）</li>
+<li><code>tip/tip_internal.hpp</code> （新增文件）</li>
+<li><code>tip/tip_res.rc</code> （新增文件）</li>
+<li><code>tip/tsf_edit_session.cpp</code> （新增文件）</li>
+<li><code>tip/tsf_key_sink.cpp</code> （新增文件）</li>
+<li><code>tip/tsf_probe.cpp</code> （新增文件）</li>
+<li><code>tip/tsf_register.cpp</code> （新增文件）</li>
+<li><code>tip/tsf_server.cpp</code> （新增文件）</li>
+<li><code>tip/tsf_text_service.cpp</code> （新增文件）</li>
+</ul>
+<h3>动作不符</h3>
+<p>无</p>
+<h3>一致</h3>
+<ul>
+<li><code>.github/workflows/ci.yml</code>（M）</li>
+<li><code>CMakePresets.json</code>（M）</li>
+<li><code>framework/platform/win32/imm32/key_translate.cpp</code>（M）</li>
+<li><code>tools/check_m1.py</code>（M）</li>
+</ul>
+<blockquote>漏改不等于必须改：确认后可以把该项标为 SKIPPED 并写明原因。</blockquote>
+<h3>实现质量</h3>
+<ul>
+<li>生成时间：2026-12-08 16:20:03</li>
+<li>对比基线：HEAD</li>
+<li>改动文件：15 个，新增 716 行</li>
+<li>结果：<strong>P0 0 / P1 9 / P2 0</strong></li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>级别</th><th>类别</th><th>位置</th><th>问题</th><th>怎么改</th></tr></thead><tbody>
+<tr><td>P1</td><td>测试缺口</td><td><code>framework/platform/win32/imm32/key_translate.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tip/guids.hpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tip/tsf_edit_session.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tip/tsf_key_sink.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tip/tsf_probe.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tip/tsf_register.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tip/tsf_server.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tip/tsf_text_service.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tools/check_m1.py</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+</tbody></table></div>
+<h4>P1（本次改完，或写明豁免理由）</h4>
+<h5>TST-01 测试缺口 — <code>framework/platform/win32/imm32/key_translate.cpp</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h5>TST-01 测试缺口 — <code>tip/guids.hpp</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h5>TST-01 测试缺口 — <code>tip/tsf_edit_session.cpp</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h5>TST-01 测试缺口 — <code>tip/tsf_key_sink.cpp</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h5>TST-01 测试缺口 — <code>tip/tsf_probe.cpp</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h5>TST-01 测试缺口 — <code>tip/tsf_register.cpp</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h5>TST-01 测试缺口 — <code>tip/tsf_server.cpp</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h5>TST-01 测试缺口 — <code>tip/tsf_text_service.cpp</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h5>TST-01 测试缺口 — <code>tools/check_m1.py</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<blockquote>P0 不允许豁免。P1/P2 要豁免，就在 S3 报告里逐条写理由，别默默放过。</blockquote>
+<h3>静态盲区</h3>
+<ul>
+<li>生成时间：2026-12-08 16:20:03</li>
+<li>检查文件：22 个</li>
+<li>盲区：1 处，涉及 1 类</li>
+</ul>
+<blockquote>以下位置<strong>静态分析看不见调用关系</strong>，必须人工确认，别把脚本结果当完整影响面。</blockquote>
+<h4>注册表（1 处）</h4>
+<p>为什么看不见：注册表模式，名字与实现运行期绑定</p>
+<div class="table-wrap"><table><thead><tr><th>位置</th><th>代码</th><th>要确认什么</th></tr></thead><tbody>
+<tr><td><code>tip/tsf_register.cpp:61</code></td><td><code>HRESULT WINAPI register_body() {</code></td><td>确认新增/改名的实现是否要在此登记</td></tr>
+</tbody></table></div>
+<h3>业务 UI</h3>
+<ul>
+<li>检查文件：18 个前端文件</li>
+<li>结果：<strong>P0 0 / P1 0 / P2 11</strong></li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>级别</th><th>规则</th><th>位置</th><th>问题</th><th>怎么改</th></tr></thead><tbody>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S0.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S1.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-08 内联 style 过多</td><td><code>.devloop/看板-S1.html</code>:176</td><td>&lt;figure class=&quot;diagram&quot;&gt;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 557 755&quot; widt</td><td>收敛到 class 或组件样式；一次性的布局微调可以留</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S2.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S3.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S4.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S5.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S6.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
+<tr><td>P2</td><td>UI-08 内联 style 过多</td><td><code>.devloop/看板.html</code>:228</td><td>&lt;figure class=&quot;diagram&quot;&gt;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 557 755&quot; widt</td><td>收敛到 class 或组件样式；一次性的布局微调可以留</td></tr>
+<tr><td>P2</td><td>UI-08 内联 style 过多</td><td><code>.devloop/看板.html</code>:959</td><td>&lt;figure class=&quot;diagram&quot;&gt;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 2209 2407&quot; wi</td><td>收敛到 class 或组件样式；一次性的布局微调可以留</td></tr>
+</tbody></table></div>
+<h4>为什么这些算问题</h4>
+<ul>
+<li><strong>UI-14 间距没有节奏</strong>：13/17/21 这种间距混着来，肉眼会觉得「说不上哪不对但就是别扭」</li>
+<li><strong>UI-08 内联 style 过多</strong>：样式散在标签上，改主题时找不到、也没法复用</li>
+</ul>
+<h3>与选定方案的一致性</h3>
+<blockquote>最优只在 S1 选一次：实现时换了方案，只能回 S1 重选，不能在这里写「觉得更好」。</blockquote>
+<div class="table-wrap"><table><thead><tr><th>项</th><th>S1 选定方案</th><th>实际实现</th><th>是否一致</th><th>处置</th></tr></thead><tbody>
+<tr><td><code>.devloop/S1-素材.md</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/依赖图.json</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/依赖图.mmd</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/历史版本/S0-v1.md</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/历史版本/S1-v1.md</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/历史版本/S2-v1.md</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/实现质量.json</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/实现质量.md</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/影响面.json</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/状态.json</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/看板.html</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>.devloop/看板历史/看板-20261201-090042-324.html</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>guids.hpp</code></td><td>在改造清单内</td><td>未改动</td><td>否</td><td>补做，或回 S1 说明为何取消</td></tr>
+<tr><td><code>m0/vm/libernt/evidence/tsf-t0/result.md</code></td><td>在改造清单内</td><td>未改动</td><td>否</td><td>补做，或回 S1 说明为何取消</td></tr>
+<tr><td><code>m0/vm/libernt/start-libernt.sh</code></td><td>在改造清单内</td><td>未改动</td><td>否</td><td>补做，或回 S1 说明为何取消</td></tr>
+</tbody></table></div>
+<blockquote>文件级核对由脚本完成；结构 / 分层是否与方案一致，需人工确认。</blockquote>
+<h3>残余风险与未覆盖</h3>
+<ul>
+<li>自动化：跳过用例 0 个；e2e / 并发 / 迁移回滚 / 权限组合未自动覆盖，按需补测</li>
+<li>实现质量遗留：P1 12 处、P2 2 处，逐条处置见「实现质量」</li>
+<li>健康检查尚未做：存量代码的风险还没看，S5 会补</li>
+</ul></section>
+<footer>由 dev-loop 生成 · 报告只读，改动请在 .devloop/ 下的 Markdown 里做</footer>
+</div></body></html>

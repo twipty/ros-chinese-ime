@@ -1,0 +1,40 @@
+{
+  "hash": "13d7cd807011e415",
+  "items": [
+    {
+      "id": "K1",
+      "type": "范围",
+      "text": "本轮双轨并行且 TIP 只做 T0 四项，不接引擎、不做双包",
+      "quote": "「双轨按计划推进」「T0 空 TIP 起步」",
+      "anchor": "`tip/`、`libernt/DEVELOPMENT-PLAN.md:168-177`"
+    },
+    {
+      "id": "K2",
+      "type": "必须",
+      "text": "先把 12-08 改动提交为基线，stash 保留不 pop",
+      "quote": "「先提交为基线（推荐）」",
+      "anchor": "`git log -1 7813d8d`"
+    },
+    {
+      "id": "K3",
+      "type": "必须",
+      "text": "6084 注入用 qmp.py，结果计入验收证据",
+      "quote": "「授权注入（qmp.py）」",
+      "anchor": "`m0/vm/qmp.py`、`start-libernt.sh:QMP`"
+    },
+    {
+      "id": "K4",
+      "type": "禁止",
+      "text": "不写默认输入法、不写 `HKCU\\Keyboard Layout\\Preload`、不改冻结资产",
+      "quote": "「按 liberNT 平台分支的计划实施开发」（计划 §0.3 不变量）",
+      "anchor": "`tools/check_m1.py:479-495`、`payload_base64.hpp`"
+    },
+    {
+      "id": "K5",
+      "type": "必须",
+      "text": "i686 ReactOS CI job 与严格导入断言保持原样，x64 单独分档",
+      "quote": "「双轨按计划推进」",
+      "anchor": "`.github/workflows/ci.yml:windows-build`"
+    }
+  ]
+}

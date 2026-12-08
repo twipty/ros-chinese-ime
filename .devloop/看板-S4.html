@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S4 · 文档同步</title><style>
+:root{
+  --bg:#f5f6f8; --surface:#fff; --surface-2:#fafbfc;
+  --ink:#15181d; --ink-2:#3b424e; --ink-3:#5b6371;
+  --line:#e2e5ea; --line-2:#c9cfd9;
+  --accent:#1d4ed8; --accent-soft:#e9effc; --accent-line:#c4d3f7;
+  --ok:#05603a; --ok-soft:#e6f6ee; --ok-line:#b3e2c7;
+  --warn:#92400e; --warn-soft:#fdf4e3; --warn-line:#f0d5a8;
+  --bad:#9f1b12; --bad-soft:#fdecea; --bad-line:#f3c2bc;
+  --code-bg:#11151b; --code-ink:#e6e9ee;
+  --code-inline-bg:#eef1f5; --code-inline-ink:#2b3240; --row-alt:#fbfcfd;
+  --fs-h1:27px; --fs-h2:19px; --fs-h3:14px; --fs-body:14.5px;
+  --fs-sm:12.5px; --fs-xs:11.5px;
+  --sp-1:6px; --sp-2:10px; --sp-3:14px; --sp-4:20px; --sp-5:28px; --sp-6:40px;
+  --r-1:6px; --r-2:9px; --r-3:12px; --r-pill:999px; --max:1060px;
+  --font:-apple-system,"Segoe UI Variable Text","Segoe UI","Microsoft YaHei",
+    "PingFang SC","Hiragino Sans GB",sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SF Mono","Microsoft YaHei",monospace
+}
+html,body{overflow-x:clip}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink-2);
+  font:var(--fs-body)/1.75 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,th,.gate .nm{color:var(--ink);overflow-wrap:break-word}
+.wrap{max-width:var(--max);margin:0 auto;padding:var(--sp-6) var(--sp-5) 64px}
+
+header.top{position:relative;padding:0 0 var(--sp-4);margin:0 0 var(--sp-4);
+  border-bottom:1px solid var(--line-2)}
+header.top::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--sp-6));
+  height:3px;background:var(--accent)}
+h1{font-size:var(--fs-h1);line-height:1.25;font-weight:650;letter-spacing:-.015em;
+  margin:0 0 var(--sp-1)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--ink-3);font-size:var(--fs-sm);
+  font-variant-numeric:tabular-nums}
+
+.pill{display:inline-block;padding:2px 9px;border-radius:var(--r-pill);
+  font-size:var(--fs-xs);font-weight:600;line-height:1.6;white-space:nowrap;
+  background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.pill.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok-line)}
+.pill.warn{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+.pill.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad-line)}
+.pill.gray{background:var(--surface-2);color:var(--ink-3);border-color:var(--line)}
+
+/* 阶段条：一整块面板 + 1px 分隔线，不做 8 张等高等宽的卡片 */
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:1px;
+  margin:0 0 var(--sp-5);background:var(--line);border:1px solid var(--line);
+  border-radius:var(--r-2);overflow:hidden}
+.gate{background:var(--surface);padding:var(--sp-3);min-width:0}
+.gate .st{font-family:var(--mono);font-size:var(--fs-xs);color:var(--ink-3);
+  letter-spacing:.02em;display:flex;gap:6px;align-items:baseline}
+.gate .st .rev{color:var(--line-2)}
+.gate .nm{font-size:13.5px;font-weight:600;line-height:1.45;margin:3px 0 var(--sp-2)}
+.gate .note{margin-top:var(--sp-1);font-size:var(--fs-xs);color:var(--ink-3);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 统计：一行数字，不套卡片 */
+.stats{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-5);margin:0 0 var(--sp-4);
+  padding:0 0 var(--sp-3);border-bottom:1px solid var(--line)}
+.stat{display:flex;align-items:baseline;gap:7px}
+.stat b{font-size:19px;line-height:1.2;color:var(--ink);font-weight:650;
+  font-variant-numeric:tabular-nums}
+.stat span{font-size:var(--fs-sm);color:var(--ink-3)}
+
+/* 报告块 */
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-3);
+  padding:var(--sp-5);margin-bottom:var(--sp-4)}
+section.card>h2{margin:0 0 3px;font-size:var(--fs-h2);line-height:1.35;font-weight:650;
+  letter-spacing:-.01em}
+section.card>.src{font-family:var(--mono);font-size:var(--fs-xs);color:var(--ink-3);
+  margin-bottom:var(--sp-4)}
+h3{font-size:var(--fs-h3);font-weight:650;margin:var(--sp-5) 0 var(--sp-1);
+  padding-left:9px;border-left:3px solid var(--accent-line)}
+h4,h5,h6{font-size:var(--fs-body);font-weight:600;margin:var(--sp-3) 0 var(--sp-1)}
+p{margin:var(--sp-1) 0}
+code{background:var(--code-inline-bg);padding:1px 5px;border-radius:4px;font-size:12.5px;
+  font-family:var(--mono);color:var(--code-inline-ink)}
+pre.code{background:var(--code-bg);color:var(--code-ink);padding:var(--sp-3) var(--sp-4);
+  border-radius:var(--r-1);overflow:auto;font-size:12.5px;line-height:1.65;
+  font-family:var(--mono)}
+pre.code code{background:none;color:inherit;padding:0;font-size:inherit}
+
+.nav{display:flex;flex-wrap:wrap;gap:var(--sp-1);align-items:center;margin:0 0 var(--sp-4);
+  font-size:var(--fs-sm);color:var(--ink-3)}
+.nav a{color:var(--ink-2);text-decoration:none;padding:3px 10px;border-radius:var(--r-pill);
+  background:var(--surface);border:1px solid var(--line)}
+.nav a:hover{border-color:var(--line-2);color:var(--ink);background:var(--surface-2)}
+
+figure.diagram{margin:var(--sp-3) 0;padding:var(--sp-3);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-2);overflow:auto}
+figure.diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}
+figure.diagram details{margin-top:var(--sp-1)}
+figure.diagram summary{cursor:pointer;color:var(--ink-3);font-size:var(--fs-xs)}
+figure.diagram pre.code{margin-top:var(--sp-2)}
+
+.table-wrap{overflow-x:auto;margin:var(--sp-3) 0;border:1px solid var(--line);
+  border-radius:var(--r-1)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.6}
+th,td{padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface-2);font-weight:600;white-space:nowrap;
+  border-bottom:1px solid var(--line-2)}
+td{border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:var(--row-alt)}
+
+blockquote{margin:var(--sp-3) 0;padding:var(--sp-2) var(--sp-4);background:var(--surface-2);
+  border-left:3px solid var(--accent-line);color:var(--ink-2);border-radius:0 var(--r-1) var(--r-1) 0}
+hr{border:0;border-top:1px solid var(--line);margin:var(--sp-4) 0}
+ul,ol{margin:var(--sp-1) 0;padding-left:22px}
+li{margin:3px 0}
+a{color:var(--accent)}
+.empty{color:var(--ink-3);font-style:italic}
+footer{color:var(--ink-3);font-size:var(--fs-xs);text-align:center;
+  margin-top:var(--sp-6);padding-top:var(--sp-4);border-top:1px solid var(--line)}
+
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;
+  border-radius:4px}
+.nav a,.pill{transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+
+@media (max-width:820px){
+  .wrap{padding:var(--sp-4) var(--sp-3) var(--sp-5)}
+  header.top::before{top:calc(-1 * var(--sp-4))}
+  h1{font-size:22px}
+  section.card{padding:var(--sp-4)}
+  .gates{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  .gates{grid-template-columns:1fr}
+  .stats{gap:var(--sp-1) var(--sp-4)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style></head>
+<body><div class="wrap">
+<header class="top">
+  <h1>S4 · 文档同步</h1>
+  <div class="meta">
+    <span>dev-loop 1.17.2</span>
+    <span>阶段 S4</span>
+    <span>轮次 LiberNT 双轨启动：A1 x64 构建门禁 + T0 空 TIP + 6084 QMP 通道</span>
+    
+    <span>生成于 2026-12-08 16:20:58</span>
+    
+  </div>
+</header>
+<div class="gates"><div class="gate"><div class="st">S4<span class="rev">v1</span></div><div class="nm">文档同步</div><span class="pill ok">已确认</span><div class="note" title="文档判定已核对，按计划同步">文档判定已核对，按计划同步</div></div></div>
+<div class="stats"><div class="stat"><b>5</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>0</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>0</b><span>未闭环项</span></div></div>
+<div class="nav"><a href="看板.html">← 看整本看板</a><span>本页只含 S4 阶段的报告</span></div>
+<section class="card" id="stage-S4"><h2>S4 · 文档同步</h2><div class="src">.devloop/S4-文档同步.md</div><h2>S4 文档同步（脚本初稿）</h2>
+<ul>
+<li>生成时间：2026-12-08 16:20:40</li>
+</ul>
+<h3>文档现状</h3>
+<h2>文档漂移报告</h2>
+<ul>
+<li>生成时间：2026-12-08 16:20:40</li>
+<li>扫描文档：36 个</li>
+<li>疑似失配：1149 条</li>
+</ul>
+<h3>本次改动涉及的文档（需人工确认是否更新）</h3>
+<ul>
+<li><code>framework/platform/win32/imm32/key_translate.cpp</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>framework/platform/win32/imm32/key_translate.cpp</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>framework/platform/win32/imm32/key_translate.cpp</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>CMakeLists.txt</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/README.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/font/FONT-PLAN-REVIEW.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/milestones/M0-REDLINE-REVIEW.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/milestones/M1-REPORT.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/milestones/m2/M2-DATA-PLAN.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/milestones/m2/M2-EXIT-GAP.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/milestones/m2/M2-REMAINING.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/milestones/m2/M2-REPORT.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/plan/CROSSCUTTING-SCHEDULE.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/plan/PLAN.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/plan/ROADMAP.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/projectoverall.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/reviews/FRAMEWORK-ROUTE-A-REVIEW.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/reviews/GUI-INSTALLER-FP-AND-WINDOWS-GUARD.md</code></li>
+<li><code>tools/check_m1.py</code> ← <code>docs/reviews/WINDOWS-GUI-COMPATIBILITY-ASSESSMENT.md</code></li>
+<li><code>CMakePresets.json</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>CMakePresets.json</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>CMakePresets.json</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>CMakePresets.json</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>CMakeLists.txt</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/README.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/icos/README.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/milestones/M0-REPORT.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/milestones/M1-REPORT.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/milestones/m2/M2-DATA-PLAN.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/reviews/ARCH-AUDIT-VERIFICATION.md</code></li>
+<li><code>CMakeLists.txt</code> ← <code>docs/reviews/PORTABILITY-UPSTREAM-64BIT-ARM64.md</code></li>
+<li><code>cmake/StaticRuntime.cmake</code> ← <code>CMakeLists.txt</code></li>
+<li><code>cmake/StaticRuntime.cmake</code> ← <code>docs/handover/CHANGELOG.md</code></li>
+<li><code>cmake/StaticRuntime.cmake</code> ← <code>docs/handover/HANDOVER.md</code></li>
+<li><code>cmake/StaticRuntime.cmake</code> ← <code>docs/plan/PLAN-MODULARIZATION.md</code></li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> ← <code>docs/README.md</code></li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> ← <code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> ← <code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> ← <code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> ← <code>docs/milestones/m2/M2-ACCEPTANCE.md</code></li>
+<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> ← <code>docs/milestones/m2/M2-EXIT-GAP.md</code></li>
+</ul>
+<h3>失配明细</h3>
+<div class="table-wrap"><table><thead><tr><th>文档</th><th>行</th><th>类型</th><th>内容</th><th>问题</th></tr></thead><tbody>
+<tr><td><code>README.md</code></td><td>15</td><td>symbol</td><td><code>pipa-</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>README.md</code></td><td>15</td><td>symbol</td><td><code>rubus-</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>README.md</code></td><td>38</td><td>path</td><td><code>[快]/[全]</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>40</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>40</td><td>path</td><td><code>C:\ReactOS\system32</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>61</td><td>path</td><td><code>RosXingMa-Pack-Shape86/98</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>80</td><td>path</td><td><code>docs/releases/pipa/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>81</td><td>path</td><td><code>docs/releases/rubus/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>README.md</code></td><td>83</td><td>symbol</td><td><code>release-pipa</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>README.md</code></td><td>83</td><td>symbol</td><td><code>release-rubus</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/README.md</code></td><td>14</td><td>path</td><td><code>docs/releases/&lt;product&gt;/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>30</td><td>path</td><td><code>pipa/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>30</td><td>path</td><td><code>rubus/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>31</td><td>path</td><td><code>ui-icons/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>66</td><td>path</td><td><code>framework/host/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>67</td><td>path</td><td><code>framework/ui/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>67</td><td>path</td><td><code>framework/platform/win32/{imm32,ui}/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>153</td><td>path</td><td><code>milestones/&lt;Mx&gt;/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>156</td><td>path</td><td><code>releases/pipa/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>156</td><td>path</td><td><code>releases/rubus/&lt;tag&gt;.md</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>164</td><td>path</td><td><code>docs/releases/&lt;product&gt;/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/README.md</code></td><td>168</td><td>path</td><td><code>[X](../milestones/M0-REPORT.md)</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>20</td><td>symbol</td><td><code>AddFontResourceW</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>23</td><td>symbol</td><td><code>AddFontResource</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>23</td><td>path</td><td><code>HKLM\...\Fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>34</td><td>path</td><td><code>framework/platform/win32/ui/ui_window.cpp:104-113</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>53</td><td>path</td><td><code>m0/share/NotoSansSC-subset.ttf</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>53</td><td>symbol</td><td><code>NotoSansCJKsc-Regular</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>56</td><td>symbol</td><td><code>HANDOVER.md:376</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>57</td><td>symbol</td><td><code>ime_ui.cpp:239-246</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>61</td><td>path</td><td><code>framework/platform/win32/ui/ime_ui.cpp:231-298</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>65</td><td>path</td><td><code>framework/platform/win32/imm32/imm_entry.cpp:344-365</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>67</td><td>symbol</td><td><code>HANDOVER.md:805</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>70</td><td>symbol</td><td><code>candidate_window.cpp:109-113</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>71</td><td>symbol</td><td><code>composition_window.cpp:55-57</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>72</td><td>symbol</td><td><code>toolbar.cpp:84-90</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>72</td><td>path</td><td><code>pinyin/src/scheme.cpp:179</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>78</td><td>path</td><td><code>tools/install-rospinyin/install.cpp:27</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>78</td><td>path</td><td><code>/step1</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>78</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>80</td><td>path</td><td><code>docs/milestones/m2/M2-ACCEPTANCE.md:84</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>81</td><td>symbol</td><td><code>NOTICE.txt:49-53</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>87</td><td>path</td><td><code>/step4</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>87</td><td>symbol</td><td><code>WM_FONTCHANGE</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>95</td><td>path</td><td><code>Sans/LICENSE</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>112</td><td>path</td><td><code>lib/gdi32/objects/font.c:741-744</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>112</td><td>symbol</td><td><code>NtGdiAddFontResource</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>113</td><td>path</td><td><code>reactos.org/forum/viewtopic.php?t=15777</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>140</td><td>path</td><td><code>/with-font</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>146</td><td>path</td><td><code>tests/CMakeLists.txt:5-71</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>146</td><td>path</td><td><code>docs/milestones/m2/M2-ACCEPTANCE.md:83-86</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>147</td><td>path</td><td><code>~/.workbuddy/tmp/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>147</td><td>symbol</td><td><code>HANDOVER.md:825</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>157</td><td>path</td><td><code>tools/mkdat/build_dat.sh:25-31</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>158</td><td>symbol</td><td><code>pyftsubset</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>161</td><td>path</td><td><code>/u</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>198</td><td>symbol</td><td><code>kFontFileName</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>199</td><td>path</td><td><code>.github/workflows/ci.yml</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>200</td><td>path</td><td><code>tools/font/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>214</td><td>path</td><td><code>ime/rospinyin_res.rc:24,57,74-75</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>214</td><td>path</td><td><code>ime/rospinyin.h:13-16</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/ui_window.cpp:104-113,115-126,173-196,231</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/ui_window.h:20-23</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/candidate_window.cpp:109-113</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/composition_window.cpp:55-57,65</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/ui/toolbar.cpp:84-90</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>framework/platform/win32/imm32/imm_entry.cpp:344-382,402</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>tools/install-rospinyin/install.cpp:27,43-44,70-81,117-124,176-203,326-350,371-385</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>tools/check_m1.py:36-46,371-385</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>path</td><td><code>.github/workflows/ci.yml:39-49,123-145,172-188,194-196,205-211</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-BUNDLING-ASSESSMENT.md</code></td><td>220</td><td>symbol</td><td><code>NOTICE.txt:43-53</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>44</td><td>symbol</td><td><code>glyphID</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>96</td><td>symbol</td><td><code>AddFontResourceW</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>96</td><td>path</td><td><code>HKLM\...\Fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>104</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>119</td><td>symbol</td><td><code>WM_FONTCHANGE</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>119</td><td>path</td><td><code>/u</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FONT-PLAN-REVIEW.md</code></td><td>129</td><td>symbol</td><td><code>show_rare</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>130</td><td>symbol</td><td><code>AddFontResourceW</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>130</td><td>path</td><td><code>HKLM\...\CurrentVersion\Fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>130</td><td>symbol</td><td><code>WM_FONTCHANGE</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>132</td><td>symbol</td><td><code>glyphID</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>136</td><td>path</td><td><code>framework/platform/win32/ui/candidate_window.cpp:133-149</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>145</td><td>path</td><td><code>framework/platform/win32/ui/ime_ui.cpp:237-298</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>149</td><td>path</td><td><code>dc_/font_</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>158</td><td>symbol</td><td><code>show_rare</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>158</td><td>symbol</td><td><code>TailLimited</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>167</td><td>symbol</td><td><code>candidate_window.cpp:33-47</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>168</td><td>symbol</td><td><code>emit_text_test.cpp:73-82</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>169</td><td>symbol</td><td><code>ime_ui.cpp:258-260</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>188</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>202</td><td>symbol</td><td><code>BLOCKS</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>205</td><td>path</td><td><code>m0/share/NotoSansSC-subset.ttf</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>208</td><td>path</td><td><code>~/.workbuddy/tmp/analyze_dat_coverage.py</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>208</td><td>path</td><td><code>~/.workbuddy/tmp/measure_full_noto.py</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>216</td><td>path</td><td><code>/step1</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>216</td><td>path</td><td><code>/u</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/FULL-GLYPH-COVERAGE-PLAN.md</code></td><td>226</td><td>symbol</td><td><code>RarePolicy</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>35</td><td>symbol</td><td><code>ce5f70a96bc8756512df9c460d6d8b516d126d7f5215d0db53bba1b1ac772466</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>47</td><td>path</td><td><code>pixel_selftest=OK/FAIL</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>53</td><td>path</td><td><code>GDI32/KERNEL32/msvcrt/USER32</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>78</td><td>path</td><td><code>C:\fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>86</td><td>path</td><td><code>C:\glyph-probe.exe</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>102</td><td>path</td><td><code>C:\glyph-probe-result.txt</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/GLYPH-PROBE-GUEST-STEPS.md</code></td><td>122</td><td>path</td><td><code>KERNEL32/USER32/WS2_32/msvcrt</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>125</td><td>symbol</td><td><code>show_rare</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>125</td><td>symbol</td><td><code>TailLimited</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>symbol</td><td><code>AddFontResourceW</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>path</td><td><code>HKLM\...\Fonts</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>symbol</td><td><code>WM_FONTCHANGE</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>path</td><td><code>/status</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>130</td><td>path</td><td><code>/u</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>158</td><td>path</td><td><code>~/.workbuddy/tmp/analyze_dat_coverage.py</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>158</td><td>path</td><td><code>~/.workbuddy/tmp/wenjin/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/MINIMAL-FONT-SET-PLAN.md</code></td><td>158</td><td>path</td><td><code>~/.workbuddy/tmp/jigmo/</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>41</td><td>path</td><td><code>pinyin/include/rospinyin/pinyin_session.hpp:56-60</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>42</td><td>symbol</td><td><code>HANDOVER.md:805</code></td><td>文档提到的符号在代码中找不到</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>43</td><td>path</td><td><code>tests/emit_text_test.cpp:76</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>48</td><td>path</td><td><code>framework/src/code_table.cpp:191-200</code></td><td>文档引用的路径不存在</td></tr>
+<tr><td><code>docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md</code></td><td>61</td><td>path</td><td><code>pinyin/src/pinyin_session.cpp:134-136</code></td><td>文档引用的路径不存在</td></tr>
+</tbody></table></div>
+<h3>逐文档判定</h3>
+<div class="table-wrap"><table><thead><tr><th>文档</th><th>新建/更新/不改</th><th>依据</th></tr></thead><tbody>
+<tr><td><code>docs/plan/CROSSCUTTING-SCHEDULE.md</code></td><td>更新</td><td>G6 从「明确非目标」改为「LiberNT 专项已触发，ReactOS 仍不启用」，对齐 owner 指令与 S1 约束 K1</td></tr>
+<tr><td><code>docs/handover/HANDOVER.md</code></td><td>更新</td><td>§1.5 明确非目标段落区分 ReactOS 与 LiberNT；TIP 与 IMM 互斥口径</td></tr>
+<tr><td><code>m0/vm/libernt/README.md</code></td><td>更新</td><td>QMP 6614 与 owner 授权注入口径，替换旧的「不注入键鼠」纪律</td></tr>
+<tr><td><code>m0/vm/libernt/evidence/tsf-t0/result.md</code></td><td>新建</td><td>T0 四步证据模板、平台限制与命令模板；当前全表未取证</td></tr>
+<tr><td><code>.devloop/S0-需求澄清.md</code>、<code>S1-影响面与方案.md</code>、<code>S2-实现.md</code>、<code>S3-变更审计.md</code>、<code>S4-文档同步.md</code></td><td>新建</td><td>本轮 dev-loop 流程产物，由工具生成/人工填充</td></tr>
+<tr><td><code>libernt/DEVELOPMENT-PLAN.md</code></td><td>不改</td><td>计划原文已覆盖 A1–A9/T0，本轮是执行而非改计划；<code>docs/README.md</code> 已索引它</td></tr>
+<tr><td><code>docs/README.md</code></td><td>不改</td><td>已索引 <code>libernt/DEVELOPMENT-PLAN.md</code>（基线条目 144），无新增顶层文档</td></tr>
+<tr><td><code>docs/handover/CHANGELOG.md</code></td><td>不改</td><td>本轮未发版、未改版本真值；发布说明属 T2</td></tr>
+<tr><td><code>docs/plan/PLAN.md</code>、<code>ROADMAP.md</code>、<code>PLAN-MODULARIZATION.md</code>、<code>docs/reviews/<em></code>、<code>docs/font/</em></code>、<code>docs/milestones/*</code></td><td>不改</td><td>漂移报告的行号失配是历史引用，非本轮语义变更；本轮无 ReactOS 路线/功能变化</td></tr>
+<tr><td><code>m0/vm/haiku/*</code></td><td>不改</td><td>另一会话未跟踪资产，明确排除本轮</td></tr>
+</tbody></table></div></section>
+<footer>由 dev-loop 生成 · 报告只读，改动请在 .devloop/ 下的 Markdown 里做</footer>
+</div></body></html>

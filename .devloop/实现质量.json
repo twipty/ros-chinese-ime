@@ -1,8 +1,49 @@
 {
-  "files": 71,
-  "added_lines": 16766,
+  "files": 7,
+  "added_lines": 354,
   "P0": 0,
-  "P1": 0,
+  "P1": 4,
   "P2": 0,
-  "hits": []
+  "hits": [
+    {
+      "id": "TST-01",
+      "severity": "P1",
+      "category": "测试缺口",
+      "file": "framework/platform/win32/imm32/key_translate.cpp",
+      "line": 0,
+      "code": "本次改动未触及任何测试文件",
+      "why": "改完没补测试，回归只能靠手工，下次改动就是碰运气",
+      "fix": "补对应用例；确实无需补，在 S3 报告里写明理由"
+    },
+    {
+      "id": "TST-01",
+      "severity": "P1",
+      "category": "测试缺口",
+      "file": "tip/tsf_probe.cpp",
+      "line": 0,
+      "code": "本次改动未触及任何测试文件",
+      "why": "改完没补测试，回归只能靠手工，下次改动就是碰运气",
+      "fix": "补对应用例；确实无需补，在 S3 报告里写明理由"
+    },
+    {
+      "id": "TST-01",
+      "severity": "P1",
+      "category": "测试缺口",
+      "file": "tip/tsf_register.cpp",
+      "line": 0,
+      "code": "本次改动未触及任何测试文件",
+      "why": "改完没补测试，回归只能靠手工，下次改动就是碰运气",
+      "fix": "补对应用例；确实无需补，在 S3 报告里写明理由"
+    },
+    {
+      "id": "TST-01",
+      "severity": "P1",
+      "category": "测试缺口",
+      "file": "tools/check_m1.py",
+      "line": 0,
+      "code": "本次改动未触及任何测试文件",
+      "why": "改完没补测试，回归只能靠手工，下次改动就是碰运气",
+      "fix": "补对应用例；确实无需补，在 S3 报告里写明理由"
+    }
+  ]
 }

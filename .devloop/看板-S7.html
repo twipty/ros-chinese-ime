@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>研发闭环 · 报告看板</title><style>
+<title>S7 · 提交</title><style>
 :root{
   --bg:#f5f6f8; --surface:#fff; --surface-2:#fafbfc;
   --ink:#15181d; --ink-2:#3b424e; --ink-3:#5b6371;
@@ -136,68 +136,103 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-of
 </style></head>
 <body><div class="wrap">
 <header class="top">
-  <h1>研发闭环 · 报告看板</h1>
+  <h1>S7 · 提交</h1>
   <div class="meta">
     <span>dev-loop 1.17.2</span>
-    <span>阶段 S0</span>
-    <span>轮次 v0.2.1 已发布基线（M6/P9 软键盘 U6 双机验收收口归档）</span>
-    <span>第 333 版</span>
-    <span>生成于 2026-12-08 09:28:05</span>
-    <span><a href="看板历史/看板-20261204-111338-332.html">← 上一版</a></span>
+    <span>阶段 S7</span>
+    <span>轮次 LiberNT 双轨启动：A1 x64 构建门禁 + T0 空 TIP + 6084 QMP 通道</span>
+    
+    <span>生成于 2026-12-08 16:31:15</span>
+    
   </div>
 </header>
-<div class="gates"><div class="gate"><div class="st">S0</div><div class="nm">需求澄清</div><span class="pill gray">未登记</span></div><div class="gate"><div class="st">S1</div><div class="nm">需求影响面与技术方案</div><span class="pill gray">未登记</span></div><div class="gate"><div class="st">S2</div><div class="nm">实现（TDD）</div><span class="pill gray">未登记</span></div><div class="gate"><div class="st">S3</div><div class="nm">变更审计</div><span class="pill gray">未登记</span></div><div class="gate"><div class="st">S4</div><div class="nm">文档同步</div><span class="pill gray">未登记</span></div><div class="gate"><div class="st">S5</div><div class="nm">健康检查</div><span class="pill gray">未登记</span></div><div class="gate"><div class="st">S6</div><div class="nm">缺陷定位与修复</div><span class="pill gray">未登记</span></div><div class="gate"><div class="st">S7</div><div class="nm">提交</div><span class="pill gray">未登记</span></div></div>
-<div class="stats"><div class="stat"><b>0</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>0</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>0</b><span>未闭环项</span></div></div>
-<div class="nav"><span>跳到阶段：</span><a href="#stage-S0">S0 需求澄清</a><a href="#stage-S1">S1 需求影响面与技术方案</a><a href="#stage-S2">S2 实现（TDD）</a><a href="#stage-S3">S3 变更审计</a><a href="#stage-S4">S4 文档同步</a><a href="#stage-S5">S5 健康检查</a><a href="#stage-S6">S6 缺陷定位与修复</a><a href="#stage-S7">S7 提交</a></div>
-<section class="card" id="file-实现质量.md"><h2>实现质量</h2><div class="src">.devloop/实现质量.md</div><h2>实现质量</h2>
+<div class="gates"><div class="gate"><div class="st">S7<span class="rev">v2</span></div><div class="nm">提交</div><span class="pill ok">已确认</span><div class="note" title="清单已核对，haiku 资产已排除；按 liberNT 计划本地提交，不推送不打 tag">清单已核对，haiku 资产已排除；按 liberNT 计划本地提交，不推送不打 tag</div></div></div>
+<div class="stats"><div class="stat"><b>8</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>0</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>0</b><span>未闭环项</span></div></div>
+<div class="nav"><a href="看板.html">← 看整本看板</a><span>本页只含 S7 阶段的报告</span></div>
+<section class="card" id="stage-S7"><h2>S7 · 提交</h2><div class="src">.devloop/S7-提交清单.md</div><h2>提交清单（待确认）</h2>
 <ul>
-<li>生成时间：2026-11-30 14:44:59</li>
-<li>对比基线：HEAD~1</li>
-<li>改动文件：71 个，新增 16766 行</li>
-<li>结果：<strong>P0 0 / P1 0 / P2 0</strong></li>
+<li>生成时间：2026-12-08 16:31:07</li>
+<li>文件数：23（+10157 / -23491）</li>
+<li>分支：main</li>
+<li>当前 HEAD：7813d8d</li>
 </ul>
-<p>没有命中任何实现质量规则。</p>
-<blockquote>这只说明没有常见硬伤，不等于实现没问题——设计、命名、边界条件仍要人看。</blockquote></section><section class="card" id="file-UI质量.md"><h2>业务 UI 质量</h2><div class="src">.devloop/UI质量.md</div><h2>UI 质量</h2>
-<ul>
-<li>检查文件：18 个前端文件</li>
-<li>结果：<strong>P0 0 / P1 0 / P2 11</strong></li>
-</ul>
-<div class="table-wrap"><table><thead><tr><th>级别</th><th>规则</th><th>位置</th><th>问题</th><th>怎么改</th></tr></thead><tbody>
-<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S0.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
-<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S1.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
-<tr><td>P2</td><td>UI-08 内联 style 过多</td><td><code>.devloop/看板-S1.html</code>:176</td><td>&lt;figure class=&quot;diagram&quot;&gt;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 557 755&quot; widt</td><td>收敛到 class 或组件样式；一次性的布局微调可以留</td></tr>
-<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S2.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
-<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S3.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
-<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S4.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
-<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S5.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
-<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板-S6.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
-<tr><td>P2</td><td>UI-14 间距没有节奏</td><td><code>.devloop/看板.html</code></td><td>5/5 处间距不在 4 的倍数上（6、7、9、22）——节奏会散</td><td>统一到 4 的倍数：4/8/12/16/24/32/48</td></tr>
-<tr><td>P2</td><td>UI-08 内联 style 过多</td><td><code>.devloop/看板.html</code>:228</td><td>&lt;figure class=&quot;diagram&quot;&gt;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 557 755&quot; widt</td><td>收敛到 class 或组件样式；一次性的布局微调可以留</td></tr>
-<tr><td>P2</td><td>UI-08 内联 style 过多</td><td><code>.devloop/看板.html</code>:959</td><td>&lt;figure class=&quot;diagram&quot;&gt;&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 2209 2407&quot; wi</td><td>收敛到 class 或组件样式；一次性的布局微调可以留</td></tr>
+<h3>提交内容</h3>
+<div class="table-wrap"><table><thead><tr><th>状态</th><th>文件</th><th>增/删</th></tr></thead><tbody>
+<tr><td></td><td><strong>(根目录)</strong>（2）</td><td></td></tr>
+<tr><td>M</td><td><code>CMakeLists.txt</code></td><td>+10/-0</td></tr>
+<tr><td>M</td><td><code>CMakePresets.json</code></td><td>+38/-0</td></tr>
+<tr><td></td><td><strong>.github</strong>（1）</td><td></td></tr>
+<tr><td>M</td><td><code>.github/workflows/ci.yml</code></td><td>+73/-2</td></tr>
+<tr><td></td><td><strong>cmake</strong>（1）</td><td></td></tr>
+<tr><td>M</td><td><code>cmake/StaticRuntime.cmake</code></td><td>+4/-1</td></tr>
+<tr><td></td><td><strong>docs</strong>（2）</td><td></td></tr>
+<tr><td>M</td><td><code>docs/handover/HANDOVER.md</code></td><td>+1/-1</td></tr>
+<tr><td>M</td><td><code>docs/plan/CROSSCUTTING-SCHEDULE.md</code></td><td>+1/-1</td></tr>
+<tr><td></td><td><strong>framework</strong>（1）</td><td></td></tr>
+<tr><td>M</td><td><code>framework/platform/win32/imm32/key_translate.cpp</code></td><td>+11/-5</td></tr>
+<tr><td></td><td><strong>m0</strong>（3）</td><td></td></tr>
+<tr><td>A</td><td><code>m0/vm/libernt/README.md</code></td><td>+95/-0</td></tr>
+<tr><td>A</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md</code></td><td>+37/-0</td></tr>
+<tr><td>A</td><td><code>m0/vm/libernt/start-libernt.sh</code></td><td>+210/-0</td></tr>
+<tr><td></td><td><strong>presets</strong>（1）</td><td></td></tr>
+<tr><td>??</td><td><code>presets/x86_64-w64-mingw32.cmake</code></td><td>+31/-0</td></tr>
+<tr><td></td><td><strong>tip</strong>（11）</td><td></td></tr>
+<tr><td>??</td><td><code>tip/CMakeLists.txt</code></td><td>+40/-0</td></tr>
+<tr><td>??</td><td><code>tip/guids.hpp</code></td><td>+64/-0</td></tr>
+<tr><td>??</td><td><code>tip/rospinyin-tip.def</code></td><td>+13/-0</td></tr>
+<tr><td>??</td><td><code>tip/tip_internal.hpp</code></td><td>+95/-0</td></tr>
+<tr><td>??</td><td><code>tip/tip_res.rc</code></td><td>+41/-0</td></tr>
+<tr><td>??</td><td><code>tip/tsf_edit_session.cpp</code></td><td>+50/-0</td></tr>
+<tr><td>??</td><td><code>tip/tsf_key_sink.cpp</code></td><td>+70/-0</td></tr>
+<tr><td>??</td><td><code>tip/tsf_probe.cpp</code></td><td>+66/-0</td></tr>
+<tr><td>??</td><td><code>tip/tsf_register.cpp</code></td><td>+140/-0</td></tr>
+<tr><td>??</td><td><code>tip/tsf_server.cpp</code></td><td>+84/-0</td></tr>
+<tr><td>??</td><td><code>tip/tsf_text_service.cpp</code></td><td>+88/-0</td></tr>
+<tr><td></td><td><strong>tools</strong>（1）</td><td></td></tr>
+<tr><td>M</td><td><code>tools/check_m1.py</code></td><td>+16/-2</td></tr>
 </tbody></table></div>
-<h3>为什么这些算问题</h3>
-<ul>
-<li><strong>UI-14 间距没有节奏</strong>：13/17/21 这种间距混着来，肉眼会觉得「说不上哪不对但就是别扭」</li>
-<li><strong>UI-08 内联 style 过多</strong>：样式散在标签上，改主题时找不到、也没法复用</li>
-</ul></section><section class="card" id="file-静态盲区.md"><h2>静态分析盲区</h2><div class="src">.devloop/静态盲区.md</div><h2>静态分析盲区</h2>
-<ul>
-<li>生成时间：2026-11-30 21:42:43</li>
-<li>检查文件：5 个</li>
-<li>盲区：0 处</li>
-</ul>
-<p>这些文件里没有发现动态调用、反射、DI、拼装路由等写法。</p>
-<blockquote>只代表「没有命中已知模式」。跨服务的调用、配置驱动的行为，静态分析一律看不见。</blockquote></section><section class="card" id="file-文档基线.md"><h2>文档基线</h2><div class="src">.devloop/文档基线.md</div><h2>文档基线</h2>
-<ul>
-<li>生成时间：2026-11-30 12:39:50</li>
-<li>提交：d3f611d</li>
-<li>文档数：4</li>
-</ul>
-<div class="table-wrap"><table><thead><tr><th>文档</th><th>行数</th><th>锚点数</th></tr></thead><tbody>
-<tr><td><code>README.md</code></td><td>98</td><td>40</td></tr>
-<tr><td><code>docs/plan/ROADMAP.md</code></td><td>242</td><td>40</td></tr>
-<tr><td><code>docs/handover/HANDOVER.md</code></td><td>2579</td><td>40</td></tr>
-<tr><td><code>docs/handover/CHANGELOG.md</code></td><td>762</td><td>40</td></tr>
+<h3>敏感文件提醒</h3>
+<div class="table-wrap"><table><thead><tr><th>级别</th><th>类别</th><th>文件</th></tr></thead><tbody>
+<tr><td>高危</td><td>CI/CD</td><td><code>.github/workflows/ci.yml</code></td></tr>
 </tbody></table></div>
-<p>下一轮 S3 之后跑 <code>baseline --check</code> 复核；锚点丢失就回 S4。</p></section>
+<p>高危文件需逐个确认已获授权，见 <code>references/sensitive-files.md</code>。</p>
+<h3>验收结论</h3>
+<ul>
+<li>AC 4 条：通过 2 / 未通过 0 / 未验 2</li>
+</ul>
+<ul>
+<li>AC1：通过</li>
+<li>AC2：通过</li>
+<li>AC3：未验</li>
+<li>AC4：未验</li>
+</ul>
+<h3>S0 硬约束遵守结论</h3>
+<div class="table-wrap"><table><thead><tr><th>约束</th><th>类型</th><th>内容</th><th>核对方式</th></tr></thead><tbody>
+<tr><td>K1</td><td>范围</td><td>本轮双轨并行且 TIP 只做 T0 四项，不接引擎、不做</td><td>自动（锚点 `<code>tip/</code>、<code>libernt/DEVELOPMENT-PLAN.md:168-177</code>`）</td></tr>
+<tr><td>K2</td><td>必须</td><td>先把 12-08 改动提交为基线，stash 保留不 p</td><td>自动（锚点 `<code>git log -1 7813d8d</code>`）</td></tr>
+<tr><td>K3</td><td>必须</td><td>6084 注入用 qmp.py，结果计入验收证据</td><td>自动（锚点 `<code>m0/vm/qmp.py</code>、<code>start-libernt.sh:QMP</code>`）</td></tr>
+<tr><td>K4</td><td>禁止</td><td>不写默认输入法、不写 `HKCU\Keyboard La</td><td>自动（锚点 `<code>tools/check_m1.py:479-495</code>、<code>payload_base64.hpp</code>`）</td></tr>
+<tr><td>K5</td><td>必须</td><td>i686 ReactOS CI job 与严格导入断言保</td><td>自动（锚点 `<code>.github/workflows/ci.yml:windows-build</code>`）</td></tr>
+</tbody></table></div>
+<h3>回滚方式</h3>
+<p>revert 本提交；若 6084 已注册 TIP，先执行 DllUnregisterServer 再回滚</p>
+<h3>建议提交信息</h3>
+<pre class="code"><code>feat(libernt): 启动双轨开发：x64 构建门禁与 T0 空 TIP 探针</code></pre>
+<h3>是否重大改动</h3>
+<p><strong>是</strong>：改动 23 个文件（≥10）；增减 33648 行（≥300）；涉及高危文件：.github/workflows/ci.yml</p>
+<p>建议打标签：<code>v0.1.0</code></p>
+<h3>确认项</h3>
+<ul>
+<li>[ ] 文件清单无误，没有遗漏或多带</li>
+<li>[ ] 提交信息描述准确</li>
+<li>[ ] 验证已通过（<code>.devloop/验证报告.md</code>）</li>
+<li>[ ] 敏感文件已获授权</li>
+<li>[ ] 验收结论已告知（通过 / 未通过 / 未验，未验项怎么跟进）</li>
+<li>[ ] 回滚方式已告知</li>
+<li>[ ] 重大改动已打标签</li>
+</ul>
+<h3>清单指纹</h3>
+<p><code>f8c64b5930c1baa2</code></p>
+<p>用户看过这份清单之后，如果文件集合、提交信息或 HEAD 有任何变化，指纹就对不上，提交会被拒绝——需要重新生成清单再看一次。</p></section>
 <footer>由 dev-loop 生成 · 报告只读，改动请在 .devloop/ 下的 Markdown 里做</footer>
 </div></body></html>
