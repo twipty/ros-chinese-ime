@@ -71,6 +71,46 @@ InstallLayoutOrTip: NOT FOUND (GetLastError=0x000007F)
 - **结论**：即使放开「T0 不写 Preload」约束，LiberNT 的语言栏/TSF 仍不枚举该 TIP，平台限制无法用这条路径绕过。T0 门禁仍为四项未全过，不进入 T1。
 - **清理已完成**：删除 `Preload` 值 2，回读恢复为仅 `1 REG_SZ 00000409`（`t0-48`）；`regsvr32 /u` 卸载（仍返回 `0x8007007F`，`t0-49`）；`CTF\TIP` 回读为空、无目标 GUID（`t0-50`）。Guest 已恢复干净状态。
 
+## 失败原因全面分析（2026-12-08 18:40 复核）
+
+之前把失败单一归因为 `InstallLayoutOrTip` 缺失，是不完整的。交叉验证发现**三层独立问题**，其中两层是我们自己的代码/操作缺陷，一层是平台限制。
+
+### 五层验证矩阵
+
+| 层 | 检查项 | 已证实事实 | 证据 | 判断 |
+|---|---|---|---|---|
+| 1 编译/链接 | 产物能否被加载 | `rospinyin-tip.dll` 是 PE32+；`regsvr32` 能执行 `DllRegisterServer` 并返回错误码（不是 `0x8007007E`/Bad EXE format）；`msctf.dll` 可加载、`TF_CreateInputProcessorProfiles` FOUND | `t0-09`、`t0-18-api-result.png`、`diag-01` | **正常**。UCRT 导入、自造 `libmsctf.a` 都不是失败原因 |
+| 2 COM 注册 | `HKCR\CLSID\{A45DA680…}\InprocServer32` | **`Unable to find the specified registry key`**；手工补写 `(Default)=C:\Users\User\rospinyin-tip.dll`、`ThreadingModel=Apartment` 后可查到 | `diag-03`（cl.bat）、`diag-04` | **我们的代码缺陷**。`DllRegisterServer` 只调用了 `profiles->Register`/`AddLanguageProfile`/`RegisterCategory`，**没有写通用 COM 注册项**；COM 无法凭 CLSID 实例化 TIP，TSF 激活必然失败 |
+| 3 TSF 用户侧启用 | `Enable` 位归属 | `HKCU\SOFTWARE\Microsoft\CTF\TIP\{CLSID}\LanguageProfile\0x00000804\{GUID}` 下 `Enable=0`；`HKLM` 下另有一份。此前我们只改了 `HKLM`，无效；改 `HKCU` 后 `Enable=0x1` 生效 | `diag-01`、`diag-03`（ec.bat） | **操作/代码缺陷**。TSF 读用户侧 `HKCU`；此前诊断改错位置。代码也未主动写该位 |
+| 4 布局安装 | `InstallLayoutOrTip` / `SortOrder` | `input.dll` 可加载但 `InstallLayoutOrTip` NOT FOUND（`GetLastError=0x7F`）；`HKLM\SOFTWARE\Microsoft\CTF\SortOrder` 键根本不存在 | `t0-18-api-result.png`、`diag-01` | **平台限制**。导致 `regsvr32` 返回 `0x8007007F`，且 `SortOrder\AssemblyItem`（TIP 排序/枚举所需）不会被写入 |
+| 5 UI 枚举 | `intl.cpl` 文本服务列表 | 补齐第 2/3/4 项可补内容（CLSID + HKCU Enable=1 + Preload 加 0804）并重启后，Installed services **仍只有 `EN English (United States) → Keyboard → US`**；Add 对话框 IME 列表只有传统键盘布局 | `diag-05`、`t0-42`、`t0-27` | **平台限制**。LiberNT 的 `intl.cpl`/TSF 不枚举该 TIP（也可能缺中文语言包/键盘布局定义） |
+
+### 决定性实验
+
+`diag-04` 手工补齐了第 2/3 层和 Preload 0804，`diag-05` 是重启后的结果：TIP 依然不出现、记事本 `Shift+A` 仍上屏 `A`（`t0-43`）。这说明：
+
+- **第 4/5 层是 LiberNT 上的最终阻断**，本地无法用配置绕过；
+- 但**第 2/3 层是独立存在的真实缺陷**——即使在标准 Windows 上（有 `InstallLayoutOrTip`），缺 `InprocServer32` 和 HKCU `Enable` 的 TIP 同样无法被激活。之前"全是平台问题"的判断掩盖了这一点。
+
+### 因果链
+
+```
+DllRegisterServer 未写 CLSID\InprocServer32  ──→ COM 无法实例化 TIP ──┐
+Enable 写在 HKLM 而非 HKCU（且代码未主动写）  ──→ TSF 用户侧未启用 ───┼──→ TIP 不激活
+input.dll 无 InstallLayoutOrTip（平台）        ──→ SortOrder 未写入 ───┤
+intl.cpl 不枚举 TSF TIP（平台）                ──→ 语言栏不可见 ──────┘
+```
+
+### 修复建议（按优先级）
+
+1. **代码修复（必做，与平台无关）**：`DllRegisterServer` 增加 `HKCR\CLSID\{kClsidRosPinyinTip}\InprocServer32` 写入（`(Default)` = 当前 DLL 绝对路径、`ThreadingModel=Apartment`），并写 HKCU 侧 `Enable=1`；`DllUnregisterServer` 对称删除。这是 COM 组件注册的标准义务，不是 LiberNT 特例。
+2. **平台路径（LiberNT 专项）**：因为 `InstallLayoutOrTip` 缺失，需要直接写 `SortOrder\AssemblyItem` 与语言列表的替代路径，或向 LiberNT 上游反馈缺失导出；是否突破「T0 不写默认输入法」约束需 owner 裁决。
+3. **验证顺序**：先在标准 Windows（或补齐 API 的环境）验证第 1 项修复确实让 TIP 被激活，再回 LiberNT 验证第 2 项；两项都过才重开 T0 门禁。
+
+### 清理状态
+
+上述诊断均为可逆手工注册表操作，已全部恢复：`Preload` 仅 `1=00000409`、`HKCR\CLSID\{A45DA680…}` 不存在、`CTF\TIP` 查询为空、TIP 已卸载（`diag-06`、`diag-07`）。Guest 回到干净基线。
+
 ## 已知平台限制
 
 - **已实测**：LiberNT `input.dll` 不导出 `InstallLayoutOrTip`（`GetLastError=0x7F`），导致 `regsvr32`/`regsvr32 /u` 都返回 `0x8007007F`；TSF 本体（`msctf.dll`）与 `TF_CreateInputProcessorProfiles` 正常。这是 T0.2/T0.3 的阻塞点，不是 TIP 代码缺陷。
