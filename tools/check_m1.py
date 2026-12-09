@@ -1634,6 +1634,38 @@ def run(root: Path) -> int:
                 "xingma/src/settings_store.cpp"),
             "settings policy must not be duplicated per product")
 
+    # ---- 2026-12-09 LiberNT T0 repair: COM/HKCU registration contract ----
+    tip_register = strip_cpp_comments(read(root, "tip/tsf_register.cpp"))
+    tip_server = strip_cpp_comments(read(root, "tip/tsf_server.cpp"))
+    tip_internal = strip_cpp_comments(read(root, "tip/tip_internal.hpp"))
+    c.check("T0-R1: TIP registers COM InprocServer32 with its own DLL path",
+            "HKEY_CLASSES_ROOT" in tip_register and
+            "InprocServer32" in tip_register and
+            "ThreadingModel" in tip_register and
+            "GetModuleFileNameW(g_dll_module" in tip_register and
+            "g_dll_module" in tip_internal and
+            "DLL_PROCESS_ATTACH" in tip_server,
+            "regsvr32 must write a COM server entry pointing at rospinyin-tip.dll")
+    c.check("T0-R2: TIP writes and removes the user-side Enable bit",
+            "HKEY_CURRENT_USER" in tip_register and
+            "L\"Enable\"" in tip_register and
+            "REG_DWORD" in tip_register and
+            "RegDeleteValueW" in tip_register,
+            "HKLM alone is not the user-side TSF enable state")
+    c.check("T0-R3: missing InstallLayoutOrTip falls back to SortOrder only",
+            "ERROR_PROC_NOT_FOUND" in tip_register and
+            "SortOrder\\\\AssemblyItem" in tip_register and
+            "L\"CLSID\"" in tip_register and
+            "L\"Profile\"" in tip_register and
+            "L\"KeyboardLayout\"" in tip_register and
+            "Assemblies" not in tip_register,
+            "fallback must be narrow: no default TIP, no swallowed generic errors")
+    c.check("T0-R4: TIP unregistration removes COM and HKCU entries",
+            "delete_key_tree(HKEY_CLASSES_ROOT" in tip_register and
+            "unregister_user_enable" in tip_register and
+            "RegDeleteKeyW" in tip_register,
+            "unregister must be symmetric with register")
+
     return c.summary()
 
 

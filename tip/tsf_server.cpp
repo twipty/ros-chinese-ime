@@ -14,6 +14,7 @@ namespace rospinyin::tip {
 
 std::atomic<long> g_server_locks{0};
 std::atomic<long> g_live_objects{0};
+HMODULE g_dll_module{nullptr};
 
 HRESULT STDMETHODCALLTYPE ClassFactory::QueryInterface(REFIID riid, void** ppv) {
     if (!ppv) return E_POINTER;
@@ -53,7 +54,10 @@ HRESULT STDMETHODCALLTYPE ClassFactory::LockServer(WINBOOL fLock) {
 
 extern "C" {
 
-BOOL WINAPI DllMain(HINSTANCE, DWORD reason, LPVOID) {
+BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID) {
+    if (reason == DLL_PROCESS_ATTACH) {
+        rospinyin::tip::g_dll_module = reinterpret_cast<HMODULE>(module);
+    }
     if (reason == DLL_PROCESS_DETACH) {
         // No thread-owned resources in T0; TSF releases its own references.
     }

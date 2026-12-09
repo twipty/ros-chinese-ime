@@ -21,6 +21,10 @@ namespace rospinyin::tip {
 extern std::atomic<long> g_server_locks;
 extern std::atomic<long> g_live_objects;
 
+// Real DLL module handle captured in DllMain. DllRegisterServer must write the
+// TIP's own absolute path into InprocServer32, not the regsvr32 host path.
+extern HMODULE g_dll_module;
+
 class TextService;
 
 class ClassFactory : public IClassFactory {

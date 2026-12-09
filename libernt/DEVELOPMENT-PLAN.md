@@ -237,3 +237,5 @@ B 泳道 TIP   ─────────────── T0 空 TIP 探针 �
 
 **本轮已做**：按 `7fc0594` 重评进度（HEAD/版本/门禁/R23 证据/注入工具/上游 issue），复核全部行号；把计划由单轨改为 IMM32 + LiberNT TSF/TIP 双轨，新增 T 组（T1–T8）、C8–C10、B12、D9/D10 与 T0–T2 门禁；未改源码、构建、安装器或冻结资产。2026-12-08 追加：owner 确认 R23 在另一台电脑验收通过，R23 功能收口；dev-loop 第13轮整轮归档（PRE-1 关闭），并清理 HANDOVER/PLAN/ROADMAP/CROSSCUTTING/DEFECTS 与验收步骤文档中未更新的状态标记；stash 仍未恢复。同日再追加：owner 确认模拟键鼠与手打等效，A/B 门禁取消；QMP 协议头部/§5、guestctl 指南、兼容测试计划 §2.2、rubus 计划、发布说明、验收步骤与本文 §5 已按新口径同步，6084 授权仍待 PRE-4。
 **下一步**：owner 按 §5 剩余五项拍板后即可开新轮次（PRE-1 已关闭，无需再等）；A 泳道从 A0 探针起，B 泳道随 A1 的 x64 工具链做 T-prep/T0。
+
+**2026-12-09 T0 修复轮补充**：首轮 T0 失败分析定位的三项代码/可绕行问题已逐项修复并在 6084 回读取证：`DllRegisterServer` 现在写 `HKCR\CLSID\{A45DA680…}\InprocServer32`（DLL 绝对路径 + `ThreadingModel=Apartment`）、写 HKCU 侧 `Enable=1`，并在 `InstallLayoutOrTip` 缺失（`ERROR_PROC_NOT_FOUND`）时只写 per-user `SortOrder\AssemblyItem` 条目；卸载对称清理。证据见 `m0/vm/libernt/evidence/tsf-t0/repair-result.md`。但 LiberNT 的 `intl.cpl` 仍不枚举 TIP、记事本 `Shift+A` 仍上屏 `A`，故 T0.2/T0.3 未通过，**T0 门禁仍未全过，不进入 T1**；下一步需要 LiberNT 上游补齐 `InstallLayoutOrTip` / TSF TIP 枚举，或由 owner 另行裁决是否接受平台专项替代路径。
