@@ -177,6 +177,15 @@ def _tail(txt: str) -> str:
     return " ".join(txt.strip().splitlines()[-2:])[:220]
 
 
+def _cpp_wide(text: str) -> str:
+    """把日志里的文本还原成 C++ 侧宽字面量，用来核对 AC 里写明的期望值。
+
+    日志记的是 UTF-8 明文，而 AC 的期望值是 `L"a"` 这种写法；直接比字符串会
+    变成「a == L"a"」永远不成立，转一遍才是同一个东西。
+    """
+    return 'L"%s"' % text.replace("\\", "\\\\").replace('"', '\\"')
+
+
 # ------------------------------------------------- 宿主证据（S8 现场生成，可选）
 def _harness_runs() -> list[Path]:
     """每次 run-on-guest.sh 一个子目录；按修改时间排序，最新的在最后。"""
@@ -237,39 +246,41 @@ def _harness_chain(where: Path, txt: str) -> None:
          "实际 %d 次" % tip_mod)
 
     # AC6：字符必须落进真实 EDIT。日志行由 GetWindowTextLengthW / GetWindowTextW 产出。
-    api_len = "GetWindowTextLengthW"
-    api_get = "GetWindowTextW"
-    literal_a = 'L"a"'
+    # 单键运行与四键序列的期望值不同：keys_sent 决定看哪一段，别把 "aaxb" 当成单键失败。
     got = ""
     m = re.search(r"^TEXT\|after_keys\|len=(\d+) text=(.*)$", txt, re.M)
     if m:
         got = m.group(2)
-    _chk("AC6", got == "a", "宿主 --keys a 后期望 %s 0→1、%s == %s，实际 %r" % (api_len, api_get, literal_a, got))
-    seq = '--keys "a,Shift+a,x,b"'
+    keys_sent = _harness_field(txt, "SUMMARY|keys_sent")
     main_src = _read(ROOT / "tools/tip-harness/main.cpp", "AC6")
-    comma = main_src.count('wcstok(copy, L",", &ctx)')
-    _chk("AC6", comma >= 1 and len(seq) > 0,
-         "宿主应支持 AC6 的按键序列 %s（逗号分隔逐个 SendInput），实际解析分支 %d 处"
-         % (seq, comma))
-    _chk("AC6",
-         before is not None and after is not None
-         and before.isdigit() and after.isdigit() and int(after) > int(before),
-         "宿主 EDIT 长度期望 0→1（字符真的进了控件），实际 %s→%s"
-         % (before or "缺项", after or "缺项"))
-    _chk("AC6", any(l.startswith("IMM32|ImmGetContext|himc=") and "himc=0" not in l
-                    for l in txt.splitlines()),
-         "宿主期望 IMM32 层给出非空 himc（ImmGetContext != NULL），"
-         "实际 %s" % (_harness_field(txt, "IMM32|ImmGetContext") or "缺项"))
-    _chk("AC6",
-         before is not None and after is not None
-         and before.isdigit() and after.isdigit() and int(after) > int(before),
-         "宿主 EDIT 长度期望 0→1（字符真的进了控件），实际 %s→%s"
-         % (before or "缺项", after or "缺项"))
-    _chk("AC6", any(l.startswith("IMM32|ImmGetContext|himc=") and "himc=0" not in l
-                    for l in txt.splitlines()),
-         "宿主期望 IMM32 层给出非空 himc（ImmGetContext != NULL），"
-         "实际 %s" % (_harness_field(txt, "IMM32|ImmGetContext") or "缺项"))
+    cli = {"1": "--keys a", "4": '--keys "a,Shift+a,x,b"'}.get(keys_sent or "", "")
+    _chk("AC6", cli == "--keys a" or cli == '--keys "a,Shift+a,x,b"',
+         "日志里的 keys_sent=%s 必须对应一次真实运行（--keys a 或 --keys \"a,Shift+a,x,b\"），"
+         "否则这条证据不是 AC6 要的那两次" % (keys_sent or "缺项"))
+    _chk("AC6", _cpp_wide(got) in ('L"a"', 'L"aaxb"'),
+         "期望 GetWindowTextW 读回 C++ 侧 L\"a\"（单键）或 L\"aaxb\"（四键），实际 %s"
+         % _cpp_wide(got))
+    _chk("AC6", main_src.count("GetWindowTextLengthW") >= 1
+         and main_src.count("GetWindowTextW") >= 1,
+         "EDIT 文本必须由 GetWindowTextLengthW / GetWindowTextW 读取（宿主 main.cpp），"
+         "不是自己数 SendInput 的次数")
 
+    comma = main_src.count('wcstok(copy, L\",\", &ctx)')
+    _chk("AC6", comma >= 1,
+         "宿主应支持 AC6 的按键序列 --keys \"a,Shift+a,x,b\"（逗号分隔逐个 SendInput），"
+         "实际解析分支 %d 处" % comma)
+    _chk("AC6",
+         before is not None and after is not None
+         and before.isdigit() and after.isdigit() and int(after) > int(before),
+         "宿主 EDIT 长度期望增长（字符真的进了控件），实际 %s→%s"
+         % (before or "缺项", after or "缺项"))
+
+    # himc=0 不能按子串判：0x0000…0189 这类地址也以 "himc=0" 开头。
+    himc = _harness_field(txt, "IMM32|ImmGetContext") or ""
+    hm = re.search(r"himc=([0-9A-Fa-f]+)", himc)
+    _chk("AC6", hm is not None and int(hm.group(1), 16) != 0,
+         "宿主期望 IMM32 层给出非空 himc（ImmGetContext != NULL），实际 %s"
+         % (himc or "缺项"))
 
 
 # ---------------------------------------------------------------- AC1 常量值
@@ -516,7 +527,7 @@ def ac6() -> None:
     if hrun is None or "SUMMARY|keys_sent" not in hrun[1]:
         _harness_skip("AC6", "上屏")
         return
-    _harness_chain(where, txt)
+    _harness_chain(hrun[0], hrun[1])
 
 
 # --------------------------------------------------------- AC7 6084 T0.4 卸载

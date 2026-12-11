@@ -9,8 +9,8 @@
 #   host                                   guest (6084)
 #   ----                                   ------------
 #   build-cross64/.../rospinyin-tip-harness.exe
-#     -> m0/share/RPTH.EXE     (HTTP 8000)  -> D:\WGET.EXE -> C:\RPTH.EXE
-#     -> m0/share/RPTH.BAT                  -> start /wait, writes C:\HARNESS.LOG
+#     -> m0/share/rpth.exe     (HTTP 8000)  -> D:\WGET.EXE -> C:\RPTH.EXE
+#     -> m0/share/rpth.bat                  -> start /wait, writes C:\HARNESS.LOG
 #   m0/vm/uploads/HARNESS.LOG  (FTP 2121)  <- ftpput
 #     -> m0/vm/libernt/evidence/tsf-t0/harness/<id>/
 #
@@ -26,7 +26,7 @@
 #
 # Usage:
 #   tools/tip-harness/run-on-guest.sh                     # --keys a, evidence id auto
-#   tools/tip-harness/run-on-guest.sh --keys "a,Shift+a" --id shift-a
+#   tools/tip-harness/run-on-guest.sh --keys "a,Shift+a" --layout 0804 --id shift-a
 #   tools/tip-harness/run-on-guest.sh --dump-env --id env-01
 #   tools/tip-harness/run-on-guest.sh --no-cleanup        # keep guest files for debugging
 
@@ -43,6 +43,7 @@ QMP_PORT=6614
 KEYS="a"
 ID=""
 DUMP_ENV=0
+LAYOUT=""
 TIMEOUT_S=180
 DO_CLEANUP=1
 
@@ -51,6 +52,7 @@ while [ $# -gt 0 ]; do
         --keys) KEYS="$2"; shift 2 ;;
         --id) ID="$2"; shift 2 ;;
         --dump-env) DUMP_ENV=1; shift ;;
+        --layout) LAYOUT="$2"; shift 2 ;;
         --timeout) TIMEOUT_S="$2"; shift 2 ;;
         --no-cleanup) DO_CLEANUP=0; shift ;;
         -h|--help) sed -n '2,40p' "${BASH_SOURCE[0]}"; exit 0 ;;
@@ -86,9 +88,14 @@ fi
 
 # ------------------------------------------------------------------- stage files
 mkdir -p "$SHARE" "$UPLOADS" "$EVIDENCE_ROOT/$ID"
-cp -f "$EXE" "$SHARE/RPTH.EXE"
+cp -f "$EXE" "$SHARE/rpth.exe"
 
 ARGS="--log C:\\HARNESS.LOG --json C:\\HARNESS.JSN"
+# `[ ... ] && ARGS=...` would return 1 when no layout was asked for, and
+# `set -e` would then abort the run before the batch file is even written.
+if [ -n "$LAYOUT" ]; then
+    ARGS="$ARGS --layout $LAYOUT"
+fi
 if [ "$DUMP_ENV" -eq 1 ]; then
     ARGS="$ARGS --dump-env"
 else
@@ -102,11 +109,21 @@ fi
     echo "@echo off"
     echo "del C:\\HARNESS.LOG >nul 2>&1"
     echo "del C:\\HARNESS.JSN >nul 2>&1"
-    echo "D:\\WGET.EXE http://10.0.2.2:8000/RPTH.EXE C:\\RPTH.EXE"
+    echo "D:\\WGET.EXE http://10.0.2.2:8000/rpth.exe -O C:\\RPTH.EXE"
     echo "start /wait C:\\RPTH.EXE $ARGS"
-    echo "ftpput -u anonymous -p anonymous 10.0.2.2 HARNESS.LOG HARNESS.LOG"
-    echo "ftpput -u anonymous -p anonymous 10.0.2.2 HARNESS.JSN HARNESS.JSN"
-} > "$SHARE/RPTH.BAT"
+    # The LiberNT 6084 tools disc ships no ftpput (only WGET/RHASH), and
+    # system32 has an ftp.exe that rejects `-s:<script>`. It does accept a
+    # script on stdin, so the upload script is generated on the guest and fed
+    # in with `<`. Passive mode is used; ftp_receive.py masquerades 10.0.2.2.
+    echo "echo open 10.0.2.2 2121 > C:\\UP.TXT"
+    echo "echo user anonymous anonymous >> C:\\UP.TXT"
+    echo "echo binary >> C:\\UP.TXT"
+    echo "echo put C:\\HARNESS.LOG HARNESS.LOG >> C:\\UP.TXT"
+    echo "echo put C:\\HARNESS.JSN HARNESS.JSN >> C:\\UP.TXT"
+    echo "echo bye >> C:\\UP.TXT"
+    echo "ftp -n < C:\\UP.TXT"
+    echo "del C:\\UP.TXT >nul 2>&1"
+} > "$SHARE/rpth.bat"
 
 rm -f "$UPLOADS/HARNESS.LOG" "$UPLOADS/HARNESS.JSN"
 
@@ -119,8 +136,8 @@ inject_type() {
     python3 "$QMP" --port "$QMP_PORT" --inject key ret >/dev/null
 }
 
-say "注入下载并执行 RPTH.BAT（前台必须是 cmd）"
-inject_type "D:\\WGET.EXE http://10.0.2.2:8000/RPTH.BAT C:\\RPTH.BAT && C:\\RPTH.BAT"
+say "注入下载并执行 rpth.bat（前台必须是 cmd）"
+inject_type "d:\\wget.exe http://10.0.2.2:8000/rpth.bat && rpth.bat"
 
 # ------------------------------------------------------------------- collect
 say "等待 guest 回传日志（最多 ${TIMEOUT_S}s）"
@@ -143,8 +160,8 @@ cp -f "$UPLOADS/HARNESS.LOG" "$EVIDENCE_ROOT/$ID/harness.log"
 
 # ------------------------------------------------------------------- cleanup
 if [ "$DO_CLEANUP" -eq 1 ]; then
-    inject_type "del C:\\RPTH.EXE C:\\RPTH.BAT C:\\HARNESS.LOG C:\\HARNESS.JSN"
-    rm -f "$SHARE/RPTH.EXE" "$SHARE/RPTH.BAT"
+    inject_type "del c:\\rpth.exe c:\\rpth.bat c:\\up.txt c:\\harness.log c:\\harness.jsn"
+    rm -f "$SHARE/rpth.exe" "$SHARE/rpth.bat"
     say "guest 与 share 已清理（K7）"
 else
     say "--no-cleanup：C:\\RPTH.EXE 与日志留在 guest 上"

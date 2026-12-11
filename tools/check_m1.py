@@ -1897,6 +1897,47 @@ def run(root: Path) -> int:
             "GUI subsystem has no stderr: a silent open failure ends with exit "
             "0 and a zero-byte log, so it must call rp_h_fail(\"log_open\")")
 
+    # H14-H16 pin the three fixes S8 found by running the tool for real. The
+    # harness had never been executed past --dump-env before, so each of these
+    # was a step that only looked correct on paper.
+    layout_parse = main_src.find('L"--layout"')
+    layout_call = main_src.find("apply_layout();")
+    watch_call = main_src.find("rp_h_watch_install(g_edit)")
+    layout_log = main_src.find('"HKL", "LoadKeyboardLayout"')
+    c.check("H14: the host switches the thread layout before ImmGetContext",
+            -1 < layout_parse and -1 < layout_call < watch_call
+            and -1 < layout_log,
+            "the TIP registers under 0804 while the guest thread starts on 0409; "
+            "LiberNT resolves the TIP from the thread layout, so --layout must be "
+            "parsed and applied before rp_h_watch_install() (parse=%d call=%d "
+            "watch=%d log=%d)" % (layout_parse, layout_call, watch_call, layout_log))
+
+    deploy = read(root, "tools/tip-harness/run-on-guest.sh")
+    # Comments explain *why* ftpput is gone; only executable lines count.
+    deploy_cmd = "\n".join(line for line in deploy.splitlines()
+                           if not line.lstrip().startswith("#"))
+    injected = re.search(r'inject_type "([^"]*wget[^"]*)"', deploy_cmd)
+    injected_text = injected.group(1) if injected else ""
+    # Uppercase letters need Shift; QMP injection drops the Shift now and then,
+    # and a single dropped Shift turned "RPTH.BAT" into "RPTH.BaT" -> 404.
+    upper = sorted({ch for ch in injected_text if ch.isupper()})
+    uses_dash_o = re.search(r"WGET\.EXE http://\S+ -O C:", deploy_cmd) is not None
+    ftp_stdin = "ftp -n < C:" in deploy_cmd
+    c.check("H15: the deploy script survives QMP typing and needs no ftpput",
+            bool(injected_text) and not upper and uses_dash_o and ftp_stdin
+            and "ftpput" not in deploy_cmd,
+            "injected text must be lowercase only (found %s), wget needs -O "
+            "(dash-O=%s), and the upload must go through `ftp -n < script` "
+            "(stdin=%s, ftpput-free=%s)"
+            % ("".join(upper) or "none", uses_dash_o, ftp_stdin,
+               "ftpput" not in deploy_cmd))
+
+    ftp_src = read(root, "m0/vm/ftp_receive.py")
+    c.check("H16: the FTP receiver advertises the address the guest can dial",
+            'masquerade_address = "10.0.2.2"' in ftp_src,
+            "SLIRP hostfwd makes the control connection look local, so pyftpdlib "
+            "would answer PASV with 127.0.0.1 and the guest dials itself")
+
     return c.summary()
 
 

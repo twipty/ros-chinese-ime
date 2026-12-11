@@ -16,7 +16,12 @@
 //
 // Usage:
 //   rospinyin-tip-harness.exe [--keys <list>] [--script <file>] [--log <path>]
-//                             [--json <path>] [--timeout <ms>] [--dump-env]
+//                             [--json <path>] [--timeout <ms>]
+//                             [--layout <hex id, e.g. 0804>] [--dump-env]
+//
+// --layout exists because the TIP registers under 0804 while this guest's
+// default thread layout is 0409; without the switch no amount of typing can
+// reach an 0804 input processor.
 //
 // Exit codes: 0 = no FAIL recorded, 1 = FAIL recorded, 2 = bad arguments or the
 // window/EDIT could not be created.
@@ -59,6 +64,7 @@ bool g_timed_out = false;
 wchar_t g_keys[512] = L"";
 wchar_t g_script[MAX_PATH] = L"";
 wchar_t g_json[MAX_PATH] = L"";
+wchar_t g_layout[16] = L"";
 unsigned g_keys_sent = 0;
 
 void utf8(const wchar_t* w, char* out, int cap) {
@@ -90,6 +96,49 @@ bool pump_ms(DWORD ms) {
         }
         if (GetTickCount() >= end) return true;
         Sleep(5);
+    }
+}
+
+// The TIP registers under 0804, and LiberNT's activate_default_textservice
+// resolves find_user_input_method(<language of this thread's HKL>). A host that
+// stays on 0409 therefore cannot reach an 0804 TIP no matter how many keys it
+// sends -- the 2026-12-10 Mozc probe showed the switch itself is enough
+// (ActivateKeyboardLayout(0x08040804) -> profile listed). This is what a
+// Chinese application does implicitly by running under its own input layout.
+void apply_layout(void) {
+    if (g_layout[0] == 0) return;
+    wchar_t id[16] = L"";
+    wcsncpy(id, g_layout, 15);
+    // LoadKeyboardLayout takes the eight-digit id; accept "804"/"0804" too.
+    // Zero padding is assembled by hand: wide printf's %0*d/%ls agreement
+    // differs between msvcrt and the C standard, and a wrong specifier here
+    // would silently produce the wrong layout id.
+    if (wcslen(id) < 8) {
+        const size_t n = wcslen(id);
+        wchar_t padded[16] = L"00000000";
+        wcscpy(padded + (8 - n), id);
+        padded[8] = 0;
+        wcsncpy(id, padded, 15);
+    }
+    HKL loaded = LoadKeyboardLayoutW(id, KLF_ACTIVATE);
+    const DWORD load_err = GetLastError();
+    HKL activated = nullptr;
+    DWORD act_err = 0;
+    if (loaded != nullptr) {
+        activated = ActivateKeyboardLayout(loaded, 0);
+        act_err = GetLastError();
+    }
+    rp_h_logf("HKL", "LoadKeyboardLayout", "id=%ls hkl=%p err=%lu", id,
+              reinterpret_cast<void*>(loaded),
+              static_cast<unsigned long>(load_err));
+    rp_h_logf("HKL", "ActivateKeyboardLayout", "ret=%p now=0x%08lX err=%lu",
+              reinterpret_cast<void*>(activated),
+              static_cast<unsigned long>(
+                  reinterpret_cast<UINT_PTR>(GetKeyboardLayout(0))),
+              static_cast<unsigned long>(act_err));
+    if (loaded == nullptr) {
+        rp_h_fail("layout", "cannot load layout %ls err=%lu", id,
+                  static_cast<unsigned long>(load_err));
     }
 }
 
@@ -416,8 +465,8 @@ void write_json(int exit_code, int len_before) {
 void usage(void) {
     std::fwprintf(stderr,
                   L"rospinyin-tip-harness.exe [--keys <list>] [--script <file>]\n"
-                  L"    [--log <path>] [--json <path>] [--timeout <ms>] "
-                  L"[--dump-env]\n");
+                  L"    [--log <path>] [--json <path>] [--timeout <ms>]\n"
+                  L"    [--layout <hex id, e.g. 0804>] [--dump-env]\n");
 }
 
 }  // namespace
@@ -443,6 +492,9 @@ int wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
             wcsncpy(g_json, argv[++i], MAX_PATH - 1);
         } else if (_wcsicmp(a, L"--timeout") == 0 && more) {
             g_budget_ms = static_cast<DWORD>(_wtoi(argv[++i]));
+        } else if (_wcsicmp(a, L"--layout") == 0 && more) {
+            wcsncpy(g_layout, argv[++i], 15);
+            g_layout[15] = 0;
         } else if (_wcsicmp(a, L"--dump-env") == 0) {
             dump_env = true;
         } else if (_wcsicmp(a, L"--help") == 0 || _wcsicmp(a, L"-h") == 0) {
@@ -478,17 +530,32 @@ int wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     }
 
     HWND frame = nullptr;
+    // Layout before the window: ImmGetContext (inside watch_install) is what
+    // makes LiberNT call CtfImmTIMActivate, and that call resolves the TIP from
+    // the *thread* layout. Switching afterwards would have already missed it.
+    apply_layout();
     if (!create_window(inst, &frame)) {
         write_json(2, 0);
         rp_h_close_log();
         return 2;
     }
 
+    // Layout again after the window exists: creating a window makes LiberNT
+    // re-activate the desktop layout for this thread (observed: the switch reads
+    // back 0x08040804, the check right after create_window 0x04090409). Focus is
+    // taken first and the switch is the last thing before ImmGetContext, so the
+    // key dispatch really runs under 0804.
+    if (g_edit != nullptr) SetFocus(g_edit);
     pump_ms(300);  // let the window manager settle focus before measuring
     const int len_before = GetWindowTextLengthW(g_edit);
     log_edit_text("before_keys");
     rp_h_logf("INIT", "edit_len_before", "%d", len_before);
 
+    apply_layout();
+    rp_h_logf("HKL", "GetKeyboardLayout", "hkl=0x%08lX requested=%ls",
+              static_cast<unsigned long>(
+                  reinterpret_cast<UINT_PTR>(GetKeyboardLayout(0))),
+              g_layout[0] != 0 ? g_layout : L"-");
     rp_h_watch_install(g_edit);
     rp_h_probe_tsf();
     rp_h_probe_modules();

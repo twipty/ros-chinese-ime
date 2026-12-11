@@ -33,6 +33,11 @@ def main() -> int:
     handler.authorizer = authorizer
     handler.passive_ports = list(PASSIVE_PORTS)
     handler.banner = "ros-pinyin guest log receiver ready"
+    # QEMU SLIRP hostfwd makes the guest's control connection look local, so
+    # pyftpdlib advertises 127.0.0.1 in the PASV reply and the guest then dials
+    # itself ("227 (127,0,0,1,...)" -> "connect: Bad file descriptor").
+    # 10.0.2.2 is the host as seen from inside the guest.
+    handler.masquerade_address = "10.0.2.2"
 
     server = FTPServer((HOST, PORT), handler)
     print(f"FTP receiver listening on {HOST}:{PORT} -> {ROOT}", flush=True)
