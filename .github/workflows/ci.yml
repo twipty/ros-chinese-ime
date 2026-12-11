@@ -390,6 +390,11 @@ jobs:
           # binary. Restore it byte-for-byte from the checked-in generated
           # payload header; the script pins size + SHA-256 before writing.
           python3 tools/mklex/extract_payload.py --output out/rospinyin-lexicon.dat
+          # M6: the soft-keyboard symbol font is also committed as generated
+          # text, never as a binary. Reproduce the release asset from it and
+          # ship the OFL license alongside (NOTICE.txt section 6.2).
+          python3 tools/fonts/build_rose_symbol.py --emit-ttf out/RoseSymbol.ttf
+          cp OFL.txt out/
           printf 'tag: %s\nsource commit: %s\nworkflow run: %s\n' \
             "$TAG" "$GITHUB_SHA" \
             "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
@@ -397,7 +402,7 @@ jobs:
           cd out
           sha256sum rospinyin.ime rospinyin.dat rospinyin-lexicon.dat \
             install-rospinyin.exe install-rospinyin-gui.exe rhash.exe \
-            LICENSE INFO.txt > SHA256SUMS.txt
+            RoseSymbol.ttf OFL.txt LICENSE INFO.txt > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Publish
         # Re-runs are idempotent: an existing release gets its notes refreshed
@@ -452,12 +457,16 @@ jobs:
              stage/RosXingMa-Pack-Shape86-v1.0.0.zip \
              stage/RosXingMa-Pack-Shape98-v1.0.0.zip \
              out/
+          # M6: shared UI soft keyboard needs the bundled RoseSymbol font.
+          python3 tools/fonts/build_rose_symbol.py --emit-ttf out/RoseSymbol.ttf
+          cp OFL.txt out/
           printf 'tag: %s\nsource commit: %s\nworkflow run: %s\n' \
             "$TAG" "$GITHUB_SHA" \
             "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
             > out/INFO.txt
           cd out
-          sha256sum *.ime *.exe *.zip INFO.txt > SHA256SUMS.txt
+          sha256sum *.ime *.exe *.zip RoseSymbol.ttf OFL.txt INFO.txt \
+            > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Publish
         run: |

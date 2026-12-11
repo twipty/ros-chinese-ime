@@ -31,6 +31,13 @@ HFONT CreateUiFont(int pixel_height, bool bold = false);
 // nullptr when no candidate resolved; callers fall back to CreateUiFont().
 HFONT CreateUiTextFont(int pixel_height);
 
+// M6: report whether the bundled RoseSymbol font actually resolved. When it
+// is missing the exotic key faces (Runic/IPA/cards/mahjong/music) fall back to
+// a face with no glyphs and render blank. The soft keyboard appends a visible
+// marker to its caption so a user is not left guessing. Result is cached for
+// the process lifetime: font installation takes effect only after a reboot.
+bool RoseSymbolFontAvailable();
+
 // Idempotent per class name: registers a window class once per process even
 // when two assembled IME DLLs are loaded at the same time (their Scheme
 // supplies distinct class names).

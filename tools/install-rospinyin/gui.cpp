@@ -2,11 +2,16 @@
 // SPDX-License-Identifier: MIT
 // See LICENSE and NOTICE.txt at the repository root.
 //
-// Self-contained GUI installer shell. It deliberately owns no registry-write
-// logic: payloads are inflated into a private %TEMP% directory, the existing
-// CLI installer is copied there, and /step1../step4 are run from that copy.
-// That keeps the M0 red-line code in exactly one implementation (install.cpp)
-// while giving first-time users a double-click flow.
+// Self-contained GUI installer shell. IMM32 registration stays in exactly one
+// implementation (install.cpp): payloads are inflated into a private %TEMP%
+// directory, the CLI is copied there and /step1../step4 are run from that copy.
+//
+// M6 exception: the bundled RoseSymbol font is installed here, not in the CLI.
+// The CLI is a 28.9 MB checked-in RCDATA snapshot (payload_base64.hpp); adding
+// a font step to install.cpp without regenerating that snapshot would leave
+// the shipped GUI running an old CLI. Font registration is not IMM32 layout
+// registration, so it does not touch the M0 red line. See
+// tools/shared/rose_symbol_install.hpp for the ownership/cleanup rules.
 
 #include <windows.h>
 
@@ -30,6 +35,7 @@
 #include "payload_blob.hpp"
 #include "payload_base64.hpp"
 #include "platform_guard.hpp"
+#include "rose_symbol_install.hpp"
 
 namespace installer = rospinyin::installer;
 
@@ -527,6 +533,12 @@ void do_install() {
 
     installer::InstallErrorCode result = installer::InstallErrorCode::Ok;
     std::wstring payload_detail;
+    // M6: install the bundled soft-keyboard font BEFORE the CLI steps. A font
+    // failure must not abort the IME install: the input method still works,
+    // only the exotic key faces render blank. Surface it as a visible hint.
+    std::wstring font_detail;
+    const bool font_ok = rospinyin::shared::rose::install(
+        rospinyin::shared::rose::kPinyinInstallKey, &font_detail);
     do {
         if (!extract_payload(ROSPINYIN_IDR_IME_PAYLOAD,
                              installer::kImeCompressedSize,
@@ -572,10 +584,14 @@ void do_install() {
     cleanup_temp_dir(temp);
     if (result == installer::InstallErrorCode::Ok) {
         set_status(L"安装完成，请重启系统。");
-        const std::wstring message =
+        std::wstring message =
             std::wstring(installer::error_message(result)) + L"\n\n" +
             std::wstring(installer::next_action(result)) + L"\n\n" +
             installer::font_hint_message();
+        if (!font_ok) {
+            message += L"\n\n警告：软键盘符号字体未安装成功，卢恩/音标/纸牌/"
+                       L"麻将/音乐等页将显示为空白。\n" + font_detail;
+        }
         const int choice = MessageBoxW(
             nullptr, message.c_str(), L"RosPinyin 安装器",
             MB_YESNO | MB_ICONINFORMATION | MB_DEFBUTTON2);
@@ -630,6 +646,13 @@ void do_uninstall() {
         }
         result = run_cli(temp_cli, L"/u");
     } while (false);
+
+    // M6: remove only the font this package installed. A pre-existing
+    // ROSESYM.TTF (FontState::System) survives uninstall unchanged.
+    if (result == installer::InstallErrorCode::Ok) {
+        rospinyin::shared::rose::uninstall(
+            rospinyin::shared::rose::kPinyinInstallKey);
+    }
 
     cleanup_temp_dir(temp);
     if (result == installer::InstallErrorCode::Ok) {

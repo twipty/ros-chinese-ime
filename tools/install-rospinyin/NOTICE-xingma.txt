@@ -59,7 +59,17 @@ RosXingMa 安装器分发，不包含拼音（RosPinyin）相关条款——拼�
    上游产品名（极点五笔）与商标名（五笔字型）均为**事实引用**，
    用于指明数据来源与声明避让范围，不构成本项目名称的一部分。
 
-7. 目标平台
+7. 共享软键盘符号字体（M6）：RoseSymbol
+   ------------------------------------------------------------------------
+   SIL Open Font License 1.1。rubus 与 pipa 共用 framework 的软键盘 UI，
+   因此同样随安装器内嵌分发 RoseSymbol（由 13 个 Noto 字体按 1168 个
+   键面码点合并子集化的 Modified Version）。许可证全文见随包 OFL.txt，
+   上游版权行见仓库根 NOTICE.txt 第 6.2 节。字体是**独立 OFL 授权单元**，
+   不并入 MIT 代码授权单元；字体不单独售卖，family name 'RoseSymbol'
+   不含保留字体名 'Source'。系统字体（Droid Sans Fallback、文津明朝）
+   不随包分发。生成配方见 tools/fonts/build_rose_symbol.py。
+
+8. 目标平台
    ------------------------------------------------------------------------
    ReactOS 是 GPLv2-or-later 项目。本仓库为**独立软件包**，只调用公开的
    IMM32 API，不链接也不复制 ReactOS 源码；MIT 与 GPLv2+ 兼容。

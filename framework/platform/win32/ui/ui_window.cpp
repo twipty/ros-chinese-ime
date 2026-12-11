@@ -164,6 +164,22 @@ HFONT CreateUiTextFont(int pixel_height) {
     return nullptr;
 }
 
+// M6: probe the bundled symbol font once per process. kFontFaces[0] is
+// RoseSymbol, so an unresolved first candidate means GDI substituted a face
+// that has no Runic / musical / card glyphs. The installer ships this font;
+// reaching here means registration failed or the package was installed by a
+// pre-M6 build. Cached because the probe costs a CreateFont + GetDC, and a
+// newly installed font only becomes visible after a reboot anyway.
+bool RoseSymbolFontAvailable() {
+    static const bool available = [] {
+        HFONT font = CreateFontIfResolved(kFontFaces[0], 16, FW_NORMAL);
+        if (font == nullptr) return false;
+        DeleteObject(font);
+        return true;
+    }();
+    return available;
+}
+
 // M6: one font factory for both initial creation and a settings-driven
 // resize. Never called from DllMain; the window must already exist.
 // A plane font is cached ONLY when GDI really resolved that face. Missing

@@ -103,6 +103,18 @@ std::wstring window_title(SoftKeyPage page) {
            (name != nullptr ? name : L"");
 }
 
+// M6: when the bundled RoseSymbol font is missing, exotic key faces render
+// blank. Append a visible caption marker instead of failing silently. The
+// base window_title() format is pinned by check_m1, so keep it untouched and
+// add the suffix only at the point where the caption is actually set.
+std::wstring effective_window_title(SoftKeyPage page) {
+    std::wstring title = window_title(page);
+    if (!RoseSymbolFontAvailable()) {
+        title += L" [符号字体缺失·请重新安装]";
+    }
+    return title;
+}
+
 std::wstring utf32_to_wide(const char32_t* text) {
     std::wstring out;
     if (text == nullptr) return out;
@@ -210,7 +222,7 @@ void SoftKeyboardWindow::show(HINSTANCE inst, const wchar_t* class_name) {
     const int window_w = adjusted.right - adjusted.left;
     const int window_h = adjusted.bottom - adjusted.top;
     const bool was_visible = visible();
-    const std::wstring title = window_title(page_);
+    const std::wstring title = effective_window_title(page_);
     if (!ensure_created(inst, class_name, title.c_str(), window_w, window_h,
                         kWindowStyle, kWindowExStyle)) {
         return;
@@ -334,7 +346,7 @@ void SoftKeyboardWindow::select_page(int page_index) {
     if (page_index < 0 || page_index >= kSoftKeyPageCount) return;
     page_ = static_cast<SoftKeyPage>(page_index);
     if (hwnd_ != nullptr) {
-        const std::wstring title = window_title(page_);
+        const std::wstring title = effective_window_title(page_);
         SetWindowTextW(hwnd_, title.c_str());
         InvalidateRect(hwnd_, nullptr, TRUE);
         note_invalidate();

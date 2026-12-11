@@ -849,6 +849,48 @@ def run(root: Path) -> int:
             "kSoftKeyPhysicalScanVks" in soft_key_win32 and
             "ASCII 0x60 is not a mapped VK" in soft_key_data_test and
             "backquote VK is in the physical scan sequence" in soft_key_data_test)
+    # M6 font delivery (2026-12-06): RoseSymbol was a hard dependency of the
+    # soft-keyboard key faces but only ever hand-installed into test VMs. Pin
+    # the whole chain so it cannot silently revert to "works in the VM only":
+    # generated text header in-tree + reproducible recipe + OFL license +
+    # both GUI installers auto-installing + both release jobs shipping the
+    # standalone asset + no binary .ttf committed.
+    font_meta = read(root, "framework/include/imfw/rose_symbol_font.hpp")
+    font_win = read(root, "tools/shared/rose_symbol_install.hpp")
+    font_script = read(root, "tools/fonts/build_rose_symbol.py")
+    font_gen = read(root,
+        "framework/include/imfw/generated/rose_symbol_font_data.hpp")
+    gui_pinyin = read(root, "tools/install-rospinyin/gui.cpp")
+    gui_xingma = read(root, "xingma/tools/install-gui/gui.cpp")
+    ci = read(root, ".github/workflows/ci.yml")
+    gitignore = read(root, ".gitignore")
+    c.check("M6 字体交付链：可复现生成 + OFL 独立授权单元 + 双线自动安装",
+            root.joinpath("OFL.txt").is_file() and
+            "SIL OPEN FONT LICENSE" in read(root, "OFL.txt") and
+            "字体始终以 OFL 授权" in read(root, "NOTICE.txt") and
+            "kFontSha256" in font_meta and
+            "should_remove" in font_meta and
+            "kRoseSymbolFontData" in font_gen and
+            "SOURCE_SHA256" in font_script and
+            "--emit-ttf" in font_script and
+            "verify_embedded_bytes" in font_win and
+            "rose::install(" in gui_pinyin and
+            "rose::install(" in gui_xingma and
+            "rose::uninstall(" in gui_pinyin and
+            "rose::uninstall(" in gui_xingma and
+            ci.count("build_rose_symbol.py --emit-ttf") == 2 and
+            "RoseSymbol.ttf OFL.txt" in ci and
+            "*.ttf" in gitignore)
+    # A missing font must be visible, not silent: the caption gains a marker
+    # while window_title() itself keeps the pinned "Rose软键盘-<page>" format.
+    c.check("M6 字体缺失降级提示：标题追加标记且原格式不变",
+            "bool RoseSymbolFontAvailable()" in read(root,
+                "framework/platform/win32/ui/ui_window.h") and
+            "RoseSymbolFontAvailable()" in ui_window_src and
+            "effective_window_title" in soft_key_win32 and
+            "符号字体缺失" in soft_key_win32 and
+            "std::wstring window_title(SoftKeyPage page)" in soft_key_win32 and
+            "L\"Rose软键盘-\"" in soft_key_win32)
     # R19 (2026-12-02): the R18 client-area SetCapture/SetWindowPos loop was
     # replaced by the OS caption drag. Pin that the system owns the move (no
     # manual SetWindowPos in the mouse path) while a short press still clicks.

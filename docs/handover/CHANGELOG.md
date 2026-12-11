@@ -7,6 +7,32 @@
 
 ## 未发布
 
+### M6 软键盘符号字体交付链修复（2026-12-06）
+
+- **问题**：U6 把 `RoseSymbol`（覆盖 25 页键面 1168 个码点）设为键面首选字体，
+  但该字体此前只在测试 VM 里手工 `curl` + `copy` + `reg add` 安装过：
+  `.gitignore` 排除 `*.ttf`、生成脚本未入仓、两个 release 资产清单不含字体、
+  `NOTICE.txt §6` 写"不打包任何字体"。真实用户装完后 exotic 键面（卢恩/音标/
+  纸牌/麻将/音乐等）回落 Droid Sans Fallback 显示空白。点击上屏走 `WM_CHAR`，
+  与字体无关，故只影响显示、不影响输入功能。
+- **落地（方案 A）**：`tools/fonts/build_rose_symbol.py` 把 216 KB 字体字节
+  以文本数组生成入仓头 `framework/include/imfw/generated/rose_symbol_font_data.hpp`
+  （pin 13 个上游 Noto 字体 SHA-256 + 产物 size/SHA-256，CI 无需联网）；
+  `--emit-ttf` 从该头还原独立 release 资产。新增 `OFL.txt`（SIL OFL 1.1 全文）
+  与 `NOTICE.txt §6.2`（字体为独立 OFL 授权单元、上游版权行、不并入 MIT）。
+- **自动安装**：`tools/shared/rose_symbol_install.hpp` 由两个 GUI 共用，安装时
+  写 `%SystemRoot%\Fonts\ROSESYM.TTF` + `HKLM\...\Fonts` 注册表值 + HKCU
+  ownership；重启后生效（不用 `AddFontResource`，避开 ReactOS 未验证 API）；
+  卸载按 `should_remove()` 只删 `Owned`，`System` 字体原样保留。字体失败不阻断
+  IME 安装，只给可见警告。放在 GUI 而非 CLI 是因为拼音线 `payload_base64.hpp`
+  是 28.9 MB 入库快照且内嵌旧 CLI——改 CLI 而不重生成快照不会生效。
+- **分发与门禁**：两条 release job 产出 `RoseSymbol.ttf` + `OFL.txt` 并纳入
+  `SHA256SUMS.txt`；`check_m1.py` 新增 `M6 字体交付链` 与缺失提示两项断言（139/139）；
+  `installer_logic_test.cpp` 补常量与卸载三态单测（ctest 32/32）。
+- **边界**：干净 guest 实机复验未做（现有截图全部来自预装字体的 VM）；
+  `pipa-v0.2.1` / `rubus-v0.2.1` 已发布且不含字体，owner 裁决存量版本暂不处理。
+  详见 `docs/font/ROSE-SYMBOL-FONT.md`。
+
 ### M5 整句与自学习（2026-11-30，S2 宿主实现）
 
 - 整句解码：音节全切分 lattice + 自写轻量 Viterbi（词频+字频打分），`zhongwenshurufa`→「中文输入法」；≥3 音节且词支撑时整句候选置顶，兼容既有 2 音节首选。

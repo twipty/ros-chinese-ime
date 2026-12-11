@@ -34,7 +34,16 @@ RosPinyin - 第三方许可声明 / Third-party notices
    rospinyin-lexicon.dat 单独分发，单独附出处、署名与许可文本；
    不得与 MIT 代码的授权单元合并，也不改变代码的 MIT 授权。
 
-5. 目标平台
+5. 软键盘符号字体（M6）：RoseSymbol
+   SIL Open Font License 1.1。该字体由 13 个 Noto 字体按软键盘 1168 个
+   键面码点合并子集化而成，属 Modified Version；随安装器内嵌分发，
+   许可证全文见随包 OFL.txt，上游版权行见仓库根 NOTICE.txt 第 6.2 节。
+   字体是**独立 OFL 授权单元**，不并入 MIT 代码授权单元，代码的
+   MIT 授权不因包含字体字节而改变；字体不单独售卖，family name
+   'RoseSymbol' 不含保留字体名 'Source'。系统字体（Droid Sans Fallback、
+   文津明朝）不随包分发，仍按 docs/font/ 的说明由用户自行获取。
+
+6. 目标平台
    ReactOS 是 GPLv2-or-later 项目。本仓库为独立软件包，
    只调用公开的 IMM32 API，不链接也不复制 ReactOS 源码；MIT 与 GPLv2+ 兼容。
 
@@ -76,7 +85,17 @@ not a single licensing unit. This notice ships with the RosPinyin installer.
    license text; it is not merged into the MIT code licensing unit and does
    not change the MIT license of the code.
 
-5. Target platform
+5. Soft-keyboard symbol font (M6): RoseSymbol.
+   SIL Open Font License 1.1. It is a Modified Version merged and subsetted
+   from 13 Noto fonts for the 1168 key-face code points, embedded in the
+   installer. The full license ships as OFL.txt; upstream copyright lines are
+   in the repository root NOTICE.txt section 6.2. The font is a SEPARATE
+   OFL licensing unit, never merged into the MIT code unit; the code stays
+   MIT. It is not sold by itself, and the family name 'RoseSymbol' contains
+   no Reserved Font Name ('Source'). System fonts (Droid Sans Fallback,
+   WenJinMincho) are not bundled.
+
+6. Target platform
    ReactOS is GPLv2-or-later. This repository is an independent software
    package that only calls public IMM32 APIs; it neither links nor copies
    ReactOS source. MIT is compatible with GPLv2+.

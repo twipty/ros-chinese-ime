@@ -86,7 +86,8 @@
 | [FONT-PLAN-REVIEW.md](font/FONT-PLAN-REVIEW.md) | **裁决**：全量字形（A）与最少字体（B）的取舍，B 取代 A 作实施依据；含待决策点 D-F1。（2026-11-19：F 里程碑改为分级码表+全字形开关，本文阶段表作废，见 plan/ROADMAP.md §F） |
 | [MINIMAL-FONT-SET-PLAN.md](font/MINIMAL-FONT-SET-PLAN.md) | 方案 B（实施依据）：最小字体集、实测覆盖率与体积 |
 | [FULL-GLYPH-COVERAGE-PLAN.md](font/FULL-GLYPH-COVERAGE-PLAN.md) | 方案 A（已被取代）：全量字形覆盖推算；§6 非 BMP 渲染退路仍有效 |
-| [FONT-BUNDLING-ASSESSMENT.md](font/FONT-BUNDLING-ASSESSMENT.md) | 是否捆绑字体的早期评估：体积、授权、P1/P2 风险清单 |
+| [FONT-BUNDLING-ASSESSMENT.md](font/FONT-BUNDLING-ASSESSMENT.md) | 是否捆绑字体的早期评估：体积、授权、P1/P2 风险清单（针对 16 MB 全量 CJK；RoseSymbol 的结论见下条） |
+| [ROSE-SYMBOL-FONT.md](font/ROSE-SYMBOL-FONT.md) | **M6 软键盘符号字体交付链**：216 KB 子集、OFL 独立授权单元、入仓文本头、双线 GUI 自动安装/卸载、release 资产与门禁；含旧评估为何不再否决的理由 |
 | [RARE-CHAR-AND-GLYPH-SOLUTION.md](font/RARE-CHAR-AND-GLYPH-SOLUTION.md) | 生僻字与字形过滤的完整方案：rank 语义、渲染可见性、入口策略 |
 | [GLYPH-PROBE-GUEST-STEPS.md](font/GLYPH-PROBE-GUEST-STEPS.md) | P1 验证阶段：guest 内 GDI 字体族名回退探测工具的手工步骤与数据判读表（先验证、不实现） |
 

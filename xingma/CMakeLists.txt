@@ -341,6 +341,8 @@ if(WIN32)
     target_include_directories(setup-rosxingma PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include
         ${CMAKE_CURRENT_SOURCE_DIR}/tools/install-gui
+        ${CMAKE_CURRENT_SOURCE_DIR}/../framework/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/../tools/shared
         ${GUI_PAYLOAD_DIR})
     target_link_libraries(setup-rosxingma PRIVATE
         user32 gdi32 advapi32 shell32 ole32 uuid urlmon)

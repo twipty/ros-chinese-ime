@@ -48,9 +48,35 @@ RosPinyin — Third-party notices / 第三方许可声明
 
 6. 字体
    ------------------------------------------------------------------------
-   不打包任何字体。ReactOS ISO 自带 DroidSansFallback.ttf（Apache-2.0）；
-   程序在运行时检测字体缺失并提示用户（见 M0-REPORT.md 第 4.1 节）。
-   发行包若未来捆绑字体，须在此追加对应许可声明。
+   6.1 系统字体（不随包分发）
+   ReactOS ISO 自带 DroidSansFallback.ttf（Apache-2.0）；程序在运行时检测
+   字体缺失并提示用户（见 M0-REPORT.md 第 4.1 节）。[全] 模式所需的文津
+   明朝三片字体由用户按 docs/font/ 的说明自行获取，不进 payload、不进 release。
+
+   6.2 RoseSymbol（随包分发，独立授权单元）
+   framework/generated/rose_symbol_font_data.hpp 中的 RoseSymbol 字体，是
+   从 13 个 Noto 字体按软键盘 1168 个键面码点合并、子集化而来的
+   Modified Version，以 SIL Open Font License 1.1 授权。许可证全文见随包
+   OFL.txt（发行包资产之一），上游版权行如下：
+
+     Noto Sans / Noto Sans Symbols / Noto Sans Symbols 2 / Noto Music /
+     Noto Sans Runic / Noto Sans Hebrew / Noto Sans Math /
+     Noto Sans Bengali / Tamil / Thai / Khmer / Arabic
+       Copyright 2022-2025 The Noto Project Authors
+       (https://github.com/notofonts/<family>)
+     Noto Sans SC
+       (c) 2014-2021 Adobe (http://www.adobe.com/),
+       with Reserved Font Name 'Source'.
+
+   OFL 条件 1/2/5 的落实方式：
+     - 字体随本软件一起分发，不单独售卖；
+     - 每份发行包均附带 OFL.txt（许可全文）与本节（版权声明）；
+     - 字体始终以 OFL 授权，**不并入本项目的 MIT 授权单元**，代码的
+       MIT 授权不因包含字体字节而改变；
+     - 合并字体 family name 为 'RoseSymbol'，不含保留字体名 'Source'，
+       符合 OFL 对 Modified Version 的改名要求。
+   生成配方与逐输入 SHA-256 见 tools/fonts/build_rose_symbol.py；
+   覆盖与体积结论见 docs/font/ROSE-SYMBOL-FONT.md。
 
 7. 目标平台
    ------------------------------------------------------------------------

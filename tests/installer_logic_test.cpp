@@ -16,6 +16,7 @@
 #include "miniz.h"
 
 #include "droid_font.hpp"
+#include <imfw/rose_symbol_font.hpp>
 #include "gui_logic.hpp"
 #include "install_steps.hpp"
 #include "payload_blob.hpp"
@@ -212,6 +213,36 @@ void test_droid_font_pack() {
     check(font::droid_font_status_hint(font::DroidFontState::System, true)
               .empty(),
           "healthy system font emits no warning");
+}
+
+void test_rose_symbol_font() {
+    namespace rose = imfw::rose_symbol;
+    // M6: the soft-keyboard symbol font now ships with the installer. These
+    // constants are the contract between the generated text header, both GUI
+    // installers and both release jobs; a drift here blanks the key faces.
+    check(rose::kFontByteCount == 221504,
+          "bundled font pins the exact U6 subset size");
+    check(std::string_view(rose::kFontSha256) ==
+              "bbb6c119c58c2a9452574eaa11e78a486c4c4899e7e64ae2f0eb210a60121618",
+          "bundled font pins the exact U6 subset SHA-256");
+    check(std::wstring_view(rose::kFontFamilyName) == L"RoseSymbol",
+          "family name matches CreateUiFont's first candidate");
+    check(std::wstring_view(rose::kFontFileName) == L"ROSESYM.TTF",
+          "8.3-safe file name is used in Fonts dir and registry value");
+
+    // Symmetric cleanup: only a font this package installed is removed. A
+    // pre-existing ROSESYM.TTF must survive /u unchanged (same rule as Droid).
+    check(!rose::should_remove(rose::FontState::Missing),
+          "missing bundled font needs no cleanup");
+    check(!rose::should_remove(rose::FontState::System),
+          "pre-existing RoseSymbol survives uninstall");
+    check(rose::should_remove(rose::FontState::Owned),
+          "only our own RoseSymbol is removed on uninstall");
+    check(contains(rose::state_label(rose::FontState::Missing), L"blank"),
+          "missing state warns that key faces will be blank");
+    check(contains(rose::missing_hint(), L"重新安装") &&
+              contains(rose::missing_hint(), L"重启"),
+          "missing-font hint names the fix and the reboot");
 }
 
 struct IdentityInflate {
@@ -459,6 +490,7 @@ int main() {
     test_install_steps();
     test_font_hint();
     test_droid_font_pack();
+    test_rose_symbol_font();
     test_payload_blob();
     test_miniz_roundtrip();
     test_embedded_payloads();

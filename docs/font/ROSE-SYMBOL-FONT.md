@@ -1,0 +1,119 @@
+# RoseSymbol：软键盘符号字体的交付链
+
+> 状态：**代码与发行链已落地（2026-12-06），干净 guest 实机复验未做**。
+> 本文只描述 M6 软键盘键面符号字体的分发问题。全角/扩展区汉字字体
+> （文津明朝、Droid Sans Fallback）是另一条线，见本目录其余文档。
+
+## 1. 问题
+
+U6 把 `RoseSymbol` 设为软键盘键面字体的首选（`ui_window.cpp` 的
+`kFontFaces` 首位，并用 `GetTextFaceW` 校验真实解析）。该字体覆盖 25 页
+键面的 1168 个唯一码点（卢恩、音标、纸牌、麻将、音乐、希腊、希伯来等）。
+
+但这个字体此前**只在测试 VM 里手工安装过**：
+
+- 本体在 `m0/share/RoseSymbol.ttf`（216 KB），`.gitignore` 明确排除 `*.ttf`；
+- 生成用的合并/子集化脚本未入仓，不可复现；
+- 两个 release 的资产清单不含字体，`NOTICE.txt §6` 写着"不打包任何字体"；
+- 6080/6081/6082 的验收截图全部来自 `curl` 下载 → `copy` 到 `Fonts\` →
+  `reg add HKLM\...\Fonts` **之后**的 guest。
+
+因此真实用户安装 `install-rospinyin-gui.exe` / `setup-rosxingma.exe` 后，
+系统里没有这个字体，GDI 回落到 `Droid Sans Fallback`， exotic 键面渲染为
+空白或方框。**这是交付链断裂，不是渲染 bug**：点击上屏走 `WM_CHAR`，与字体
+无关，功能仍可用，只是看不见。
+
+## 2. 为什么旧评估的否决理由不再成立
+
+`FONT-BUNDLING-ASSESSMENT.md`（2026-11-18）否决"随包字体"的主要依据是
+**16 MB 全量 Noto Sans CJK OTF**（占发行包约 90%、CORE-12748 的
+"too large and bad in metrics"），以及 OFL 合规与写注册表红线。
+
+RoseSymbol 与它是两个问题：
+
+| 维度 | 旧评估对象 | RoseSymbol |
+| --- | --- | --- |
+| 体积 | 16 MB（TTC 109 MB） | **216 KB** |
+| 内容 | 全量 CJK，供候选窗/组合窗 | 1168 个键面符号码点的精确子集 |
+| 用途 | 改变候选过滤集 | 只影响键面显示，不改输入法数据 |
+| ReactOS 渲染 | OTF/CFF，metrics 未知 | TrueType glyf，**6082 实机已验证 1168/1168** |
+
+许可路径评估文档已论证可行：SIL OFL 1.1 允许随软件捆绑，只需随附许可全文
+与版权声明、作为独立授权单元、不单独售卖、名字避开保留字体名 `'Source'`。
+`RoseSymbol` 满足全部条件。写注册表的顾虑由"复用现有 Droid 可选字体包的
+ownership 机制"解决：只删自己装的，绝不覆盖或删除系统已有字体。
+
+## 3. 落地方案（A：随包 + 安装器自动注册）
+
+### 3.1 字体字节入仓为**文本**，不是二进制
+
+`tools/fonts/build_rose_symbol.py --encode` 生成
+`framework/include/imfw/generated/rose_symbol_font_data.hpp`（221,504 字节
+以 C++ 数组文本编码，约 1.4 MB）。这与 `payload_base64.hpp`、
+`lexicon` 载荷头是同一种做法：**仓库不放二进制，CI 构建时不需要联网下载**。
+
+脚本同时记录 13 个上游 Noto 字体的逐文件 SHA-256（`--reproduce` 校验），
+以及产出字体的 pinned size / SHA-256（`--check`）：
+
+```
+size    221504
+sha256  bbb6c119c58c2a9452574eaa11e78a486c4c4899e7e64ae2f0eb210a60121618
+family  RoseSymbol
+cmap    1172 code points（覆盖 1168 个键面码点）
+```
+
+上游版权行与 OFL 全文见 `OFL.txt` 与 `NOTICE.txt §6.2`；字体是**独立 OFL
+授权单元**，不并入项目 MIT 代码单元。
+
+### 3.2 为什么安装逻辑在 GUI 而不是 CLI
+
+两个 GUI 的架构注释都写明"注册表写入走 CLI"。但拼音线的
+`tools/install-rospinyin/payload_base64.hpp` 是 **28.9 MB 入库快照**，其中
+内嵌的 `install-rospinyin.exe` 是提交时手工生成的旧构建产物（CI 不重建它）。
+若把字体步骤加进 `install.cpp` 而不重生成该快照，发布出去的 GUI 仍在跑旧
+CLI，改动不会生效；重生成则要与 CI 的 MinGW 构建逐字节一致，风险高。
+
+**GUI 自身不在任何 RCDATA 载荷里，CI 每次打 tag 都重新编译它。** 因此字体
+安装放在 `tools/shared/rose_symbol_install.hpp`（两条 GUI 共用的 header-only
+适配器），由 `do_install()` / `do_uninstall()` 调用：
+
+- 安装：把内嵌字节写为 `%SystemRoot%\Fonts\ROSESYM.TTF`，写
+  `HKLM\...\Fonts` 的 `RoseSymbol (TrueType)` 值，写 HKCU ownership 标记；
+- **不调用** `AddFontResource` / `WM_FONTCHANGE`：安装器本来就要求重启，
+  GDI 在重启后加载新字体，避开 ReactOS 未验证 API；
+- 字体安装失败**不阻断** IME 安装，只在完成弹窗给出可见警告（功能不受影响）；
+- 卸载：`imfw::rose_symbol::should_remove()` 判定，只删 `Owned`，
+  `System`（预先存在）一律保留——与 Droid 可选包同一规则。
+
+### 3.3 release 资产
+
+两条 release job 用 `--emit-ttf` 从入仓文本头还原出独立的
+`RoseSymbol.ttf`，连同 `OFL.txt` 一起写入 `SHA256SUMS.txt`。这样离线用户、
+只下 CLI 的用户、以及需要逐字节核验的审计方都能拿到同一份字体。
+
+## 4. 门禁
+
+`tools/check_m1.py` 有一条 `M6 字体交付链` 断言，把整条链钉死：
+
+`OFL.txt` 存在且含许可全文、`NOTICE.txt` 声明独立授权单元、生成脚本含
+pinned 源哈希与 `--emit-ttf`、生成头含字节数组、两个 GUI 都调用
+install/uninstall、两条 CI job 都产出字体资产、`*.ttf` 仍在 gitignore。
+
+`tests/installer_logic_test.cpp::test_rose_symbol_font()` 在宿主侧验证
+size/SHA-256/family/file name 常量，以及卸载对称性三态。
+
+## 5. 已知边界（下次 VM 会话要做的）
+
+- **干净 guest 实机复验未做**：现有全部截图都来自预装字体的 VM。需要在一台
+  从未装过 RoseSymbol 的 6082 stable 上，双击新 GUI 安装器 → 重启 → 打开
+  软键盘 → 抽查卢恩/音标/纸牌/麻将/音乐页 → 确认无空白；再卸载，确认
+  `ROSESYM.TTF` 被清理、系统原有字体不受影响。
+- 采用"写文件 + 注册表 + 重启生效"，未验证 `AddFontResource` 的即时生效
+  路径。若 product 要求"装完不重启立即可见"，需要另做 ReactOS API 探针。
+- 生成脚本的 `--reproduce` 只校验 13 个源字体的 SHA-256，**不包含从上游
+  URL 下载**（与 `mkdat/fetch_data.py` 的模式不同）。上游 URL 与逐字体
+  SHA-256 已在脚本常量与 `NOTICE.txt` 中留痕；若要完全从零重建，需按这些
+  哈希取得对应版本的 Noto 字体后重跑合并/子集化配方。
+- `pipa-v0.2.1` / `rubus-v0.2.1` 已发布且**不含字体资产**（owner 裁决存量
+  版本暂不处理）。下一版发版时这两条 release notes 的"本 release 不包含
+  字体"口径须改写。

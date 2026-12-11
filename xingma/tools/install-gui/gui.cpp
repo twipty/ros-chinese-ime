@@ -24,6 +24,7 @@
 
 #include "pack_source.h"
 #include "payload_blob.hpp"
+#include "rose_symbol_install.hpp"
 #include "version.h"
 
 #include <cstdint>
@@ -786,11 +787,21 @@ void do_install() {
     }
     BusyGuard guard;
     if (!guard.started()) return;
+    // M6: the shared UI soft keyboard needs RoseSymbol. Install it before the
+    // CLI steps; a font failure only blanks exotic key faces, it must never
+    // abort the shape-code IME install.
+    std::wstring font_detail;
+    const bool font_ok = rospinyin::shared::rose::install(
+        rospinyin::shared::rose::kXingmaInstallKey, &font_detail);
     set_status(gui::install_step_message(1));
     const CliResult result =
         run_process(g_cli_path, L"--install \"" + g_temp_dir + L"\"", true);
     const bool ok = result.code == 0;
     std::wstring message = gui::result_message(L"安装", ok, result.code);
+    if (!font_ok) {
+        message += L"\n\n警告：软键盘符号字体未安装成功，部分键面将显示空白。\n" +
+                   font_detail;
+    }
     const std::wstring detail = gui::visible_cli_output(result.output);
     if (!detail.empty()) message += L"\n\n" + limit(detail, 600);
     if (ok) {
@@ -836,6 +847,11 @@ void do_uninstall() {
         g_delete_data ? L"--uninstall --delete-user-data" : L"--uninstall";
     const CliResult result = run_cli(arguments);
     const bool ok = result.code == 0;
+    // M6: symmetric cleanup, only when this package installed the font.
+    if (ok) {
+        rospinyin::shared::rose::uninstall(
+            rospinyin::shared::rose::kXingmaInstallKey);
+    }
     set_status(gui::result_message(L"卸载", ok, result.code));
     std::wstring message = gui::result_message(L"卸载", ok, result.code);
     const std::wstring detail = gui::visible_cli_output(result.output);
