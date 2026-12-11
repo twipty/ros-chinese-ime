@@ -1666,6 +1666,103 @@ def run(root: Path) -> int:
             "RegDeleteKeyW" in tip_register,
             "unregister must be symmetric with register")
 
+    # ---- 2026-12-10 IID_IClassFactory: the COM instantiation precondition ----
+    # The system and cicCreateInprocInstance always ask for IID_IClassFactory
+    # {00000001-0000-0000-C000-000000000046}. A one-byte typo in the pinned
+    # constant makes DllGetClassObject return E_NOINTERFACE forever, so no
+    # activation path can ever reach TextService::Activate. Pin it field by
+    # field, and keep DllGetClassObject strict (T0-R7): the fix is the value,
+    # never a relaxed factory that swallows the request.
+    tip_guids = strip_cpp_comments(read(root, "tip/guids.hpp"))
+
+    def _guid_fields(src: str, name: str):
+        m = re.search(re.escape(name) + r"\s*=\s*\{(.*?)\};", src, re.S)
+        if not m:
+            return []
+        return [int(x, 16) for x in re.findall(r"0x[0-9a-fA-F]+", m.group(1))]
+
+    published_icf = [0x00000001, 0x0000, 0x0000,
+                     0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46]
+    c.check("T0-R5: IID_IClassFactory is the published COM value",
+            _guid_fields(tip_guids, "kIidIClassFactory") == published_icf,
+            "must be 00000001-0000-0000-C000-000000000046 (unknwn.h:316); a typo "
+            "here makes DllGetClassObject return E_NOINTERFACE forever")
+    c.check("T0-R5b: the pinned IID carries a compile-time guard",
+            "static_assert(kIidIClassFactory.Data1 == 0x00000001" in tip_guids,
+            "the build must fail if the value drifts back")
+    # AC1 要求 tip/ 与 ime/ 都不留错值：IME 侧同源共用 guids.hpp 的发布值，
+    # 只扫 tip/ 会漏掉「在 ime/ 里重新硬编码一份」这条回退路径。
+    stale = [d + "/" + p.name for d in ("tip", "ime")
+             for p in sorted(list((root / d).glob("*.hpp")) +
+                             list((root / d).glob("*.cpp")) +
+                             list((root / d).glob("*.h")))
+             if "0x00000101" in strip_cpp_comments(
+                 p.read_text(encoding="utf-8"))]
+    c.check("T0-R6: no source keeps the wrong IClassFactory value",
+            not stale,
+            "0x00000101 must not survive under tip/ or ime/ (" +
+            ", ".join(stale) + ")")
+    c.check("T0-R7: class factory contract stays strict (never ignores riid)",
+            "same_guid(riid, kIidIClassFactory)" in tip_server and
+            "factory->QueryInterface(riid, ppv)" in tip_server and
+            "(void)riid" not in tip_server,
+            "the fix must be the constant, not a permissive DllGetClassObject")
+
+    # ---- 2026-12-10 T0.4: unregister must leave no residue ----
+    # Measured on 6084: unregister removed HKLM TIP and the HKCU profile but
+    # left the empty HKCR CLSID key and the per-user SortOrder entry, because
+    # (a) it deleted only InprocServer32, (b) the SortOrder scan always read
+    # index 0 and could never advance past a non-matching sibling, and (c) the
+    # fallback only ran for ERROR_PROC_NOT_FOUND while LiberNT answers
+    # ACCESS_DENIED. All three are pinned here.
+    c.check("T0-R8: unregister removes the whole CLSID key, not just InprocServer32",
+            "kClsidRootPath" in tip_register and
+            "delete_key_tree(HKEY_CLASSES_ROOT, kClsidRootPath)" in tip_register,
+            "register creates the {A45DA680-...} parent implicitly; leaving it "
+            "behind keeps T0.4 red forever")
+    c.check("T0-R9: SortOrder cleanup advances safely and always runs",
+            "const HRESULT sort_hr = uninstall_sort_order_fallback()" in tip_register and
+            "if (FAILED(sort_hr)) return sort_hr" in tip_register and
+            "++index" in tip_register and
+            "RegEnumKeyExW(parent.get(), 0," not in tip_register,
+            "the fallback must run unconditionally (the platform export can "
+            "answer TRUE without cleaning up); a fixed index 0 loops forever "
+            "on a non-matching sibling")
+
+    # ---- 2026-12-10 commit 链：实测崩溃点与接口契约 ----
+    # 探针 DLL 在 Win11 记事本里逐调用写日志：Activate / AdviseKeyEventSink /
+    # OnKeyDown / DoEditSession / QI ITfInsertAtSelection 全部 S_OK，紧接着
+    # InsertTextAtSelection 没有任何返回行，进程以 0xc0000005 终止、故障模块
+    # textinputframework.dll（EventID 1000, pid 与日志一致）。原因是 T0 把
+    # ITfRange::SetText 的标志 TF_IAF_APPEND(0x1) 当成 InsertTextAtSelection 的
+    # dwFlags 传入，而在后者里 0x1 是 TF_IAS_NOQUERY「不要返回 range」，与
+    # 非空 ppRange 组合违反文档契约。修复只认 TF_IAS_*，并把该错常量从源码里删掉。
+    tip_edit_session = strip_cpp_comments(read(root, "tip/tsf_edit_session.cpp"))
+    c.check("T0-R10: InsertTextAtSelection uses the TF_IAS_* flag space",
+            "InsertTextAtSelection(ec, 0," in tip_edit_session and
+            "TF_IAF_" not in tip_edit_session,
+            "dwFlags of ITfInsertAtSelection is TF_IAS_*; TF_IAF_APPEND belongs "
+            "to ITfRange::SetText and 0x1 means TF_IAS_NOQUERY here")
+    stale_iaf = [d + "/" + p.name for d in ("tip", "ime")
+                 for p in sorted(list((root / d).glob("*.hpp")) +
+                                 list((root / d).glob("*.cpp")) +
+                                 list((root / d).glob("*.h")))
+                 if "TF_IAF_APPEND" in strip_cpp_comments(
+                     p.read_text(encoding="utf-8")).replace(
+                         "TF_IAF_APPEND (0x1)", "")]
+    c.check("T0-R10b: no source keeps a TF_IAF_APPEND definition or use",
+            not stale_iaf,
+            "the wrong constant must not be re-introduced (" +
+            ", ".join(stale_iaf) + ")")
+    c.check("T0-R11: the edit session answers IID_ITfEditSession",
+            "kIidITfEditSession" in tip_guids and
+            "same_guid(riid, kIidITfEditSession)" in tip_edit_session and
+            _guid_fields(tip_guids, "kIidITfEditSession") ==
+            [0xAA80E803, 0x2021, 0x11D2,
+             0x93, 0xE0, 0x00, 0x60, 0xB0, 0x67, 0xB8, 0x6E],
+            "a host that QIs for ITfEditSession before DoEditSession got "
+            "E_NOINTERFACE while T0 only answered IUnknown")
+
     return c.summary()
 
 

@@ -33,6 +33,12 @@ constexpr WCHAR kProfileString[] = L"{C0F7AF71-7740-40F7-B931-E309A3596618}";
 // SOFTWARE\Classes here would create a nested, invisible key.
 constexpr WCHAR kClsidKeyPath[] =
     L"CLSID\\{A45DA680-5DA9-4F56-BAB7-9477DCDB62A6}\\InprocServer32";
+// register_com_server creates the CLSID parent implicitly through
+// open_or_create, so unregister must remove the whole CLSID key: deleting only
+// InprocServer32 leaves an empty {A45DA680-...} behind and T0.4 can never
+// report "no residue".
+constexpr WCHAR kClsidRootPath[] =
+    L"CLSID\\{A45DA680-5DA9-4F56-BAB7-9477DCDB62A6}";
 constexpr WCHAR kUserProfilePath[] =
     L"SOFTWARE\\Microsoft\\CTF\\TIP\\{A45DA680-5DA9-4F56-BAB7-9477DCDB62A6}"
     L"\\LanguageProfile\\0x00000804"
@@ -138,7 +144,7 @@ HRESULT register_com_server() {
 }
 
 HRESULT unregister_com_server() {
-    return delete_key_tree(HKEY_CLASSES_ROOT, kClsidKeyPath);
+    return delete_key_tree(HKEY_CLASSES_ROOT, kClsidRootPath);
 }
 
 HRESULT register_user_enable() {
@@ -241,14 +247,20 @@ HRESULT uninstall_sort_order_fallback() {
     if (opened == ERROR_FILE_NOT_FOUND) return S_OK;
     if (opened != ERROR_SUCCESS) return HRESULT_FROM_WIN32(opened);
 
-    for (;;) {
+    // Deleting an entry shifts every later index down by one, so the index may
+    // only advance when nothing was removed. Advancing unconditionally would
+    // skip siblings; never advancing would re-read the same name forever.
+    for (DWORD index = 0;;) {
         WCHAR name[64]{};
         DWORD size = 64;
-        const LONG lr = RegEnumKeyExW(parent.get(), 0, name, &size, nullptr,
+        const LONG lr = RegEnumKeyExW(parent.get(), index, name, &size, nullptr,
                                       nullptr, nullptr, nullptr);
         if (lr == ERROR_NO_MORE_ITEMS) break;
         if (lr != ERROR_SUCCESS) return HRESULT_FROM_WIN32(lr);
-        if (!sort_order_entry_matches(parent.get(), name)) continue;
+        if (!sort_order_entry_matches(parent.get(), name)) {
+            ++index;
+            continue;
+        }
         const std::wstring child_path =
             std::wstring(kSortOrderPath) + L"\\" + name;
         const HRESULT hr = delete_key_tree(HKEY_CURRENT_USER,
@@ -334,11 +346,17 @@ HRESULT WINAPI register_body() {
 }
 
 HRESULT WINAPI unregister_body() {
-    HRESULT install_hr = call_install_layout_or_tip(ILOT_UNINSTALL);
-    if (install_hr == HRESULT_FROM_WIN32(ERROR_PROC_NOT_FOUND)) {
-        debug_hr(L"InstallLayoutOrTip missing; SortOrder cleanup", install_hr);
-        install_hr = uninstall_sort_order_fallback();
-    }
+    // Do not gate the per-user cleanup on InstallLayoutOrTip's result. On
+    // LiberNT 4b393a4 the export EXISTS and answers TRUE without removing the
+    // SortOrder entry, so a "only clean up when the API fails" rule silently
+    // skipped it and T0.4 kept finding our entry. The fallback only deletes
+    // entries that carry our own CLSID+Profile, so running it unconditionally
+    // is safe and idempotent; its result is what decides the cleanup outcome.
+    const HRESULT ilot_hr = call_install_layout_or_tip(ILOT_UNINSTALL);
+    debug_hr(L"InstallLayoutOrTip", ilot_hr);
+    const HRESULT sort_hr = uninstall_sort_order_fallback();
+    debug_hr(L"uninstall_sort_order_fallback", sort_hr);
+    if (FAILED(sort_hr)) return sort_hr;
 
     HRESULT hr = S_OK;
     ITfInputProcessorProfiles* profiles = nullptr;
@@ -375,7 +393,6 @@ HRESULT WINAPI unregister_body() {
     const HRESULT com_hr = unregister_com_server();
     debug_hr(L"unregister_com_server", com_hr);
 
-    if (FAILED(install_hr)) return install_hr;
     if (FAILED(hr)) return hr;
     if (FAILED(enable_hr)) return enable_hr;
     return com_hr;

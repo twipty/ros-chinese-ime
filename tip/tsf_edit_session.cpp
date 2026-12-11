@@ -13,7 +13,9 @@ HRESULT STDMETHODCALLTYPE FixedCharEditSession::QueryInterface(REFIID riid,
                                                               void** ppv) {
     if (!ppv) return E_POINTER;
     *ppv = nullptr;
-    if (same_guid(riid, kIidIUnknown)) {
+    // Hosts may ask for ITfEditSession identity before invoking DoEditSession;
+    // T0 only answered IUnknown, which made that probe fail with E_NOINTERFACE.
+    if (same_guid(riid, kIidIUnknown) || same_guid(riid, kIidITfEditSession)) {
         *ppv = static_cast<ITfEditSession*>(this);
         AddRef();
         return S_OK;
@@ -41,7 +43,10 @@ HRESULT STDMETHODCALLTYPE FixedCharEditSession::DoEditSession(TfEditCookie ec) {
 
     ITfRange* range = nullptr;
     const WCHAR probe_text[] = L"a";
-    hr = insert->InsertTextAtSelection(ec, TF_IAF_APPEND, probe_text, 1, &range);
+    // dwFlags here is the TF_IAS_* set, not TF_IAF_* (that belongs to
+    // ITfRange::SetText). 0 inserts the text and returns the range; asking for
+    // TF_IAS_NOQUERY would require a null ppRange.
+    hr = insert->InsertTextAtSelection(ec, 0, probe_text, 1, &range);
     if (range) range->Release();
     insert->Release();
     return hr;
