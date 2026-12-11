@@ -160,7 +160,8 @@ Commit：emit_text() 逐 UTF-16 码单元生成 TRANSMSG，写入 list->TransMsg
 
 ## 3. 当前状态（接手时必读）
 
-> 快照时间 2026-11-26 12:20；基线 `main` = `d6a03d4`。下表取代旧版细目，历史过程见 §11 与 CHANGELOG。
+> 快照时间 2026-12-11；基线 `main` = `5c2b625`（已含 M6 字体交付链与 README 字体声明，见 CHANGELOG）。
+> 2026-11-26 的原快照见下方各条括注与 §11 历史过程；本节只反映当前状态。
 
 ### 3.1 已完成
 
@@ -177,7 +178,9 @@ Commit：emit_text() 逐 UTF-16 码单元生成 TRANSMSG，写入 list->TransMsg
 | P3 Windows GUI 兼容评估 | ✅ 结论：不登记 Windows GUI，CLI 例外保留，`docs/reviews/WINDOWS-GUI-COMPATIBILITY-ASSESSMENT.md` |
 | 发布线 | ✅ `alpha0.0.1–0.0.4` prerelease + **`v0.1.0` 正式 release**（tag `93e75f9`，7 资产，prerelease=false） |
 | VM 辅助脚本 | ✅ `m0/vm/start-vm.sh [6080\|6081\|6082] [start\|status\|stop]`（本地辅助，`.git/info/exclude`，不入库）；6081 nightly GUI 安装验收通过 |
-| 门禁 | ✅ `ctest` 24/24（默认与无内置表两配置）、`check_m1.py` 120/120、`check_docs.py` 7/7、版本门禁 PASS；CI 交叉编译与 PE 导入表断言全绿 |
+| 门禁 | ✅ `ctest` 32/32（默认与无内置表两配置）、`check_m1.py` 139/139、`check_docs.py` 7/7、版本门禁 PASS；CI 交叉编译与 PE 导入表断言全绿 |
+| M5 整句与自学习 | ✅ 宿主实现完成（S2，2026-11-30）：lattice + 自写 Viterbi、用户词典（阈值 3）、Ctrl+Shift+S 持久开关；⏳ 实机复验待补 | 两配置 ctest 27/27（本轮门禁计数已由 M6 提升到 32/32）；benchmark 最坏 0.098ms |
+| M6 设置 UI / 软键盘 / 字体交付链 | ✅ 完成并发布（2026-12-11） | 设置对话框 + 状态工具条 + 25 页软键盘（U6 定稿）经 6082 stable / 6081 nightly 双机验收（v0.2.1）；RoseSymbol 符号字体交付链随 main 落地（`590236c` + `5c2b625`），双 GUI 自动装/卸载、缺失标题提示、CI 随包、OFL 1.1；⏳ 干净 guest 字体实机复验待补 |
 
 ### 3.2 关键变更与决策（2026-11-26）
 
@@ -193,32 +196,35 @@ Commit：emit_text() 逐 UTF-16 码单元生成 TRANSMSG，写入 list->TransMsg
 | 项 | 状态 | 说明 |
 |---|---|---|
 | **M4 部署链路** | ✅ 宿主完成 + 6080/6081 实机闭环 / ⏳ 仅 6082 对照待补 | 词库内嵌（第 4 RCDATA）、安装期 size+SHA 双校验、四类失败拒绝加载、`/status` 词库行、CI release 资产；宿主 ctest 24/24、`check_m1` 120/120。6080 证据：`check-install-20261126-2015.png`（词库 verified + 三文件 rhash）、`m4-phrase-6080-20261126-2026.png`（`zhongwen`→「中文」首选，owner 裁定替代 `jisuanji`）；6081 证据：`m4-pass-6081-20261126-2224.png`（nightly 0.4.17-dev，`cizu`→「词组」候选生效） |
-| M5 整句与自学习 | ✅ 宿主实现完成（S2），⏳ 实机复验待补 | 两配置 ctest 27/27 + check_m1 120/120 + check_docs 7/7；整句 lattice+Viterbi、自学习词库（阈值 3）、Ctrl+Shift+S 开关（默认开、独立文件）、benchmark 最坏 0.098ms；实机并入下一阶段 |
+| M5 整句与自学习 | ✅ 宿主实现完成（S2），⏳ 实机复验待补 | 整句 lattice+Viterbi、自学习词库（阈值 3）、Ctrl+Shift+S 开关（默认开、独立文件）、benchmark 最坏 0.098ms；实机并入下一阶段 |
+| M6 设置 UI / 软键盘 / 字体 | ✅ 完成并发布（2026-12-11）；⏳ 仅干净 guest 字体实机复验待补 | 软键盘 U6 定稿经 6082/6081 双机验收（v0.2.1）；RoseSymbol 交付链随 main 落地（`590236c` + `5c2b625`）。现有字体截图全部来自预装字体的 VM |
 | M3 全角/半角独立开关、100 字段落实机 | ⏳ 待确认 | — |
-| M6/M7/M8 | 未开始 | 见 `docs/plan/ROADMAP.md` |
-| `xingma/` 形码产品线 | W1 编码未开始 | 框架缺口已全关，可直接复用宿主层 |
+| M7 遗留场景 / M8 收尾发布 | 未开始 | 见 `docs/plan/ROADMAP.md`；M7 含控制台 IME（CORE-18923）、RichEdit、三方应用；M8 含双语文档、RAPPS 收录、CORE-19268 汇报 |
+| `xingma/` 形码产品线 | M6 UI 栈已同步；W1 编码相关仍开放 | `434a74d` 已把 pipa M6 UI 栈搬进形码线并双机验收；详见 `docs/releases/rubus/` |
 
 ### 3.4 当前风险
 
 - **v0.1 存量用户升级破坏性**：新 IME 若词库缺失将拒绝加载；必须随安装器重装/升级带词库，发布说明需写明（owner 已确认接受）。
-- **字体强依赖**：`[全]` 模式必须文津 P0/P2/P3 三片齐备，缺任一片显示结果不可预知；nightly 另需 Droid 字体包，均不随 release 分发。
+- **字体强依赖**：`[全]` 模式必须文津 P0/P2/P3 三片齐备，缺任一片显示结果不可预知；nightly 另需 Droid 字体包，均不随 release 分发。键面 `RoseSymbol` 已随包分发并由 GUI 自动注册（OFL 1.1），但其**干净 guest 自动安装未经实机验证**——现有截图均来自手工预装字体的 VM。
+- **姓名冷僻字可达性**（2026-12-11 静态评估）：三级字表 1605 字 100% 入表，但 `[快]` 默认可见仅 65.7%、首屏 3.8%；这是拼音候选深度的固有取舍，非缺陷。评估线产物尚未定稿，暂不据其改码表。
 - **guest 手工验收是盲区**：脚本无法注入键鼠，M4 实机、字体显示等必须由接手人手工操作并截图存 `m0/vm/evidence/`。
 - **git push 通道**:全局 gitconfig 把 `https://github.com/` 重写到 gh-proxy 且丢认证头，直连 push 静默失败；一律用 `tools/push_via_api.py`，推送后 tree 对账 + `reset --soft` 对齐（详见 §12）。
 
 ### 3.5 后续计划
 
-1. M4 落地 S0→S7 宿主侧已完成（方案、TDD 实现、审计、门禁全绿）；**6080 开发机 + 6081 nightly 实机验收已闭环**（owner 截图裁定：`zhongwen` 代替 `jisuanji`、安装截图覆盖 `/status`；6081 用 `cizu` 验词组），证据在 `m0/vm/evidence/`。6082 stable 对照截图仍待补，属并行验收。
-2. **M5 前置已满足，可开 M5**：Viterbi 整句解码 + 用户词典（配置持久开关），仍按研发闭环逐阶段过目；建议把 `zhongwenshurufa → 中文输入法` 列为验收用例。
-3. 视需要另立发版轮次（v0.2 不在本轮范围）。
-4. 按 `docs/plan/CROSSCUTTING-SCHEDULE.md` 的 P1–P14 并行车道推进非 xingma 横切项：P1–P8 与 K0 同窗口，P9–P12 在 M4 闭环后、M6/M5 前，P13–P14 并入 M8；G1–G7 只登记门控，不擅自启动。
+1. **实机验收欠账**（guest 内键鼠由 owner 执行）：干净 guest 的 RoseSymbol 自动安装复验（最高优先，字体交付链唯一未验环节）；M4 的 6082 stable 词组对照；M5 整句 + 用户词典复验（建议用例 `zhongwenshurufa → 中文输入法`）；DEF-007 第二排页签、DEF-010 反引号键复验；M3 100 字段落。
+2. **M7 遗留场景**：控制台 IME（联动 CORE-18923）、RichEdit 控件、OPENDIALOG/组合框、三方应用实测与 JIRA 最小复现；退出判据为记事本 + cmd + 写字板三场景明确结论。
+3. **横切 P 项**：P1 X3-b 隔离、P2 全角/半角独立开关、P5 接口状态标记、P10 F-T4 字体包、P11 500 句测试集、P12 M2 记录缺口；P13–P14 并入 M8；G1–G7 只登记门控，不擅自启动。逐条见 `docs/plan/CROSSCUTTING-SCHEDULE.md`。
+4. **发版**：代码已就位但字体交付链两笔尚未打 tag；CI 已具备产出 `RoseSymbol.ttf` + `OFL.txt` 的能力。若出 `v0.2.2`，须先写 release notes + bump `ime/version.h`，再打 tag，资产下载后逐个 `sha256sum -c`。
+5. **冷僻字评估线**（2026-12-11，静态数据评估）尚未定稿，产物在 `docs/reviews/NAME-*.md` 与 `m0/analysis/`，不在本轮文档债范围；定稿后再决定是否立改进轮次。
 
 ### 3.6 接手人必须知道的上下文
 
 - **不要相信「代码写了 = 功能可用」**：判断任何里程碑完成必须走完整链路（安装器 → release 资产 → guest 步骤 → 实机输入），M4 就是反例。
-- 基线来自代码与 CI，不来自摘要或旧文档；PLAN/ROADMAP 的状态更正以 2026-11-26 为准。
+- 基线来自代码与 CI，不来自摘要或旧文档；PLAN/ROADMAP/HANDOVER 的状态更正以 2026-12-11 快照为准（§3 顶部）。
 - 送文件进 guest：`http://10.0.2.2:8000/`（HTTP 8000，`m0/share/` 为根）；回传：`ftp://10.0.2.2:2121`。三机共享通道，`start-vm.sh` 的 `stop` 不关闭 HTTP/FTP。
-- 当前仓库有未提交改动（M4 落地轮次 + 前两轮计划/文档更正）：`docs/plan/PLAN.md`、`docs/plan/ROADMAP.md`、`docs/plan/PLAN-MODULARIZATION.md`、`docs/README.md`、`README.md`、`docs/handover/HANDOVER.md`、`tools/mklex/README.md`、`framework/platform/win32/imm32/key_translate.cpp`、`framework/platform/win32/ui/README.md`，新增 `docs/plan/CROSSCUTTING-SCHEDULE.md`、`pinyin/include/rospinyin/lexicon_guard.hpp`、`tests/lexicon_guard_test.cpp`、`tools/mklex/extract_payload.py`；安装器/加载链/CI 共 15 个文件改动、`.devloop/` 产物亦有大量改动。**接手前先确认是否已入库**，不要直接覆盖。
-- 待确认项：M3 全角/半角独立开关状态、100 字段落实验收结果、**M4 guest 实机截图**（我出步骤/owner 操作）。CLI 词库写入 / 卸载清理词库已由 S0 拍板「CLI 同步 + 卸载清理」并落地。
+- **当前工作树**：`main` 与 `origin/main` 同在 `5c2b625`，已提交内容干净；未提交区域是**冷僻字评估线**（`docs/reviews/NAME-*.md`、`m0/analysis/`、`docs/README.md` 的一行索引），尚未定稿、不属主线交付。**接手前先 `git status` 确认，不要把这些文件覆盖或误提交。** 2026-11-26 那条旧清单（M4 落地轮次等）已全部入库，作废。
+- 待确认项：M3 全角/半角独立开关状态、100 字段落实验收结果、**干净 guest 字体自动安装实机截图**、DEF-007/DEF-010 复验（我出步骤/owner 操作）。CLI 词库写入 / 卸载清理词库已由 S0 拍板「CLI 同步 + 卸载清理」并落地。
 
 ---
 

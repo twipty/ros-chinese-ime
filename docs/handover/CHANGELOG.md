@@ -29,6 +29,10 @@
 - **分发与门禁**：两条 release job 产出 `RoseSymbol.ttf` + `OFL.txt` 并纳入
   `SHA256SUMS.txt`；`check_m1.py` 新增 `M6 字体交付链` 与缺失提示两项断言（139/139）；
   `installer_logic_test.cpp` 补常量与卸载三态单测（ctest 32/32）。
+- **用户可见声明（2026-12-11）**：根 `README.md` 把字体依赖拆成两类——随包分发的
+  `RoseSymbol`（OFL 1.1、GUI 自动注册、缺失时标题提示、卸载只清自有）与用户自行获取的
+  文津明朝 / Droid；形码段补同一共享字体说明。两处都指向 `NOTICE.txt §6.2` 与交付设计文档。
+  提交 `5c2b625`（`check_docs` 7/7、`check_m1` 139/139）。
 - **边界**：干净 guest 实机复验未做（现有截图全部来自预装字体的 VM）；
   `pipa-v0.2.1` / `rubus-v0.2.1` 已发布且不含字体，owner 裁决存量版本暂不处理。
   详见 `docs/font/ROSE-SYMBOL-FONT.md`。
