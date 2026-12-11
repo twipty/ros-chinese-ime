@@ -52,7 +52,8 @@
         "CMAKE_RC_COMPILER": "windres",
         "ROSPINYIN_BUILD_TESTS": "OFF",
         "ROSPINYIN_BUILTIN_TABLE": "OFF",
-        "ROSPINYIN_BUILD_TIP": "ON"
+        "ROSPINYIN_BUILD_TIP": "ON",
+        "ROSPINYIN_BUILD_TIP_HARNESS": "ON"
       }
     },
     {
@@ -110,7 +111,8 @@
       "cacheVariables": {
         "ROSPINYIN_BUILD_TESTS": "OFF",
         "ROSPINYIN_BUILTIN_TABLE": "OFF",
-        "ROSPINYIN_BUILD_TIP": "ON"
+        "ROSPINYIN_BUILD_TIP": "ON",
+        "ROSPINYIN_BUILD_TIP_HARNESS": "ON"
       }
     },
     {

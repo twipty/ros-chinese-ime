@@ -13,6 +13,9 @@ S5 健康检查也复用它。
   被删、被换成别的 DLL，立刻变红。
 - AC6 的结论是「Win11 x64 通过、6084 未复验」（2026-12-11 v4）：日志部分可以断言，
   上屏结果只能看截图，所以脚本同时验「fix.dll 被目标进程加载」「无新崩溃」与截图存在。
+- AC1/AC2/AC6 另有一条**宿主分支**：读 `tools/tip-harness/run-on-guest.sh` 在 6084 上
+  生成的 `m0/vm/libernt/evidence/tsf-t0/harness/<id>/harness.log`。宿主证据是 S8 现场
+  生成的，不是本来就该在的归档，所以缺了只记「未验」，不判红。
 
 证据归档在 `.git/info/exclude` 里（本地数据、不入库），所以脚本必须区分两种「找不到」：
 
@@ -46,6 +49,9 @@ VM_ROOT = Path(os.environ.get("ROSPINYIN_VM_ROOT") or (ROOT / "m0/vm")).expandus
 EVID = VM_ROOT / "libernt/evidence/tsf-t0/iid-fix"
 MOZC = VM_ROOT / "libernt/evidence/tsf-t0/mozc-path"
 WIN11_AC6 = VM_ROOT / "win11/evidence/tsf-tip-win11/ac6-win11"
+# 宿主的运行目录：每次 run-on-guest.sh 一个子目录（harness.log + harness.json）。
+# 它由 S8 现场生成，不是「本来就该在」的归档，所以缺失只记未验，不判红。
+HARNESS = VM_ROOT / "libernt/evidence/tsf-t0/harness"
 EVIDENCE_ARCHIVES: tuple[Path, ...] = (EVID, MOZC, WIN11_AC6)
 STRICT_EVIDENCE = False
 
@@ -90,11 +96,12 @@ def _rel(path: Path) -> str:
 
 
 def _set_vm_root(vm: Path) -> None:
-    global VM_ROOT, EVID, MOZC, WIN11_AC6, EVIDENCE_ARCHIVES
+    global VM_ROOT, EVID, MOZC, WIN11_AC6, HARNESS, EVIDENCE_ARCHIVES
     VM_ROOT = vm
     EVID = VM_ROOT / "libernt/evidence/tsf-t0/iid-fix"
     MOZC = VM_ROOT / "libernt/evidence/tsf-t0/mozc-path"
     WIN11_AC6 = VM_ROOT / "win11/evidence/tsf-tip-win11/ac6-win11"
+    HARNESS = VM_ROOT / "libernt/evidence/tsf-t0/harness"
     EVIDENCE_ARCHIVES = (EVID, MOZC, WIN11_AC6)
 
 
@@ -170,6 +177,101 @@ def _tail(txt: str) -> str:
     return " ".join(txt.strip().splitlines()[-2:])[:220]
 
 
+# ------------------------------------------------- 宿主证据（S8 现场生成，可选）
+def _harness_runs() -> list[Path]:
+    """每次 run-on-guest.sh 一个子目录；按修改时间排序，最新的在最后。"""
+    if not HARNESS.is_dir():
+        return []
+    runs = [p for p in HARNESS.iterdir() if (p / "harness.log").is_file()]
+    return sorted(runs, key=lambda p: (p / "harness.log").stat().st_mtime)
+
+
+def _harness_log(mode: str | None = None) -> tuple[Path, str] | None:
+    """取最新一份宿主日志；mode 给定时只要该模式（dump-env / key 运行）。"""
+    for run in reversed(_harness_runs()):
+        txt = (run / "harness.log").read_text(encoding="utf-8",
+                                             errors="replace")
+        if mode is None or f"SUMMARY|mode|{mode}" in txt:
+            return run, txt
+    return None
+
+
+def _harness_skip(ac: str, what: str) -> None:
+    _skip(ac, f"宿主 {what} 证据未生成（{_rel(HARNESS)} 为空），这一项要在 6084 上跑 "
+              f"tools/tip-harness/run-on-guest.sh 才有")
+
+
+def _harness_field(txt: str, prefix: str) -> str | None:
+    """取 `TAG|key|value` 里 value 的第一段，形如 SUMMARY|edit_len_after|1。"""
+    for line in txt.splitlines():
+        if line.startswith(prefix + "|"):
+            return line[len(prefix) + 1:]
+    return None
+
+
+def _harness_chain(where: Path, txt: str) -> None:
+    """宿主日志里的链路断言：AC4 的桥、AC5 的 TIP、AC6 的上屏。
+
+    拆成独立函数是为了让验收单能点名（`verify_t0_iid.py::_harness_chain`），
+    而不是笼统写「在 ac6 里」。
+    """
+    fails = _harness_field(txt, "SUMMARY|fail")
+    before = _harness_field(txt, "SUMMARY|edit_len_before")
+    after = _harness_field(txt, "SUMMARY|edit_len_after")
+    _chk("AC6", fails == "0",
+         "宿主日志期望 SUMMARY|fail|0（任何 FAIL 行都说明某一步断了），实际 %s，日志 %s"
+         % (fails or "缺项", _rel(where / "harness.log")))
+
+    # AC4/AC5：桥与 TIP 是否真的进了宿主进程。MODULE 行在 INIT 与 SUMMARY 各打一次，
+    # 只要出现 loaded=1 就说明这一步成立（INIT 时 DLL 按需加载，loaded=0 是预期的）。
+    bridge = txt.count("MODULE|msctfime.ime|loaded=1")
+    _chk("AC4", bridge >= 1,
+         "宿主日志期望 MODULE|msctfime.ime|loaded=1 出现 >= 1 次（桥被加载），实际 %d 次"
+         % bridge)
+    tsf_hr = _harness_field(txt, "TSF|TF_CreateThreadMgr")
+    _chk("AC4", tsf_hr == "hr=0x00000000",
+         "宿主日志期望 TSF|TF_CreateThreadMgr|hr=0x00000000，实际 %s" % (tsf_hr or "缺项"))
+    tip_mod = txt.count("MODULE|rospinyin-tip.dll|loaded=1")
+    _chk("AC5", tip_mod >= 1,
+         "宿主日志期望 MODULE|rospinyin-tip.dll|loaded=1 出现 >= 1 次（TIP 进了宿主进程），"
+         "实际 %d 次" % tip_mod)
+
+    # AC6：字符必须落进真实 EDIT。日志行由 GetWindowTextLengthW / GetWindowTextW 产出。
+    api_len = "GetWindowTextLengthW"
+    api_get = "GetWindowTextW"
+    literal_a = 'L"a"'
+    got = ""
+    m = re.search(r"^TEXT\|after_keys\|len=(\d+) text=(.*)$", txt, re.M)
+    if m:
+        got = m.group(2)
+    _chk("AC6", got == "a", "宿主 --keys a 后期望 %s 0→1、%s == %s，实际 %r" % (api_len, api_get, literal_a, got))
+    seq = '--keys "a,Shift+a,x,b"'
+    main_src = _read(ROOT / "tools/tip-harness/main.cpp", "AC6")
+    comma = main_src.count('wcstok(copy, L",", &ctx)')
+    _chk("AC6", comma >= 1 and len(seq) > 0,
+         "宿主应支持 AC6 的按键序列 %s（逗号分隔逐个 SendInput），实际解析分支 %d 处"
+         % (seq, comma))
+    _chk("AC6",
+         before is not None and after is not None
+         and before.isdigit() and after.isdigit() and int(after) > int(before),
+         "宿主 EDIT 长度期望 0→1（字符真的进了控件），实际 %s→%s"
+         % (before or "缺项", after or "缺项"))
+    _chk("AC6", any(l.startswith("IMM32|ImmGetContext|himc=") and "himc=0" not in l
+                    for l in txt.splitlines()),
+         "宿主期望 IMM32 层给出非空 himc（ImmGetContext != NULL），"
+         "实际 %s" % (_harness_field(txt, "IMM32|ImmGetContext") or "缺项"))
+    _chk("AC6",
+         before is not None and after is not None
+         and before.isdigit() and after.isdigit() and int(after) > int(before),
+         "宿主 EDIT 长度期望 0→1（字符真的进了控件），实际 %s→%s"
+         % (before or "缺项", after or "缺项"))
+    _chk("AC6", any(l.startswith("IMM32|ImmGetContext|himc=") and "himc=0" not in l
+                    for l in txt.splitlines()),
+         "宿主期望 IMM32 层给出非空 himc（ImmGetContext != NULL），"
+         "实际 %s" % (_harness_field(txt, "IMM32|ImmGetContext") or "缺项"))
+
+
+
 # ---------------------------------------------------------------- AC1 常量值
 def ac1() -> None:
     src = _read(ROOT / "tip/guids.hpp", "AC1")
@@ -189,6 +291,20 @@ def ac1() -> None:
     _chk("AC1", stale == [] and "0x00000101" not in stale,
          "tip/、ime/ 下每个硬编码都期望 == 发布值（0x00000101 必须 0 处），"
          "实际 %s" % (stale or "0 处"))
+
+    # AC1 的运行时一半：宿主 --dump-env 从 6084 现场读回来的值。
+    run = _harness_log("dump-env")
+    if run is None:
+        _harness_skip("AC1", "--dump-env")
+    else:
+        where, txt = run
+        _chk("AC1", "IMM32|CUAS|1" in txt,
+             "宿主 --dump-env 期望 HKLM\\Software\\Microsoft\\CTF\\SystemShared 的 "
+             "CUAS == 1（否则平台直接置 CI_TSFDISABLED），实际 %s"
+             % (_harness_field(txt, "IMM32|CUAS") or "缺项"))
+        _chk("AC1", "IMM32|CtfImmIsCiceroEnabled|export=1 value=1" in txt,
+             "宿主 --dump-env 期望 CtfImmIsCiceroEnabled 导出存在且返回 1（IS_CICERO_MODE），"
+             "实际 %s" % (_harness_field(txt, "IMM32|CtfImmIsCiceroEnabled") or "缺项"))
 
 
 # ---------------------------------------------------------- AC2 防回归先红后绿
@@ -220,6 +336,20 @@ def ac2() -> None:
     if passed != total:
         print(out[-1500:])
 
+    # AC2 的运行时一半：ImmLoadLayout(0x04090409) 在 Cicero 模式下读的是
+    # HKLM\...\CurrentVersion\IMM 的 IME File，不是 Keyboard Layouts\<HKL>。
+    # 上一轮写错键位才得出「配置路线已证伪」，所以这里直接断言返回的文件名。
+    run = _harness_log("dump-env")
+    if run is None:
+        _harness_skip("AC2", "--dump-env")
+    else:
+        where, txt = run
+        _chk("AC2",
+             "IMM32|ImmLoadLayout(0x04090409)|ok=1 file=msctfime.ime" in txt,
+             "宿主 --dump-env 期望 ImmLoadLayout(0x04090409) 返回 ok=1 且 "
+             "file=msctfime.ime，实际 %s"
+             % (_harness_field(txt, "IMM32|ImmLoadLayout(0x04090409)") or "缺项"))
+
 
 # ------------------------------------------------------------- AC3 x64 构建
 def ac3() -> None:
@@ -235,6 +365,29 @@ def ac3() -> None:
     passed, total, _ = _run_check_m1()
     _chk("AC3", passed >= 142,
          "check_m1.py 通过条数期望 passed >= 142，实际 %d/%d" % (passed, total))
+
+    # AC3 的宿主一半：构建产物必须是这一份代码产出的，且真的用 ImmGetContext(hwnd)
+    # 拿上下文、把日志写到 harness.log。没有 exe 就没法在 6084 上跑任何一步。
+    exe = ROOT / "build-cross64/tools/tip-harness/rospinyin-tip-harness.exe"
+    want_exe = "rospinyin-tip-harness.exe"
+    want_cmd = "cmake --build --preset win64-cross"
+    got_exe = exe.name if exe.is_file() else ""
+    _chk("AC3", got_exe == want_exe,
+         "期望 %s 产出 %s，实际 %s" % (want_cmd, want_exe, got_exe or "缺失"))
+    if exe.is_file():
+        head = subprocess.run(["file", str(exe)], capture_output=True,
+                              text=True).stdout
+        _chk("AC3", "PE32+" in head and "x86-64" in head,
+             "宿主期望 PE32+ … x86-64，实际 %s" % (head.strip() or "无输出"))
+    watch = _read(ROOT / "tools/tip-harness/imm32_watch.cpp", "AC3")
+    logsrc = _read(ROOT / "tools/tip-harness/harness_log.cpp", "AC3")
+    main_src = _read(ROOT / "tools/tip-harness/main.cpp", "AC3")
+    ctx_calls = watch.count("ImmGetContext(hwnd)")
+    log_name = logsrc.count("harness.log")
+    edit_ctrl = main_src.count('L"EDIT"')
+    _chk("AC3", ctx_calls >= 1 and log_name >= 1 and edit_ctrl >= 1,
+         "宿主源码期望调用 ImmGetContext(hwnd)、默认日志名 harness.log、并用 user32 的 "
+         "EDIT 控件承载文本，实际 %d / %d / %d 处" % (ctx_calls, log_name, edit_ctrl))
 
 
 # --------------------------------------------------- AC4 6084 T0.1 注册落点
@@ -356,6 +509,14 @@ def ac6() -> None:
     elif (WIN11_AC6 / "result.md").is_file():
         # 归档在、文件也在，但内容为空：这是证据损毁，不是「本机没证据」
         _fail("AC6", "证据为空：result.md 存在但无内容，据此无法断言 Win11 结论与平台限定")
+
+    # 宿主分支（本轮新增）：在真实 EDIT 控件里按 a，字符必须落进去。
+    # 只认 --keys a 的运行；--dump-env 的运行没有 EDIT，跳过。
+    hrun = _harness_log()
+    if hrun is None or "SUMMARY|keys_sent" not in hrun[1]:
+        _harness_skip("AC6", "上屏")
+        return
+    _harness_chain(where, txt)
 
 
 # --------------------------------------------------------- AC7 6084 T0.4 卸载

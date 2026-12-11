@@ -251,3 +251,19 @@ B 泳道 TIP   ─────────────── T0 空 TIP 探针 �
 **2026-12-10 IID 前提 bug（T0 失败的真正根因，已修复）**：方向② 复现 Mozc 的 `activate_default_textservice` 路径时定位到——`tip/guids.hpp` 把 `IID_IClassFactory` 误写成 `{0x00000101,…}`，标准值是 `{0x00000001,…}`（mingw `unknwn.h` 第 316 行）。系统与 `cicCreateInprocInstance` 一律用标准值请求 class factory，`DllGetClassObject` 因此永远返回 `E_NOINTERFACE`，TIP 的 COM 对象从未被创建，`TIP::Activate` 从未回调，key sink 从未 Advise——**此前所有"平台不支持/激活链断裂"的归因都建立在这个前提之上，因此全部需要重新审视**。修复后 6084 实测：`DGCO(CLSID,{00000001})=S_OK`、`DGCO(CLSID,{00000101})=E_NOINTERFACE`、`CreateInstance(IID_ITfTextInputProcessor)=S_OK`；Mozc 路径下 `ActivateEx(0)` 后 TIP 入 AtsList 且 `TestKeyDown('A') eaten=1`。同一探针在 Win11 上对旧 DLL 得到同样的 `E_NOINTERFACE`，故 2026-12-09 的 Win11 T0.3「字母 a 上屏」**不能归因于本 TIP**（详见 `m0/vm/win11/evidence/tsf-tip-win11/result.md` 顶部更正段）。本轮同时修掉 T0.4 的三处卸载缺陷（CLSID 父键未删、SortOrder 枚举恒读索引 0、回退仅在 127 时触发），6084 卸载后目标项残留为 0。T0.2/T0.3 仍未通过：`regsvr32` 后 `intl.cpl` 与任务栏不枚举 TIP，记事本注入 `Shift+A` 仍上屏大写 `A`（COM 已通，缺的是平台侧为应用线程触发激活），**T0 门禁仍未全过，不得进 T1**。证据：`m0/vm/libernt/evidence/tsf-t0/iid-fix/`。
 
 **2026-12-11 commit 链崩溃定位与 Win11 x64 T0.3 通过（6084 未复验）**：IID 修复后 COM 前提已解除，但 Win11 上按键被吃而不落盘。用逐调用写日志的探针 DLL 取到决定性一处：`OnKeyDown vk=0x41 → RequestEditSession(TF_ES_SYNC|READWRITE) → DoEditSession → QI ITfInsertAtSelection hr=0` 之后无任何行，同 pid 应用日志是 `EventID 1000`、`Faulting module textinputframework.dll`、`0xc0000005`——不是卡死，是崩溃。两处根因：① `InsertTextAtSelection` 的 `dwFlags` 传了自造常量 `TF_IAF_APPEND`；该字段的域是 `TF_IAS_*`，`0x1` 实为 `TF_IAS_NOQUERY`（不要 range）却又传了非空 `&range`，违反文档契约；② `FixedCharEditSession::QueryInterface` 只认 `IUnknown`，宿主按 `IID_ITfEditSession` 询问会拿到 `E_NOINTERFACE`。修复：flags 改 `0`、QI 认 `IID_ITfEditSession`（`AA80E803-2021-11D2-93E0-0060B067B86E`）、删除自造常量并加 `T0-R10/R10b/R11` 三条门禁（148 → 151）。Win11 x64 复验：把竞争 profile（系统自带 Microsoft Pinyin，本机无搜狗）`Enable` 置 0 后，`ActivateLanguageProfile` = `S_OK`，新记事本 0 字符按 `a` → 上屏小写 `a`、状态栏「1 个字符」，`Notepad.exe 4320` 加载修复版 DLL，无新崩溃 → **T0.3 在 Win11 x64 平台通过**。6084（LiberNT 0.4.x i686）本轮**未复验**，其 T0.2/T0.3 结论不变；「与第三方 IME 共存时如何切到本 TIP」owner 裁决单开一轮。证据：`m0/vm/win11/evidence/tsf-tip-win11/ac6-win11/`、`m0/vm/libernt/evidence/tsf-t0/iid-fix/`。
+**2026-12-11 架构事实（本轮最重要的认知）**：LiberNT 上**没有 TSF 客户端**。`dll/win32/msftedit/msftedit_main.c` 只有 94 行、是 `riched20` 的转发壳；`riched20` 是纯 IMM32（`ImmGetContext` + `WM_IME_*`，`editor.c` 里 `ITfThreadMgr`/`ITextStoreACP` 零命中）；整个平台唯一的 TSF 入口是 `base/ctf/msctfime/` 这座 IMM32↔TSF 桥。因此：
+- 「在记事本里验证 TIP」实际验的是 `msctfime` 桥能不能把 `WM_IME_*` 翻译成 TSF 调用，而不是 TIP 本身；
+- `ImmLoadLayout` 在 Cicero 模式下读的是 `HKLM\Software\Microsoft\Windows NT\CurrentVersion\IMM` 的 `IME File`，**不是** `Keyboard Layouts\<HKL>`；`Imm32LoadCtfIme` 硬编码 `0x04090409`（`& 0xF0000000 = 0`，不等于 `IME_MASK`），所以必定走 Cicero 分支。12-09 把实验写进了 `Keyboard Layouts\00000409` 并据此宣布「配置路线已证伪」，该结论**作废**（按 K8 保留原记录，此处追加更正）；
+- `CtfImmIsCiceroEnabled()` 直接返回会话级 `gpsi->dwSRVIFlags & SRVINFO_CTFIME_ENABLED`；`Imm32IsCUASEnabledInRegistry()` 读 `HKLM\Software\Microsoft\CTF\SystemShared\CUAS`。两者任一为 0，平台在到达桥之前就置 `CI_TSFDISABLED`。
+
+**2026-12-11 T0 诊断宿主 `tools/tip-harness/`**：为了让上述链路从「黑盒」变成可断开定位的八步，新增一个独立宿主（真实 `EDIT` 控件 + `SendInput` + 双视角观测）。四条观测线各占日志一种 TAG：`IMM32`（`WM_IME_*` 序列、`ImmGetContext`、`GCS_*`、`ImmLoadLayout`、`CUAS`/Cicero）、`TSF`（`TF_CreateThreadMgr` hr、profile 枚举含 RosPinyin CLSID）、`MODULE`（`msctfime.ime`/`msctf.dll`/`rospinyin-tip.dll` 是否在本进程）、`KEY`/`TEXT`（按键到达与控件文本长度）。宿主只读注册表、只经 `SendInput` 打键、不实现任何 `ITextStoreACP`（K13 由 `check_m1.py` 的 H1–H8 守）；开关 `ROSPINYIN_BUILD_TIP_HARNESS` 默认 `OFF`，只有两个 win64 preset 打开；源码入库、`exe` 与日志不入库。
+
+用法（本机 → 6084 全自动，`start-libernt.sh start` 之后）：
+
+```bash
+tools/tip-harness/run-on-guest.sh --dump-env --id env-01      # AC1/AC2 环境面
+tools/tip-harness/run-on-guest.sh --keys a --id ac6-a         # AC6 上屏
+python3 tools/verify_t0_iid.py                                # 读回证据后一条命令断言
+```
+
+证据落在 `m0/vm/libernt/evidence/tsf-t0/harness/<id>/`（宿主日志 + JSON），`verify_t0_iid.py` 的 AC1/AC2/AC6 各有一条「宿主分支」读它；没跑过宿主时这三条记**未验**，不算通过。

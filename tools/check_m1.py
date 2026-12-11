@@ -1763,6 +1763,140 @@ def run(root: Path) -> int:
             "a host that QIs for ITfEditSession before DoEditSession got "
             "E_NOINTERFACE while T0 only answered IUnknown")
 
+    # ---- 2026-12-11 T0 诊断宿主：K13 的可执行版本 ----
+    # The owner's boundary for this round is "a real text box, real typing"
+    # (K13). A comment promising that is worth nothing: a host that reports its
+    # own fake ITextStoreACP, or that pushes WM_KEYDOWN with PostMessage, would
+    # pass its own assertions while proving nothing about the input queue. These
+    # checks make the promise executable.
+    harness_files = ["tools/tip-harness/main.cpp",
+                     "tools/tip-harness/harness_log.cpp",
+                     "tools/tip-harness/imm32_watch.cpp",
+                     "tools/tip-harness/tsf_probe.cpp"]
+    harness_missing = [f for f in harness_files if not (root / f).is_file()]
+    c.check("H1: the T0 harness sources are present",
+            not harness_missing,
+            "missing " + ", ".join(harness_missing))
+    harness_src = {f: strip_cpp_comments(read(root, f))
+                   for f in harness_files if (root / f).is_file()}
+    all_harness = "\n".join(harness_src.values())
+
+    # Typing must go through SendInput: it is the same path a keyboard takes.
+    # PostMessage(WM_KEYDOWN) bypasses the input queue entirely, so a host using
+    # it could "pass" with the input queue broken - exactly the wrong answer.
+    post_msg = [f for f, s in harness_src.items()
+                if re.search(r"\bPostMessage[AW]?\s*\(", s)]
+    c.check("H2: keys are injected with SendInput only",
+            "SendInput(" in harness_src.get("tools/tip-harness/main.cpp", "")
+            and not post_msg,
+            "SendInput missing from main.cpp or PostMessage used in " +
+            (", ".join(post_msg) or "-"))
+
+    # A self-implemented text store would let the harness talk to itself.
+    stor = [f for f, s in harness_src.items() if "ITextStoreACP" in s]
+    c.check("H3: no home-made ITextStoreACP anywhere in the harness",
+            not stor,
+            "K13 forbids a fake document; found in " + (", ".join(stor) or "-"))
+
+    # The characters must land in a user32 EDIT control and be read back the
+    # same way an application would read them.
+    main_src = harness_src.get("tools/tip-harness/main.cpp", "")
+    c.check("H4: characters land in a real EDIT control and are read back",
+            'L"EDIT"' in main_src and "GetWindowTextW(" in main_src
+            and "WS_CHILD" in main_src,
+            "the host must create a user32 EDIT and assert on GetWindowTextW")
+
+    # One log sink, one line format: a second writer would produce lines that
+    # the JSON summary and verify_t0_iid.py cannot parse. Only harness_log.cpp
+    # may name or open harness.log; the JSON summary is a different artifact and
+    # stays with the code that owns the values.
+    log_src = harness_src.get("tools/tip-harness/harness_log.cpp", "")
+    extra_sink = [f for f, s in harness_src.items()
+                  if f != "tools/tip-harness/harness_log.cpp"
+                  and "harness.log" in s]
+    c.check("H5: harness.log has a single writer",
+            not extra_sink and 'L"harness.log"' in log_src,
+            "harness.log referenced outside harness_log.cpp: " +
+            (", ".join(extra_sink) or "none"))
+
+    # Diagnostics must not mutate the guest: the harness is evidence collection,
+    # and a tool that also edits the registry cannot be used to prove a config.
+    writers = [f for f, s in harness_src.items()
+               if re.search(r"\bReg(Set|Create|Delete)", s)]
+    c.check("H6: the harness only reads the registry",
+            not writers,
+            "registry writes in " + (", ".join(writers) or "-"))
+
+    # OFF by default, ON only for the two amd64 presets: a package build must
+    # never grow a diagnostic exe by accident.
+    root_cmake = strip_cmake_comments(read(root, "CMakeLists.txt"))
+    c.check("H7: the harness switch defaults to OFF",
+            re.search(r'option\(ROSPINYIN_BUILD_TIP_HARNESS[^\n]*OFF\)',
+                      root_cmake) is not None
+            and "add_subdirectory(tools/tip-harness)" in root_cmake,
+            "declare the option OFF and add the subdirectory behind it")
+    presets = json.loads(read(root, "CMakePresets.json"))
+    on = [p["name"] for p in presets.get("configurePresets", [])
+          if p.get("cacheVariables", {}).get("ROSPINYIN_BUILD_TIP_HARNESS")
+          == "ON"]
+    off = [p["name"] for p in presets.get("configurePresets", [])
+           if p.get("cacheVariables", {}).get("ROSPINYIN_BUILD_TIP_HARNESS")
+           == "OFF"]
+    c.check("H8: only the win64 presets enable the harness",
+            sorted(on) == ["win64-cross", "win64-mingw"] and not off,
+            "ON=" + ",".join(sorted(on)) + " OFF=" + (",".join(off) or "-"))
+
+    # H9-H13 pin the S6 fixes. They are shape checks on purpose: the behaviour
+    # they protect (string bounds, truncation marker, struct size) only shows up
+    # on a platform that can run the exe, and a test that cannot run is a test
+    # that cannot fail. What can be checked here is that the fix is still where
+    # it was put -- each of these went red on a deliberate mutation.
+    comma_at = main_src.find('wcscat(g_keys, L",")')
+    budget_at = main_src.find("need >= 512")
+    c.check("H9: key-list capacity is checked before the comma is appended",
+            0 <= budget_at < comma_at,
+            "wcscat(g_keys, L\",\") must come after the 'need >= 512' test "
+            "(budget=%d comma=%d)" % (budget_at, comma_at))
+
+    wide_at = main_src.find("wide[0] = 0;")
+    conv_at = main_src.find("MultiByteToWideChar", wide_at + 1)
+    guard_at = main_src.find("wide_len <= 0")
+    c.check("H10: a failed UTF-8 conversion is detected, not used",
+            0 <= wide_at < conv_at < guard_at,
+            "expect wide[0]=0 -> MultiByteToWideChar -> wide_len <= 0 branch "
+            "(zero=%d conv=%d guard=%d)" % (wide_at, conv_at, guard_at))
+
+    watch_src = harness_src.get("tools/tip-harness/imm32_watch.cpp", "")
+    probe_pad = re.search(r"struct\s+ImeInfoExProbe\s*\{.*?\bBYTE\s+pad\s*\[", 
+                          watch_src, re.S)
+    probe_asserts = len(re.findall(
+        r"static_assert\([^;]*?wsz_ime_file|static_assert\([^;]*?MAX_PATH",
+        watch_src))
+    c.check("H11: the IMEINFOEX probe is padded and size-checked",
+            probe_pad is not None and probe_asserts >= 2,
+            "ImmLoadLayout takes no length, so the probe needs trailing pad[] "
+            "plus static_asserts on wsz_ime_file (pad=%s asserts=%d)"
+            % ("yes" if probe_pad else "no", probe_asserts))
+
+    # The marker must be reachable: loop and marker test cannot both require
+    # "i + 1 < cap", or the marker is dead code (S5 P2-1).
+    loop_two = "i + 2 < cap" in log_src
+    marker = re.search(r"if\s*\(in\s*!=\s*nullptr\s*&&\s*\*in\s*!=\s*0\)\s*"
+                       r"out\[i\+\+\]\s*=\s*'~'", log_src)
+    c.check("H12: the truncation marker is reachable",
+            loop_two and marker is not None,
+            "sanitize() must keep two spare cells (i + 2 < cap) and then write "
+            "'~' unconditionally when input remains (loop=%s marker=%s)"
+            % ("ok" if loop_two else "i+1<cap", "yes" if marker else "dead"))
+
+    open_fail = re.search(r"g_log\s*=\s*_wfopen\([^;]*?\);\s*"
+                          r"if\s*\(g_log\s*==\s*nullptr\)\s*\{[^}]*?"
+                          r"rp_h_fail\(\s*\"log_open\"", log_src, re.S)
+    c.check("H13: a log that cannot be opened is recorded as a failure",
+            open_fail is not None,
+            "GUI subsystem has no stderr: a silent open failure ends with exit "
+            "0 and a zero-byte log, so it must call rp_h_fail(\"log_open\")")
+
     return c.summary()
 
 

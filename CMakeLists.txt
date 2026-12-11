@@ -44,6 +44,10 @@ option(ROSPINYIN_BUILD_TESTS "Build engine unit tests"                     ON)
 # the IMM32 .ime and must not gain a second text-service entity. The win64
 # presets turn it on; T0 targets amd64 only (tip/CMakeLists.txt enforces it).
 option(ROSPINYIN_BUILD_TIP   "Build rospinyin-tip.dll (LiberNT TSF/TIP T0)" OFF)
+# Diagnostic host for the T0 chain: a real EDIT control plus SendInput plus
+# IMM32/TSF observation. OFF by default like the TIP: it is a tool we run on a
+# guest to find where a character stops, never something a package ships.
+option(ROSPINYIN_BUILD_TIP_HARNESS "Build rospinyin-tip-harness.exe (T0 diagnostics)" OFF)
 # Diagnostic channel: when ON, every IMM32 entry-point call appends a line to
 # C:\rospinyin-trace.log (framework/platform/win32/imm32). Off by default so a
 # shipped .ime carries no trace code at all. Declared here, not in ime/: the
@@ -123,6 +127,12 @@ endif()
 # requested by a x64 preset, so i686 products do not change at all.
 if(WIN32 AND ROSPINYIN_BUILD_TIP)
     add_subdirectory(tip)
+endif()
+# T0 diagnostic host. Separate switch on purpose: the TIP can be built without
+# the harness (release evidence) and the harness without the TIP (platform
+# baseline runs). Both are amd64-only and the subdirectories enforce it.
+if(WIN32 AND ROSPINYIN_BUILD_TIP_HARNESS)
+    add_subdirectory(tools/tip-harness)
 endif()
 # Standalone package extras. The in-tree form does not build them: ReactOS's own
 # build machinery owns registration there.
