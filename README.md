@@ -41,7 +41,10 @@ ReactOS 0.4.16+（i386）上开箱即用的全拼中文输入，填补 CORE-1926
 
 **输入**：空格/数字选字，`=`/`.` 下一页、`-`/`,` 上一页，`v` 代替 `ü`，Backspace 回退，Esc 取消；单独按一下 `Shift` 切换中英文（`Shift+A` 仍是大写 A）；`Ctrl+Shift+G` 切换 `[快]/[全]`；`Ctrl+Shift+S` 切换整句开/关（新装默认开，与 `[快]/[全]` 字形开关相互独立）。
 
-**字体依赖**：`[全]` 模式按码点平面使用文津明朝 P0/P2/P3 三片字体，**必须三片齐备**，缺少任意一个的显示后果不可预知；请从[文津官方发布页](https://github.com/takushun-wu/WenJinMincho/releases/tag/v2.100)下载并校验后安装，该字体不随安装包分发。nightly（0.4.17-dev）移除了 `DroidSansFallback.ttf`，可选字体包见 [tools/droid-font-pack/README.md](tools/droid-font-pack/README.md)；stable 0.4.16 不需要。
+**字体依赖**分两类，授权与分发方式不同：
+
+- **随包分发 —— RoseSymbol（软键盘符号）**：覆盖软键盘 25 页键面的 1168 个码点（卢恩、音标、纸牌、麻将、音乐、希腊、希伯来等），约 216 KB，由 13 个 Noto 字体合并子集化而来，以 **SIL OFL 1.1 独立授权**——不并入本项目的 MIT 授权单元，也不单独售卖。GUI 安装器会自动注册到 `%SystemRoot%\Fonts\ROSESYM.TTF` 并写 `HKLM\...\Fonts`，重启后生效；卸载只清理自己登记的那一份，不动系统已有字体。若字体缺失，软键盘标题会追加「符号字体缺失·请重新安装」提示——上屏功能不受影响，只是 exotic 键面显示空白。发行包随附 `OFL.txt` 许可全文，生成配方与逐项哈希见 [ROSE-SYMBOL-FONT.md](docs/font/ROSE-SYMBOL-FONT.md)，上游版权行见 [NOTICE.txt §6.2](NOTICE.txt)。
+- **自行获取 —— 文津明朝 / Droid Sans Fallback（汉字）**：`[全]` 模式按码点平面使用文津明朝 P0/P2/P3 三片字体，**必须三片齐备**，缺少任意一个的显示后果不可预知；请从[文津官方发布页](https://github.com/takushun-wu/WenJinMincho/releases/tag/v2.100)下载并校验后安装，该字体不随安装包分发。nightly（0.4.17-dev）移除了 `DroidSansFallback.ttf`，可选字体包见 [tools/droid-font-pack/README.md](tools/droid-font-pack/README.md)；stable 0.4.16 不需要。
 
 > 未签名安装器可能被 SmartScreen/杀软提示「未知发布者」。请用 `SHA256SUMS.txt` 核对下载文件，不要关闭杀软；详见 [alpha0.0.4 发布说明](docs/releases/pipa/alpha0.0.4.md)。
 
@@ -61,6 +64,8 @@ ReactOS 0.4.16+（i386）上开箱即用的全拼中文输入，填补 CORE-1926
 **能力**：自定义导入字形输入法码表，可选第三方 86/98 键码表包（`RosXingMa-Pack-Shape86/98`）按编译进白名单的 SHA-256 校验后导入；配套码表管理 CLI `rosxingma-table.exe`（list / import / pack install 等）与配置 GUI `rosxingma-config.exe`。可按以上示例码表包的结构自建码表。后续将推出适用于其他输入法码表转换本输入法码表包的工具。
 
 **安装**：优先双击 `setup-rosxingma.exe`，安装包已内嵌 IME、两个 CLI 与配置 GUI。安装包先枚举同目录下的 `*.zip`，按白名单 SHA-256 校验后导入；未命中才回退发布页的固定 URL。CLI 路径见 [xingma/README.md](xingma/README.md)。
+
+**字体**：形码线共用同一套软键盘 UI，因此 GUI 安装器同样随包注册 RoseSymbol 符号字体（约 216 KB，SIL OFL 1.1 独立授权，随附 `OFL.txt`），卸载时只清理自己登记的那一份；缺失时键面可能显示空白，但上屏功能不受影响。详见 [NOTICE.txt §6.2](NOTICE.txt) 与 [ROSE-SYMBOL-FONT.md](docs/font/ROSE-SYMBOL-FONT.md)。`[全]` 模式所需的文津明朝三片字体仍由用户自行获取，不随包分发。
 
 
 ### 最新 Release
