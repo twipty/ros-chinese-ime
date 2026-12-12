@@ -129,9 +129,11 @@ size/SHA-256/family/file name 常量，以及卸载对称性三态。
 
 - ~~**干净 guest 实机复验未做**~~ 安装侧已验（2026-12-12，6080 克隆盘，报告
   `m0/vm/evidence/font-install/REPORT.md`）：干净起点 → 安装 → 文件 221,504 B、
-  SHA-256 与源一致、HKLM 值 + Owned 写入。**仍待**：用修复后的包复验卸载——
-  确认 `ROSESYM.TTF` 与 HKLM 值被清；若文件被占用，确认重启后消失且提示到位；
-  系统原有字体不受影响。
+  SHA-256 与源一致、HKLM 值 + Owned 写入。**卸载侧已验**（2026-12-12 同日晚，
+  全新克隆盘 + 修复后包，报告 `m0/vm/evidence/font-def011/REPORT.md`）：
+  `ROSESYM.TTF`、HKLM `RoseSymbol (TrueType)`、Owned 三项在卸载后全部清除，
+  再重启不复活；系统原有字体不受影响。**未验**：文件被 GDI 占用时的
+  `DeferredToReboot` 路径（ReactOS 上直接删除成功，未能触发）。
 - 采用"写文件 + 注册表 + 重启生效"，未验证 `AddFontResource` 的即时生效
   路径。若 product 要求"装完不重启立即可见"，需要另做 ReactOS API 探针。
 - 生成脚本的 `--reproduce` 只校验 13 个源字体的 SHA-256，**不包含从上游

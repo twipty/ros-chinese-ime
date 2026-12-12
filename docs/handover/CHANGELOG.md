@@ -23,6 +23,14 @@
 - **payload 外科式重打**：只用新 CLI 替换内嵌快照，IME/DAT/LEX 从原 header 原样解出复用（round-trip 校验压缩字节前后逐字节相同）；顺带把内嵌 NOTICE 文本更新到含 §6 RoseSymbol OFL 声明的当前版本。内嵌 CLI == 新构建（751,816 B，`2817fded…`）。
 - **验证**：宿主先红（12 处编译错误）后绿；`ctest` 32/32、`check_m1` 140/140（新增 DEF-011 断言）、`check_docs` 7/7、`check_core` 10/10、`check_icons` 33/33；根工程与形码工程（86 目标 / 10 测试）交叉构建全通过。
 
+### DEF-011 实机复验：干净 guest 卸载闭环（2026-12-12）
+
+- 从 `reactos.qcow2` **全新克隆** `fonttest-def011.qcow2`（不污染主盘），先清掉基础镜像遗留的孤儿 HKLM `RoseSymbol (TrueType)`，确认起点为"文件无 / 值无 / Owned 无"。
+- 被测包 `c3c056b6…`（3,720,642 B），由 HEAD `2b9572e` 重建；内嵌 CLI `2817fded…`（751,816 B）与同源码新建产物逐字节相同，GUI 二进制确认含该压缩载荷。
+- **安装回归**：guest 内哈希一致 → GUI 覆盖安装 → 重启后字体 221,504 B、SHA-256 `bbb6c119…21618`、HKLM 值、HKCU Owned 0x1 四项齐备。
+- **卸载闭环**：GUI 卸载后 `ROSESYM.TTF`、HKLM `RoseSymbol (TrueType)`、Owned（连同整个 `HKCU\SOFTWARE\RosPinyin\Install`）全部清除，`rospinyin.ime` 同步移除；再次重启三项仍全部缺席。
+- 证据：`m0/vm/evidence/font-def011/`（63 图 + `REPORT.md`）。边界：`DeferredToReboot` 分支本轮未走到（ReactOS 上 `DeleteFileW` 对已加载字体直接成功），仅有宿主断言覆盖；形码线仍只做构建验证。
+
 ### 干净 guest 字体交付链实机补验（2026-12-12）
 
 - owner 授权 QMP 注入，在 6080 克隆盘（`fonttest.qcow2`，`WINDIR=C:\ReactOS`）以新构建 GUI（`724afbc8…`，含字体自动安装）走完安装→重启→卸载全链；85 张截图与报告归档于 `m0/vm/evidence/font-install/REPORT.md`。
