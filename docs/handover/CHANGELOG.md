@@ -23,6 +23,14 @@
 - **payload 外科式重打**：只用新 CLI 替换内嵌快照，IME/DAT/LEX 从原 header 原样解出复用（round-trip 校验压缩字节前后逐字节相同）；顺带把内嵌 NOTICE 文本更新到含 §6 RoseSymbol OFL 声明的当前版本。内嵌 CLI == 新构建（751,816 B，`2817fded…`）。
 - **验证**：宿主先红（12 处编译错误）后绿；`ctest` 32/32、`check_m1` 140/140（新增 DEF-011 断言）、`check_docs` 7/7、`check_core` 10/10、`check_icons` 33/33；根工程与形码工程（86 目标 / 10 测试）交叉构建全通过。
 
+### 软键盘键面实机回归：DEF-007 第二排页签 + DEF-010 反引号（2026-12-12）
+
+- 同一克隆盘重装当前包（`c3c056b6…`），IME `1,176,967 B` / DAT `1,008,122 B` / HKL `E0210804`。
+- **DEF-007 通过**：第二排「数学 / 音标 / 纸牌 / 麻将 / 其他」五个入口全部响应，标题栏跟随；「其他」下拉 8 项全渲染，末项「希伯来」可点并切页。
+- **DEF-010 通过（直出判据）**：PC 页先敲 `abc`，按一次物理反引号，再敲 `xy`，实测行内容为「abc + 反引号 + xy」（反引号落在中间）——旧实现该键 `physical_from_vk(0x60)` 返回 None，根本不出字。
+- **遗留观察（缺陷候选）**：软键盘不绘制物理按键按下态——按住反引号与按住字母 `q` 都没有高亮，逐像素差仅记事本字形与光标。DEF-010 文本里的「灰底高亮」子项因此无法在实机观测，记为候选，待 owner 定级。
+- 环境坑：ReactOS 语言下拉菜单在 QMP 注入下会点错行、且旧输入法工具条不消失；本轮用 `m0/vm/switchlayout.c`（按窗口类 `FindWindow` + `WM_INPUTLANGCHANGEREQUEST`）绕行，不入库。证据 `m0/vm/evidence/font-def011/REPORT-SOFTKEY.md`。
+
 ### DEF-011 实机复验：干净 guest 卸载闭环（2026-12-12）
 
 - 从 `reactos.qcow2` **全新克隆** `fonttest-def011.qcow2`（不污染主盘），先清掉基础镜像遗留的孤儿 HKLM `RoseSymbol (TrueType)`，确认起点为"文件无 / 值无 / Owned 无"。

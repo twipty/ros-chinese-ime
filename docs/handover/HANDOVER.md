@@ -212,7 +212,7 @@ Commit：emit_text() 逐 UTF-16 码单元生成 TRANSMSG，写入 list->TransMsg
 
 ### 3.5 后续计划
 
-1. **实机验收欠账**：~~干净 guest 的 RoseSymbol 自动安装复验~~ ✅ 已完成（2026-12-12，安装闭环、卸载发现 DEF-011，报告 `m0/vm/evidence/font-install/REPORT.md`）；~~DEF-011 字体卸载残留~~ ✅ 已修复并实机复验通过（2026-12-12，`m0/vm/evidence/font-def011/REPORT.md`：TTF / HKLM 值 / Owned 三项全清、重启不复活）。剩余：M4 的 6082 stable 词组对照；M5 整句 + 用户词典复验（建议用例 `zhongwenshurufa → 中文输入法`）；DEF-007 第二排页签、DEF-010 反引号键复验；M3 100 字段落。
+1. **实机验收欠账**：~~干净 guest 的 RoseSymbol 自动安装复验~~ ✅ 已完成（2026-12-12，安装闭环、卸载发现 DEF-011，报告 `m0/vm/evidence/font-install/REPORT.md`）；~~DEF-011 字体卸载残留~~ ✅ 已修复并实机复验通过（2026-12-12，`m0/vm/evidence/font-def011/REPORT.md`：TTF / HKLM 值 / Owned 三项全清、重启不复活）。剩余：M4 的 6082 stable 词组对照；M5 整句 + 用户词典复验（建议用例 `zhongwenshurufa → 中文输入法`）；~~DEF-007 第二排页签、DEF-010 反引号键复验~~ ✅ 2026-12-12 实机通过（`m0/vm/evidence/font-def011/REPORT-SOFTKEY.md`）；M3 100 字段落。
 2. **M7 遗留场景**：控制台 IME（联动 CORE-18923）、RichEdit 控件、OPENDIALOG/组合框、三方应用实测与 JIRA 最小复现；退出判据为记事本 + cmd + 写字板三场景明确结论。
 3. **横切 P 项**：P1 X3-b 隔离、P2 全角/半角独立开关、P5 接口状态标记、P10 F-T4 字体包、P11 500 句测试集、P12 M2 记录缺口；P13–P14 并入 M8；G1–G7 只登记门控，不擅自启动。逐条见 `docs/plan/CROSSCUTTING-SCHEDULE.md`。
 4. **发版**：代码已就位但字体交付链两笔尚未打 tag；CI 已具备产出 `RoseSymbol.ttf` + `OFL.txt` 的能力。若出 `v0.2.2`，须先写 release notes + bump `ime/version.h`，再打 tag，资产下载后逐个 `sha256sum -c`。
@@ -224,7 +224,7 @@ Commit：emit_text() 逐 UTF-16 码单元生成 TRANSMSG，写入 list->TransMsg
 - 基线来自代码与 CI，不来自摘要或旧文档；PLAN/ROADMAP/HANDOVER 的状态更正以 2026-12-11 快照为准（§3 顶部）。
 - 送文件进 guest：`http://10.0.2.2:8000/`（HTTP 8000，`m0/share/` 为根）；回传：`ftp://10.0.2.2:2121`。三机共享通道，`start-vm.sh` 的 `stop` 不关闭 HTTP/FTP。
 - **当前工作树**：`main` 与 `origin/main` 同在 `5c2b625`，已提交内容干净；未提交区域是**冷僻字评估线**（`docs/reviews/NAME-*.md`、`m0/analysis/`、`docs/README.md` 的一行索引），尚未定稿、不属主线交付。**接手前先 `git status` 确认，不要把这些文件覆盖或误提交。** 2026-11-26 那条旧清单（M4 落地轮次等）已全部入库，作废。
-- 待确认项：M3 全角/半角独立开关状态、100 字段落实验收结果、**干净 guest 字体自动安装实机截图**、DEF-007/DEF-010 复验（我出步骤/owner 操作）。CLI 词库写入 / 卸载清理词库已由 S0 拍板「CLI 同步 + 卸载清理」并落地。
+- 待确认项：M3 全角/半角独立开关状态、100 字段落实验收结果、~~干净 guest 字体自动安装实机截图~~、~~DEF-007/DEF-010 复验~~（2026-12-12 实机已过，见 `m0/vm/evidence/font-def011/REPORT-SOFTKEY.md`）。CLI 词库写入 / 卸载清理词库已由 S0 拍板「CLI 同步 + 卸载清理」并落地。
 
 ---
 
