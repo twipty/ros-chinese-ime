@@ -58,6 +58,13 @@ target_include_directories(rospinyin-toy-scheme PRIVATE
 target_link_libraries(rospinyin-toy-scheme PRIVATE imfw-engine)
 add_test(NAME toy-scheme COMMAND rospinyin-toy-scheme)
 
+# P11: word-band evaluation tool. Not a test -- it needs the shipped .dat files
+# and a sample list, and it reports a number instead of passing/failing (the
+# only assertion is the optional --fail-under, used once a baseline exists).
+# Kept in the host build so the reported number comes from the real session.
+add_executable(rospinyin-lexeval ../tools/lexeval/lexeval.cpp)
+target_link_libraries(rospinyin-lexeval PRIVATE rospinyin-engine)
+
 # X2-a: the key policy, compiled without <windows.h>. Before this target the
 # IME's busiest branch (which key means what) had no host-side coverage at all;
 # the fake engine/host here are also the base X2-b extends.

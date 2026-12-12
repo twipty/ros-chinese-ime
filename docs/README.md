@@ -46,6 +46,7 @@
 | [PLAN.md](plan/PLAN.md) | 总计划：M0–M8 里程碑分项、当前状态、F 字形里程碑（§12）、横切与并行工作统一排期（§13） |
 | [ROADMAP.md](plan/ROADMAP.md) | 路线图与每个里程碑的退出标准（含 M2 首次实测注记、横切并行泳道） |
 | [CROSSCUTTING-SCHEDULE.md](plan/CROSSCUTTING-SCHEDULE.md) | 非 xingma 横切与并行工作详表：K0 锚点、P1–P14 排期、G1–G7 门控、并行关系图与估时口径 |
+| [INTERFACE-STATUS.md](plan/INTERFACE-STATUS.md) | 契约头文件的 status（freeze/candidate/draft）清单与门禁断言：draft 不得进 .def 导出（P5） |
 | [PLAN-MODULARIZATION.md](plan/PLAN-MODULARIZATION.md) | 框架抽取（引擎宿主 / UI / 工具条独立成可复用模块）的分步计划 |
 | [PLATFORM-ABSTRACTION-PLAN.md](plan/PLATFORM-ABSTRACTION-PLAN.md) | 面向 HaikuOS 等第二平台的 framework 抽象化改造清单：X4 触发判定、平台污染点、Haiku 机制映射、A0–A4 文件级修改与门禁 |
 | [HAIKU-IME-PLAN.md](plan/HAIKU-IME-PLAN.md) | HaikuOS 版输入法端到端计划：以 A0 为起点，补 A0.5（Scheme 的 IMM32 窗口类名契约收口）与 A5（配置/打包/发布），阶段 A1–A5、测试策略、V1–V8 验收序列与风险登记 |
