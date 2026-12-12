@@ -43,9 +43,9 @@ TSF/Cicero 支持在 **ReactOS 侧仍是非目标**；LiberNT 侧已按 owner �
 | M0 | 蓝本移植验证（QEMU/ReactOS 环境、IMM32 可行性） | ✅ 2026-11-13，见 `M0-REPORT.md` |
 | M1 | 骨架替换：16 个 IMM32 导出、分步注册、托盘图标 | ✅ 2026-11-16，见 `M1-REPORT.md` |
 | **M2** | **单字拼音引擎（核心里程碑）** | ✅ 2026-11-18 完成（15/15 实机验收）；首页覆盖率 96.8%，首选率 46.2%，见 `docs/milestones/m2/` |
-| M3 | 中文体验补齐（标点、全角、Shift 临时英文） | ✅ 2026-11-23 主体完成：中文标点 + shift + 多码点 guest 实机 PASS；`[快]/[全]` 字形开关 P1 完成（2026-11-26）；全角/半角独立开关与 100 字段落实机验收**待确认** |
+| M3 | 中文体验补齐（标点、全角、Shift 临时英文） | ✅ 2026-11-23 主体完成：中文标点 + shift + 多码点 guest 实机 PASS；`[快]/[全]` 字形开关 P1 完成（2026-11-26）；**100 字段落实机 2026-12-12 通过**（连续 104 字无异常，`m0/vm/evidence/m3m5/REPORT.md`）；全角/半角独立开关**待确认** |
 | M4 | 词组与词频 | ✅ **宿主实现 + 部署链路完成**（2026-11-26）：词库内嵌 GUI/CLI 安装器（第 4 RCDATA）、system32 固定 SHA-256 校验、四类失败拒绝加载；宿主 ctest 两配置 24/24、`check_m1` 120/120。**6080 开发机 + 6081 nightly 实机验收已闭环（owner 裁定），仅 6082 stable 对照待补** |
-| M5 | 整句与自学习 | ✅ **宿主实现完成（2026-11-30，M5 S2）**：整句 lattice+Viterbi 解码、用户词库自学习（阈值 3）、Ctrl+Shift+S 最小开关、配置/词库独立文件持久化；两配置 ctest 27/27、check_m1 120/120、check_docs 7/7、交叉编译通过。实机截图待 owner 在 6081/6082 复验（并入下一阶段） |
+| M5 | 整句与自学习 | ✅ **宿主实现完成（2026-11-30，M5 S2）+ 实机验收通过（2026-12-12）**：整句 lattice+Viterbi 解码（`zhongwenshurufa`→「中文输入法」首候选）、用户词库自学习（阈值 3，三轮学习后置顶且跨重启保持）、Ctrl+Shift+S 最小开关、配置/词库独立文件持久化；两配置 ctest 27/27、check_m1 120/120、check_docs 7/7、交叉编译通过。实机证据 `m0/vm/evidence/m3m5/REPORT.md` |
 | M6 | 设置 UI | ✅ 宿主实现完成（双机 6081/6082 实机验收 2026-12-06，AI QMP 注入；报告 `m0/vm/evidence/m6-acceptance/REPORT.md`）；设置对话框/持久化/入口/状态工具条+25 页软键盘/全字符字体均通过；R11 与 R14 优先级冲突待 owner 裁决，6081 nightly 缺 CJK 字形致 UI 文字方框 |
 | M7 | 遗留场景修复（含上游往返） | 未开始 |
 | M8 | 收尾与发布 | 未开始（v0.1 已作为独立软件包发布，不等于 M8） |
@@ -196,9 +196,12 @@ Commit：emit_text() 逐 UTF-16 码单元生成 TRANSMSG，写入 list->TransMsg
 | 项 | 状态 | 说明 |
 |---|---|---|
 | **M4 部署链路** | ✅ 宿主完成 + 6080/6081 实机闭环 / ⏳ 仅 6082 对照待补 | 词库内嵌（第 4 RCDATA）、安装期 size+SHA 双校验、四类失败拒绝加载、`/status` 词库行、CI release 资产；宿主 ctest 24/24、`check_m1` 120/120。6080 证据：`check-install-20261126-2015.png`（词库 verified + 三文件 rhash）、`m4-phrase-6080-20261126-2026.png`（`zhongwen`→「中文」首选，owner 裁定替代 `jisuanji`）；6081 证据：`m4-pass-6081-20261126-2224.png`（nightly 0.4.17-dev，`cizu`→「词组」候选生效） |
-| M5 整句与自学习 | ✅ 宿主实现完成（S2），⏳ 实机复验待补 | 整句 lattice+Viterbi、自学习词库（阈值 3）、Ctrl+Shift+S 开关（默认开、独立文件）、benchmark 最坏 0.098ms；实机并入下一阶段 |
+| M5 整句与自学习 | ✅ 宿主实现完成（S2）+ 实机验收通过（2026-12-12） | 整句 lattice+Viterbi、自学习词库（阈值 3）、Ctrl+Shift+S 开关（默认开、独立文件）、benchmark 最坏 0.098ms；实机：整句首候选命中、三轮学习晋升、重启保持（`m0/vm/evidence/m3m5/REPORT.md`） |
 | M6 设置 UI / 软键盘 / 字体 | ✅ 完成并发布（2026-12-11）；安装实机已验；DEF-011 卸载残留已修复并实机复验通过 | 软键盘 U6 定稿经 6082/6081 双机验收（v0.2.1）；RoseSymbol 交付链随 main 落地（`590236c` + `5c2b625`）。2026-12-12 干净 guest 实机补验：安装闭环；DEF-011 同日修复（CLI 删键前捕获所有权 + 重启删除兜底 + payload 重打），宿主红绿与全门禁通过，详见 `m0/vm/evidence/font-install/REPORT.md` |
-| M3 全角/半角独立开关、100 字段落实机 | ⏳ 待确认 | — |
+| M3 100 字段落实机 | ✅ 2026-12-12 通过 | 58 次提交连续 104 字，无崩溃/卡死/残窗（`m0/vm/evidence/m3m5/REPORT.md` §4） |
+| M3 全角/半角独立开关 | ⏳ 待确认 | 同属 CROSSCUTTING P2，本轮未测；100 字段落已单独收口 |
+| 词库排序质量（新发现） | ⏳ 待立项 | `feichang` 首候选「肥肠」而「非常」仅第 3。根因：`tools/mklex/data/weights.txt` 仅 6 词有显式权重，其余 CC-CEDICT 词条按首次出现行序赋权（`build_lexicon_dat.py:119`）。影响 M4 词带与 M5 路径打分；建议单独立项、不与已验收的 M4 排序混改。详见 `m3m5/REPORT.md` §5 |
+| DEF-012 软键盘按下态缺失 | ⏳ 待修（低优先，排下一里程碑） | 按住物理键时软键盘键面无灰底反馈。`pressed_slot_` + 60 ms 轮询 + `GRAY_BRUSH` 三件套齐备，断点在 `GetAsyncKeyState` 于非焦点线程读不到按下态（根因假设待插桩确认）。纯视觉，不影响上屏；DEF-010 的「灰底高亮」子项因此不可观测，回归以直出为准。详见 `docs/DEFECTS.md` DEF-012 |
 | M7 遗留场景 / M8 收尾发布 | 未开始 | 见 `docs/plan/ROADMAP.md`；M7 含控制台 IME（CORE-18923）、RichEdit、三方应用；M8 含双语文档、RAPPS 收录、CORE-19268 汇报 |
 | `xingma/` 形码产品线 | M6 UI 栈已同步；W1 编码相关仍开放 | `434a74d` 已把 pipa M6 UI 栈搬进形码线并双机验收；详见 `docs/releases/rubus/` |
 
@@ -212,7 +215,7 @@ Commit：emit_text() 逐 UTF-16 码单元生成 TRANSMSG，写入 list->TransMsg
 
 ### 3.5 后续计划
 
-1. **实机验收欠账**：~~干净 guest 的 RoseSymbol 自动安装复验~~ ✅ 已完成（2026-12-12，安装闭环、卸载发现 DEF-011，报告 `m0/vm/evidence/font-install/REPORT.md`）；~~DEF-011 字体卸载残留~~ ✅ 已修复并实机复验通过（2026-12-12，`m0/vm/evidence/font-def011/REPORT.md`：TTF / HKLM 值 / Owned 三项全清、重启不复活）。剩余：M4 的 6082 stable 词组对照；M5 整句 + 用户词典复验（建议用例 `zhongwenshurufa → 中文输入法`）；~~DEF-007 第二排页签、DEF-010 反引号键复验~~ ✅ 2026-12-12 实机通过（`m0/vm/evidence/font-def011/REPORT-SOFTKEY.md`）；M3 100 字段落。
+1. **实机验收欠账**：~~干净 guest 的 RoseSymbol 自动安装复验~~ ✅ 已完成（2026-12-12，安装闭环、卸载发现 DEF-011，报告 `m0/vm/evidence/font-install/REPORT.md`）；~~DEF-011 字体卸载残留~~ ✅ 已修复并实机复验通过（2026-12-12，`m0/vm/evidence/font-def011/REPORT.md`）；~~DEF-007 第二排页签、DEF-010 反引号键复验~~ ✅ 2026-12-12 实机通过；~~M3 100 字段落~~ ✅ 2026-12-12 通过（104 字无异常）；~~M5 整句 + 用户词典~~ ✅ 2026-12-12 通过（整句首候选命中、三轮学习晋升、重启保持）——四项合并见 `m0/vm/evidence/m3m5/REPORT.md`。剩余：M4 的 6082 stable 词组对照。
 2. **M7 遗留场景**：控制台 IME（联动 CORE-18923）、RichEdit 控件、OPENDIALOG/组合框、三方应用实测与 JIRA 最小复现；退出判据为记事本 + cmd + 写字板三场景明确结论。
 3. **横切 P 项**：P1 X3-b 隔离、P2 全角/半角独立开关、P5 接口状态标记、P10 F-T4 字体包、P11 500 句测试集、P12 M2 记录缺口；P13–P14 并入 M8；G1–G7 只登记门控，不擅自启动。逐条见 `docs/plan/CROSSCUTTING-SCHEDULE.md`。
 4. **发版**：代码已就位但字体交付链两笔尚未打 tag；CI 已具备产出 `RoseSymbol.ttf` + `OFL.txt` 的能力。若出 `v0.2.2`，须先写 release notes + bump `ime/version.h`，再打 tag，资产下载后逐个 `sha256sum -c`。
@@ -224,7 +227,7 @@ Commit：emit_text() 逐 UTF-16 码单元生成 TRANSMSG，写入 list->TransMsg
 - 基线来自代码与 CI，不来自摘要或旧文档；PLAN/ROADMAP/HANDOVER 的状态更正以 2026-12-11 快照为准（§3 顶部）。
 - 送文件进 guest：`http://10.0.2.2:8000/`（HTTP 8000，`m0/share/` 为根）；回传：`ftp://10.0.2.2:2121`。三机共享通道，`start-vm.sh` 的 `stop` 不关闭 HTTP/FTP。
 - **当前工作树**：`main` 与 `origin/main` 同在 `5c2b625`，已提交内容干净；未提交区域是**冷僻字评估线**（`docs/reviews/NAME-*.md`、`m0/analysis/`、`docs/README.md` 的一行索引），尚未定稿、不属主线交付。**接手前先 `git status` 确认，不要把这些文件覆盖或误提交。** 2026-11-26 那条旧清单（M4 落地轮次等）已全部入库，作废。
-- 待确认项：M3 全角/半角独立开关状态、100 字段落实验收结果、~~干净 guest 字体自动安装实机截图~~、~~DEF-007/DEF-010 复验~~（2026-12-12 实机已过，见 `m0/vm/evidence/font-def011/REPORT-SOFTKEY.md`）。CLI 词库写入 / 卸载清理词库已由 S0 拍板「CLI 同步 + 卸载清理」并落地。
+- 待确认项：M3 全角/半角独立开关状态（100 字段落已于 2026-12-12 通过）、~~干净 guest 字体自动安装实机截图~~、~~DEF-007/DEF-010 复验~~、~~M5 整句 + 用户词典~~（2026-12-12 实机已过，见 `m0/vm/evidence/m3m5/REPORT.md`）。CLI 词库写入 / 卸载清理词库已由 S0 拍板「CLI 同步 + 卸载清理」并落地。
 
 ---
 

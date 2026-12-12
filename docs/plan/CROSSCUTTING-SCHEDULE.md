@@ -26,7 +26,7 @@ K0 的两个 S1 待定假设已由 owner 拍板并落地：**CLI `/step1..4` 同
 |---|---|---|---|---|---|---|---|
 | P1 | **X3-b per-instance 隔离**：`g_hInst` / `g_stats` / `g_last_geometry` / `GlyphProbe` / `WindowRegistry` 五处全局可变状态收敛进会话上下文或显式加锁 | ⬜ 未开始 | 与 K0 并行，或推迟到 M7 前 | X3-a 已完成；不改 `framework/` 接入判据仍成立 | 同进程双 scheme 各打 3 键互不干扰；`framework/` 零 diff 机械证据不退化 | 1–2 人日 | `PLAN-MODULARIZATION.md:547-553,667`、`ROADMAP.md:75,210` |
 | P2 | **M3 全角/半角独立开关**：解绑 `LanguageToggle` no-op，落实全/半角切换；独立中文标点开关按 S1 裁决 | ⏳ 待确认 | 与 K0 并行，M6 设置项前 | M3 状态机与共享标点表已落地 | 逐键切换中/英标点与全/半角，状态与工具栏 / 托盘一致；100 字段落中不出现无入口的状态 | 1–2 人日 | `HANDOVER.md:46,194,217,2432`、`ROADMAP.md:130,135` |
-| P3 | **M3 100 字段落实机验收**（guest 手工） | ⏳ 待做 | 与 K0 的 guest 步骤同窗口安排 | M3 主体已完成 | 连续 100 字段落全程无异常，截图存 `m0/vm/evidence/` | 0.5–1 人日 | `HANDOVER.md:46,194`、`ROADMAP.md:121,131` |
+| P3 | **M3 100 字段落实机验收**（guest 手工） | ✅ 2026-12-12 通过 | 与 K0 的 guest 步骤同窗口安排 | M3 主体已完成 | 连续 100 字段落全程无异常，截图存 `m0/vm/evidence/` | 0.5–1 人日 | `HANDOVER.md:46,194`、`ROADMAP.md:121,131` |
 | P4 | **X2 真机观感补验**：X2-w1/w2/w3、toy scheme、X2-a、X2-e1/e2 的上机确认 | ⏳ 待确认 | 与 K0 / P3 共用 guest 窗口 | 代码已合入 main，宿主门禁全绿 | 逐项真机观感确认入 `HANDOVER.md`；与 X3-a 的 `framework/` 零 diff 证据并列归档 | 1–2 人日 | `PLAN-MODULARIZATION.md:648,657,660,662`、`HANDOVER.md:2308,2422-2425` |
 | P5 | **接口状态标记**：头文件 `status: freeze \| candidate \| draft`，并断言 draft 接口不进 DLL 导出 | ⬜ 未开始 | 与 P1 同期，X4 门之前 | X2-f seam 上限已落地 | `check_m1` 新增断言全绿；draft 接口零导出 | 0.5 人日 | `PLAN-MODULARIZATION.md:582,584,671` |
 | P6 | **上游跟踪**：CORE-19268/18950/19455/20799/18923 月检；nightly 破坏性变更适配；CORE-18923 联动 M7 | 🔁 贯穿 | 每月首个工作日；重大变更当周 | 无 | 每月一条状态记录；nightly 破坏性变更在当周给出适配或不适配结论 | 不按人日计 | `PLAN.md:25-27,154`、`M0-REPORT.md:144` |

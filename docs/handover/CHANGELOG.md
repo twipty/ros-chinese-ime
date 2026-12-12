@@ -7,6 +7,15 @@
 
 ## 未发布
 
+### M3 100 字段落 + M5 整句/用户词典实机验收通过（2026-12-12）
+
+- 环境：`fonttest-def011.qcow2`（已装 `c3c056b6…` 包），ReactOS 0.4.16-x86，布局 `e0210804` 经 `SWITCH.EXE` 激活到记事本线程。
+- **M5 整句 PASS**：`zhongwenshurufa` 首候选「中文输入法」（整句带 `score=3,000,000` 进窗），空格提交后状态栏 `column 6`（5 字精确）。长串 `womenyiqiqugongyuansanbu`（9 音节）同样产出词支撑的整句候选。
+- **M5 用户词典 PASS**：基线 `rospinyin-user.dat` 不存在；`jinxiedai` 拆「金」+「懈怠」连学三轮（`lookup()` 只返回 `count>=3`，故前三轮该词不可见），第 4 次输入「金懈怠」直接置顶（原首位「进懈怠」退位）；文件落盘后 `system_reset` 重启仍置顶。
+- **M3 100 字段落 PASS（稳定性）**：58 次「拼音→空格」连续提交，`Line 1, column 105` 即连续 104 字，无崩溃、无卡死、无残留候选窗与未闭合组合串。判据取自 `CROSSCUTTING-SCHEDULE.md` P3。
+- **新发现（词库排序）**：`feichang` 候选为「1 肥肠 2 肺腑 3 非常」，同类还有 造上<早上、隐约<音乐、叔父<舒服、公元<公园。根因已定位到数据层——`tools/mklex/data/weights.txt` 只给 6 个词显式权重，`build_lexicon_dat.py:119` 对其余 CC-CEDICT 词条按**首次出现行序**赋权（`rank = 1000 + order`）。影响 M4 词带与 M5 路径打分；因会动到已验收的 M4 排序，未在验收轮内顺手改，待单独立项。
+- 证据：`m0/vm/evidence/m3m5/`（45 个文件 + `REPORT.md`）；`check_docs` 7/7。
+
 ### 姓名生僻字数据层落地 + 安装器重打包（2026-12-12）
 
 - **数据层**：`rospinyin.dat` 首次带姓名生僻字数据——`fill_chars.csv` 补入 **328** 个 Unihan 无 `kMandarin` 的读音（来源 alipay Z 37 / vurls 5 / 汉典直查 226 / 类推简化源字链 60），`name_freq_override.csv` 给 **1,014** 个字赋中间权重 `rank=500000`。产物 **1,088,122 B**、44,683 字 / 419 音节、`ranked=18,291 / unknown=26,392`、`tier0=16,500 / tier1=28,183`，指纹 `29cb53b8…`；GB18030-2022 扩展 I 覆盖 386/622（62.1%，此前 52.4%）。
