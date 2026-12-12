@@ -8,6 +8,8 @@
 // WM_KEYDOWN / IMM32 calls into feed()/backspace()/cancel() and renders the
 // returned Result.
 
+// status: candidate — main path every scheme implements; M7 console/RichEdit scenes will add call sites
+
 #pragma once
 
 #include <cstdint>

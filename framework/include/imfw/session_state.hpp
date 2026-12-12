@@ -12,6 +12,8 @@
 // (framework/platform/win32/imm32/session_store.hpp), because its key type
 // rpimm::InputContext is an IMM32 handle.
 
+// status: candidate — immutable session snapshot, evolves with session
+
 #pragma once
 
 #include <imfw/candidate_pager.hpp>

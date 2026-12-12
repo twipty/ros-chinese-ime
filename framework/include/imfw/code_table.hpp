@@ -16,6 +16,8 @@
 // key deriver, because turning a reading into a lookup key is scheme policy:
 // pinyin strips the tone digits, a shape IME would do something else.
 
+// status: candidate — code-table query; rank ordering is under review in round 14
+
 #pragma once
 
 #include <imfw/dat_format.hpp>

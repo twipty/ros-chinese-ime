@@ -9,6 +9,8 @@
 // stronger implementation that opens settings_dialog.h, so scheme.cpp never
 // sees <windows.h> and the host test SUITE stays Windows-free.
 
+// status: draft — M6 shipped a concrete dialog; this seam shape has not settled and may be replaced by real UI
+
 #pragma once
 
 #include <imfw/settings.hpp>

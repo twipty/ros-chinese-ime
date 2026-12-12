@@ -22,6 +22,8 @@
 //
 // Nothing below includes <windows.h>; tests/host_key_test.cpp is the proof.
 
+// status: candidate — host assembly entry; M7 control scenes may add entrances
+
 #pragma once
 
 #include <imfw/candidate_pager.hpp>

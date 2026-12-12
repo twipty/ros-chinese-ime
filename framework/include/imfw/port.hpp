@@ -11,6 +11,8 @@
 // target; core translation units link against whichever platform they are
 // built for. Host-side unit tests do not call port() (they call the pure
 // formatters with an explicit TraceClock), so Linux CI stays OS-free.
+// status: candidate — platform port; will not narrow before X4 frontend replacement
+
 #pragma once
 
 #include <cstdint>

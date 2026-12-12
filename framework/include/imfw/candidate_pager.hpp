@@ -5,6 +5,8 @@
 // layer renders the current page and the host tests can verify paging,
 // digit selection and edge cases without a GUI.
 
+// status: candidate — candidate paging; page size and keys still open
+
 #pragma once
 
 #include <imfw/engine.hpp>

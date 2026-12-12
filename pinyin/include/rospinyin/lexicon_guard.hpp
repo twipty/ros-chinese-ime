@@ -17,6 +17,8 @@
 // certifying each other. Kept header-local because the pinyin public include
 // tree must stay independent of the installer tool directory.
 
+// status: candidate — frozen-asset guard policy: values get bumped, the shape stays
+
 #pragma once
 
 #include <array>

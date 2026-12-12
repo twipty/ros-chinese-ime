@@ -13,6 +13,8 @@
 // Every edge is scored per syllable, so a path of more, shorter words cannot
 // win merely by having more edges: all complete paths cover the same syllables.
 
+// status: candidate — Viterbi contract; the 3,000,000 boost is an implementation detail, not contract
+
 #pragma once
 
 #include <imfw/code_table.hpp>

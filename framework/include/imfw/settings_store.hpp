@@ -10,6 +10,8 @@
 //
 // Platform-free: no Windows headers, no file paths, no product names.
 
+// status: candidate — settings persistence; every new setting edits it
+
 #pragma once
 
 #include <imfw/settings.hpp>

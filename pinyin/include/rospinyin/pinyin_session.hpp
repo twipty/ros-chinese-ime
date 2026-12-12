@@ -8,6 +8,8 @@
 // u-umlaut sound). An apostrophe is a hard syllable separator (xian / xi'an).
 // Invalid pinyin prefixes are rejected rather than accumulating garbage.
 
+// status: candidate — pinyin session; M5 sentence-boost path just changed (DEF-013 open)
+
 #pragma once
 
 #include <imfw/code_table.hpp>

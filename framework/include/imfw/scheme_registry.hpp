@@ -32,6 +32,8 @@
 // the code. The registry owns nothing: an installed scheme is never deleted,
 // the caller keeps ownership.
 
+// status: candidate — scheme registry; dual-scheme isolation (P1) will touch it
+
 #pragma once
 
 #include <imfw/scheme.hpp>

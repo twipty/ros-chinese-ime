@@ -11,6 +11,8 @@
 // A damaged/truncated/oversized blob is rejected as a whole (never partially
 // applied) so the caller keeps an empty lexicon and stays usable.
 
+// status: candidate — user lexicon; DEF-004/005/006 were all fixed inside this contract
+
 #pragma once
 
 #include <cstddef>

@@ -6,6 +6,8 @@
 // and survives arbitrary select/deselect cycles. This is the host-testable
 // counterpart of the IMM32 passthrough layer in ime/imm_entry.cpp.
 
+// status: candidate — session state machine; M5 sentence/user-dictionary already added entries
+
 #pragma once
 
 #include <imfw/engine.hpp>

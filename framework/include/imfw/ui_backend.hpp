@@ -12,6 +12,8 @@
 // this is NOT a rewrite of the GDI layer into a portable one. It is the thin
 // seam a second frontend implements by wrapping its own windows.
 
+// status: candidate — UI backend interface; soft keyboard U6 already widened it once
+
 #pragma once
 
 #include <string>

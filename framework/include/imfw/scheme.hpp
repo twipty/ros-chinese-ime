@@ -21,6 +21,8 @@
 // from DllMain beyond constructing a trivial static object. See
 // imfw/scheme_registry.hpp for the seam and how a test injects a fake.
 
+// status: candidate — scheme policy contract; M3 punctuation and M7 scenes keep extending it
+
 #pragma once
 
 #include <imfw/engine.hpp>

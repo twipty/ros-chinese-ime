@@ -1959,6 +1959,47 @@ def run(root: Path) -> int:
             "SLIRP hostfwd makes the control connection look local, so pyftpdlib "
             "would answer PASV with 127.0.0.1 and the guest dials itself")
 
+    # P5 (X2 mechanism M3): interface status tags. The table in
+    # docs/plan/INTERFACE-STATUS.md is the single source of truth - the headers
+    # must agree with it, and a draft contract must never reach a .def export.
+    # Table-first (not header-first) on purpose: deleting a row is the cheapest
+    # way to make a tag-check vacuous, so the row count is asserted too.
+    status_doc = read(root, "docs/plan/INTERFACE-STATUS.md")
+    rows = re.findall(r"^\|\s*`([^`]+)`\s*\|\s*(freeze|candidate|draft)\s*\|",
+                      status_doc, re.M)
+    c.check("P5: the interface-status table covers the contracts",
+            len(rows) >= 18,
+            "found %d rows; fewer than 18 means rows were deleted to go green"
+            % len(rows))
+
+    untagged = []
+    for rel, status in rows:
+        if not (root / rel).is_file():
+            untagged.append(rel + " (missing)")
+        elif ("// status: " + status) not in read(root, rel):
+            untagged.append("%s (want %s)" % (rel, status))
+    c.check("P5: every listed header carries the status the table claims",
+            not untagged, "; ".join(untagged[:4]))
+
+    exports: set[str] = set()
+    for rel in ("ime/rospinyin.def", "xingma/ime/rosxingma.def",
+                "tip/rospinyin-tip.def"):
+        exports |= def_symbols(read(root, rel))
+    leaked = []
+    for rel, status in rows:
+        if status != "draft" or not (root / rel).is_file():
+            continue
+        header = strip_cpp_comments(read(root, rel))
+        for sym in exports:
+            if re.search(r"\b" + re.escape(sym) + r"\b", header):
+                leaked.append("%s <- %s" % (sym, rel))
+    c.check("P5: no draft contract symbol reaches a .def export",
+            not leaked, "; ".join(leaked[:4]))
+
+    pinned = dict(rows).get("framework/include/imfw/dat_format.hpp")
+    c.check("P5: dat_format stays freeze (the binary-pinned contract)",
+            pinned == "freeze", "found %r" % pinned)
+
     return c.summary()
 
 

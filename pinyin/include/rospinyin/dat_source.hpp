@@ -21,6 +21,8 @@
 // Loading strategy: prefer the .dat; if it is missing or corrupt, fall back
 // to the built-in table so the IME stays usable on a bare installation.
 
+// status: candidate — data source policy; DEF-004 added the temp-path strategy
+
 #pragma once
 
 #include <imfw/code_table.hpp>

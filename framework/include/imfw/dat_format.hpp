@@ -38,6 +38,8 @@
 // pinyin reading of it is docs/plan/DAT-FORMAT-V2.md. RosXingMa's shape.dat
 // uses the same skeleton under another magic.
 
+// status: freeze — on-disk layout pinned by mkdat sha256 and lexicon_guard; changing it breaks shipped lexicons
+
 #pragma once
 
 #include <cstddef>

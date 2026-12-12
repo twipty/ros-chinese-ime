@@ -6,6 +6,8 @@
 // or in the session/normalization code — the framework itself stays free of
 // pinyin knowledge so a shape-based IME can reuse it unchanged.
 
+// status: candidate — pinyin scheme declaration against imfw::Scheme
+
 #pragma once
 
 #include <imfw/code_table.hpp>

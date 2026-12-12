@@ -22,6 +22,8 @@
 // represents the u-umlaut sound. Neither Unihan nor hanziDB contains a
 // literal 'v', so the mapping is lossless in both directions.
 
+// status: candidate — aggregate entry header of the pinyin library
+
 #pragma once
 
 #include <cstdint>
