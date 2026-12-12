@@ -6,12 +6,23 @@
 //
 // Usage:
 //   mkdat --unihan <Unihan_Readings.txt> --frequency <hanziDB.csv>
-//         --cmap <droid_cmap.txt> --out <rospinyin.dat> [--stats] [--quiet]
+//         --cmap <droid_cmap.txt> --out <rospinyin.dat>
+//         [--extra-reading <fill_chars.csv>] [--name-freq <name_freq_override.csv>]
+//         [--stats] [--quiet]
 //
 // The first two input files are fetched reproducibly by fetch_data.py (fixed
 // URLs + sha256); the cmap is a checked-in codepoint list exported from the
 // bundled font by export_cmap.py. build_dat.sh verifies all three sha256s.
 // mkdat itself never touches the network or a font file.
+//
+// --extra-reading injects readings for characters Unihan leaves blank (the
+// GB18030-2022 Ext-I 人口汉字: 523 of 622 have no kMandarin). Unihan always
+// wins when it already has a reading; the CSV is only a gap filler.
+// --name-freq overrides the weight of name-rare characters that are in the
+// table but have no real corpus frequency: their rank becomes 500,000, which
+// sorts after every real frequency (<= 9,900) and before the 1,000,000
+// low-priority default, so 姓名生僻字 never outrank common characters and
+// never sink to the bottom of a syllable either.
 
 #include <rospinyin/pinyin.hpp>
 #include <imfw/dat_format.hpp>
@@ -49,6 +60,14 @@ using imfw::dat::kVersion;
 // 1,000,000 sorts after all of them and still yields score=0 (1e6 - rank).
 constexpr std::uint32_t kLowPriorityRank = 1'000'000;
 
+// Intermediate weight for name-rare characters (姓名生僻字) that are in the
+// table but carry no corpus frequency. Must sit strictly between the highest
+// real rank (9,900) and kLowPriorityRank: score = 1e6 - rank, so this yields
+// 500,000 -- below every ranked character (>=990,100) and above every
+// unranked one (0). Checked at parse time; a silent typo here would quietly
+// reorder candidate lists, which is exactly what this table exists to prevent.
+constexpr std::uint32_t kNameRank = 500'000;
+
 struct UniReading {
     std::vector<std::string> readings;  // canonicalized kMandarin readings
     std::string pinlu_primary;          // highest-frequency kHanyuPinlu reading
@@ -65,6 +84,8 @@ struct Options {
     std::string frequency_path;
     std::string cmap_path;
     std::string out_path;
+    std::string extra_reading_path;  // optional: fill_chars.csv
+    std::string name_freq_path;      // optional: name_freq_override.csv
     bool stats = false;
     bool quiet = false;
 };
@@ -73,7 +94,8 @@ int usage(const char* argv0) {
     std::fprintf(stderr,
                  "usage: %s --unihan <Unihan_Readings.txt> "
                  "--frequency <hanziDB.csv> --cmap <droid_cmap.txt> "
-                 "--out <rospinyin.dat> [--stats] [--quiet]\n",
+                 "--out <rospinyin.dat> [--extra-reading <fill_chars.csv>] "
+                 "[--name-freq <name_freq_override.csv>] [--stats] [--quiet]\n",
                  argv0);
     return 2;
 }
@@ -94,6 +116,10 @@ bool parse_args(int argc, char** argv, Options& out) {
             if (!value(out.cmap_path)) return false;
         } else if (arg == "--out") {
             if (!value(out.out_path)) return false;
+        } else if (arg == "--extra-reading") {
+            if (!value(out.extra_reading_path)) return false;
+        } else if (arg == "--name-freq") {
+            if (!value(out.name_freq_path)) return false;
         } else if (arg == "--stats") {
             out.stats = true;
         } else if (arg == "--quiet") {
@@ -402,6 +428,184 @@ bool parse_frequency(const std::string& text,
     return true;
 }
 
+// ---------------------------------------------------------------------------
+// Optional data tables (see the usage comment above). Both are checked-in,
+// sorted, duplicate-free CSVs; a hand edit that breaks either property is a
+// build error rather than a silently reordered candidate list.
+
+bool parse_extra_readings(const std::string& text,
+                          std::map<std::uint32_t, UniReading>& unihan,
+                          std::size_t& injected,
+                          std::size_t& already_had,
+                          std::size_t& warnings) {
+    constexpr std::size_t kNone = std::numeric_limits<std::size_t>::max();
+    std::size_t start = 0;
+    bool first_line = true;
+    std::size_t char_col = kNone;
+    std::size_t pinyin_col = kNone;
+    std::size_t tone_col = kNone;
+    std::uint32_t previous = 0;
+    bool have_previous = false;
+
+    while (start <= text.size()) {
+        const std::size_t end = text.find('\n', start);
+        std::string line = text.substr(
+            start, end == std::string::npos ? std::string::npos : end - start);
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (end == std::string::npos) start = text.size() + 1;
+        else start = end + 1;
+
+        if (first_line) {
+            first_line = false;
+            if (line.size() >= 3 &&
+                static_cast<unsigned char>(line[0]) == 0xEF &&
+                static_cast<unsigned char>(line[1]) == 0xBB &&
+                static_cast<unsigned char>(line[2]) == 0xBF) {
+                line.erase(0, 3);
+            }
+            const auto header = parse_csv_line(line);
+            char_col = column_index(header, "character", "charcter");
+            pinyin_col = column_index(header, "pinyin", "");
+            tone_col = column_index(header, "pinyin_tone", "");
+            if (char_col == kNone || pinyin_col == kNone) {
+                std::fprintf(stderr,
+                             "mkdat: extra-reading CSV is missing a required "
+                             "column (character, pinyin)\n");
+                return false;
+            }
+            continue;
+        }
+        if (line.empty()) continue;
+        const auto fields = parse_csv_line(line);
+        const std::size_t widest =
+            std::max(char_col, std::max(pinyin_col, tone_col == kNone ? 0 : tone_col));
+        if (fields.size() <= widest) {
+            ++warnings;
+            continue;
+        }
+
+        const std::uint32_t cp = first_codepoint(fields[char_col]);
+        if (cp == 0) {
+            ++warnings;
+            continue;
+        }
+        if (have_previous && cp <= previous) {
+            std::fprintf(stderr,
+                         "mkdat: extra-reading CSV must be sorted by codepoint "
+                         "with no duplicates (U+%04X after U+%04X)\n",
+                         cp, previous);
+            return false;
+        }
+        previous = cp;
+        have_previous = true;
+
+        // pinyin_tone keeps the tone mark; pinyin is the uppercase, toneless
+        // fallback used by the alipay source.
+        const std::string marked =
+            (tone_col != kNone && !fields[tone_col].empty()) ? fields[tone_col]
+                                                             : fields[pinyin_col];
+        const std::string canonical = rospinyin::pinyin::canonical(marked);
+        if (canonical.empty() ||
+            !rospinyin::pinyin::is_canonical(canonical)) {
+            ++warnings;
+            continue;
+        }
+
+        auto it = unihan.find(cp);
+        if (it != unihan.end() && !it->second.readings.empty()) {
+            ++already_had;  // Unihan is authoritative; the gap filler never wins
+            continue;
+        }
+        unihan[cp].readings = {canonical};
+        ++injected;
+    }
+    return true;
+}
+
+bool parse_name_freq(const std::string& text,
+                     std::map<std::uint32_t, std::uint32_t>& out,
+                     std::size_t& warnings) {
+    constexpr std::size_t kNone = std::numeric_limits<std::size_t>::max();
+    std::size_t start = 0;
+    bool first_line = true;
+    std::size_t char_col = kNone;
+    std::size_t rank_col = kNone;
+    std::uint32_t previous = 0;
+    bool have_previous = false;
+
+    while (start <= text.size()) {
+        const std::size_t end = text.find('\n', start);
+        std::string line = text.substr(
+            start, end == std::string::npos ? std::string::npos : end - start);
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        if (end == std::string::npos) start = text.size() + 1;
+        else start = end + 1;
+
+        if (first_line) {
+            first_line = false;
+            if (line.size() >= 3 &&
+                static_cast<unsigned char>(line[0]) == 0xEF &&
+                static_cast<unsigned char>(line[1]) == 0xBB &&
+                static_cast<unsigned char>(line[2]) == 0xBF) {
+                line.erase(0, 3);
+            }
+            const auto header = parse_csv_line(line);
+            char_col = column_index(header, "character", "charcter");
+            rank_col = column_index(header, "name_rank", "");
+            if (char_col == kNone || rank_col == kNone) {
+                std::fprintf(stderr,
+                             "mkdat: name-freq CSV is missing a required "
+                             "column (character, name_rank)\n");
+                return false;
+            }
+            continue;
+        }
+        if (line.empty()) continue;
+        const auto fields = parse_csv_line(line);
+        if (fields.size() <= std::max(char_col, rank_col)) {
+            ++warnings;
+            continue;
+        }
+
+        const std::uint32_t cp = first_codepoint(fields[char_col]);
+        if (cp == 0) {
+            ++warnings;
+            continue;
+        }
+        if (have_previous && cp <= previous) {
+            std::fprintf(stderr,
+                         "mkdat: name-freq CSV must be sorted by codepoint "
+                         "with no duplicates (U+%04X after U+%04X)\n",
+                         cp, previous);
+            return false;
+        }
+        previous = cp;
+        have_previous = true;
+
+        unsigned long rank = 0;
+        try {
+            rank = std::stoul(fields[rank_col]);
+        } catch (...) {
+            std::fprintf(stderr,
+                         "mkdat: name_rank for U+%04X is not a number\n", cp);
+            return false;
+        }
+        // The whole point of this table is the sandwich position; a value
+        // outside it would either outrank real characters or sink below the
+        // unranked default, so refuse to build.
+        if (rank <= 9'900 || rank >= kLowPriorityRank) {
+            std::fprintf(stderr,
+                         "mkdat: name_rank %lu for U+%04X is outside "
+                         "(9900, %u): it must sit between real frequency and "
+                         "the low-priority default\n",
+                         rank, cp, kLowPriorityRank);
+            return false;
+        }
+        out[cp] = static_cast<std::uint32_t>(rank);
+    }
+    return true;
+}
+
 struct BuiltData {
     std::vector<CharEntry> chars;
     std::vector<SylEntry> syllables;
@@ -465,8 +669,10 @@ bool choose_primary(const UniReading* uni, const FreqEntry* freq,
 
 BuiltData build(const std::map<std::uint32_t, UniReading>& unihan,
                 const std::map<std::uint32_t, FreqEntry>& frequency,
+                const std::map<std::uint32_t, std::uint32_t>& name_rank,
                 const std::set<std::uint32_t>& cmap,
-                std::size_t& skipped) {
+                std::size_t& skipped,
+                std::size_t& name_overridden) {
     struct Working {
         std::uint32_t codepoint = 0;
         std::uint32_t rank = kUnknownRank;
@@ -503,6 +709,16 @@ BuiltData build(const std::map<std::uint32_t, UniReading>& unihan,
         Working item;
         item.codepoint = cp;
         item.rank = freq != nullptr ? freq->rank : kUnknownRank;
+        // Name-rare override: only ever lifts an *unranked* entry, so a real
+        // corpus frequency (which mkdat never stores as >= kLowPriorityRank)
+        // always wins. Applied before the tier promotion below, so 500,000 is
+        // not overwritten by the 1,000,000 default.
+        const auto name_it = name_rank.find(cp);
+        if (name_it != name_rank.end() &&
+            (item.rank == kUnknownRank || item.rank >= kLowPriorityRank)) {
+            item.rank = name_it->second;
+            ++name_overridden;
+        }
         // Tier 0 means the bundled font can draw it. Give those entries a
         // real (low) rank rather than the sentinel so they flow through the
         // engine as ordinary candidates; tier-1 unranked entries keep the
@@ -682,6 +898,30 @@ int main(int argc, char** argv) {
     if (frequency_text.empty()) return 1;
     if (!parse_frequency(frequency_text, frequency, warnings)) return 1;
 
+    if (!options.extra_reading_path.empty()) {
+        const std::string text = read_whole_file(options.extra_reading_path);
+        if (text.empty()) return 1;
+        std::size_t injected = 0, already_had = 0;
+        if (!parse_extra_readings(text, unihan, injected, already_had, warnings)) {
+            return 1;
+        }
+        if (!options.quiet) {
+            std::printf("mkdat: extra-reading injected=%zu already_in_unihan=%zu\n",
+                        injected, already_had);
+        }
+    }
+
+    std::map<std::uint32_t, std::uint32_t> name_rank;
+    if (!options.name_freq_path.empty()) {
+        const std::string text = read_whole_file(options.name_freq_path);
+        if (text.empty()) return 1;
+        if (!parse_name_freq(text, name_rank, warnings)) return 1;
+        if (!options.quiet) {
+            std::printf("mkdat: name-freq overrides=%zu (rank=%u)\n",
+                        name_rank.size(), kNameRank);
+        }
+    }
+
     std::set<std::uint32_t> cmap;
     const std::string cmap_text = read_whole_file(options.cmap_path);
     if (cmap_text.empty() || !load_cmap(cmap_text, cmap)) {
@@ -691,7 +931,9 @@ int main(int argc, char** argv) {
     }
 
     std::size_t skipped = 0;
-    const BuiltData data = build(unihan, frequency, cmap, skipped);
+    std::size_t name_overridden = 0;
+    const BuiltData data = build(unihan, frequency, name_rank, cmap, skipped,
+                                 name_overridden);
     if (!write_dat(options.out_path, data)) return 1;
 
     if (!options.quiet) {
@@ -716,6 +958,7 @@ int main(int argc, char** argv) {
                     ranked, data.chars.size() - ranked, with_alt);
         std::printf("mkdat stats: tier0=%zu tier1=%zu (cmap=%zu codepoints)\n",
                     data.chars.size() - tier1, tier1, cmap.size());
+        std::printf("mkdat stats: name_rank_overridden=%zu\n", name_overridden);
     }
     return 0;
 }

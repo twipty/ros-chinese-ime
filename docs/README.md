@@ -101,6 +101,12 @@
 | [GUI-INSTALLER-FP-AND-WINDOWS-GUARD.md](reviews/GUI-INSTALLER-FP-AND-WINDOWS-GUARD.md) | GUI 安装器杀毒误报与非白名单平台误装防护评估 |
 | [WINDOWS-GUI-COMPATIBILITY-ASSESSMENT.md](reviews/WINDOWS-GUI-COMPATIBILITY-ASSESSMENT.md) | P3 Windows GUI 兼容性评估（不登记白名单，Windows 仍走 CLI） |
 | [TOOLBAR-P9-READINESS-ASSESSMENT.md](reviews/TOOLBAR-P9-READINESS-ASSESSMENT.md) | P9 状态工具条与软键盘开工前置评估（v1.2）：前置已满足可开工、M5 并行边界、非 Win32 移植的分层约束（不重构，新增窄接口+平台后端） |
+| [NAME-RARE-CHAR-COVERAGE.md](reviews/NAME-RARE-CHAR-COVERAGE.md) | 两款输入法对中国人姓名冷僻字的覆盖评估：规范三级字 1605 / 媒体实证 80 字，入表≠默认可达；含可复现脚本与补字优先级 |
+| [NAME-RARE-CHAR-VURLS-CHECK.md](reviews/NAME-RARE-CHAR-VURLS-CHECK.md) | 用 name.vurls.cn 真实登记清单复核：站点 686 正式字 + 352 PUA，媒体样本高估可用性；枇杷 [全] 87.3% / [快] 4.1%，悬钩子 86 版 6.7% / 98 版 100% |
+| [NAME-CHAR-FILL-AND-WEIGHT-PLAN.md](reviews/NAME-CHAR-FILL-AND-WEIGHT-PLAN.md) | 姓名生僻字补字与中间权重方案：补 42 字（支付宝 Z 字库 37 + vurls 真实个案 5）、690 字赋 rank=500000（真实字频之后、无字频之前），含 mkdat 改动与验证口径 |
+| [NAME-UNCOVERED-AUDIT.md](reviews/NAME-UNCOVERED-AUDIT.md) | 未入字库核查：枇杷缺 632 / 形86 缺 1323 / 形98 全覆盖；补字表仅覆盖缺口 6.6%，大头卡在无读音（扩展I 522 字）；含补字漏收 5 个真实个案字的修正 |
+| [NAME-ZDIC-READING-FILL.md](reviews/NAME-ZDIC-READING-FILL.md) | 汉典网补全无音字读音：523 字中 226 字查到带调读音（直接 137+源字类比 88+变体 1），补字表 42→268 字，枇杷扩展 I 覆盖 15.9%→52.4%；含抓取/解析/对接脚本与验证 |
+| [NAME-MULTISOURCE-READING-PROBE.md](reviews/NAME-MULTISOURCE-READING-PROBE.md) | 剩余 298 个扩展 I 无音字的多源探源：康熙字典不可能收录（早 308 年）、Unihan 变体链仅补回 1 字、可达字典均无拼音；结论为公开源已穷尽，52.4% 是上限，其余需商业授权 |
 
 ### releases/ — 发版说明
 
