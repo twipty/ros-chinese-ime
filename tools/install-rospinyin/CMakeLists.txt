@@ -9,9 +9,13 @@ add_executable(install-rospinyin install.cpp)
 
 # M4: lexicon_guard.hpp (the pinned word-list size/hash) is the single source
 # shared with the IME loader; payload_blob.hpp supplies the SHA-256 algorithm.
+# DEF-011: tools/shared + framework/include let the CLI reuse the RoseSymbol
+# cleanup header without linking the 221 KB glyph blob.
 target_include_directories(install-rospinyin PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
-    "${PROJECT_SOURCE_DIR}/pinyin/include")
+    "${PROJECT_SOURCE_DIR}/pinyin/include"
+    "${PROJECT_SOURCE_DIR}/framework/include"
+    "${PROJECT_SOURCE_DIR}/tools/shared")
 
 target_link_libraries(install-rospinyin PRIVATE imm32 advapi32)
 

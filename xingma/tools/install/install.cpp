@@ -7,6 +7,9 @@
 
 #include <roxingma/installer_steps.hpp>
 
+// DEF-011: shared RoseSymbol cleanup, metadata only (no glyph blob).
+#include "rose_symbol_cleanup.hpp"
+
 #include <windows.h>
 #include <shlobj.h>
 #include <shobjidl.h>
@@ -279,6 +282,11 @@ InstallErrorCode install(const std::wstring& source_dir) {
 // ---- uninstall ----------------------------------------------------------
 
 InstallErrorCode uninstall(bool delete_user_data) {
+    // DEF-011: the RoseSymbol ownership marker lives in HKCU\SOFTWARE\RosXingMa,
+    // which reg_delete_tree() wipes below. Sample it first, or the font is
+    // forever classified as a pre-existing System face and never removed.
+    const bool rose_font_owned = rospinyin::shared::rose::owned(
+        rospinyin::shared::rose::kXingmaInstallKey);
     const std::wstring key(kInstallKey);
     std::wstring install_dir;
     std::uint32_t hkl = 0;
@@ -310,6 +318,30 @@ InstallErrorCode uninstall(bool delete_user_data) {
         if (!appdata.empty()) {
             (void)delete_tree(appdata + L"\\" + str(kProductDirName));
         }
+    }
+    // DEF-011: remove only a RoseSymbol we installed; a pre-existing font is
+    // left alone. A file still mapped by GDI is queued for deletion at reboot
+    // instead of being silently orphaned.
+    std::wstring rose_detail;
+    const auto rose_outcome = rospinyin::shared::rose::uninstall(
+        rose_font_owned, rospinyin::shared::rose::kXingmaInstallKey,
+        &rose_detail);
+    switch (rose_outcome) {
+        case imfw::rose_symbol::CleanupOutcome::Cleaned:
+            if (rose_font_owned) {
+                std::wprintf(L"RoseSymbol 字体：已移除\n");
+            } else {
+                std::wprintf(L"RoseSymbol 字体：保留（非本安装包安装）\n");
+            }
+            break;
+        case imfw::rose_symbol::CleanupOutcome::DeferredToReboot:
+            std::wprintf(L"RoseSymbol 字体：当前被占用，重启后自动移除\n");
+            break;
+        case imfw::rose_symbol::CleanupOutcome::Failed:
+            std::fwprintf(stderr, L"RoseSymbol 字体清理失败：%ls\n",
+                          rose_detail.empty() ? L"未知错误"
+                                              : rose_detail.c_str());
+            break;
     }
     std::wprintf(L"卸载完成；用户数据%s。\n",
                  delete_user_data ? L"已删除" : L"已保留");

@@ -82,8 +82,31 @@ CLI，改动不会生效；重生成则要与 CI 的 MinGW 构建逐字节一致
 - **不调用** `AddFontResource` / `WM_FONTCHANGE`：安装器本来就要求重启，
   GDI 在重启后加载新字体，避开 ReactOS 未验证 API；
 - 字体安装失败**不阻断** IME 安装，只在完成弹窗给出可见警告（功能不受影响）；
-- 卸载：`imfw::rose_symbol::should_remove()` 判定，只删 `Owned`，
-  `System`（预先存在）一律保留——与 Droid 可选包同一规则。
+- 卸载（2026-12-12 起由 **CLI** 负责，见 3.4）：`/u` 在删除 HKCU 安装键
+  **之前**捕获 ownership 快照，再按 `should_remove()` 判定——只删 `Owned`，
+  `System`（预先存在）一律保留，与 Droid 可选包同一规则。删除动作逐步检查
+  返回值；字体被 GDI 占用时用 `MOVEFILE_DELAY_UNTIL_REBOOT` 登记重启删除，
+  并明确提示"重启后移除"，不再静默残留。
+
+### 3.4 卸载为何下沉到 CLI，以及 payload 快照怎么重打（DEF-011）
+
+原先把清理放在 GUI：GUI 先跑 CLI `/u`，**之后**才读 ownership 标记。但标记
+就存在 CLI 会删掉的 `HKCU\SOFTWARE\RosPinyin\Install`（形码为
+`HKCU\SOFTWARE\RosXingMa`），于是标记总是先没，字体被判成 `System`，
+清理被静默跳过。修复要点：
+
+- 清理实现移到 `tools/shared/rose_symbol_cleanup.hpp`——它只依赖字体
+  **元数据**（文件名、注册表值名、Owned 值名），**不引用 221 KB 字形数据**，
+  因此 CLI 可以自由使用；`rose_symbol_install.hpp` 只保留安装侧。
+- CLI 的 `/u` 在删键前 `rose::owned(key)` 采样，再把快照传
+  `uninstall(snapshot, key, detail)`；GUI 不再重复清理。
+- **payload 重打**：`payload_base64.hpp` 内嵌 CLI 是入库快照，改 `install.cpp`
+  后必须重打才会生效。重打采用"外科式"：把现有 header 的 IME/DAT/LEX 原样
+  解出复用，只替换 CLI，按 `pack_payload.py` 输入重新生成；随后做 round-trip
+  校验（IME/DAT 压缩字节前后一致、内嵌 CLI 哈希 == 新构建）。
+- **注意**：`m0/share/rospinyin.ime`（927,966 B）与 header 内嵌 IME
+  （1,152,388 B）不是同一个二进制，**不要**用 `pack_payload.py` 默认参数
+  重打，否则会把 IME 降级；必须显式传 `--ime/--dat/--lex`。
 
 ### 3.3 release 资产
 
@@ -104,10 +127,11 @@ size/SHA-256/family/file name 常量，以及卸载对称性三态。
 
 ## 5. 已知边界（下次 VM 会话要做的）
 
-- **干净 guest 实机复验未做**：现有全部截图都来自预装字体的 VM。需要在一台
-  从未装过 RoseSymbol 的 6082 stable 上，双击新 GUI 安装器 → 重启 → 打开
-  软键盘 → 抽查卢恩/音标/纸牌/麻将/音乐页 → 确认无空白；再卸载，确认
-  `ROSESYM.TTF` 被清理、系统原有字体不受影响。
+- ~~**干净 guest 实机复验未做**~~ 安装侧已验（2026-12-12，6080 克隆盘，报告
+  `m0/vm/evidence/font-install/REPORT.md`）：干净起点 → 安装 → 文件 221,504 B、
+  SHA-256 与源一致、HKLM 值 + Owned 写入。**仍待**：用修复后的包复验卸载——
+  确认 `ROSESYM.TTF` 与 HKLM 值被清；若文件被占用，确认重启后消失且提示到位；
+  系统原有字体不受影响。
 - 采用"写文件 + 注册表 + 重启生效"，未验证 `AddFontResource` 的即时生效
   路径。若 product 要求"装完不重启立即可见"，需要另做 ReactOS API 探针。
 - 生成脚本的 `--reproduce` 只校验 13 个源字体的 SHA-256，**不包含从上游

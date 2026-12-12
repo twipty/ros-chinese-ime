@@ -5,11 +5,12 @@
 // a library target. This is deliberately NOT in framework/include/imfw
 // (that layer is OS-free, enforced by tools/check_core.py).
 //
-// Why the GUI owns this and the CLI does not: the CLI binary is embedded in
-// the GUI as a 28.9 MB checked-in RCDATA snapshot (payload_base64.hpp).
-// Changing install.cpp without regenerating that snapshot would leave the
-// shipped GUI running an old CLI. The GUI itself is rebuilt by CI on every
-// tag, so putting the font step here needs no payload regeneration.
+// Why the GUI owns the *install* half and the CLI owns the *uninstall* half:
+// the CLI binary is embedded in the GUI as a 28.9 MB checked-in RCDATA
+// snapshot (payload_base64.hpp), and CI rebuilds the GUI on every tag. Writing
+// the 221 KB font blob needs the generated font data, which only the GUI
+// links; removing it needs nothing but the metadata, so the CLI can do it
+// (see rose_symbol_cleanup.hpp) without carrying the glyphs.
 //
 // Scope note: the M0 red line is about IMM32 keyboard-layout registration
 // (never add a preload layout). Font registration is a different mechanism:
@@ -28,6 +29,8 @@
 #include <imfw/rose_symbol_font.hpp>
 #include <imfw/generated/rose_symbol_font_data.hpp>
 
+#include "rose_symbol_cleanup.hpp"
+
 #include <cstddef>
 #include <cstdint>
 #include <cwchar>
@@ -36,57 +39,6 @@
 namespace rospinyin {
 namespace shared {
 namespace rose {
-
-// HKLM key, same one the optional Droid font pack uses.
-inline constexpr wchar_t kFontsKey[] =
-    L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts";
-
-// Per-user install keys, one per product. The GUI writes the ownership marker
-// here; its own CLI /u already reads/deletes the same key, so a marker that
-// survives uninstall is harmless but we still clean it up explicitly.
-inline constexpr wchar_t kPinyinInstallKey[] = L"SOFTWARE\\RosPinyin\\Install";
-inline constexpr wchar_t kXingmaInstallKey[] = L"SOFTWARE\\RosXingMa";
-
-inline bool font_path(wchar_t* out, std::size_t cch) {
-    UINT n = GetWindowsDirectoryW(out, static_cast<UINT>(cch));
-    if (n == 0 || n >= cch) return false;
-    static constexpr wchar_t suffix[] = L"\\Fonts\\";
-    if (std::wcslen(out) + std::wcslen(suffix) +
-            std::wcslen(imfw::rose_symbol::kFontFileName) >= cch) {
-        return false;
-    }
-    std::wcscat(out, suffix);
-    std::wcscat(out, imfw::rose_symbol::kFontFileName);
-    return true;
-}
-
-inline bool font_present() {
-    wchar_t path[MAX_PATH]{};
-    return font_path(path, MAX_PATH) &&
-           GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES;
-}
-
-inline bool owned(const wchar_t* install_key) {
-    HKEY key = nullptr;
-    if (RegOpenKeyExW(HKEY_CURRENT_USER, install_key, 0, KEY_READ, &key) !=
-        ERROR_SUCCESS) {
-        return false;
-    }
-    DWORD value = 0, type = 0, size = sizeof(value);
-    const bool ok =
-        RegQueryValueExW(key, imfw::rose_symbol::kOwnedValueName, nullptr,
-                         &type, reinterpret_cast<BYTE*>(&value), &size) ==
-            ERROR_SUCCESS &&
-        type == REG_DWORD && value == 1;
-    RegCloseKey(key);
-    return ok;
-}
-
-inline imfw::rose_symbol::FontState state(const wchar_t* install_key) {
-    if (!font_present()) return imfw::rose_symbol::FontState::Missing;
-    return owned(install_key) ? imfw::rose_symbol::FontState::Owned
-                              : imfw::rose_symbol::FontState::System;
-}
 
 // Verify the embedded bytes against the pinned size/SHA-256 constants before
 // writing anything. A stale generated header must fail the install, not ship
@@ -187,26 +139,9 @@ inline bool install(const wchar_t* install_key, std::wstring* detail) {
     return true;
 }
 
-// Symmetric cleanup. Only a font we installed is removed; a pre-existing face
-// (FontState::System) survives uninstall unchanged, exactly like droid_font.
-inline bool uninstall(const wchar_t* install_key) {
-    if (!imfw::rose_symbol::should_remove(state(install_key))) return true;
-    HKEY fonts = nullptr;
-    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, kFontsKey, 0, KEY_WRITE, &fonts) ==
-        ERROR_SUCCESS) {
-        RegDeleteValueW(fonts, imfw::rose_symbol::kFontRegistryValue);
-        RegCloseKey(fonts);
-    }
-    wchar_t path[MAX_PATH]{};
-    if (font_path(path, MAX_PATH)) DeleteFileW(path);
-    HKEY own = nullptr;
-    if (RegOpenKeyExW(HKEY_CURRENT_USER, install_key, 0, KEY_WRITE, &own) ==
-        ERROR_SUCCESS) {
-        RegDeleteValueW(own, imfw::rose_symbol::kOwnedValueName);
-        RegCloseKey(own);
-    }
-    return true;
-}
+// Uninstall lives in rose_symbol_cleanup.hpp (no font-data dependency). Note
+// for callers: sample owned(install_key) BEFORE deleting the install key and
+// pass it to uninstall(snapshot, key, detail) -- see DEF-011.
 
 }  // namespace rose
 }  // namespace shared

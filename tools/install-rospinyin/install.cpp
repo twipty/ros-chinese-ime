@@ -46,6 +46,10 @@
 // this CLI with the 27 MB generated macro. lexicon_guard.hpp is the single
 // source of the pinned size/hash shared with the IME loader and CI.
 #include "payload_blob.hpp"
+// DEF-011: RoseSymbol cleanup needs metadata only (file name, registry value,
+// ownership marker) — this header deliberately excludes the 221 KB glyph blob
+// so the CLI stays small.
+#include "rose_symbol_cleanup.hpp"
 #include <rospinyin/lexicon_guard.hpp>
 #include <cstdint>
 #include <cstdio>
@@ -729,6 +733,11 @@ int create_start_menu_shortcut() {
 }
 
 int uninstall() {
+    // DEF-011: sample RoseSymbol ownership BEFORE the HKCU install key is
+    // deleted below — the marker lives inside that very key, so asking later
+    // always answered "System" and silently left the font behind.
+    const bool rose_font_owned = rospinyin::shared::rose::owned(
+        rospinyin::shared::rose::kPinyinInstallKey);
     // Capture ownership before the HKCU install key is deleted below.
     const bool remove_font =
         rospinyin::installer::should_remove_droid_font(droid_state());
@@ -771,6 +780,39 @@ int uninstall() {
     wchar_t shortcut[MAX_PATH]{};
     if (shortcut_path(shortcut, MAX_PATH)) {
         DeleteFileW(shortcut);
+    }
+
+    // DEF-011: bundled RoseSymbol — the same rule as the Droid pack below.
+    // Only a face this package installed is removed; a pre-existing
+    // ROSESYM.TTF survives. A file GDI still maps is queued for deletion at
+    // the next boot rather than being silently left behind. A font problem is
+    // reported but never fails the IME uninstall (the IME is already gone).
+    std::wstring rose_detail;
+    const auto rose_outcome = rospinyin::shared::rose::uninstall(
+        rose_font_owned, rospinyin::shared::rose::kPinyinInstallKey,
+        &rose_detail);
+    switch (rose_outcome) {
+        case imfw::rose_symbol::CleanupOutcome::Cleaned:
+            if (rose_font_owned) {
+                std::fwprintf(stdout,
+                              L"[uninstall] bundled RoseSymbol font removed\n");
+            } else {
+                std::fwprintf(stdout,
+                              L"[uninstall] RoseSymbol left untouched (not "
+                              L"installed by this package)\n");
+            }
+            break;
+        case imfw::rose_symbol::CleanupOutcome::DeferredToReboot:
+            std::fwprintf(stdout,
+                          L"[uninstall] bundled RoseSymbol font is in use; it "
+                          L"will disappear after a reboot.\n");
+            break;
+        case imfw::rose_symbol::CleanupOutcome::Failed:
+            std::fwprintf(stderr,
+                          L"[uninstall] bundled RoseSymbol cleanup failed: %ls\n",
+                          rose_detail.empty() ? L"unknown error"
+                                              : rose_detail.c_str());
+            break;
     }
 
     // Optional nightly font pack: symmetric cleanup only when we installed it.

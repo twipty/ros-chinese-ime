@@ -269,8 +269,13 @@ if(WIN32)
     # Self-contained CLI installer: no scheme/engine dependency, only the
     # Win32 APIs it needs for files, registry, layout registration and links.
     add_executable(install-rosxingma tools/install/install.cpp)
+    # DEF-011: shared RoseSymbol cleanup header (metadata only). This project
+    # is top-level, so the repo root is one level up rather than
+    # PROJECT_SOURCE_DIR.
     target_include_directories(install-rosxingma PRIVATE
-        ${CMAKE_CURRENT_SOURCE_DIR}/include)
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/../framework/include
+        ${CMAKE_CURRENT_SOURCE_DIR}/../tools/shared)
     target_link_libraries(install-rosxingma PRIVATE
         advapi32 imm32 shell32 ole32 uuid)
     rospinyin_static_runtime(install-rosxingma CXX)

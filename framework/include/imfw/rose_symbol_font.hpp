@@ -59,6 +59,37 @@ inline constexpr bool should_remove(FontState state) noexcept {
     return state == FontState::Owned;
 }
 
+// DEF-011 (2026-12-12): how a delete of ROSESYM.TTF actually ended.
+//
+// The font file may still be mapped by GDI after a reboot, so DeleteFileW can
+// fail with a sharing violation. That is not a failure of the uninstall: the
+// file is scheduled for removal on the next boot instead. Keeping the outcome
+// explicit is what lets the adapter tell "postponed" apart from "broken", and
+// what keeps the check host-testable (no Win32 error codes here).
+enum class FileDeleteOutcome : int {
+    Deleted = 0,  // DeleteFileW succeeded
+    Absent = 1,   // nothing to delete; the end state is already correct
+    InUse = 2,    // sharing/access violation: registered for deletion at reboot
+    Failed = 3,   // any other error: needs to be reported, not hidden
+};
+
+inline constexpr bool needs_reboot_delete(FileDeleteOutcome outcome) noexcept {
+    return outcome == FileDeleteOutcome::InUse;
+}
+
+// Aggregate result of the whole cleanup (registry value + file + marker).
+enum class CleanupOutcome : int {
+    Cleaned = 0,           // everything we owned is gone
+    DeferredToReboot = 1,  // file removal queued; reboot completes the job
+    Failed = 2,            // something went wrong and must be surfaced
+};
+
+// A deferred delete still counts as success: the installer already tells the
+// user to reboot, and the next boot finishes the cleanup.
+inline constexpr bool cleanup_ok(CleanupOutcome outcome) noexcept {
+    return outcome != CleanupOutcome::Failed;
+}
+
 inline constexpr std::wstring_view state_label(FontState state) noexcept {
     switch (state) {
         case FontState::Missing:

@@ -847,11 +847,9 @@ void do_uninstall() {
         g_delete_data ? L"--uninstall --delete-user-data" : L"--uninstall";
     const CliResult result = run_cli(arguments);
     const bool ok = result.code == 0;
-    // M6: symmetric cleanup, only when this package installed the font.
-    if (ok) {
-        rospinyin::shared::rose::uninstall(
-            rospinyin::shared::rose::kXingmaInstallKey);
-    }
+    // DEF-011: the CLI's --uninstall now owns font cleanup. It samples the
+    // ownership marker before deleting HKCU\SOFTWARE\RosXingMa, so a call here
+    // (after that deletion) would misread the font as System and skip it.
     set_status(gui::result_message(L"卸载", ok, result.code));
     std::wstring message = gui::result_message(L"卸载", ok, result.code);
     const std::wstring detail = gui::visible_cli_output(result.output);

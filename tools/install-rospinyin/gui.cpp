@@ -647,13 +647,10 @@ void do_uninstall() {
         result = run_cli(temp_cli, L"/u");
     } while (false);
 
-    // M6: remove only the font this package installed. A pre-existing
-    // ROSESYM.TTF (FontState::System) survives uninstall unchanged.
-    if (result == installer::InstallErrorCode::Ok) {
-        rospinyin::shared::rose::uninstall(
-            rospinyin::shared::rose::kPinyinInstallKey);
-    }
-
+    // DEF-011: font cleanup belongs to the CLI's /u now. It samples the
+    // ownership marker before deleting our HKCU key (which is where the marker
+    // lives), so cleaning up here -- after the CLI already wiped that key --
+    // could only ever see a System font and silently leave it behind.
     cleanup_temp_dir(temp);
     if (result == installer::InstallErrorCode::Ok) {
         set_status(L"卸载完成，请重启系统。");

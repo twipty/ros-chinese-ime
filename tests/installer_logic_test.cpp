@@ -243,6 +243,27 @@ void test_rose_symbol_font() {
     check(contains(rose::missing_hint(), L"重新安装") &&
               contains(rose::missing_hint(), L"重启"),
           "missing-font hint names the fix and the reboot");
+
+    // DEF-011 (2026-12-12): the uninstall used to classify ownership AFTER the
+    // CLI had already deleted the HKCU key holding the marker, so the font was
+    // miscategorised as System and silently survived. The fix captures the
+    // snapshot before the key dies and maps each delete outcome explicitly.
+    // These pure predicates keep the Win32 adapter honest without a guest.
+    check(rose::needs_reboot_delete(rose::FileDeleteOutcome::InUse),
+          "a font file locked by GDI is deferred to the next reboot");
+    check(!rose::needs_reboot_delete(rose::FileDeleteOutcome::Deleted),
+          "deleted font file needs no reboot action");
+    check(!rose::needs_reboot_delete(rose::FileDeleteOutcome::Absent),
+          "absent font file needs no reboot action");
+    check(!rose::needs_reboot_delete(rose::FileDeleteOutcome::Failed),
+          "a hard delete failure is not disguised as a reboot deferral");
+
+    check(rose::cleanup_ok(rose::CleanupOutcome::Cleaned),
+          "cleaned font counts as success");
+    check(rose::cleanup_ok(rose::CleanupOutcome::DeferredToReboot),
+          "deferred font removal counts as success (reboot pending)");
+    check(!rose::cleanup_ok(rose::CleanupOutcome::Failed),
+          "failed font cleanup must surface to the caller");
 }
 
 struct IdentityInflate {

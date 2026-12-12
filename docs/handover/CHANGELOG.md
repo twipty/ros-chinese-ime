@@ -7,6 +7,29 @@
 
 ## 未发布
 
+### 姓名生僻字数据层落地 + 安装器重打包（2026-12-12）
+
+- **数据层**：`rospinyin.dat` 首次带姓名生僻字数据——`fill_chars.csv` 补入 **328** 个 Unihan 无 `kMandarin` 的读音（来源 alipay Z 37 / vurls 5 / 汉典直查 226 / 类推简化源字链 60），`name_freq_override.csv` 给 **1,014** 个字赋中间权重 `rank=500000`。产物 **1,088,122 B**、44,683 字 / 419 音节、`ranked=18,291 / unknown=26,392`、`tier0=16,500 / tier1=28,183`，指纹 `29cb53b8…`；GB18030-2022 扩展 I 覆盖 386/622（62.1%，此前 52.4%）。
+- **构建期**：`mkdat` 新增 `--extra-reading` / `--name-freq`（排序、去重、`name_rank ∈ (9900,1000000)` 校验，Unihan 有音不覆盖）；两份 CSV 收进 `tools/mkdat/data/` 并在 `build_dat.sh` 钉死 sha256（按 LF 归一化，避开 `core.autocrlf` 造成的假变更）。不带新参数时 mkdat 仍逐字节产出旧表 `db0c7bcf…`，回归可验。
+- **安装器重打包**：`m0/share` 的 IME/CLI/DAT 与当前构建产物对齐（IME `2a63a244…` 1,176,967 B、CLI `2817fded…` 751,816 B），`pack_payload.py` 重新生成 `payload_base64.hpp`——内嵌 DAT `29cb53b8…`、IME `2a63a244…`、CLI `2817fded…`、LEX `a89ec5e5…` 未变；GUI 重建为 **3,720,642 B** / `c3c056b6…`。对成品 EXE 做字节级复核：四段压缩流均在文件内，解压后与 `m0/share` 逐字节相同。
+- **同步与分发**：`m0/share/SHA256SUMS.TXT` 按当前产物重算；`tools.iso` 重建为 13,711,360 B。`make_tools_iso.py` 改为**默认只打 CD 清单里的 12 个文件**（`--all` 保留旧的全目录行为）——staging 目录已积累 M6U1–U6/FONTTEST 等快照，全量打包会把 13 MB 引导盘膨胀成 45 MB。
+- **验证**：`ctest` 32/32、`check_m1` 140/140、`check_docs` 7/7、`check_core` 10/10、`check_icons` 33/33。
+- **注意**：328 个补字全部 tier1（随包 Droid 画不出），`[快]` 下仍不可见，须 `[全]` + 外挂字体；其中约 30 条读音来自类推简化源字（结构对齐），其余为汉典自标"疑同"，多音字仍需人工定夺。
+
+### DEF-011 修复：字体卸载残留（2026-12-12）
+
+- **根因修正**：上条补验记录的"GDI 占用"只是次因。复核源码后确认主因是**所有权判定晚于删键**——Owned 标记存在 `HKCU\SOFTWARE\RosPinyin\Install`（形码为 `HKCU\SOFTWARE\RosXingMa`），而 GUI 先跑 CLI `/u`，CLI 把这个键连值删掉后才轮到 `rose::uninstall()` 读标记 → 判成 `System` → 清理被静默跳过且返回成功。同一函数里 Droid 字体一直是"先捕获再删键"的正确写法，RoseSymbol 落在了删键之后。
+- **修复（S1 v2，owner 裁决含 CLI）**：清理下沉到 CLI，在删键**之前**捕获 `rose::owned()` 快照并显式传入；新增 `tools/shared/rose_symbol_cleanup.hpp`（只依赖字体元数据，不背 221 KB 字形数据），`rose_symbol_install.hpp` 瘦身为安装侧；两个 GUI 移除重复清理。删除动作补返回值检查，文件被 GDI 占用时用 `MOVEFILE_DELAY_UNTIL_REBOOT` 登记重启删除并明确提示，不再静默。
+- **payload 外科式重打**：只用新 CLI 替换内嵌快照，IME/DAT/LEX 从原 header 原样解出复用（round-trip 校验压缩字节前后逐字节相同）；顺带把内嵌 NOTICE 文本更新到含 §6 RoseSymbol OFL 声明的当前版本。内嵌 CLI == 新构建（751,816 B，`2817fded…`）。
+- **验证**：宿主先红（12 处编译错误）后绿；`ctest` 32/32、`check_m1` 140/140（新增 DEF-011 断言）、`check_docs` 7/7、`check_core` 10/10、`check_icons` 33/33；根工程与形码工程（86 目标 / 10 测试）交叉构建全通过。
+
+### 干净 guest 字体交付链实机补验（2026-12-12）
+
+- owner 授权 QMP 注入，在 6080 克隆盘（`fonttest.qcow2`，`WINDIR=C:\ReactOS`）以新构建 GUI（`724afbc8…`，含字体自动安装）走完安装→重启→卸载全链；85 张截图与报告归档于 `m0/vm/evidence/font-install/REPORT.md`。
+- **安装链路全通过**：干净起点（文件不存在 + 清理手工残留的孤儿注册表值）→ GUI 覆盖安装 → 字体写到 `C:\ReactOS\Fonts\ROSESYM.TTF`，221,504 B、SHA-256 `bbb6c119…21618` 与源头文件逐字节一致；HKLM `RoseSymbol (TrueType)` 值与 HKCU Owned 标记均写入。字体交付链的"自动安装"环节至此闭环。
+- **卸载链路发现 DEF-011**：重启后 GUI 卸载只删了 HKCU Owned，字体文件与 HKLM 值残留且重启后依旧，违反 `ROSE-SYMBOL-FONT.md` §5 判据。疑似 GDI 占用 + `uninstall()` 丢弃删除返回值；**本轮只记录不修码**，待开缺陷轮次由 owner 裁决。仅影响卸载清理，不影响输入功能。
+- 文档：DEFECTS.md 登记 DEF-011；HANDOVER §3 状态同步。
+
 ### M6 软键盘符号字体交付链修复（2026-12-06）
 
 - **问题**：U6 把 `RoseSymbol`（覆盖 25 页键面 1168 个码点）设为键面首选字体，

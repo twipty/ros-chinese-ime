@@ -868,11 +868,14 @@ def run(root: Path) -> int:
     # standalone asset + no binary .ttf committed.
     font_meta = read(root, "framework/include/imfw/rose_symbol_font.hpp")
     font_win = read(root, "tools/shared/rose_symbol_install.hpp")
+    font_cleanup = read(root, "tools/shared/rose_symbol_cleanup.hpp")
     font_script = read(root, "tools/fonts/build_rose_symbol.py")
     font_gen = read(root,
         "framework/include/imfw/generated/rose_symbol_font_data.hpp")
     gui_pinyin = read(root, "tools/install-rospinyin/gui.cpp")
     gui_xingma = read(root, "xingma/tools/install-gui/gui.cpp")
+    cli_pinyin = read(root, "tools/install-rospinyin/install.cpp")
+    cli_xingma = read(root, "xingma/tools/install/install.cpp")
     ci = read(root, ".github/workflows/ci.yml")
     gitignore = read(root, ".gitignore")
     c.check("M6 字体交付链：可复现生成 + OFL 独立授权单元 + 双线自动安装",
@@ -887,11 +890,29 @@ def run(root: Path) -> int:
             "verify_embedded_bytes" in font_win and
             "rose::install(" in gui_pinyin and
             "rose::install(" in gui_xingma and
-            "rose::uninstall(" in gui_pinyin and
-            "rose::uninstall(" in gui_xingma and
+            "rose::uninstall(" in cli_pinyin and
+            "rose::uninstall(" in cli_xingma and
             ci.count("build_rose_symbol.py --emit-ttf") == 2 and
             "RoseSymbol.ttf OFL.txt" in ci and
             "*.ttf" in gitignore)
+    # DEF-011 (2026-12-12): the GUI used to clean the font *after* the CLI had
+    # deleted the HKCU key that holds the ownership marker, so the font was
+    # always classified as System and survived uninstall. Pin the corrected
+    # ordering statically: both CLIs sample owned() before deleting that key,
+    # and neither GUI tries to clean up the font itself any more.
+    c.check("DEF-011: 字体卸载所有权在删键前捕获且仅由 CLI 清理",
+            "needs_reboot_delete" in font_meta and
+            "cleanup_ok" in font_meta and
+            "MOVEFILE_DELAY_UNTIL_REBOOT" in font_cleanup and
+            "CleanupOutcome uninstall(bool owned_snapshot" in font_cleanup and
+            "rose::owned(" in cli_pinyin and
+            cli_pinyin.index("rose::owned(") <
+                cli_pinyin.index("RegDeleteKeyW(HKEY_CURRENT_USER") and
+            "rose::owned(" in cli_xingma and
+            cli_xingma.index("rose::owned(") <
+                cli_xingma.index('reg_delete_tree(HKEY_CURRENT_USER') and
+            "rose::uninstall(" not in gui_pinyin and
+            "rose::uninstall(" not in gui_xingma)
     # A missing font must be visible, not silent: the caption gains a marker
     # while window_title() itself keeps the pinned "Rose软键盘-<page>" format.
     c.check("M6 字体缺失降级提示：标题追加标记且原格式不变",
