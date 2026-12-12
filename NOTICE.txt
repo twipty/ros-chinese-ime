@@ -52,6 +52,9 @@ RosPinyin — Third-party notices / 第三方许可声明
    ReactOS ISO 自带 DroidSansFallback.ttf（Apache-2.0）；程序在运行时检测
    字体缺失并提示用户（见 M0-REPORT.md 第 4.1 节）。[全] 模式所需的文津
    明朝三片字体由用户按 docs/font/ 的说明自行获取，不进 payload、不进 release。
+   2026-12-13 起提供可选包 wenjin-font-pack-v2.100.zip（三个 TTF 原样再分发，
+   SIL OFL 1.1，含保留字体名，**不得子集化或改名**）；重建与校验见
+   docs/font/WENJIN-PACK.md，该包与主发行包分开分发。
 
    6.2 RoseSymbol（随包分发，独立授权单元）
    framework/generated/rose_symbol_font_data.hpp 中的 RoseSymbol 字体，是
