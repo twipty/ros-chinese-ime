@@ -60,7 +60,10 @@ def main():
         # `R100 old new`，而下面只取 row[-1]（新路径），旧路径永远不会从
         # base_tree 里被删掉 —— 2026-11-18 文档归位（21 个文件改名）时就是这样
         # 被 tree 一致性安全阀拦下的：远端 tree 里旧文件一个没少。
-        raw = git(repo, "diff", "--no-renames", "--name-status", f"{sha}^", sha,
+        # core.quotepath=false 也是必须的：默认非 ASCII 路径会被转义成
+        # "\347\254\25413\350\275\256-..."，下游 git show sha:<path> 会把它当字面量。
+        raw = git(repo, "-c", "core.quotepath=false",
+                  "diff", "--no-renames", "--name-status", f"{sha}^", sha,
                   binary=True).decode()
         rows = [l.split("\t") for l in raw.splitlines() if l.strip()]
         entries = []

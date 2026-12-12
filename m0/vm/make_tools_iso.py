@@ -3,8 +3,9 @@
 
 The ISO is a one-shot bootstrap for fresh ReactOS test guests: it carries
 the MinGW-w64 i686 download tools (wget/curl/rhash), the RosPinyin installers
-and IME, plus CMD batch files for HTTP download and FTP upload. Everything in
-m0/share/ is included; SHA256SUMS.TXT and README.TXT are generated.
+and IME, plus CMD batch files for HTTP download and FTP upload. The file list
+is the curated CD manifest below (pass --all to pack the whole staging dir);
+SHA256SUMS.TXT and README.TXT are generated.
 
 All file names on the ISO are ASCII 8.3 uppercase for ReactOS compatibility.
 
@@ -122,12 +123,19 @@ only provides tools, shares and read-only screenshots.
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(HERE / "tools.iso"))
+    ap.add_argument("--all", action="store_true",
+                    help="pack every file in m0/share, including snapshots")
     args = ap.parse_args()
     out = Path(args.out)
 
+    # Curated by default: m0/share has grown into a release staging dir that
+    # also keeps dated snapshots (ROSPINYIN-M6U1..U6.IME, INSTALL-*-FONTTEST),
+    # and packing "everything" turned a 13 MB bootstrap CD into a 45 MB dump.
+    # SHORT is the CD manifest, so its keys double as the default file list.
     sources = sorted(
         f for f in SHARE.iterdir()
         if f.is_file() and f.name not in ("SHA256SUMS.TXT", "README.TXT")
+        and (args.all or f.name in SHORT)
     )
     if not sources:
         raise SystemExit(f"no files found in {SHARE}")
