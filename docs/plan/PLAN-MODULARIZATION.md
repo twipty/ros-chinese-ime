@@ -486,9 +486,9 @@ X1 改了代码与 `check_m1` 的 15 处路径却漏了这棵树。
 
 | 编号 | 项 | 现在的状态 | 会动的判据（必须连带改） | 完成判据 |
 |---|---|---|---|---|
-| **X2-w1** | 状态指示器 `拼:开` / `拼:关` | **已合入 main**（cherry-pick 自 `wip/status-indicator`）；冲突按"保留 X2-d 的 `activate_session()`、丢掉分支里的 SDK 宏补丁"解决 | `check_m1` 104→107；`ctest` 16→17（`toolbar-text`）；导出/导入面**不变** | 真机**同框待验**：工具栏 `拼:开`→`拼:关`，托盘「中」不动 |
-| **X2-w2** | 候选窗稳定性（不再每跨音节闪一次） | **已合入 main**（cherry-pick 自 `wip/candidate-window-stability`，无冲突）；旧断言 `trailing separator has no candidates` 已连同产品决策一起改 | `check_m1` 不变 107；`pinyin-session` 新增三组判据；导出/导入面不变 | 真机**待验**：`nihao` 逐键候选数 `0,4,4,4,4`，输入不再闪 |
-| **X2-w3** | 候选窗翻页重置 | **已合入 main**；新增 `CandidatePager::replace()`，打字保留页并 clamp，边界事件仍 `reset()` | `check_m1` 107→108；`host_smoke` 新增精确日志段；导出/导入面不变 | 真机**待验**：翻到第 2 页后继续打字页码保持 |
+| **X2-w1** | 状态指示器 `拼:开` / `拼:关` | **已合入 main**（cherry-pick 自 `wip/status-indicator`）；冲突按"保留 X2-d 的 `activate_session()`、丢掉分支里的 SDK 宏补丁"解决 | `check_m1` 104→107；`ctest` 16→17（`toolbar-text`）；导出/导入面**不变** | 真机**同框待验**：工具栏 `拼:开`→`拼:关`，托盘「中」不动 → **2026-12-13 实测通过，但形态已变**：M6/P9 S2 起工具条是七图标，「开/关」表现为**彩色产品徽标 → 墨迹「A」**；托盘区 `(688,572)-(726,598)` 前后逐字节相同（`ee593826…`）。见 `m0/vm/evidence/p4p12/REPORT.md` §1.1 |
+| **X2-w2** | 候选窗稳定性（不再每跨音节闪一次） | **已合入 main**（cherry-pick 自 `wip/candidate-window-stability`，无冲突）；旧断言 `trailing separator has no candidates` 已连同产品决策一起改 | `check_m1` 不变 107；`pinyin-session` 新增三组判据；导出/导入面不变 | 真机**待验**：`nihao` 逐键候选数 `0,4,4,4,4`，输入不再闪 → **2026-12-13 实测通过，数字须按现库重述**：`n/ni/nih/niha/nihao` = `1/9/9/9/9`（M4 词库 + 数据修订所致，非回归）；候选区 `(105,190)-(345,220)` 在前三帧**像素同哈希** `bf3a6afa…`，仅成音节时变。见同报告 §1.2 |
+| **X2-w3** | 候选窗翻页重置 | **已合入 main**；新增 `CandidatePager::replace()`，打字保留页并 clamp，边界事件仍 `reset()` | `check_m1` 107→108；`host_smoke` 新增精确日志段；导出/导入面不变 | 真机**待验**：翻到第 2 页后继续打字页码保持 → **2026-12-13 实测通过**：`shi` 翻到 `2/7`，续打 `shiji` 后仍 `2/18`、`shijian` 后仍 `2/18`。见同报告 §1.3 |
 
 **✅ X2-w 合入记录：w1（2026-11-19 17:5x）**
 
