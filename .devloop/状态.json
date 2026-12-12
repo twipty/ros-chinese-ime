@@ -210,11 +210,36 @@
       "at": "2026-12-12 01:10",
       "stage": "S2",
       "note": "进入 TDD 实现"
+    },
+    {
+      "at": "2026-12-12 15:00:00",
+      "stage": "S3",
+      "note": "变更审计：逐文件审计 DEF-011 改动，揭穿 skip-worktree 伪装的 payload，确认内嵌 CLI 与新产物一致"
+    },
+    {
+      "at": "2026-12-12 15:05:00",
+      "stage": "S4",
+      "note": "文档同步：DEFECTS / CHANGELOG / HANDOVER / ROSE-SYMBOL-FONT 四处对齐"
+    },
+    {
+      "at": "2026-12-12 15:20:00",
+      "stage": "S5",
+      "note": "全门禁：check_m1 170/170、ctest 32/32、check_docs 7/7、形码 88 目标"
+    },
+    {
+      "at": "2026-12-12 15:40:00",
+      "stage": "S6",
+      "note": "实机复验：干净克隆盘装→重启→卸载→再重启，TTF/HKLM/Owned 三项全清（evidence/font-def011）"
+    },
+    {
+      "at": "2026-12-12 15:45:00",
+      "stage": "S7",
+      "note": "收口归档：提交入库推送；DeferredToReboot 分支未实机走到，记为已知边界"
     }
   ],
   "open_items": [],
   "created_at": "2026-11-23 15:40:40",
-  "updated_at": "2026-12-12 01:10",
+  "updated_at": "2026-12-12 23:40",
   "rounds": [
     {
       "at": "2026-11-23 15:40:49",
