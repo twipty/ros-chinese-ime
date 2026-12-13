@@ -57,9 +57,10 @@ struct UiStats {
 
 UiStats ui_stats();
 
-// Internal: bump UiStats::invalidates. Called by the paint-driven windows so
-// one counter covers every repaint request.
-void note_invalidate();
+// X3-b (P1): per-session counters. Defined in ui_session_context.hpp; forward
+// declared here so a window can point at the runtime it belongs to without this
+// header pulling in the whole context.
+struct UiRuntime;
 
 // Base class owning one topmost, no-activate popup window. Window creation is
 // driven by ensure_created(); destruction happens in the destructor or when
@@ -89,6 +90,12 @@ public:
     void apply_geometry(int x, int y, int width, int height);
 
     bool visible() const noexcept { return hwnd_ != nullptr && visible_; }
+
+    // X3-b (P1): the runtime this window's counters belong to. Unbound windows
+    // report to the process runtime, which is what the single-IME Win32 product
+    // uses; a per-session runtime is bound by bind_ui_runtime().
+    void bind_runtime(UiRuntime* runtime) noexcept { runtime_ = runtime; }
+    UiRuntime* bound_runtime() const noexcept { return runtime_; }
 
     HWND handle() const noexcept { return hwnd_; }
     int width() const noexcept { return width_; }
@@ -168,8 +175,19 @@ protected:
 private:
     HFONT font_for_plane(imfw::WenJinPlane plane) const;
 
+    // The runtime this window counts into: bound session runtime, else the
+    // process one. Defined in ui_window.cpp where UiRuntime is complete.
+    UiRuntime& runtime();
+
 protected:
+    // X3-b (P1): bump UiStats::invalidates on this window's runtime. Called by
+    // the paint-driven windows so one counter covers every repaint request.
+    // A member (not a free function) so the count follows the session.
+    void note_invalidate();
+
     HWND hwnd_ = nullptr;
+    UiRuntime* runtime_ = nullptr;      // null = process runtime
+
     HFONT font_ = nullptr;              // baseline / None-plane / numbering
     HFONT ui_font_ = nullptr;           // CJK-capable face for UI labels
     HFONT plane_fonts_[4] = {};         // indexed by WenJinPlane value (0 unused)

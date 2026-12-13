@@ -17,6 +17,7 @@
 #include "toolbar.h"
 #include "toolbar_window.h"
 #include "ui_window.h"
+#include "ui_session_context.hpp"
 #include "win32_host.h"
 
 #include <windows.h>
@@ -49,27 +50,6 @@ const wchar_t* soft_key_class() {
     return (name != nullptr && name[0] != L'\0') ? name : nullptr;
 }
 
-struct UiContext {
-    rpimm::InputContext himc = nullptr;
-    ui::CompositionWindow composition;
-    ui::CandidateWindow candidates;
-    ui::ToolbarWindow toolbar;
-    ui::SoftKeyboardWindow keyboard;
-    // Anchor captured once when a composition starts. Moving the popups on
-    // every keystroke (caret + measured width) is what made them crawl across
-    // the screen while typing and jump while paging.
-    POINT anchor = {0, 0};
-    bool anchored = false;
-    bool flip = false;  // caret too close to the bottom: draw above it
-    // What the toolbar is currently showing. The label carries fOpen and
-    // fOpen moves with no window message to tell us, so the painted value is
-    // remembered here: that is what makes the per-key sync a bool compare
-    // instead of a repaint.
-    bool toolbar_open = true;
-    bool toolbar_full = false;
-    bool toolbar_shown = false;
-};
-
 // Same locking rationale as host/session_store.cpp: CRITICAL_SECTION keeps
 // libwinpthread out of the IME PE on MinGW.
 class UiStore {
@@ -77,22 +57,25 @@ public:
     UiStore() { InitializeCriticalSection(&cs_); }
     ~UiStore() { DeleteCriticalSection(&cs_); }
 
-    UiContext* find(rpimm::InputContext hIMC) {
+    ui::UiSessionContext* find(rpimm::InputContext hIMC) {
         if (hIMC == nullptr) return nullptr;
         EnterCriticalSection(&cs_);
-        UiContext* result = nullptr;
+        ui::UiSessionContext* result = nullptr;
         const auto it = contexts_.find(hIMC);
         if (it != contexts_.end()) result = it->second.get();
         LeaveCriticalSection(&cs_);
         return result;
     }
 
-    UiContext* get(rpimm::InputContext hIMC) {
+    ui::UiSessionContext* get(rpimm::InputContext hIMC) {
         if (hIMC == nullptr) return nullptr;
         EnterCriticalSection(&cs_);
         auto& slot = contexts_[hIMC];
-        if (!slot) slot = std::make_unique<UiContext>();
-        UiContext* result = slot.get();
+        if (!slot) {
+            slot = std::make_unique<ui::UiSessionContext>();
+            ui::bind_ui_runtime(*slot);
+        }
+        ui::UiSessionContext* result = slot.get();
         LeaveCriticalSection(&cs_);
         return result;
     }
@@ -106,7 +89,7 @@ public:
 
 private:
     CRITICAL_SECTION cs_;
-    std::map<rpimm::InputContext, std::unique_ptr<UiContext>> contexts_;
+    std::map<rpimm::InputContext, std::unique_ptr<ui::UiSessionContext>> contexts_;
 };
 
 UiStore& store() {
@@ -117,7 +100,7 @@ UiStore& store() {
 // M6/P9: the toolbar reports an intent, never performs a state change. All
 // four toggles go through the same Win32Host/key-policy path as their keyboard
 // shortcuts, so clicking and pressing Ctrl+Shift+X cannot diverge.
-void update_toolbar_buttons(UiContext& ctx) {
+void update_toolbar_buttons(ui::UiSessionContext& ctx) {
     ImeSessionState* state =
         ctx.himc != nullptr ? acquire_session(ctx.himc) : nullptr;
     bool open = true;
@@ -147,7 +130,7 @@ void update_toolbar_buttons(UiContext& ctx) {
 }
 
 void on_toolbar_action(ui::ToolbarAction action, void* context) {
-    UiContext* ctx = static_cast<UiContext*>(context);
+    ui::UiSessionContext* ctx = static_cast<ui::UiSessionContext*>(context);
     if (ctx == nullptr || ctx->himc == nullptr) return;
     win32::Win32Host host(ctx->himc);
     ImeSessionState* state = acquire_session(ctx->himc);
@@ -213,7 +196,7 @@ void on_toolbar_action(ui::ToolbarAction action, void* context) {
 // as in Windows/Sogou. A closed keyboard is opened on the chosen page; an
 // open one just switches pages. Left-click still toggles visibility.
 void on_toolbar_select_page(int page_index, void* context) {
-    UiContext* ctx = static_cast<UiContext*>(context);
+    ui::UiSessionContext* ctx = static_cast<ui::UiSessionContext*>(context);
     if (ctx == nullptr || page_index < 0 ||
         page_index >= kSoftKeyPageCount) {
         return;
@@ -260,38 +243,23 @@ void emit_soft_key(void* context, const std::u32string& text) {
 // R13: closing via the native caption X bypasses the toolbar action handler,
 // so refresh the keyboard icon from a visibility callback instead.
 void on_keyboard_visibility(void* context) {
-    UiContext* ctx = static_cast<UiContext*>(context);
+    ui::UiSessionContext* ctx = static_cast<ui::UiSessionContext*>(context);
     if (ctx != nullptr) update_toolbar_buttons(*ctx);
 }
 
-// A0-6 (X3-b): feedback state that the diagnostic trace reads back. Wrapped
-// in one context object so a second frontend hosting multiple sessions can
-// keep one snapshot per session instead of sharing mutable globals. Win32
-// keeps a single default instance: behaviour and the UiLastGeometry() contract
-// are unchanged.
-struct UiFeedback {
-    UiGeometry last_geometry = {};
-    int anchor_from_caret = 0;
-};
-
-UiFeedback& ui_feedback() {
-    static UiFeedback instance;
-    return instance;
-}
-
-POINT caret_anchor() {
+POINT caret_anchor(ui::UiSessionContext& ctx) {
     POINT pt{};
     const HWND focus = GetFocus();
     if (focus != nullptr && GetCaretPos(&pt)) {
         ClientToScreen(focus, &pt);
-        ui_feedback().anchor_from_caret = 1;
+        ctx.feedback->anchor_from_caret = 1;
         return pt;
     }
     // No focus or no caret: fall back to the mouse. Recorded because this is
     // the only way the popup can end up somewhere unrelated to the input
     // field, and a trace that cannot tell the two apart is useless when the
     // user reports "the box jumped".
-    ui_feedback().anchor_from_caret = 0;
+    ctx.feedback->anchor_from_caret = 0;
     pt.x = 0;
     pt.y = 0;
     GetCursorPos(&pt);
@@ -314,7 +282,7 @@ constexpr int kPopupBottomMargin = 260;
 // computed from the anchor alone -- deliberately no measured width in the
 // formula. Typing another letter or flipping a page must not move a window the
 // user is currently reading.
-void place_windows(UiContext& ctx, const POINT& anchor) {
+void place_windows(ui::UiSessionContext& ctx, const POINT& anchor) {
     const int screen_w = GetSystemMetrics(SM_CXSCREEN);
     const int screen_h = GetSystemMetrics(SM_CYSCREEN);
 
@@ -337,17 +305,7 @@ void place_windows(UiContext& ctx, const POINT& anchor) {
     ctx.candidates.apply_geometry(x, cand_y, ctx.candidates.width(),
                                   ctx.candidates.height());
 
-    ui_feedback().last_geometry.comp_x = x;
-    ui_feedback().last_geometry.comp_y = comp_y;
-    ui_feedback().last_geometry.comp_w = ctx.composition.width();
-    ui_feedback().last_geometry.comp_h = ctx.composition.height();
-    ui_feedback().last_geometry.cand_x = x;
-    ui_feedback().last_geometry.cand_y = cand_y;
-    ui_feedback().last_geometry.cand_w = ctx.candidates.width();
-    ui_feedback().last_geometry.cand_h = ctx.candidates.height();
-    ui_feedback().last_geometry.anchor_x = anchor.x;
-    ui_feedback().last_geometry.anchor_y = anchor.y;
-    ui_feedback().last_geometry.anchor_from_caret = ui_feedback().anchor_from_caret;
+    ui::ui_record_popup_geometry(ctx, x, comp_y, cand_y, anchor);
 }
 
 }  // namespace
@@ -355,7 +313,7 @@ void place_windows(UiContext& ctx, const POINT& anchor) {
 void UiShow(rpimm::InputContext hIMC, const wchar_t* composition_text,
             const std::vector<std::string>& segments,
             const CandidatePager& pager, bool full_glyph) {
-    UiContext* ctx = store().get(hIMC);
+    ui::UiSessionContext* ctx = store().get(hIMC);
     if (ctx == nullptr) return;
 
     const Scheme& scheme = scheme_instance();
@@ -369,7 +327,7 @@ void UiShow(rpimm::InputContext hIMC, const wchar_t* composition_text,
     // other half of "the box drifts while I type": the caret moves with every
     // committed character, and the IME's own popup followed it.
     if (!ctx->anchored) {
-        const POINT anchor = caret_anchor();
+        const POINT anchor = caret_anchor(*ctx);
         const int screen_h = GetSystemMetrics(SM_CYSCREEN);
         ctx->anchor = anchor;
         ctx->flip = screen_h > 0 && anchor.y + kPopupBottomMargin > screen_h;
@@ -379,7 +337,7 @@ void UiShow(rpimm::InputContext hIMC, const wchar_t* composition_text,
 }
 
 void UiHide(rpimm::InputContext hIMC) {
-    UiContext* ctx = store().find(hIMC);
+    ui::UiSessionContext* ctx = store().find(hIMC);
     if (ctx == nullptr) return;
     ctx->composition.hide();
     ctx->candidates.hide();
@@ -392,7 +350,7 @@ void UiDestroy(rpimm::InputContext hIMC) {
 }
 
 void UiToolbarShow(rpimm::InputContext hIMC, bool ime_open, bool full_glyph) {
-    UiContext* ctx = store().get(hIMC);
+    ui::UiSessionContext* ctx = store().get(hIMC);
     if (ctx == nullptr) return;
     ctx->himc = hIMC;
 
@@ -414,21 +372,21 @@ void UiToolbarShow(rpimm::InputContext hIMC, bool ime_open, bool full_glyph) {
 }
 
 void UiToolbarRefresh(rpimm::InputContext hIMC, bool full_glyph) {
-    UiContext* ctx = store().find(hIMC);
+    ui::UiSessionContext* ctx = store().find(hIMC);
     if (ctx == nullptr || !ctx->toolbar_shown) return;
     if (ctx->toolbar_full == full_glyph) return;
     UiToolbarShow(hIMC, ctx->toolbar_open, full_glyph);
 }
 
 void UiToolbarSetOpen(rpimm::InputContext hIMC, bool ime_open) {
-    UiContext* ctx = store().find(hIMC);
+    ui::UiSessionContext* ctx = store().find(hIMC);
     if (ctx == nullptr || !ctx->toolbar_shown) return;
     if (ctx->toolbar_open == ime_open) return;
     UiToolbarShow(hIMC, ime_open, ctx->toolbar_full);
 }
 
 void UiToolbarHide(rpimm::InputContext hIMC) {
-    UiContext* ctx = store().find(hIMC);
+    ui::UiSessionContext* ctx = store().find(hIMC);
     if (ctx == nullptr) return;
     ctx->toolbar.hide();
     ctx->toolbar_shown = false;
@@ -437,10 +395,47 @@ void UiToolbarHide(rpimm::InputContext hIMC) {
 
 bool UiSoftKeySymbol(rpimm::InputContext hIMC, UINT vk,
                      std::u32string* out) {
-    UiContext* ctx = store().find(hIMC);
+    ui::UiSessionContext* ctx = store().find(hIMC);
     if (ctx == nullptr || !ctx->keyboard.visible()) return false;
     return ctx->keyboard.symbol_for_vk(vk, out);
 }
+
+namespace ui {
+
+UiFeedback& default_ui_feedback() {
+    // The process default: what the context-free accessors read. A session that
+    // owns its own UiFeedback stops writing here, which is the point of X3-b;
+    // the single-IME product never does, so its readings stay identical.
+    static UiFeedback instance;
+    return instance;
+}
+
+void bind_ui_runtime(UiSessionContext& ctx) {
+    ctx.composition.bind_runtime(ctx.runtime);
+    ctx.candidates.bind_runtime(ctx.runtime);
+    ctx.toolbar.bind_runtime(ctx.runtime);
+    ctx.keyboard.bind_runtime(ctx.runtime);
+}
+
+void ui_record_popup_geometry(UiSessionContext& ctx, int x, int comp_y,
+                              int cand_y, const POINT& anchor) {
+    UiFeedback& fb = *ctx.feedback;
+    fb.last_geometry.comp_x = x;
+    fb.last_geometry.comp_y = comp_y;
+    fb.last_geometry.comp_w = ctx.composition.width();
+    fb.last_geometry.comp_h = ctx.composition.height();
+    fb.last_geometry.cand_x = x;
+    fb.last_geometry.cand_y = cand_y;
+    fb.last_geometry.cand_w = ctx.candidates.width();
+    fb.last_geometry.cand_h = ctx.candidates.height();
+    fb.last_geometry.anchor_x = anchor.x;
+    fb.last_geometry.anchor_y = anchor.y;
+    // The anchor fields are screen coordinates (int) on purpose: no pointer or
+    // handle is ever narrowed or stored here (x64 discipline, X3-b).
+    fb.last_geometry.anchor_from_caret = fb.anchor_from_caret;
+}
+
+}  // namespace ui
 
 UiCounters UiCountersSnapshot() {
     const ui::UiStats s = ui::ui_stats();
@@ -448,6 +443,6 @@ UiCounters UiCountersSnapshot() {
                       s.invalidates};
 }
 
-UiGeometry UiLastGeometry() { return ui_feedback().last_geometry; }
+UiGeometry UiLastGeometry() { return ui::default_ui_feedback().last_geometry; }
 
 }  // namespace imfw

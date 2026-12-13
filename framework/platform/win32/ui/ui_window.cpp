@@ -5,6 +5,7 @@
 // entry points), never from DllMain.
 
 #include "ui_window.h"
+#include "ui_session_context.hpp"
 
 #include <imfw/glyph_plane.hpp>
 
@@ -70,58 +71,20 @@ std::u16string as_utf16(const wchar_t* text, std::size_t len) {
     return out;
 }
 
-// Per-process window-class registry. CRITICAL_SECTION instead of std::mutex
-// keeps libwinpthread out of the IME PE (see session_store.cpp); a set keyed
-// by class name lets two assembled IME DLLs (distinct Scheme class names)
-// coexist in one process.
-class WindowRegistry {
-public:
-    WindowRegistry() { InitializeCriticalSection(&cs_); }
-    ~WindowRegistry() { DeleteCriticalSection(&cs_); }
+}  // namespace
 
-    bool register_once(HINSTANCE inst, const wchar_t* class_name) {
-        EnterCriticalSection(&cs_);
-        bool result = true;
-        if (seen_.insert(std::wstring(class_name)).second) {
-            WNDCLASSEXW wc{};
-            wc.cbSize = sizeof(wc);
-            wc.style = 0;
-            wc.lpfnWndProc = &UiWindow::wnd_proc;
-            wc.hInstance = inst;
-            wc.hbrBackground = nullptr;
-            wc.lpszMenuName = nullptr;
-            wc.lpszClassName = class_name;
-            result = RegisterClassExW(&wc) != 0;
-        }
-        LeaveCriticalSection(&cs_);
-        return result;
-    }
+UiStats ui_stats() { return default_ui_runtime().stats; }
 
-private:
-    CRITICAL_SECTION cs_;
-    std::set<std::wstring> seen_;
-};
-
-// A0-6 (X3-b): the mutable per-process UI state lives in one context object
-// instead of two unrelated globals. Win32 still uses a single default
-// instance (an IME DLL is loaded once per process), so behaviour is unchanged;
-// a second frontend that hosts several sessions in one process can own one
-// UiRuntime per session instead of sharing these counters/registrations.
-struct UiRuntime {
-    WindowRegistry registry;  // constructed on first use, never in DllMain
-    UiStats stats;
-};
-
-UiRuntime& ui_runtime() {
-    static UiRuntime instance;
+UiRuntime& default_ui_runtime() {
+    static UiRuntime instance;  // constructed on first use, never in DllMain
     return instance;
 }
 
-}  // namespace
+UiRuntime& UiWindow::runtime() {
+    return runtime_ != nullptr ? *runtime_ : default_ui_runtime();
+}
 
-UiStats ui_stats() { return ui_runtime().stats; }
-
-void note_invalidate() { ++ui_runtime().stats.invalidates; }
+void UiWindow::note_invalidate() { ++runtime().stats.invalidates; }
 
 HFONT CreateFontIfResolved(const wchar_t* face, int pixel_height, int weight) {
     if (face == nullptr || face[0] == L'\0') return nullptr;
@@ -205,7 +168,7 @@ bool RegisterUiWindowClass(HINSTANCE inst, const wchar_t* class_name) {
     if (inst == nullptr || class_name == nullptr || class_name[0] == L'\0') {
         return false;
     }
-    return ui_runtime().registry.register_once(inst, class_name);
+    return default_ui_runtime().registry.register_once(inst, class_name);
 }
 
 UiWindow::~UiWindow() {
@@ -383,7 +346,7 @@ void UiWindow::show() {
     if (!visible_) {
         ShowWindow(hwnd_, SW_SHOWNOACTIVATE);
         visible_ = true;
-        ++ui_runtime().stats.show_real;
+        ++runtime().stats.show_real;
     }
 }
 
@@ -401,7 +364,7 @@ void UiWindow::move_to(int x, int y) {
 
 void UiWindow::apply_geometry(int x, int y, int width, int height) {
     if (hwnd_ == nullptr) return;
-    ++ui_runtime().stats.place_calls;
+    ++runtime().stats.place_calls;
 
     // P0-3: the composition window used to grow its cached width_/height_ but
     // never tell Win32, so "zhongguo" was clipped to the width measured for
@@ -422,7 +385,7 @@ void UiWindow::apply_geometry(int x, int y, int width, int height) {
     applied_h_ = height;
     width_ = width;
     height_ = height;
-    ++ui_runtime().stats.place_changes;
+    ++runtime().stats.place_changes;
 }
 
 UiWindow* UiWindow::from_handle(HWND hwnd) {

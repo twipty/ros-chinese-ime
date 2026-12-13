@@ -251,3 +251,14 @@ if(WIN32)
         endif()
     endforeach()
 endif()
+
+# X3-b (P1): per-session UI context isolation. Win32-only because it includes
+# <windows.h> and links the real UI layer (so it must not exist on the Linux CI,
+# which runs the rest of the suite). Deliberately added AFTER the host-settings
+# stub loop above: that loop walks a configure-time snapshot of the targets, and
+# this one needs the real edit_settings() from the UI library, not the stub.
+if(WIN32)
+    add_executable(rospinyin-ui-context ui_context_test.cpp)
+    target_link_libraries(rospinyin-ui-context PRIVATE imfw-win32-ui)
+    add_test(NAME ui-context COMMAND rospinyin-ui-context)
+endif()
