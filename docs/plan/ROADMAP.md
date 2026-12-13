@@ -72,7 +72,7 @@ v0.1「墨」→ v0.2「联」→ v0.3「全」→ v1.0「正」
 |---|---|---|---|
 | **X1** ✅ | 目录归位：`framework/host` + `framework/ui` → `framework/platform/win32/{imm32,ui}/`，纯 `git mv` | 0.5-1 天 | ✅ 2026-11-18（字节比对 equivalent） |
 | **X2** | 安全网 + 构建收敛：注入缝（`SchemeRegistry`+toy scheme，**a0 ✅ 2026-11-18**）→ `handle_key` 剥离（**a ✅ 2026-11-18**）→ 宿主冒烟（**b ✅ 2026-11-19**）→ `route_key/Intent`（**c ✅ 2026-11-19**）→ 拆 god object（**d ✅ 2026-11-19**，`imm_entry.cpp` 613→314 行）→ 库目标/presets/版本收敛 | 6-8 天（已用 1.5） | **M3 开工前**（M3 全在 `handle_key` 里加键） |
-| **X3** | 可插拔验收：`samples/toy-scheme/` 接入演练（a ✅）+ per-instance 隔离（b ⬜，已排期 P1） | 2-3 天 | 与 M4 并行或推迟；统一登记见 `CROSSCUTTING-SCHEDULE.md` |
+| **X3** | 可插拔验收：`samples/toy-scheme/` 接入演练（a ✅）+ per-instance 隔离（**b ✅ 2026-12-13**，`UiSessionContext`，见排期表 P1） | 2-3 天 | 与 M4 并行或推迟；统一登记见 `CROSSCUTTING-SCHEDULE.md` |
 | **X4** | 前端抽象：**只立门不排期**（触发条件见 `PLAN-MODULARIZATION.md` §3；触发后动作见 `CROSSCUTTING-SCHEDULE.md` G1） | — | 等第二个消费者 / 规模门 / csrss 痛感 |
 
 退出标准：`framework/` 目录名自解释；`route_key` 与宿主冒烟进 ctest；`ime` 只 link 两个库目标；

@@ -265,11 +265,16 @@
       "at": "2026-12-13 12:20",
       "stage": "S7",
       "note": "X3-b 收口：UiFeedback/UiRuntime 随 UiSessionContext 走，默认指针保住两个冻结访问器；WindowRegistry 仍进程级并写明理由；测试 16 断言含假前端演练；C5 红向为编译期，已如实记录未升格"
+    },
+    {
+      "at": "2026-12-13 12:31",
+      "stage": "S7",
+      "note": "审计 A-P1-8 正文补销项指针（不动 2026-11 原文与判定），ARCH-AUDIT 同步；g_hInst 补「为何全局」注释；ROADMAP X3-b 与 PLAN-MODULARIZATION M3 status 两条假待办销项；推送 3bda1d2"
     }
   ],
   "open_items": [],
   "created_at": "2026-11-23 15:40:40",
-  "updated_at": "2026-12-13 12:20",
+  "updated_at": "2026-12-13 12:31",
   "rounds": [
     {
       "at": "2026-11-23 15:40:49",
@@ -735,6 +740,6 @@
       ]
     }
   ],
-  "round": "X3-b per-instance 隔离：审计五处全局可变状态在今天的真实剩余面（S0 待答复）",
+  "round": "X3-b per-instance 隔离：两个函数内单例收进会话上下文（已收口）",
   "note": "第 15 轮（X3-b）S0–S7 全过：两个函数内单例收进 UiSessionContext（976a51a）；ctest 33/33、check_m1 174/174、.def 16 导出零 diff；原判据判为不可执行并改写；已推送远端"
 }

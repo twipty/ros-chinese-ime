@@ -684,4 +684,6 @@ Ctrl+Space 与备用热键——**全部改在 `process_key` 里**。先有冒�
 
 **X4 — 等门**
 
-- [ ] M3（机制）头文件 `status:` 标记 + 断言"draft 接口不进 DLL 导出"
+- [x] M3（机制）头文件 `status:` 标记 + 断言"draft 接口不进 DLL 导出"
+  **已落地 2026-12-13（P5）**：`docs/plan/INTERFACE-STATUS.md` 为唯一真相源，21 个头文件带
+  `// status:` 标记；`check_m1` 四断言守着（表页数、头文件一致、`.def` 不含 draft 符号、`dat_format` 必须 freeze）。
