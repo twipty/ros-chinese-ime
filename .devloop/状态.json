@@ -1,5 +1,5 @@
 {
-  "stage": "S7",
+  "stage": "S1",
   "history": [
     {
       "at": "2026-11-26 20:30:56",
@@ -320,11 +320,21 @@
       "at": "2026-12-13 15:02",
       "stage": "S7",
       "note": "第17轮 P2 S7 收口：S3/S4/S5/S7 + 确认状态.md + PLAN §13 注 一次性提交；前面 7 笔（d9539c6/d710111/ebbe6eb/b4c3adf/1d67b7e/b39a2c5/9a0bb41）已落库并推 origin/main。本轮关闭。"
+    },
+    {
+      "at": "2026-12-13 15:20",
+      "stage": "S0",
+      "note": "新一轮（第18轮）：P10 字体包集成——/fontinstall 从单文件 DROID.TTF 扩到文津三件套，/status 三态 + /u 对称清理。owner 裁决 Q1–Q6 全按 A：新增 WenJin 通道不动 DROID、/fontinstall 收目录、仅安装时算 sha256、逐平面所有权位图、GUI 只读提示、6081 nightly 主验 + 6082 验不误删。"
+    },
+    {
+      "at": "2026-12-13 15:40",
+      "stage": "S1",
+      "note": "第18轮 S1 影响面与方案：新建 wenjin_font.hpp（三平面表 + 位图 + 纯函数文案）、install.cpp 目录分流/status 两行/uninstall 按位图清理（沿用 DEF-011 采样顺序）、font_hint_message 补一行、installer_logic_test +12 断言、check_m1 174→~181、payload 重打（CLI 变）。待 owner 授权落实。"
     }
   ],
   "open_items": [],
   "created_at": "2026-11-23 15:40:40",
-  "updated_at": "2026-12-13 15:02",
+  "updated_at": "2026-12-13 15:45",
   "rounds": [
     {
       "at": "2026-11-23 15:40:49",
@@ -895,6 +905,6 @@
       ]
     }
   ],
-  "round": "第17轮 P2 中文态 + 全角（收口）",
-  "note": "P2 关闭：中文态 idle 数字/空格/无中文标点形符号按 session.fullwidth 全角上屏，字母仍走拼音，中文标点优先不变；6082 实机六个全角码点 + 半角 A/B + 逐字节 19.txt(57 B) 三证。K0 三档闭环、payload 重打、DEF-014/013 同窗口落地。遗留：DEF-012（软键盘按下态，唯一已立项待修）、P10 字体包集成、判据 3 破坏性负向、第14轮三层 rank 未挂队列。"
+  "round": "第18轮 P10 字体包集成（文津三件套）",
+  "note": "待 owner 授权 S1 方案后进 S2。范围：L1 局部（tools/install-rospinyin + 测试 + 门禁 + 文档），不碰 pinyin/framework/.def/droid_font.hpp。"
 }
