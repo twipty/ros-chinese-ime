@@ -56,6 +56,8 @@ m0/reactos/
 m0/vm/logs/
 # Guest screenshot evidence, milestone qcow2 backups, broken-disk forensics,
 # and the generated tools CD are all local verification state - never commit.
+# (The M1-M3 acceptance proof already tracked under m0/vm/evidence/ stays
+#  tracked on purpose; this rule only keeps new screenshot dumps out.)
 m0/vm/evidence/
 m0/vm/snapshots/
 m0/vm/*.broken-*
@@ -66,6 +68,32 @@ m0/vm/uploads/
 m0/vm/bench/
 # Downloaded ISOs/archives/installers are local build inputs, never commit.
 m0/downloads/
+
+# Name-coverage study: inputs and intermediates only. Source = the scripts plus
+# the small judgement tables (level-*.txt, g18030-extI.txt, fill_chars.csv,
+# name_freq_override.csv). Everything below is reproducible via README.md's
+# pipeline, so keep it out of the tree.
+m0/analysis/name-coverage/Unihan*
+m0/analysis/name-coverage/zdic/
+m0/analysis/name-coverage/*.json
+m0/analysis/name-coverage/*.html
+m0/analysis/name-coverage/demo_*
+m0/analysis/name-coverage/pinyin_data.txt
+m0/analysis/name-coverage/zdic_*.csv
+m0/analysis/name-coverage/zdic_*.txt
+m0/analysis/name-coverage/two_hop_*.csv
+m0/analysis/name-coverage/source_readings.*
+m0/analysis/name-coverage/trad_source_*
+m0/analysis/name-coverage/sample_pairs.png
+
+# DEF-011 payload repack scratch: extracted IME/DAT payloads, header diff and
+# the local memo - rebuild them, never commit (see m0/vm/repack/README.md).
+m0/vm/repack/
+# One-off probes written for that repack investigation (throwaway by intent).
+m0/vm/extract_cli_probe.py
+m0/vm/payload_roundtrip_probe.py
+m0/vm/repack_extract.py
+m0/vm/repack_verify.py
 
 # Editors / OS
 .vs/
