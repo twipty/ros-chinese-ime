@@ -57,7 +57,8 @@ m0/vm/logs/
 # Guest screenshot evidence, milestone qcow2 backups, broken-disk forensics,
 # and the generated tools CD are all local verification state - never commit.
 # (The M1-M3 acceptance proof already tracked under m0/vm/evidence/ stays
-#  tracked on purpose; this rule only keeps new screenshot dumps out.)
+#  tracked on purpose; this rule only keeps new screenshot dumps out.
+#  owner 2026-12-13: keep those shots, track the QMP drivers, no git rm --cached.)
 m0/vm/evidence/
 m0/vm/snapshots/
 m0/vm/*.broken-*
