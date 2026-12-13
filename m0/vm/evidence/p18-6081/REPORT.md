@@ -69,3 +69,32 @@
   且 `ImmInstallIMEW` 需目标文件未被映射（历史坑：错误码 3）。助手未擅自执行。
 - **长文件名注册值**：`WenJin Mincho Plane 0/2/3`（25 字符）作为 `Fonts` 值名
   在重启后仍可枚举（判据 6/4），S1 登记的最大风险**未发生**，可销项。
+
+## 5. IME 复原与「IME + 字体」联合验证（2026-12-13 22:05）
+
+owner 裁决「用新构建重装」后执行，按 CLI 既定分步（每步之间重启）：
+
+| 步 | 命令 | 结果 |
+|---|---|---|
+| 1 | `/step1` | 首次报 `[error] rospinyin.ime is missing next to this exe`——CLI **不含内嵌负载**，需把 `.ime/.dat/lexicon` 放在同目录。补齐后三条 `copied` + `verified (… , SHA-256 OK)` |
+| 2 | 重启 → `/step2` | `ImmInstallIMEW returned HKL=E0220804`（新 HKL；因文件未被映射，未触发错误码 3） |
+| 3 | 重启 → `/step3` → `/step4` | `wrote Layout Text` / `wrote Layout Display Name` |
+| 4 | 重启 → `/status` | ime 1,183,205 / dat 1,088,224 / lexicon 6,530,601 / sha OK / **HKL E0220804** / layout key present |
+
+**修复的一处残留**：`/u` 留下了两条僵尸布局 `E0200804`、`E0210804`（旧 HKL，文件已不在）。
+按 `Preload` 重排后为 `1=E0220804`、`2=00000409`（= 本盘原先的「IME 在第一位」排法），
+重启后托盘由 `EN` 变为玫瑰图标，IME 成为开机布局。
+
+**联合验证**（字体 + IME）：
+- 记事本键入 `nihao` → 候选窗弹出，含九格编号与 `1/7` 翻页；空格上屏，文档插入 **2 个字符**
+  （`area` 与 `s` 之间，把 `areas` 拆开）→ IME 侧完全可用。
+- 把记事本字体切到 `WenJin Mincho Plane 0` 后整篇改为衬线渲染，第二次独立确认族名可枚举。
+- 最终 `/status` 同时为 `ime present 1,183,205` + `wenjin font present 3/3 / reg 3/3`。
+
+### 5.1 新发现（未修，供下一轮立项）：nightly 候选窗只画编号、不画候选字
+
+`143-cand-with-font.png` / `144-commit.png`：候选窗里九格编号与页码正常，**候选文字整片空白**
+（不是方框，是什么都没画）。排除字体缺失：同一时刻 `Noto Sans SC` 在字体列表里存在，
+且刚装好的文津三件也可枚举；换字体后正文能渲染。判断与「字体有没有」无关，是候选文字绘制路径的问题。
+对照：6082（0.4.16 stable）在 K0 里候选 `1.你好` 正常显示 —— **疑似 0.4.17-dev nightly 回归**。
+建议单独立项（DEF 候补），并注意 6081 正是 nightly 验收盘。
