@@ -41,6 +41,14 @@
 | A-P1-7 | 数据与版本的双真值 | `kBuiltin` 实测 **109 条**（审计写 108）；版本实测 **4 处**而非 3 处（见 §2.2） | **成立，数字需修正** |
 | A-P1-8 | 全局可变状态与双 IME 共存冲突 | `g_hInst`（`ime_host.h:17` 声明 / `dllmain.cpp:21` 定义 / `dllmain.cpp:123` 赋值）、`g_stats`（`ui_window.cpp:165` 无锁 `++`）、`g_last_geometry`+`g_anchor_from_caret`（`ime_ui.cpp:94-95`）、`GlyphProbe` 单例（`ime_ui.cpp:292`）、`WindowRegistry` 单例 | **成立** |
 
+> **A-P1-8 后续（2026-12-13，第 15 轮 X3-b）**：上面「成立」是 2026-11-18 的判定，保留不改。
+> 五项复核后的真实剩余只有 `ui_feedback()` / `ui_runtime()` 两个函数内 `static`，已随
+> `UiSessionContext` 收进会话上下文（`framework/platform/win32/ui/ui_session_context.hpp`）；
+> 其余四项中 `g_stats` / `g_last_geometry` / `g_anchor_from_caret` 早由 A0-6 并入、`GlyphProbe`
+> 已删、`WindowRegistry` 已随 `UiRuntime` 分键加锁、`g_hInst` 按 DLL 实例语义合规保留。
+> 排期表 P1 的判据已改写：原「同进程双 scheme 各打 3 键」不可执行（`scheme_registry` 进程级 +
+> `imfw-engine` STATIC），改为双上下文断言。结论入口见 `CROSSCUTTING-SCHEDULE.md` P1。
+
 ### P2
 
 | 编号 | 审计结论 | 我的取证 | 判定 |
@@ -170,7 +178,7 @@ X1 只是 `git mv`，不动构建；X1 的验收（字节比对）恰好可以�
 | A-P1-5 | 插件不自洽 | X1-c（新增） | `dat_source_win.cpp` 归 `rospinyin-engine` + 启动期断言 |
 | A-P1-6 | 构建碎片 | X1-d（新增） | presets + `EXISTS` 硬失败 + 统一根变量 + C 标准 + 静态策略收敛 |
 | A-P1-7 | 版本四处 | X1-e（新增） | 收敛到 `ime/version.h` 一处 + CI 断言其余三处不再出现版本号 |
-| A-P1-8 | 全局可变状态 | X3-b（新增） | per-instance 上下文；G4 判据要求同进程可共存 |
+| A-P1-8 | 全局可变状态 | X3-b（**2026-12-13 已完成**） | per-instance 上下文；原「同进程可共存」判据经复核不可执行，改为双上下文断言（见 P1 表下注） |
 | A-P2-9 | 字体耦合 | X2-b | `UiCanRender` 作为第 5 条 seam，测试里可替换 |
 | A-P2-11 | 平台补丁 28 处 | X1-d | 与 `syntax_stub` 分离，生产代码不再 `#ifndef` 重定义 |
 | A-P2-12 | 闸门是静态分析 | 不换 | 保留契约定位，由 X2-b 补行为测试，二者不互相替代 |

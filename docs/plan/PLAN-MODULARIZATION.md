@@ -555,6 +555,17 @@ X3 就是那句宣称的验收场——**同进程加载两个 scheme，看窗�
 这取代原方案的"阶段 3（运行期插件 / C ABI 工厂）"。**C ABI 只在需要"第三方二进制、单独发版"
 时才需要**，那时才冻结——现在做等于给一个还没出现的需求写 ABI。
 
+> **2026-12-13 销项（第 15 轮 X3-b，见 `CROSSCUTTING-SCHEDULE.md` P1）**：五项复核后，真实剩余只有
+> `ui_feedback()` / `ui_runtime()` 两个函数内 `static`，已随 `UiSessionContext` 走
+> （`framework/platform/win32/ui/ui_session_context.hpp`）。其余四项：`g_stats` 与
+> `g_last_geometry` / `g_anchor_from_caret` 早在 A0-6 并入 `UiRuntime::stats` / `UiFeedback`；
+> `GlyphProbe` 在 X2-b 落地时删除；`WindowRegistry` 已收进 `UiRuntime`（按窗口类名分键 +
+> `CRITICAL_SECTION`）；`g_hInst` 按 DLL 实例语义保留在全局，理由写在 `ime_host.h` 声明处。
+> **上面那条判据经复核不可执行**：`scheme_registry` 是进程级单例，`imfw-engine` 又是 STATIC，
+> 双 `.ime` 各带一份静态变量、本就不共享。改为两个 `UiSessionContext` 各持存储时几何 / 锚点 / 计数
+> 互不覆盖（`tests/ui_context_test.cpp`，16 断言）。本节 2026-11 的原文与判定一律保留不改，
+> 读结论请看排期表 P1。
+
 ---
 
 ### X4 前端抽象：只立门，不排期
@@ -666,7 +677,10 @@ Ctrl+Space 与备用热键——**全部改在 `process_key` 里**。先有冒�
 **X3 — 可插拔验收**
 
 - [x] X3-a `samples/toy-scheme/` + `samples/README.md` + 从零接入演练（样例、说明与 `toy-scheme` ctest 目标已存在；`framework/` 零 diff 的机械证据见 HANDOVER）
-- [ ] X3-b per-instance 隔离：`g_hInst` / `g_stats` / `g_last_geometry` / `GlyphProbe` / `WindowRegistry`（审计 A-P1-8）
+- [x] X3-b per-instance 隔离：`g_hInst` / `g_stats` / `g_last_geometry` / `GlyphProbe` / `WindowRegistry`（审计 A-P1-8）
+  **已收口 2026-12-13**：真剩余是两个函数内单例（`ui_feedback()` / `ui_runtime()`），已随 `UiSessionContext` 走；
+  原判据「同进程双 scheme 各打 3 键」经复核不可执行（`scheme_registry` 进程级 + STATIC 已隔离），
+  改为双上下文断言（`tests/ui_context_test.cpp`，16 断言）+ 单会话读数不变 + `.def` 16 导出零 diff。
 
 **X4 — 等门**
 

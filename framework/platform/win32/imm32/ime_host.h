@@ -13,7 +13,11 @@
 
 namespace imfw {
 
-// Owned by dllmain.cpp.
+// Owned by dllmain.cpp. Process-wide on purpose and deliberately not moved into
+// a session context: it is the DLL instance handle IMM32 passes to DllMain, i.e.
+// one loaded module = one HINSTANCE. It carries no per-session state, and two
+// IMEs in one process each get their own value from their own DllMain, so there
+// is nothing to isolate here (X3-b / A-P1-8; see ui/ui_session_context.hpp).
 extern HINSTANCE g_hInst;
 
 }  // namespace imfw
