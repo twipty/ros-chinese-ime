@@ -7,6 +7,32 @@
 
 ## 未发布
 
+### P10 字体包集成：`/fontinstall` 认识文津三件套了（2026-12-13）
+
+- **背景**：文津 P0/P2/P3 三件套（57,009,988 B，覆盖 dat 44,683/44,683 = 100%）早已做好并校验，
+  但安装器只认单个 `DROID.TTF`——用户装完还得手工复制三个文件、自己确保「三件齐、缺一有方框」。
+- **改法**（两条通道各自独立）：
+  - 新增 `tools/install-rospinyin/wenjin_font.hpp`：三平面表（文件名 / GDI 族名 / 精确尺寸 /
+    **全 64 位 SHA-256**）+ `WenJinFontOwned` 逐平面所有权位图 + 全部用户可见文案，OS-free、纯函数，宿主可测；
+  - `/fontinstall <目录>`：**全有或全无**——三件都过「可读 + 尺寸 + SHA-256」才开始写；缺一件或哈希不符
+    退出码 4，**一个文件都不落盘**，并指名缺哪个平面；
+  - 同一条命令按入参类型分流：目录 = 文津三件套，文件 = 原 `DROID.TTF` 通道（实现一字未改）；
+  - `/status` 新增 `wenjin font` 与 `wenjin font reg` 两行：**文件在不在**与 **HKLM 值在不在**分开报，
+    因为「文件在但值缺」是 ReactOS 上字体只对本次会话生效的真实故障态，合并会把它藏起来；
+  - `/u` 按平面位图清理，且位图**在删 HKCU 键之前采样**（DEF-011 同型陷阱）；用户自装的平面保留并打印
+    `left untouched`，不静默存活；
+  - GUI 只做只读提示（补一行 `/fontinstall <解包目录>`），不加按钮——57 MB 的来源问题归 M8 发行工程。
+- **红绿**：P0 哈希改一位 → `installer-logic` 报 `WenJin P0 SHA-256 is the full 64-hex value` 1 项失败、
+  `check_m1` P10 第一条 FAIL（176/177）；把采样行挪到删键之后 → 顺序断言求值 False。
+  恢复后 `all checks passed`、**177/177**。
+- 门禁：`ctest` **33/33**、`check_m1` **177/177**（+3）、`check_core` 10/10、`check_docs` 7/7；
+  CLI 765,671 B / GUI 3,730,370 B（IME 1,183,205 B 与 dat `a89ec5e5…` 均未变）。
+- payload 重打并反向校验：`zlib.compress(raw,9)` 后在镜像里 `find()` —— IME `0xA2310`、DAT `0xFFBA8`、
+  CLI `0x133FD0`（== 新构建）、LEX **8/8 段**全命中。首轮「LEX 连续 find 报 MISS」是校验方法错
+  （LEX 是 8 段 RCDATA，windres O(n²) 绕行），不是数据错。
+- **待**：6081 nightly 实机（装前 `MISSING` → 装后 `3/3` → 重启渲染扩展区字 → `/u` 走干净 → 不误删 DROID），
+  步骤卡 `m0/vm/evidence/M4-GUEST-VERIFY-STEPS.md` §10。
+
 ### K0 收尾：6082 stable 对照通过，M4 部署链三档闭环（2026-12-13）
 
 - **背景**：`m0/vm/evidence/m4-6082/REPORT.md`（12-12）只做了词组对照（`cizu`/`zhongwen`/`jisuanji`），

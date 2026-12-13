@@ -203,3 +203,77 @@ Alt+Shift 切到「中文(简体) - RosPinyin」，打开记事本，逐项操�
 
 IME 在中文态时 `cd c:\test` 实际只到 `cd c:TEST`（报 `Bad command or filename - TEST`），
 `c:\reactos\system32\...` 同样失败。**在控制台敲带路径的命令前先切英文态**（工具条第 1 个图标）。
+
+## 10. P10 文津字体包集成（2026-12-13 新增，6081 nightly）
+
+> 目的：验 `/fontinstall <目录>` 三件套全有或全无、`/status` 两行三态、`/u` 按平面清理。
+> 全部键鼠操作由 owner 执行；助手只备文件、写步骤、抓只读帧。
+> 文件已在 HTTP 共享里：`http://10.0.2.2:8000/fonts/wenjin-v2.100/`（P0/P2/P3 + LICENSE.md + SHA256SUMS.txt）。
+
+### 10.1 备料（宿主侧，助手已做）
+
+- `./start-vm.sh share start` → `:8000` 指向 `m0/share/`
+- `m0/share/fonts/wenjin-v2.100/` 下三个 ttf 齐备
+- `m0/share/install-rospinyin.exe` == 本轮新构建（765,671 B）
+
+### 10.2 guest 步骤（owner 手工）
+
+1. **先切英文态**（工具条第 1 个图标）—— 否则 §9.4 的吞反斜杠会让下面每条路径都失败。
+2. 建目录并取件（一行一条，敲完按 Enter，别让上一行残留拼接）：
+
+   ```
+   md c:\wj
+   cd c:\wj
+   wget http://10.0.2.2:8000/fonts/wenjin-v2.100/WenJinMinchoP0-Regular.ttf
+   wget http://10.0.2.2:8000/fonts/wenjin-v2.100/WenJinMinchoP2-Regular.ttf
+   wget http://10.0.2.2:8000/fonts/wenjin-v2.100/WenJinMinchoP3-Regular.ttf
+   wget http://10.0.2.2:8000/install-rospinyin.exe
+   ```
+
+3. **装前基线**（判据 4 的对照）：
+
+   ```
+   install-rospinyin.exe /status
+   ```
+
+   期望：`wenjin font   : MISSING (扩展区字形可能显示 ? 方框)`、
+   `wenjin font reg: 0/3 (missing P0, P2, P3)`，并有一行提示 `/fontinstall`。
+   顺手记下 `droid font` 两行原值（判据「不误删」的对照）。
+
+4. **装包**：
+
+   ```
+   install-rospinyin.exe /fontinstall c:\wj
+   ```
+
+   期望：三条 `[fontinstall] WenJin P0/P2/P3 copied (… B)`、一条
+   `installed WenJin font pack 3/3; reboot …`，退出码 0。
+
+5. **重启**，再 `/status`：`wenjin font   : present 3/3 (P0, P2, P3) — RosPinyin 字体包`、
+   `wenjin font reg: 3/3`，无提示行。
+
+6. **渲染判据**：记事本切 `[全]` 模式，打一个扩展区字，与装包前同字截图对照（装前应为方框）。**两张都留**。
+
+7. **卸载**：
+
+   ```
+   install-rospinyin.exe /u
+   ```
+
+   期望：`[uninstall] WenJin P0/P2/P3 removed` 三条；`droid font` 行不变（不误删）。
+   再重启 → `/status` 回 `MISSING`，三件不复活。
+
+### 10.3 只验半件（可选，验「全有或全无」）
+
+把 `c:\wj` 里删掉一个 ttf（例如 P3）后重跑第 4 步：
+
+期望：`[error] WenJin P3 not found: c:\wj\WenJinMinchoP3-Regular.ttf`、退出码 4，
+且 `%SystemRoot%\Fonts` 里 **P0/P2 也没写进去**（`/status` 仍 `MISSING`）。
+这一条是本轮唯一的「不可逆污染」防线，值得单独跑一次。
+
+### 10.4 已知坑补充
+
+- `%SystemRoot%\Fonts` 里字体很多时 `dir` 会滚屏，用 `dir c:\reactos\fonts\WenJin*` 精确查。
+- 装完不重启，`[全]` 模式仍可能方框 —— GDI 在启动时枚举族，**重启是判据的一部分**。
+- 若 `/status` 显示 `present 3/3` 但 `reg` 缺项，说明文件落了值没落（权限/键不存在），
+  重跑 `/fontinstall` 即可，不需要手动改注册表。

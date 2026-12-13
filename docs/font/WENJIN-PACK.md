@@ -82,19 +82,35 @@ SIL OFL 1.1，含 **Reserved Font Name**：`WenJin Mincho` / 文津宋体 / 文�
 因此本包是**未修改再分发**（unmodified redistribution），与 RoseSymbol（自建子集 + 改名）走的是两条不同的合规路径。
 不要为了省 57 MB 去子集化 —— 那会让"文津"这个名字失去授权基础。
 
-## 6. 安装与卸载（当前状态）
+## 6. 安装与卸载（2026-12-13 已集成）
 
-用户侧（手工，见包内 `README.txt`）：
+**方式一：安装器一次装齐（推荐，P10 第 18 轮落地）**
+
+```
+install-rospinyin.exe /fontinstall <解包目录>
+```
+
+- 目录里必须同时有 `WenJinMinchoP0-Regular.ttf`、`P2`、`P3` 三个文件；
+- **全有或全无**：三个都过「可读 + 精确尺寸 + 全量 SHA-256」才开始写；缺一件或哈希不符，
+  退出码 4，**一个文件都不落盘**，并指名缺的是哪个平面；
+- 装完 `/status` 报 `wenjin font : present 3/3 (P0, P2, P3) — RosPinyin 字体包` 与 `wenjin font reg: 3/3`；
+- 卸载 `/u` 时按平面位图逐件清理（`WenJinFontOwned` 低 3 位），**只删安装器自己装的那几件**；
+  用户自装的平面保留文件与注册值，并打印 `left untouched`。
+
+**方式二：手工（无安装器时的退路，见包内 `README.txt`）**
 
 1. 三个 `.ttf` 复制进 `%SystemRoot%\Fonts`（或逐个右键 → 安装）；
 2. **重启**（GDI 在启动时枚举字体族）；
 3. 卸载：删掉这三个文件后重启，**只删自己装的那三个**。
 
-**安装器侧尚未集成**（P10 未完的那一半）：现有 `/fontinstall` 只认单个 `DROID.TTF`
-（`tools/install-rospinyin/droid_font.hpp` 的 `kDroidFontExpectedSize` 一文件一校验）。
-要让 `/status` 报三态（Missing / System / Owned）、`/u` 对称清理，需要把那张单文件表
-扩成"字体族 → 文件列表"，并新增 `WenJinFontState`。这是代码改动，需 guest 复验，
-不在"包体制作"范围内。
+> 判定口径：`/status` 的 `wenjin font` 行看**文件在不在**，`wenjin font reg` 行看**HKLM Fonts 值在不在**。
+> 两行分开是因为「文件在但值缺」是 ReactOS 上的真实故障态（字体只对本次会话生效），
+> 合并成一行会把这个 case 藏起来。手工装法若没写注册值，会看到 `present 3/3` 但 `reg` 少项 —— 重跑
+> `/fontinstall` 即可，不需要手动改注册表。
+
+**为什么不做 `DROID.TTF` 那样的单文件通道**：Droid 补的是 ReactOS UI 替换用的那个族（0.4.17-dev 删掉了它），
+规则是「绝不覆盖系统已有字体」；文津补的是扩展区字形覆盖，规则是「永远装自己这三件」。
+两条通道两种纪律，所以是两张表（`droid_font.hpp` / `wenjin_font.hpp`），不是一个枚举。
 
 ## 7. 与主发行包的关系
 

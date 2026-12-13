@@ -922,6 +922,42 @@ def run(root: Path) -> int:
                 cli_xingma.index('reg_delete_tree(HKEY_CURRENT_USER') and
             "rose::uninstall(" not in gui_pinyin and
             "rose::uninstall(" not in gui_xingma)
+    # P10 (2026-12-13): the WenJin pack is three files, ALL-OR-NOTHING, with
+    # per-plane ownership. Three rules are worth pinning statically because
+    # each one, broken, produces a silent half-install:
+    #   (a) the OS-free table carries the full 64-hex SHA-256 of every plane;
+    #   (b) /u samples the ownership bitmask BEFORE deleting the HKCU key that
+    #       holds it -- the exact ordering bug DEF-011 fixed for RoseSymbol;
+    #   (c) /fontinstall routes by the type of its argument instead of growing
+    #       a second verb, and the single-file DROID path still exists.
+    wenjin_hdr = read(root, "tools/install-rospinyin/wenjin_font.hpp")
+    c.check("P10: 文津三件套常量/全量哈希/位图判据 OS-free 可测",
+            "kWenjinPlaneCount = 3" in wenjin_hdr and
+            "kWenjinAllMask = 0x7u" in wenjin_hdr and
+            "WenJinMinchoP0-Regular.ttf" in wenjin_hdr and
+            "WenJinMinchoP2-Regular.ttf" in wenjin_hdr and
+            "WenJinMinchoP3-Regular.ttf" in wenjin_hdr and
+            "2128e910bb0b335011470f38309678ca83a5f8116a09629d3b37c21b71de7f76"
+            in wenjin_hdr and
+            "62d6cde53928e610c1d836646885b5a20937847c2f0df35de4a8de234fe700bf"
+            in wenjin_hdr and
+            "1a782d99ba924eb5b80a0dabd57d6f49dd04abcbcf61459e23bac28aef39a270"
+            in wenjin_hdr and
+            "should_remove_wenjin_plane" in wenjin_hdr and
+            "wenjin_state_label" in wenjin_hdr)
+    c.check("P10: /u 按平面位图清理且在删 HKCU 键前采样所有权",
+            "const unsigned wenjin_owned = wenjin_owned_mask();" in cli_pinyin
+            and
+            cli_pinyin.index(
+                "const unsigned wenjin_owned = wenjin_owned_mask();") <
+                cli_pinyin.index("RegDeleteKeyW(HKEY_CURRENT_USER") and
+            "should_remove_wenjin_plane(wenjin_owned, i)" in cli_pinyin)
+    c.check("P10: /fontinstall 按入参类型分流，DROID 单文件通道保留",
+            "FILE_ATTRIBUTE_DIRECTORY" in cli_pinyin and
+            "font_install_wenjin(source)" in cli_pinyin and
+            "font_install_droid(source)" in cli_pinyin and
+            "wenjin font   : " in cli_pinyin and
+            "wenjin font reg: " in cli_pinyin)
     # A missing font must be visible, not silent: the caption gains a marker
     # while window_title() itself keeps the pinned "Rose软键盘-<page>" format.
     c.check("M6 字体缺失降级提示：标题追加标记且原格式不变",

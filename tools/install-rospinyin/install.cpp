@@ -23,6 +23,7 @@
 //   /status print the recorded HKL, payload state and optional Droid font state
 //   /u      uninstall (removes our own keys and files; leaves other layouts)
 //   /fontinstall <DROID.TTF>  optional: install the nightly fallback font pack
+//   /fontinstall <dir>        optional: install the WenJin 3-plane pack (P10)
 //
 // WBS 2.3.1 / D3: the HKL is whatever ImmInstallIMEW returns; 0xE0100804 is
 // only a troubleshooting hint, never a hardcoded value.
@@ -41,6 +42,10 @@
 #include <windows.h>
 #include <imm.h>
 #include "droid_font.hpp"
+// P10: the WenJin three-plane pack. Same shape as droid_font.hpp (OS-free
+// table + pure decisions); a separate header because the two packs follow
+// different ownership rules (see its file comment).
+#include "wenjin_font.hpp"
 // M4: SHA-256 for the install-time word-list check. payload_blob.hpp holds
 // only the algorithm (no embedded payload bytes) so including it cannot bloat
 // this CLI with the 27 MB generated macro. lexicon_guard.hpp is the single
@@ -492,7 +497,217 @@ rospinyin::installer::DroidFontState droid_state() {
                          : rospinyin::installer::DroidFontState::System;
 }
 
-int font_install(const wchar_t* source) {
+// --- Optional WenJin 3-plane font pack (P10) ------------------------------
+// Three files, ALL-OR-NOTHING (S0 judge 2): every plane is verified before a
+// single byte is written, so a bad pack cannot leave the guest half-covered --
+// partial coverage renders some codepoints and tofu for the rest, which is
+// worse than no pack at all.
+//
+// Ownership is a per-plane bitmask, not one flag (S0 Q4=A): a plane the user
+// installed themselves has no bit and survives /u untouched, exactly like a
+// system-owned DROID.TTF does.
+
+bool wenjin_font_path(unsigned plane, wchar_t* out, std::size_t cch) {
+    namespace font = rospinyin::installer;
+    if (plane >= font::kWenjinPlaneCount) return false;
+    UINT n = GetWindowsDirectoryW(out, static_cast<UINT>(cch));
+    if (n == 0 || n >= cch) return false;
+    static constexpr wchar_t suffix[] = L"\\Fonts\\";
+    const wchar_t* file = font::kWenjinPlanes[plane].file;
+    if (std::wcslen(out) + std::wcslen(suffix) + std::wcslen(file) >= cch) {
+        return false;
+    }
+    std::wcscat(out, suffix);
+    std::wcscat(out, file);
+    return true;
+}
+
+unsigned wenjin_present_mask() {
+    namespace font = rospinyin::installer;
+    unsigned mask = 0;
+    for (unsigned i = 0; i < font::kWenjinPlaneCount; ++i) {
+        wchar_t path[MAX_PATH]{};
+        if (!wenjin_font_path(i, path, MAX_PATH)) continue;
+        if (GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES) {
+            mask |= font::wenjin_bit(i);
+        }
+    }
+    return mask;
+}
+
+unsigned wenjin_registered_mask() {
+    namespace font = rospinyin::installer;
+    HKEY key = nullptr;
+    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, font::kFontsKey, 0, KEY_READ,
+                      &key) != ERROR_SUCCESS) {
+        return 0;
+    }
+    unsigned mask = 0;
+    for (unsigned i = 0; i < font::kWenjinPlaneCount; ++i) {
+        const std::wstring name = font::wenjin_reg_value_name(i);
+        wchar_t value[MAX_PATH]{};
+        DWORD size = sizeof(value), type = 0;
+        if (RegQueryValueExW(key, name.c_str(), nullptr, &type,
+                             reinterpret_cast<BYTE*>(value), &size) ==
+            ERROR_SUCCESS) {
+            mask |= font::wenjin_bit(i);
+        }
+    }
+    RegCloseKey(key);
+    return mask;
+}
+
+// Sample BEFORE the HKCU install key is deleted -- same trap DEF-011 hit with
+// RoseSymbol: the marker lives inside the key /u removes first.
+unsigned wenjin_owned_mask() {
+    namespace font = rospinyin::installer;
+    HKEY key = nullptr;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, kRegInstall, 0, KEY_READ, &key) !=
+        ERROR_SUCCESS) {
+        return 0;
+    }
+    DWORD value = 0, type = 0, size = sizeof(value);
+    const bool ok =
+        RegQueryValueExW(key, font::kWenjinOwnedValue, nullptr, &type,
+                         reinterpret_cast<BYTE*>(&value), &size) ==
+            ERROR_SUCCESS &&
+        type == REG_DWORD;
+    RegCloseKey(key);
+    return ok ? (value & font::kWenjinAllMask) : 0;
+}
+
+bool wenjin_mark_owned(unsigned planes) {
+    namespace font = rospinyin::installer;
+    HKEY own = nullptr;
+    LSTATUS st = RegCreateKeyExW(HKEY_CURRENT_USER, kRegInstall, 0, nullptr,
+                                 REG_OPTION_NON_VOLATILE, KEY_READ | KEY_WRITE,
+                                 nullptr, &own, nullptr);
+    if (st != ERROR_SUCCESS) return false;
+    DWORD existing = 0, type = 0, size = sizeof(existing);
+    if (RegQueryValueExW(own, font::kWenjinOwnedValue, nullptr, &type,
+                         reinterpret_cast<BYTE*>(&existing), &size) !=
+            ERROR_SUCCESS ||
+        type != REG_DWORD) {
+        existing = 0;
+    }
+    const DWORD merged = (existing & font::kWenjinAllMask) |
+                         (planes & font::kWenjinAllMask);
+    st = RegSetValueExW(own, font::kWenjinOwnedValue, 0, REG_DWORD,
+                        reinterpret_cast<const BYTE*>(&merged),
+                        sizeof(merged));
+    RegCloseKey(own);
+    return st == ERROR_SUCCESS;
+}
+
+// Q3=A: full SHA-256 once, at install time only. /status never hashes -- the
+// GUI asks for /status repeatedly and 58 MB of I/O per query is not a status
+// line, it is a stall.
+// One plane: readable, exact size, exact SHA-256. Named failure output is the
+// point -- "3/3 缺一不可" is useless without saying which one.
+bool wenjin_source_ok(const wchar_t* path, unsigned plane,
+                      unsigned long long* size_out) {
+    namespace font = rospinyin::installer;
+    const font::WenjinPlane& ref = font::kWenjinPlanes[plane];
+    unsigned long long size = 0;
+    if (!file_size(path, &size)) {
+        std::fwprintf(stderr,
+                      L"[error] WenJin %ls not found: %ls\n", ref.tag, path);
+        return false;
+    }
+    if (size != ref.size) {
+        std::fwprintf(stderr,
+                      L"[error] WenJin %ls size mismatch: got %llu, "
+                      L"expected %llu; refusing to install\n",
+                      ref.tag, size, ref.size);
+        return false;
+    }
+    std::string sha;
+    if (!file_sha256(path, &sha) || sha != ref.sha256) {
+        std::fwprintf(stderr,
+                      L"[error] WenJin %ls SHA-256 mismatch; "
+                      L"refusing to install\n",
+                      ref.tag);
+        return false;
+    }
+    if (size_out) *size_out = size;
+    return true;
+}
+
+int font_install_wenjin(const wchar_t* dir) {
+    namespace font = rospinyin::installer;
+    unsigned long long sizes[3]{};
+    // Pass 1: verify the whole pack. Nothing is written until all three pass.
+    for (unsigned i = 0; i < font::kWenjinPlaneCount; ++i) {
+        std::wstring path = dir;
+        path += L"\\";
+        path += font::kWenjinPlanes[i].file;
+        if (path.size() >= MAX_PATH ||
+            !wenjin_source_ok(path.c_str(), i, &sizes[i])) {
+            return kVerifyFailed;
+        }
+    }
+    // Pass 2: copy + register, per plane. A copy failure here is an I/O error
+    // on a verified pack -- reported, and what did land is recorded as owned
+    // so /u can still clean it up.
+    unsigned written = 0;
+    for (unsigned i = 0; i < font::kWenjinPlaneCount; ++i) {
+        const font::WenjinPlane& plane = font::kWenjinPlanes[i];
+        std::wstring path = dir;
+        path += L"\\";
+        path += plane.file;
+        wchar_t dst[MAX_PATH]{};
+        if (!wenjin_font_path(i, dst, MAX_PATH)) {
+            log_error(L"cannot resolve the Fonts directory", GetLastError());
+            return kIoError;
+        }
+        if (!CopyFileW(path.c_str(), dst, FALSE)) {
+            log_error(L"cannot copy a WenJin plane into the Fonts directory",
+                      GetLastError());
+            if (written) wenjin_mark_owned(written);
+            return kIoError;
+        }
+        HKEY fonts = nullptr;
+        LSTATUS st = RegOpenKeyExW(HKEY_LOCAL_MACHINE, font::kFontsKey, 0,
+                                   KEY_WRITE, &fonts);
+        if (st != ERROR_SUCCESS) {
+            st = RegCreateKeyExW(HKEY_LOCAL_MACHINE, font::kFontsKey, 0,
+                                 nullptr, REG_OPTION_NON_VOLATILE, KEY_WRITE,
+                                 nullptr, &fonts, nullptr);
+        }
+        if (st != ERROR_SUCCESS) {
+            log_error(L"cannot open the Fonts registry key", st);
+            if (written) wenjin_mark_owned(written);
+            return kRegError;
+        }
+        const std::wstring name = font::wenjin_reg_value_name(i);
+        st = RegSetValueExW(fonts, name.c_str(), 0, REG_SZ,
+                            reinterpret_cast<const BYTE*>(dst),
+                            static_cast<DWORD>((std::wcslen(dst) + 1) *
+                                               sizeof(wchar_t)));
+        RegCloseKey(fonts);
+        if (st != ERROR_SUCCESS) {
+            log_error(L"cannot register a WenJin plane", st);
+            if (written) wenjin_mark_owned(written);
+            return kRegError;
+        }
+        written |= font::wenjin_bit(i);
+        std::fwprintf(stdout, L"[fontinstall] WenJin %ls copied (%llu B)\n",
+                      plane.tag, sizes[i]);
+    }
+    if (!wenjin_mark_owned(written)) {
+        log_error(L"cannot record WenJin font-pack ownership", GetLastError());
+        return kRegError;
+    }
+    std::fwprintf(stdout,
+                  L"[fontinstall] installed WenJin font pack 3/3; "
+                  L"reboot to render extended-plane glyphs in [全] mode\n");
+    return kOk;
+}
+
+// Q2=A: one command, two packs, decided by what the path is -- a directory is
+// the three-plane WenJin pack, a file is the single DROID.TTF. The Droid path
+// keeps its original behaviour byte for byte.
+int font_install_droid(const wchar_t* source) {
     namespace font = rospinyin::installer;
     unsigned long long size = 0;
     if (!file_size(source, &size)) {
@@ -564,6 +779,15 @@ int font_install(const wchar_t* source) {
     return kOk;
 }
 
+int font_install(const wchar_t* source) {
+    const DWORD attr = GetFileAttributesW(source);
+    if (attr != INVALID_FILE_ATTRIBUTES &&
+        (attr & FILE_ATTRIBUTE_DIRECTORY) != 0) {
+        return font_install_wenjin(source);
+    }
+    return font_install_droid(source);
+}
+
 int show_status() {
     report_payload(kImeFileName);
     report_payload(kDatFileName);
@@ -609,6 +833,23 @@ int show_status() {
         state, registered);
     if (!hint.empty()) {
         std::fwprintf(stdout, L"%ls\n", hint.data());
+    }
+    // P10: the WenJin pack reports presence and registration separately. Files
+    // on disk without their Fonts value is a real ReactOS failure mode -- the
+    // font exists but GDI cannot enumerate it after a reboot -- and one merged
+    // line would hide exactly the case /fontinstall has to fix.
+    const unsigned wenjin_present = wenjin_present_mask();
+    const unsigned wenjin_reg = wenjin_registered_mask();
+    std::fwprintf(stdout, L"wenjin font   : %ls\n",
+                  rospinyin::installer::wenjin_state_label(
+                      wenjin_present, wenjin_owned_mask())
+                      .c_str());
+    std::fwprintf(stdout, L"wenjin font reg: %ls\n",
+                  rospinyin::installer::wenjin_reg_label(wenjin_reg).c_str());
+    const auto wenjin_hint = rospinyin::installer::wenjin_status_hint(
+        wenjin_present, wenjin_reg);
+    if (!wenjin_hint.empty()) {
+        std::fwprintf(stdout, L"%ls\n", wenjin_hint.data());
     }
     return kOk;
 }
@@ -741,6 +982,10 @@ int uninstall() {
     // Capture ownership before the HKCU install key is deleted below.
     const bool remove_font =
         rospinyin::installer::should_remove_droid_font(droid_state());
+    // P10: the WenJin bitmask lives in the SAME HKCU key removed below, so it
+    // must be sampled here for the same reason DEF-011 spelled out for
+    // RoseSymbol -- asking after the delete always answers "nothing owned".
+    const unsigned wenjin_owned = wenjin_owned_mask();
     HKL hkl = nullptr;
     if (load_hkl(&hkl) && hkl) {
         wchar_t sub[MAX_PATH]{};
@@ -841,6 +1086,36 @@ int uninstall() {
                       L"[uninstall] Droid font left untouched (not installed "
                       L"by this package)\n");
     }
+    // P10: per plane, not all-or-nothing. A plane the user installed has no
+    // bit set, keeps both its file and its Fonts value, and says so -- silent
+    // survival is how DEF-011 hid for two rounds.
+    {
+        namespace font = rospinyin::installer;
+        for (unsigned i = 0; i < font::kWenjinPlaneCount; ++i) {
+            if (!font::should_remove_wenjin_plane(wenjin_owned, i)) {
+                if ((wenjin_present_mask() & font::wenjin_bit(i)) != 0) {
+                    std::fwprintf(stdout,
+                                  L"[uninstall] WenJin %ls left untouched "
+                                  L"(not installed by this package)\n",
+                                  font::kWenjinPlanes[i].tag);
+                }
+                continue;
+            }
+            const std::wstring name = font::wenjin_reg_value_name(i);
+            HKEY fonts = nullptr;
+            if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, font::kFontsKey, 0,
+                              KEY_WRITE, &fonts) == ERROR_SUCCESS) {
+                RegDeleteValueW(fonts, name.c_str());
+                RegCloseKey(fonts);
+            }
+            wchar_t path[MAX_PATH]{};
+            if (wenjin_font_path(i, path, MAX_PATH)) {
+                DeleteFileW(path);
+            }
+            std::fwprintf(stdout, L"[uninstall] WenJin %ls removed\n",
+                          font::kWenjinPlanes[i].tag);
+        }
+    }
     // Deliberately no preload-list cleanup: we never wrote one.
     std::fwprintf(stdout, L"[uninstall] done\n");
     return kOk;
@@ -873,6 +1148,8 @@ void usage() {
         L"  /status  show payload / lexicon hash / HKL / layout / font state\n"
         L"  /u       uninstall\n"
         L"  /fontinstall <DROID.TTF>  optional nightly font pack\n"
+        L"  /fontinstall <dir>        optional WenJin 3-plane pack "
+        L"(all-or-nothing)\n"
         L"On ReactOS run /step1../step4 separately and reboot after each.\n"
         L"This tool never adds a default keyboard layout (M0 0xF4 red line).\n");
 }

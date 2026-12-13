@@ -16,6 +16,7 @@
 #include "miniz.h"
 
 #include "droid_font.hpp"
+#include "wenjin_font.hpp"
 #include <imfw/rose_symbol_font.hpp>
 #include "gui_logic.hpp"
 #include "install_steps.hpp"
@@ -213,6 +214,94 @@ void test_droid_font_pack() {
     check(font::droid_font_status_hint(font::DroidFontState::System, true)
               .empty(),
           "healthy system font emits no warning");
+}
+
+// P10: the WenJin pack is three files, all-or-nothing, with per-plane
+// ownership. Everything that decides behaviour lives in the OS-free header, so
+// the matrix below is a complete description of /fontinstall and /u without a
+// guest. The size/SHA constants are pinned against the pack's SHA256SUMS.txt:
+// a rebuild that changes a byte must change this file in the same commit.
+void test_wenjin_font_pack() {
+    namespace font = installer;
+    check(font::kWenjinPlaneCount == 3 && font::kWenjinAllMask == 0x7u,
+          "WenJin pack is three planes with a 3-bit ownership mask");
+
+    check(font::kWenjinPlanes[0].size == 21796408ULL &&
+              font::kWenjinPlanes[1].size == 29163328ULL &&
+              font::kWenjinPlanes[2].size == 6050252ULL,
+          "WenJin pack pins the three exact file sizes");
+    check(std::string_view(font::kWenjinPlanes[0].sha256) ==
+              "2128e910bb0b335011470f38309678ca83a5f8116a09629d3b37c21b71de7f76",
+          "WenJin P0 SHA-256 is the full 64-hex value from SHA256SUMS.txt");
+    check(std::string_view(font::kWenjinPlanes[1].sha256) ==
+              "62d6cde53928e610c1d836646885b5a20937847c2f0df35de4a8de234fe700bf",
+          "WenJin P2 SHA-256 is the full 64-hex value from SHA256SUMS.txt");
+    check(std::string_view(font::kWenjinPlanes[2].sha256) ==
+              "1a782d99ba924eb5b80a0dabd57d6f49dd04abcbcf61459e23bac28aef39a270",
+          "WenJin P3 SHA-256 is the full 64-hex value from SHA256SUMS.txt");
+
+    // The family names must match plane_face_name() verbatim: the renderer
+    // picks a face by name, and a drift here is a silent tofu.
+    check(std::wstring_view(font::kWenjinPlanes[0].family) ==
+              L"WenJin Mincho Plane 0" &&
+              std::wstring_view(font::kWenjinPlanes[1].family) ==
+                  L"WenJin Mincho Plane 2" &&
+              std::wstring_view(font::kWenjinPlanes[2].family) ==
+                  L"WenJin Mincho Plane 3",
+          "WenJin family names match the shipped plane_face_name()");
+    check(font::wenjin_reg_value_name(0) ==
+              L"WenJinMinchoP0-Regular.ttf (TrueType)",
+          "Fonts value name is the file name plus (TrueType)");
+
+    // Ownership matrix: bit i decides plane i and nothing else.
+    for (unsigned owned = 0; owned <= font::kWenjinAllMask; ++owned) {
+        for (unsigned i = 0; i < font::kWenjinPlaneCount; ++i) {
+            const bool expect = (owned & (1u << i)) != 0;
+            check(font::should_remove_wenjin_plane(owned, i) == expect,
+                  "per-plane ownership decides per-plane cleanup");
+        }
+    }
+    check(!font::should_remove_wenjin_plane(font::kWenjinAllMask, 3),
+          "an out-of-range plane is never removed");
+
+    check(font::wenjin_state_label(0, 0).find(L"MISSING") !=
+              std::wstring::npos,
+          "no files on disk reads as MISSING");
+    check(font::wenjin_state_label(font::kWenjinAllMask, 0).find(
+              L"system fonts") != std::wstring::npos,
+          "all three present but unowned reads as system fonts");
+    check(font::wenjin_state_label(font::kWenjinAllMask,
+                                   font::kWenjinAllMask)
+                  .find(L"RosPinyin") != std::wstring::npos,
+          "all three owned reads as our font pack");
+    check(font::wenjin_state_label(font::kWenjinAllMask, 0x5u).find(
+              L"mixed") != std::wstring::npos,
+          "partial ownership is reported as mixed, not as ours");
+    const std::wstring partial = font::wenjin_state_label(0x3u, 0x3u);
+    check(partial.find(L"INCOMPLETE 2/3") != std::wstring::npos &&
+              partial.find(L"P3") != std::wstring::npos,
+          "a two-of-three install names the missing plane");
+    check(font::wenjin_missing_list(0x5u) == L"P2",
+          "missing list names the absent plane in table order");
+
+    check(font::wenjin_reg_label(font::kWenjinAllMask) == L"3/3",
+          "complete registration prints a bare 3/3");
+    check(font::wenjin_reg_label(0x1u).find(L"missing P2, P3") !=
+              std::wstring::npos,
+          "partial registration names what is missing");
+
+    // Files present but no Fonts value is the failure /fontinstall fixes.
+    check(font::wenjin_status_hint(font::kWenjinAllMask,
+                                   font::kWenjinAllMask)
+              .empty(),
+          "a fully healthy pack emits no hint");
+    check(contains(font::wenjin_status_hint(0, 0), L"/fontinstall"),
+          "missing pack hint names the install command");
+    check(!font::wenjin_status_hint(font::kWenjinAllMask, 0x3u).empty(),
+          "files without their Fonts values still warn");
+    check(contains(font::wenjin_usage_line(), L"/fontinstall") &&
+              contains(font::wenjin_usage_line(), L"all-or-nothing"),
+          "CLI usage states the all-or-nothing rule");
 }
 
 void test_rose_symbol_font() {
@@ -511,6 +600,7 @@ int main() {
     test_install_steps();
     test_font_hint();
     test_droid_font_pack();
+    test_wenjin_font_pack();
     test_rose_symbol_font();
     test_payload_blob();
     test_miniz_roundtrip();

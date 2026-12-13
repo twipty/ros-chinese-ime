@@ -125,6 +125,9 @@ inline std::wstring font_hint_message() {
          + L"WenJinMinchoP3-Regular.ttf（同一字体族，三者缺一不可），\n"
          + L"必须三字体齐备才能正常显示，缺少任意一个的后果不可预知。\n"
          + L"用同目录 SHA256SUMS.txt 校验后安装，并重启系统。\n"
+         + L"P10：三件下齐后也可一次装齐（解包出三个 ttf，给安装器目录）——\n"
+         + L"  install-rospinyin.exe /fontinstall <解包目录>\n"
+         + L"三件全部通过校验才会写入，缺一件或哈希不符则一件都不装。\n"
          + L"[快] 模式使用系统 Droid 字体，无需安装额外字体。";
 }
 
