@@ -7,6 +7,22 @@
 
 ## 未发布
 
+### P2 中文态全角：数字/空格/符号真的上屏全角（2026-12-13）
+
+- **症状**：工具栏（或 Ctrl+Shift+Space）切到全角后，**中文态**的数字、空格、`/` `{` `@` 一类
+  无中文标点形的符号仍以半角进应用；英文态正常。取证 `m0/vm/evidence/p2width/cn_digits.png`
+  （Run 框 `123`）、`cn_letters.png`（Notepad `123` + 拼音候选）。
+- **根因**：`host_key.cpp` 唯一的全角分支条件是 `!host.is_open()`，中文态落到「选择键」分支后
+  `return session.composing && !pager.empty()`，空组合恒 false → 键交系统布局半角。`session.fullwidth`
+  在中文态没有任何分支读取。
+- **修复**：新增 `chinese_idle_fullwidth_unit()`（排除 `is_input_char` 字母与 `punctuation()` 已映射
+  的中文标点），`wants_key()` 在选字/翻页分支**之前**认领、`handle_key()` 用同一判据
+  `apply_character_width(..., true)` 上屏。组合中 `1`-`9`/空格仍选字、`-` `=` `,` `.` 仍翻页；
+  `.` 仍出 `。`，不会变 `．`。`english_fullwidth_char` 更名 `printable_ascii_unit`（行为不变）。
+- **配额**：`tools/seams.py` 的 `scheme-policy` 16 → 18（同一 resolver 里多问 scheme 两件事，已登记）。
+- **验证**：`ctest` 33/33、`check_m1` 174/174、`win32-mingw` 重建 `rospinyin.ime`；
+  **6082 实机截图待跑**（与第 16 轮 S2 的 4/5/6 项合批）。
+
 ### M4 6082 stable 词组对照通过 + DEF-013 立项（2026-12-12）
 
 - 环境：从 `reactos-stable.qcow2` 克隆的 `m4-6082.qcow2`（不破坏 12-07 的 M6 验收现场），ReactOS **0.4.16 stable**，QMP `:6613`。
