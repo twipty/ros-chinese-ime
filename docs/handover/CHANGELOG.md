@@ -7,6 +7,29 @@
 
 ## 未发布
 
+### K0 收尾：6082 stable 对照通过，M4 部署链三档闭环（2026-12-13）
+
+- **背景**：`m0/vm/evidence/m4-6082/REPORT.md`（12-12）只做了词组对照（`cizu`/`zhongwen`/`jisuanji`），
+  K0 判据原文里的 `guest nihao→你好` 与 `/status` 防护未覆盖；该盘随后又被第 16/17 轮改动过。
+  本轮用 13:39 重打的发布包重走一遍正链。
+- **结果**：`/status` 四条全绿（ime `1,183,205` B / dat `1,088,122` B /
+  lexicon `6,530,601` B + `sha a89ec5e5…(OK)` / `HKL E0210804` + layout key present）；
+  `nihao` → 候选 `1.你好` → 正文「你好」（`column 3`）；
+  `jisuanji` → 候选 `1.计算机 2.机` → 正文「计算机」（`Line 2, column 4`，顺带复核 DEF-013 去重）；
+  stale `rospinyin.ime.old` 已清零。
+- **核心发现**：覆盖安装报「输入法注册失败…错误码 3」，定位到
+  `tools/install-rospinyin/install.cpp:358` 的 `ImmInstallIMEW()` 需 `LoadLibrary` 目标 `.ime`，
+  而该文件正被运行中的输入法映射。**文件层面已写入成功，仅注册失败，单纯重启无效**。
+  有效流程：`Preload` 全改 `00000409` → 重启（托盘仅 `EN`，IME 不加载）→ GUI 装成 →
+  安装器写回 `E0210804`，设为第 1 项 + 重启 → 工具条出现。
+- **另两条坑**：`Preload` 原有两条重复 `E0210804`（建议安装器去重）；
+  手动跑 CLI `/step1` 会因旁缺 payload 把 IME 写成 `917,979` B（已 `copy /y` 恢复）。
+- **文档**：`m0/vm/evidence/M4-GUEST-VERIFY-STEPS.md` 新增 §9「已知坑」四条；
+  排期表 K0 行 `⏳ 仅 6082 对照待补` → `✅ 三档实机闭环`。
+- **证据**：`m0/vm/evidence/k0-6082/REPORT.md` + `steps/`（160 帧）。
+- **边界**：判据 3（缺失/损坏拒绝加载）仍未在 stable 做破坏性负向，由宿主四类硬失败用例覆盖；
+  `/status` 报 `Droid font : MISSING` 但正文渲染正常（系统回退其它 CJK 字体），字体交付属 P10。
+
 ### 发布包 payload 重打：安装器内嵌新 IME（2026-12-13）
 
 - **动机**：GUI 安装器的四份 RCDATA 仍内嵌 12-12 的旧 IME（1,176,967 B）。不重打就等于

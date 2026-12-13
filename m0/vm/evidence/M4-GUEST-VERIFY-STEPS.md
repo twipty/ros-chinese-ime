@@ -163,3 +163,43 @@ Alt+Shift 切到「中文(简体) - RosPinyin」，打开记事本，逐项操�
 > **重启 API 注意**：本版用 `ExitWindowsEx(EWX_REBOOT|EWX_FORCE)` + 提权。按 S0 裁决，
 > 若 6081/6082 实测不成功（第 10 项失败），我会改成 `shutdown /r` 单一方案并重新打包，
 > 届时再复验。失败弹窗分支（AC8）在 API 失败时会显示「请手动执行 shutdown /r」。
+## 9. 已知坑（2026-12-13 6082 对照实测补充）
+
+> 本轮按判据从零走了一遍正链，踩到四条；报告见
+> `m0/vm/evidence/k0-6082/REPORT.md`。装前先看本节，能省一轮重装。
+
+### 9.1 `ImmInstallIMEW` 在 IME 已加载时必失败（错误码 3）
+
+覆盖安装时弹「输入法注册失败，请确认以管理员权限运行…错误码：3」。
+定位：`tools/install-rospinyin/install.cpp:358` 的 `ImmInstallIMEW()` 要
+`LoadLibrary` 目标 `.ime` 读 IME 信息，而该文件正被运行中的输入法映射。
+
+**注意：文件层面其实已经成功**（旧件改名 `.old`、新件已写入），只有注册失败；
+**单纯重启无效**，因为登录后 IME 立刻重新加载。
+
+有效流程（6082 实测通过）：
+
+1. 控制台切**英文态**，把 `HKCU\Keyboard Layout\Preload` 全部改成 `00000409`：
+   `reg add "HKCU\Keyboard Layout\Preload" /v 1 /t REG_SZ /d 00000409 /f`（2、3 同）
+2. 重启 —— 托盘只剩 `EN`，IME 不加载、文件不被映射
+3. 再跑 GUI → 勾选 → 安装 → 覆盖「是」→ 成功
+4. 安装器会把 `E0210804` 写回 Preload 末尾；把该项设为**第 1 项**（另加一条
+   `00000409` 作英文）后重启 → 玫瑰标工具条出现，IME 生效
+
+### 9.2 装前查 `Preload` 有无重复项
+
+2026-12-13 实测该盘为 `1=E0210804 / 2=E0210804 / 3=E0200804`（同值重复）。
+是否直接导致 9.1 未隔离验证，但清成单一项后一次通过。**建议安装器对 Preload 去重。**
+
+### 9.3 别手动跑 CLI 的 `/step1`
+
+在只有 `install-rospinyin.exe` 的目录里跑 `/step1`，CLI 会报
+`rospinyin.dat is missing next to this exe`，**但仍写 IME**，结果是
+`system32\rospinyin.ime` 变成 **917,979 B**（非发布件的 1,183,205 B）。
+清理残留走 GUI，或先把 IME/dat/lexicon 下到 CLI 同目录再跑。
+补救：`wget .../ROSPINYIN.IME` → `copy /y` 回 system32 → 复跑 `/status` 确认字节数。
+
+### 9.4 中文态下控制台吞 `\`
+
+IME 在中文态时 `cd c:\test` 实际只到 `cd c:TEST`（报 `Bad command or filename - TEST`），
+`c:\reactos\system32\...` 同样失败。**在控制台敲带路径的命令前先切英文态**（工具条第 1 个图标）。

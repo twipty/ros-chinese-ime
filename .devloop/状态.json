@@ -295,11 +295,16 @@
       "at": "2026-12-13 13:44",
       "stage": "S7",
       "note": "推送前发现本地/远端自 38c0d86 起分成两条链（18 对提交树全等、仅 SHA 不同，.git/shallow 挡住 merge-base）：备份分支 backup/pre-push-20261213，rebase --onto origin/main 重放 6 笔，HEAD 树 d9bb0669 不变，push 98ca669..ebbe6eb 快进成功。随后重打 payload 并复核全部门禁。"
+    },
+    {
+      "at": "2026-12-13 14:40",
+      "stage": "验收",
+      "note": "K0 6082 stable 对照补齐：新 payload 实机装成，/status 四条全绿，nihao→你好 + jisuanji→计算机 上屏，stale .old 清空，DEF-013 去重顺带复核。核心发现：ImmInstallIMEW 在 IME 已加载时必失败（错误码 3），须先把 Preload 改成纯英文键盘并重启使其不加载。K0 三档闭环。"
     }
   ],
   "open_items": [],
   "created_at": "2026-11-23 15:40:40",
-  "updated_at": "2026-12-13 13:44",
+  "updated_at": "2026-12-13 14:40",
   "rounds": [
     {
       "at": "2026-11-23 15:40:49",
@@ -834,8 +839,42 @@
           "at": "2026-12-13 13:24"
         }
       ]
+    },
+    {
+      "at": "2026-12-13 14:40",
+      "name": "K0 6082 stable 对照：M4 部署链三档闭环",
+      "items": [
+        {
+          "item": "起因：m4-6082/REPORT.md（12-12）只做词组对照，缺判据原文的 nihao→你好 与 /status 防护；且盘已被第 16/17 轮改动过",
+          "at": "2026-12-13 14:02"
+        },
+        {
+          "item": "装前核验：guest wget 新 GUI 3,722,178 B，rhash f8d2e67d… 与宿主一致；m0/share/SHA256SUMS.txt 补 GUI/IME 两行，python 逐行复核 10/10",
+          "at": "2026-12-13 14:05"
+        },
+        {
+          "item": "首装失败：ImmInstallIMEW 错误码 3——IME 已加载时无法 LoadLibrary 自身。文件已写入，仅注册失败；单纯重启无效",
+          "at": "2026-12-13 14:20"
+        },
+        {
+          "item": "解法：Preload 三条改 00000409 → 重启（托盘仅 EN，IME 不加载）→ GUI 装成；安装器写回 E0210804，设为第 1 项 + 重启 → 玫瑰标工具条出现",
+          "at": "2026-12-13 14:28"
+        },
+        {
+          "item": "教训：手动跑 CLI /step1 把 IME 写成 917,979 B（旁缺 payload 解包不完整），已用 copy /y 恢复 1,183,205 B；del .old 后 /status 不再报 stale",
+          "at": "2026-12-13 14:33"
+        },
+        {
+          "item": "验收：/status 四条全绿；候选 1.你好 → 正文「你好」；1.计算机（2.机，DEF-013 去重复核）→「计算机」，Line 2 column 4",
+          "at": "2026-12-13 14:35"
+        },
+        {
+          "item": "证据：m0/vm/evidence/k0-6082/（160 帧 steps/ + REPORT.md）；M4-GUEST-VERIFY-STEPS.md 追加 §9 四条坑；排期表 K0 ⏳→✅",
+          "at": "2026-12-13 14:40"
+        }
+      ]
     }
   ],
-  "round": "第16轮 轻声词条归一化（DEF-014 + DEF-013）已收口",
-  "note": "第16轮（DEF-014 + DEF-013）与第17轮（P2 中文态全角）均已收口并推送（远端 ebbe6eb）。13:38 按 owner 授权重打发布包 payload：GUI 3,722,178 B，内嵌 IME 1,183,205 B / fc4f1d07…== 6082 实机件；exe 内四份压缩流逐字节命中。遗留：DEF-012、本盘记事本 CJK 字体缺失。"
+  "round": "K0 6082 stable 对照补齐（M4 部署链三档闭环）",
+  "note": "2026-12-13 K0 收尾：6082 stable 用 13:39 重打的新 payload（f8d2e67d… / 3,722,178 B）重走 M4 部署链正链并通过——/status 四条全绿（ime 1,183,205 / dat 1,088,122 / lexicon 6,530,601 + sha a89ec5e5…(OK) / HKL E0210804），nihao→你好、jisuanji→计算机 上屏，stale .old 已清；顺带复核 DEF-013 去重。K0 至此 6080 + 6081 + 6082 三档齐备，无 ⏳ 待补。遗留：DEF-012（软键盘按下态）、P10 字体包、判据 3 的实机破坏性负向未做"
 }
