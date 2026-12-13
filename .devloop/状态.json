@@ -1,5 +1,5 @@
 {
-  "stage": "S7",
+  "stage": "S1",
   "history": [
     {
       "at": "2026-11-26 20:30:56",
@@ -365,11 +365,21 @@
       "at": "2026-12-13 22:10",
       "stage": "运维",
       "note": "6081 复原：owner 裁决用新构建重装。按 /step1(需同目录 .ime/.dat/lexicon，CLI 无内嵌负载)→重启→/step2(HKL E0220804)→重启→/step3+/step4→重启 走完；清掉 /u 遗留的两条僵尸布局 E0200804/E0210804，Preload 重排为 1=E0220804 + 2=00000409，托盘由 EN 变玫瑰图标，IME 成为开机布局。再装文津三件套 → 最终 /status 同时 ime 1,183,205 + wenjin 3/3。新发现：nightly 候选窗只画编号不画候选字（排除字体缺失，疑 0.4.17-dev 回归，6082 stable 正常），待立项；另中文态会吞记事本 Alt+O 菜单加速键。"
+    },
+    {
+      "at": "2026-12-13 22:20",
+      "stage": "S0",
+      "note": "第19轮（DEF-012 软键盘按下态）立项：owner 三问全 A —— Q1 由 IME 键路径主动转发、轮询降兜底；Q2 只亮字符键（修饰键不单亮）；Q3 三键逐像素实机。S0 核实三件套俱在、取值唯一来源 GetAsyncKeyState，软键盘与 IME 同进程同 UI 线程故不升 L2。"
+    },
+    {
+      "at": "2026-12-13 22:35",
+      "stage": "S1",
+      "note": "第19轮 S1：新增 imfw/soft_key_press.hpp（OS-free 状态机，500ms 新鲜度让位）；soft_keyboard 加 note_physical_key + 轮询改新鲜度优先；ime_ui 加 UiSoftKeyPress；imm_entry 在 event 之后、早返回之前转发；+tests/soft-key-press ≈16 断言；seams ui-exit 15→16；check_m1 +3 条（177→180）；实机 6081 三键逐像素 + 英文态兜底。待 owner 授权落实。"
     }
   ],
   "open_items": [],
   "created_at": "2026-11-23 15:40:40",
-  "updated_at": "2026-12-13 22:10",
+  "updated_at": "2026-12-13 22:35",
   "rounds": [
     {
       "at": "2026-11-23 15:40:49",
@@ -940,6 +950,6 @@
       ]
     }
   ],
-  "round": "第18轮 P10 字体包集成（收口）",
-  "note": "P10 关闭。6081 已复原为「新 IME(1,183,205, 开机布局) + 文津 3/3」。待决：nightly 候选窗不画字（新发现，建议立项）、DEF-012 软键盘按下态（owner 指定下一项）、判据 3 破坏性负向、第14轮三层 rank。"
+  "round": "第19轮 DEF-012 软键盘按下态",
+  "note": "待 owner 授权 S1 后进 S2。范围 L1：framework 内 5 文件 + 新 OS-free 头 + 新测试 + 缝/门禁；不碰 ime/、.def、dat、安装器。"
 }
