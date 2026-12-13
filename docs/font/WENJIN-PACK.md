@@ -98,7 +98,6 @@ install-rospinyin.exe /fontinstall <解包目录>
   用户自装的平面保留文件与注册值，并打印 `left untouched`。
 
 **方式二：手工（无安装器时的退路，见包内 `README.txt`）**
-
 1. 三个 `.ttf` 复制进 `%SystemRoot%\Fonts`（或逐个右键 → 安装）；
 2. **重启**（GDI 在启动时枚举字体族）；
 3. 卸载：删掉这三个文件后重启，**只删自己装的那三个**。
@@ -111,6 +110,16 @@ install-rospinyin.exe /fontinstall <解包目录>
 **为什么不做 `DROID.TTF` 那样的单文件通道**：Droid 补的是 ReactOS UI 替换用的那个族（0.4.17-dev 删掉了它），
 规则是「绝不覆盖系统已有字体」；文津补的是扩展区字形覆盖，规则是「永远装自己这三件」。
 两条通道两种纪律，所以是两张表（`droid_font.hpp` / `wenjin_font.hpp`），不是一个枚举。
+
+> **实机结论（2026-12-13，6081 nightly 0.4.17-dev build 20261128，10/10 判据通过）**：
+> 装前三态 `MISSING / 0‥3`，装后 `present 3/3` + `reg: 3/3`，重启后不变；三件落在
+> `%SystemRoot%\Fonts` 合计 57,009,988 B；GDI 列表出现三个族名，`Font:` 读全名时 `Script` 自动切
+> `CHINESE_GB2312`；选 Plane 0 时 `你好世界`/`㐀㐁` 出字形而 Plane2/3 仍方框，选 Plane 2 时
+> `𠀀𠀁` 出字形而 Plane3 仍方框（逐平面分工成立）；`/u` 后 `File not found` + `reg: 0/3`，
+> `RoseSymbol` 与 `Droid font` 均 `left untouched`，重启后族名从列表消失；缺 P3 时
+> `[error] WenJin P3 not found`、退出码 **恰为 4**、`Fonts` 目录零落盘。
+> 取证：`m0/vm/evidence/p18-6081/REPORT.md`。
+> 注意：`/u` 是**整机卸载**，会把 RosPinyin 本体（IME/dat/lexicon）一并卸掉。
 
 ## 7. 与主发行包的关系
 

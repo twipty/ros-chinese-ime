@@ -277,3 +277,20 @@ IME 在中文态时 `cd c:\test` 实际只到 `cd c:TEST`（报 `Bad command or 
 - 装完不重启，`[全]` 模式仍可能方框 —— GDI 在启动时枚举族，**重启是判据的一部分**。
 - 若 `/status` 显示 `present 3/3` 但 `reg` 缺项，说明文件落了值没落（权限/键不存在），
   重跑 `/fontinstall` 即可，不需要手动改注册表。
+
+### 10.5 2026-12-13 实跑补记（6081，助手注入键鼠，10/10 通过）
+
+- **本盘没有 `wget`**。`tools.iso` 挂在 D:（卷标 `ROSPINYIN_TOOLS`），先
+  `copy d:\wget.exe c:\wj\` 再下载；`c:\wj` 在 PATH 之外，但当前目录可直接执行 `wget`。
+- ⚠️ **D: 里的 `INSTALL-ROSPINYIN.EXE` 是 751,816 B 旧件**（2026-12-12 刻盘），
+  不要拿它验收；被测 CLI 一律从 `http://10.0.2.2:8000/install-rospinyin.exe` 取（765,671 B）。
+- 判据 6/7 的取证路径不必走 IME `[全]`：`notepad glyph.txt` → `Alt+O` → `Font…`，
+  选 `WenJin Mincho Plane 0/2/3` 即可。族名在列表**末尾**，列表不响应 `End`/字母跳转，
+  只能点右侧滚动条下箭头（约 22 格）；点中条目后列表会轻微滚动，**二次定位要按新截图**。
+  选中后 `Script` 会从 `Vietnamese/Arabic` 自动变 `CHINESE_GB2312`，这是族被识别为中文的旁证。
+- 退出码判定用 `if errorlevel N`（`>=`语义），要钉死 4 就同时跑 `if errorlevel 5`（应不打印）与
+  `if errorlevel 4`（应打印）；`echo %errorlevel%` 取到的是**上一条**命令的码，别用在同一行。
+- ⚠️ **`/u` 是整机卸载**：会连 `rospinyin.ime/dat/lexicon` 一起删（`/status` 变 `MISSING`、
+  `recorded HKL (none)`）。若还要保留 IME，`/u` 之后必须
+  `/step1`→重启→`/step2`→重启→`/step3`→`/step4` 重装（`ImmInstallIMEW` 需文件未被映射）。
+- 半件负向（§10.3）实测：改名而不是删除（`ren ...P3... P3.bak`）更安全，验完可原样改回。

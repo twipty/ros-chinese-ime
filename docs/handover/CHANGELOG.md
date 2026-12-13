@@ -7,6 +7,19 @@
 
 ## 未发布
 
+### P10 实机验收通过：6081 nightly 10/10（2026-12-13）
+
+- 判据全过：装前 `MISSING / 0‥3` → 装后 `present 3/3` + `reg: 3/3` → **重启后不变** →
+  `%SystemRoot%\Fonts` 三件合计 57,009,988 B → GDI 列表出现三个族名（`Font:` 读全名时
+  `Script` 自动切 `CHINESE_GB2312`）→ **逐平面出字形**（P0 下 `你好世界`/`㐀㐁` 成立、
+  Plane2/3 方框；P2 下 `𠀀𠀁` 成立、Plane3 方框）→ `/u` 三行 `removed` 且
+  `RoseSymbol`/`Droid font` 均 `left untouched` → 卸载重启后族名从列表消失 →
+  缺 P3 时 `[error] WenJin P3 not found`、退出码**恰为 4**、`Fonts` 目录零落盘。
+- 取证：`m0/vm/evidence/p18-6081/REPORT.md`（72 帧，关键帧入库）+ 驱动 `m0/vm/p18_step.py`。
+- 风险销项：S1 登记的「25 字符族名作 `Fonts` 值名能否成立」未发生，重启后仍可枚举。
+- **运维提示**：`/u` 是整机卸载，会连 RosPinyin 本体（IME/dat/lexicon）一起卸；
+  验收盘做完字体判据后若还需要 IME，须按 `/step1→重启→/step2→重启→/step3→/step4` 重装。
+
 ### P10 字体包集成：`/fontinstall` 认识文津三件套了（2026-12-13）
 
 - **背景**：文津 P0/P2/P3 三件套（57,009,988 B，覆盖 dat 44,683/44,683 = 100%）早已做好并校验，
