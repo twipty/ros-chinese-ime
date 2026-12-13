@@ -290,11 +290,16 @@
       "at": "2026-12-13 13:56",
       "stage": "S2→S7",
       "note": "第16轮落实：DEF-014（is_tone_marker 剥轻声 5）+ DEF-013（装配末尾按 text 去重）。lexeval 58.20%→65.20%、未出现 55→0；6082 实机三词候选 1 命中、jisuanji 去重；P2 中文态全角实机 A/B 通过并关闭。遗留：payload 重打、DEF-012"
+    },
+    {
+      "at": "2026-12-13 13:44",
+      "stage": "S7",
+      "note": "推送前发现本地/远端自 38c0d86 起分成两条链（18 对提交树全等、仅 SHA 不同，.git/shallow 挡住 merge-base）：备份分支 backup/pre-push-20261213，rebase --onto origin/main 重放 6 笔，HEAD 树 d9bb0669 不变，push 98ca669..ebbe6eb 快进成功。随后重打 payload 并复核全部门禁。"
     }
   ],
   "open_items": [],
   "created_at": "2026-11-23 15:40:40",
-  "updated_at": "2026-12-13 14:00",
+  "updated_at": "2026-12-13 13:44",
   "rounds": [
     {
       "at": "2026-11-23 15:40:49",
@@ -797,6 +802,10 @@
         {
           "item": "S7 提交清单：发布包 payload 未重打（唯一未收口交付项）",
           "at": "2026-12-13 13:54"
+        },
+        {
+          "item": "发布包 payload 重打：pack_payload.py + GUI 重建，exe 内 IME/DAT/CLI/LEX 逐字节命中，ctest 33/33",
+          "at": "2026-12-13 13:40"
         }
       ]
     },
@@ -828,5 +837,5 @@
     }
   ],
   "round": "第16轮 轻声词条归一化（DEF-014 + DEF-013）已收口",
-  "note": "第16轮 S1 获 owner 授权（13:11），S2–S5 一次落实：syllable_of 用 is_tone_marker 剥 5、recompute 末尾按 text 去重；lexeval 首选 58.20%→65.20%、未出现 55→0；6082 实机 women/yige/shenme 候选 1 命中 + jisuanji 去重 + P2 全角 6 键 A/B。第17轮 P2 据此关闭。遗留：发布包 payload 重打、DEF-012"
+  "note": "第16轮（DEF-014 + DEF-013）与第17轮（P2 中文态全角）均已收口并推送（远端 ebbe6eb）。13:38 按 owner 授权重打发布包 payload：GUI 3,722,178 B，内嵌 IME 1,183,205 B / fc4f1d07…== 6082 实机件；exe 内四份压缩流逐字节命中。遗留：DEF-012、本盘记事本 CJK 字体缺失。"
 }

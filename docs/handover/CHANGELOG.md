@@ -7,6 +7,24 @@
 
 ## 未发布
 
+### 发布包 payload 重打：安装器内嵌新 IME（2026-12-13）
+
+- **动机**：GUI 安装器的四份 RCDATA 仍内嵌 12-12 的旧 IME（1,176,967 B）。不重打就等于
+  用新装的方式把 DEF-014 / P2 两个修复装回旧件。
+- **流程**（`pack_payload.py` 默认从 `m0/share/` 取件）：重建 CLI（源码无变更，ninja 报 no work）
+  → 覆盖 `m0/share/rospinyin.ime`（1,183,205 B / `fc4f1d07…`）与 `install-rospinyin.exe`
+  → `python tools/install-rospinyin/pack_payload.py` → 重建 `install-rospinyin-gui`。
+- **结果**：GUI **3,722,178 B**（旧 3,720,642，+1,536）。payload：IME 1,183,205 → 383,124
+  （crc32 `5C298536`）、DAT 1,088,122 → 214,053、CLI 751,816 → 214,597、LEX 6,530,601 → 1,869,010
+  （`a89ec5e5…` 未变）。
+- **校验**：直接在 exe 镜像里按字节定位压缩流——IME/DAT/CLI 连续命中（偏移 `0xA1B10` / `0xFF3A8` /
+  `0x1337D0`），LEX 八个 RCDATA 段全部命中；宿主 `installer-logic` 解压四份 blob 与常量逐个对齐，
+  `ctest` 33/33、`check_m1` 174/174（LEX 未压缩大小断言仍 6,530,601）、`check_core` 10/10、
+  `check_docs` 7/7、`check_icons` 33/33。
+- **产物**：`m0/share/INSTALL-ROSPINYIN-GUI.EXE` 与 `INSTALL-ROSPINYIN-GUI-P16P17.EXE`（同一份）。
+  实机那个 `system32\rospinyin.ime` 与本 payload 内的 IME 是同一 SHA-256，**验过的就是发出去的**。
+- `tools/install-rospinyin/payload_base64.hpp` 是生成文本，照惯例入库；只改这份头文件与文档。
+
 ### DEF-014 轻声词条可达 + DEF-013 候选去重（2026-12-13）
 
 - **DEF-014**：`syllable_of()` 只剥调号 `1-4`，CC-CEDICT 的轻声音节 `5`（`wo3men5`）留在键里，
@@ -20,7 +38,7 @@
   总数 +35 净增，不调分数凑数）。`--probe jisuanji` 只剩一条 3,000,000。
 - **实机（6082 stable）**：候选 1 分别为 我们/一个/什么，`jisuanji` 第 2 位是「机」，三词均提交成功；
   证据 `m0/vm/evidence/p17/`。部署只换 `system32\rospinyin.ime`（1,183,205 B，旧件留 `.old`），
-  **发布包 payload 未重打**，下一发布节点需重打。
+  发布包 payload 已于同日重打（见上节），安装器内嵌件与实机件同 SHA-256。
 - 门禁：`ctest` 33/33、`check_m1` 174/174、`check_core` 10/10、`check_docs` 7/7、`win32-mingw` 通过；
   dat 仍 6,530,601 B / `a89ec5e5…`。
 
@@ -38,7 +56,8 @@
   `.` 仍出 `。`，不会变 `．`。`english_fullwidth_char` 更名 `printable_ascii_unit`（行为不变）。
 - **配额**：`tools/seams.py` 的 `scheme-policy` 16 → 18（同一 resolver 里多问 scheme 两件事，已登记）。
 - **验证**：`ctest` 33/33、`check_m1` 174/174、`win32-mingw` 重建 `rospinyin.ime`；
-  **6082 实机截图待跑**（与第 16 轮 S2 的 4/5/6 项合批）。
+  6082 实机通过 ✅（中文态 `123`+空格+`/`+`.` 出六个等宽全角码点，切半角后同一三键出可读 ASCII
+  `123`，见 `m0/vm/evidence/p17/27_halfwidth_ab.png`）。
 
 ### M4 6082 stable 词组对照通过 + DEF-013 立项（2026-12-12）
 
