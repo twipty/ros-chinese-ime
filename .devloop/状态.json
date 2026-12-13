@@ -300,11 +300,31 @@
       "at": "2026-12-13 14:40",
       "stage": "验收",
       "note": "K0 6082 stable 对照补齐：新 payload 实机装成，/status 四条全绿，nihao→你好 + jisuanji→计算机 上屏，stale .old 清空，DEF-013 去重顺带复核。核心发现：ImmInstallIMEW 在 IME 已加载时必失败（错误码 3），须先把 Preload 改成纯英文键盘并重启使其不加载。K0 三档闭环。"
+    },
+    {
+      "at": "2026-12-13 14:42",
+      "stage": "S3",
+      "note": "第17轮 P2 S3 变更审计完成：A1 纯改名 printable_ascii_unit / A2 新增 chinese_idle_fullwidth_unit / A3 wants_key 提前认领 / A4 handle_key 同判据 / A5 +18 断言 / A6 缝 18/18 / A7 契约改钉 / A8 check_core A0-6 假红 / A9 payload 反向校验。未触及 pinyin/、dat、.def，无 L2 升级点。"
+    },
+    {
+      "at": "2026-12-13 14:48",
+      "stage": "S4",
+      "note": "第17轮 P2 S4 文档同步：排期表 P2 ✅ + K0 ✅、ROADMAP M3 一段、PLAN §13 注补 P1/P2 关闭、CHANGELOG §P2、M4-GUEST-VERIFY-STEPS §9 四坑；DEFECTS 本轮无销项（DEF-012 仍挂）。check_docs 7/7。"
+    },
+    {
+      "at": "2026-12-13 14:55",
+      "stage": "S5",
+      "note": "第17轮 P2 S5 健康检查：ctest 33/33、check_m1 174/174、check_core 10/10、check_docs 7/7、seams 18/18；IME 1,183,205 B、dat a89ec5e5…/6,530,601 B 未变、GUI 3,722,178 B。6082 实机 P2 六条 + K0 四条全过，逐字节 19.txt(57 B) 码点逐项相符。"
+    },
+    {
+      "at": "2026-12-13 15:02",
+      "stage": "S7",
+      "note": "第17轮 P2 S7 收口：S3/S4/S5/S7 + 确认状态.md + PLAN §13 注 一次性提交；前面 7 笔（d9539c6/d710111/ebbe6eb/b4c3adf/1d67b7e/b39a2c5/9a0bb41）已落库并推 origin/main。本轮关闭。"
     }
   ],
   "open_items": [],
   "created_at": "2026-11-23 15:40:40",
-  "updated_at": "2026-12-13 14:40",
+  "updated_at": "2026-12-13 15:02",
   "rounds": [
     {
       "at": "2026-11-23 15:40:49",
@@ -875,6 +895,6 @@
       ]
     }
   ],
-  "round": "K0 6082 stable 对照补齐（M4 部署链三档闭环）",
-  "note": "2026-12-13 K0 收尾：6082 stable 用 13:39 重打的新 payload（f8d2e67d… / 3,722,178 B）重走 M4 部署链正链并通过——/status 四条全绿（ime 1,183,205 / dat 1,088,122 / lexicon 6,530,601 + sha a89ec5e5…(OK) / HKL E0210804），nihao→你好、jisuanji→计算机 上屏，stale .old 已清；顺带复核 DEF-013 去重。K0 至此 6080 + 6081 + 6082 三档齐备，无 ⏳ 待补。遗留：DEF-012（软键盘按下态）、P10 字体包、判据 3 的实机破坏性负向未做"
+  "round": "第17轮 P2 中文态 + 全角（收口）",
+  "note": "P2 关闭：中文态 idle 数字/空格/无中文标点形符号按 session.fullwidth 全角上屏，字母仍走拼音，中文标点优先不变；6082 实机六个全角码点 + 半角 A/B + 逐字节 19.txt(57 B) 三证。K0 三档闭环、payload 重打、DEF-014/013 同窗口落地。遗留：DEF-012（软键盘按下态，唯一已立项待修）、P10 字体包集成、判据 3 破坏性负向、第14轮三层 rank 未挂队列。"
 }
