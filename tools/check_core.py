@@ -142,10 +142,15 @@ def run(root: Path) -> int:
 
     # A0-6: mutable UI state is wrapped in explicit context objects, not
     # bare module-level g_* globals.
+    # X3-b (2026-12-13) moved UiFeedback/UiRuntime/UiSessionContext into
+    # ui_session_context.hpp, so the check must follow the definition to its
+    # new home instead of pinning the old file -- same rule, new address.
     ui = read(root, "framework/platform/win32/ui/ui_window.cpp")
     ime_ui = read(root, "framework/platform/win32/ui/ime_ui.cpp")
+    ui_ctx = read(root, "framework/platform/win32/ui/ui_session_context.hpp")
     c.check("A0-6: UI state lives in context objects",
-            "struct UiRuntime" in ui and "struct UiFeedback" in ime_ui and
+            "struct UiRuntime" in ui_ctx and "struct UiFeedback" in ui_ctx and
+            "struct UiSessionContext" in ui_ctx and
             "UiGeometry g_last_geometry" not in ime_ui and
             "UiStats g_stats" not in ui,
             "per-session state must not be a bare global")

@@ -30,13 +30,35 @@ namespace {
 
 // The Win32 VK table only covers digits and OEM punctuation; a letter's
 // character comes from the Scheme alphabet (event.ch is 0 for A-Z). Both
-// halves of the English-mode fullwidth path must resolve the unit the same
-// way, or only digits get widened -- the 2026-12-02 "only numbers are fullwidth"
-// bug. No platform header is involved: the adapters fill event.ch / the
-// Scheme answers input_char().
-char32_t english_fullwidth_char(const KeyEvent& event, const Scheme& scheme) {
+// halves of a width path must resolve the unit the same way, or only digits
+// get widened -- the 2026-12-02 "only numbers are fullwidth" bug. No platform
+// header is involved: the adapters fill event.ch / the Scheme answers
+// input_char().
+char32_t printable_ascii_unit(const KeyEvent& event, const Scheme& scheme) {
     if (event.ch != 0) return event.ch;
     return scheme.input_char(event.vk);
+}
+
+// P2 (owner 2026-12-13): the width switch must work in the CHINESE state too,
+// for digits, letters and symbols -- not only in English mode. A Chinese
+// session still owns three kinds of key, and widening them would steal them:
+//   * pinyin letters belong to the engine: while idle they open a composition,
+//     and width is applied where letters are actually committed as text
+//     (RawCommit and the English path), so they are excluded here;
+//   * a key the scheme maps to Chinese punctuation keeps that glyph -- the
+//     punctuation-language switch and the width switch are independent
+//     switches, so '.' must stay '。' and must not become '．';
+//   * mid-composition digits/space select and '-' '=' ',' '.' page, so the
+//     caller only asks this while idle.
+// Everything else printable is ours and commits widened (digits 0-9, space,
+// and symbols with no Chinese-punctuation form such as '/' '{' '@').
+char32_t chinese_idle_fullwidth_unit(const KeyEvent& event,
+                                     const Scheme& scheme) {
+    const char32_t unit = printable_ascii_unit(event, scheme);
+    if (unit < 0x20 || unit > 0x7E) return 0;
+    if (scheme.is_input_char(unit)) return 0;
+    if (!scheme.punctuation(unit).empty()) return 0;
+    return unit;
 }
 
 // Composition is UTF-8 (G4 connected conclusion: engines may show CJK in the
@@ -215,7 +237,7 @@ bool wants_key(ImeSessionState& session, const KeyEvent& event, Host& host) {
     // Chinese-mode policy share it, so no extra scheme-policy seam is added.
     const Scheme& scheme = scheme_instance();
     if (!host.is_open() && session.fullwidth && !event.ctrl && !event.alt) {
-        const char32_t cp = english_fullwidth_char(event, scheme);
+        const char32_t cp = printable_ascii_unit(event, scheme);
         if (cp >= 0x20 && cp <= 0x7E) return true;
     }
 
@@ -236,6 +258,15 @@ bool wants_key(ImeSessionState& session, const KeyEvent& event, Host& host) {
     // newline — the same pass-through rule as selection/backspace keys.
     if (event.kind == KeyKind::Enter) {
         return session.composing;
+    }
+    // P2 (owner 2026-12-13): the same width switch in the Chinese state, while
+    // idle. Digits, space and symbols without a Chinese-punctuation glyph are
+    // claimed here so they commit their fullwidth forms instead of reaching
+    // the application halfwidth (the reported "switched to fullwidth and
+    // nothing came out fullwidth" symptom). Mid-composition this branch is
+    // skipped by design: 1-9 and space select, and - = , . page.
+    if (session.fullwidth && !session.composing) {
+        if (chinese_idle_fullwidth_unit(event, scheme) != 0) return true;
     }
     if (event.ch == 0) return false;
     // Selection and paging keys (policy owned by the Scheme, G4) are only
@@ -308,9 +339,20 @@ KeyResult handle_key(ImeSessionState& session, const KeyEvent& event, Host& host
     // punctuation in Chinese mode still belongs to the separate punctuation
     // table and is never rewritten here.
     if (!host.is_open() && session.fullwidth && !event.ctrl && !event.alt) {
-        const char32_t cp = english_fullwidth_char(event, scheme);
+        const char32_t cp = printable_ascii_unit(event, scheme);
         if (cp >= 0x20 && cp <= 0x7E) {
             return {apply_character_width(std::u32string(1, cp), true)};
+        }
+    }
+
+    // P2 (owner 2026-12-13): the IMM32 double path for the Chinese-state idle
+    // widening claimed in wants_key(). Same predicate, so a claimed key always
+    // emits exactly one fullwidth code point and a selection key never turns
+    // into a widened digit half way through.
+    if (host.is_open() && session.fullwidth && !session.composing) {
+        const char32_t unit = chinese_idle_fullwidth_unit(event, scheme);
+        if (unit != 0) {
+            return {apply_character_width(std::u32string(1, unit), true)};
         }
     }
 

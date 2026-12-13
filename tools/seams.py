@@ -51,10 +51,17 @@ SEAMS = (
         # A-Z, so host_key resolves those through Scheme::input_char(). One new
         # scheme-policy call site, both the claim and the emit path share the
         # same resolver; no existing call was removed or relaxed.
+        # P2 (2026-12-13) raised 16 -> 18: the width switch now reaches the
+        # CHINESE state, and keeping the keys that layer already owns out of
+        # the widening takes two scheme questions -- is_input_char() (pinyin
+        # letters belong to the engine) and punctuation() (a mapped key keeps
+        # its Chinese glyph). Both live in the one chinese_idle_fullwidth_unit()
+        # resolver that the claim and the emit path share, so this is one new
+        # policy seam with two calls, not two policy paths.
         "scheme-policy",
         ("framework/src/host_key.cpp", "framework/src/key_route.cpp"),
         r"\bscheme\.|\bscheme_instance\(\)",
-        16,
+        18,
     ),
     (
         # M3 raised the cap 12 -> 13: Ctrl+Shift+Space refreshes the toolbar in

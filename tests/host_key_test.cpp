@@ -442,10 +442,12 @@ int main() {
         check(session.engine->feed(U'x').action == imfw::Action::Absorb,
               "engine still works after a punctuation commit");
 
-        // Digits stay halfwidth: with no composition they are NOT ours, so
-        // they reach the application untouched (S0 acceptance 4).
+        // Digits stay halfwidth while the width switch is OFF (the default):
+        // with no composition they are NOT ours, so they reach the application
+        // untouched (M3 S0 acceptance 4). P2 keeps that for halfwidth and adds
+        // the widened counterpart in the next block.
         check(!imfw::wants_key(session, char_event(U'1'), host),
-              "idle digit passes through (stays halfwidth)");
+              "idle digit passes through while halfwidth");
 
         // Mid-composition the SAME key pages, never produces punctuation.
         imfw::ImeSessionState composing;
@@ -465,6 +467,108 @@ int main() {
         en_host.open = false;
         check(!imfw::wants_key(session, char_event(U','), en_host),
               "English state leaves the comma to the application");
+    }
+
+    {
+        // ---- P2 (owner 2026-12-13): Chinese state + FULLWIDTH -----------
+        // The width switch used to only reach the English path, so in Chinese
+        // state a digit, a space or a '/' still reached the application
+        // halfwidth -- "switched to fullwidth, nothing came out fullwidth".
+        imfw::ImeSessionState session;
+        session.engine = std::make_unique<FakeEngine>();
+        SpyHost host;  // open = Chinese state
+        session.fullwidth = true;
+
+        // Digits are claimed while idle and commit U+FF1x. '0' widens too: it
+        // is never a selection key, so no composition can be in the way.
+        check(imfw::wants_key(session, char_event(U'1'), host),
+              "idle fullwidth digit is claimed in Chinese state");
+        imfw::KeyResult r = imfw::handle_key(session, char_event(U'1'), host);
+        check(r.commit == std::u32string(1, U'\uFF11'),
+              "idle fullwidth digit commits U+FF11 (fullwidth one)");
+        check(!session.composing && session.pager.empty(),
+              "a widened digit starts no composition");
+        r = imfw::handle_key(session, char_event(U'0'), host);
+        check(r.commit == std::u32string(1, U'\uFF10'),
+              "digit 0 widens too (never a selection key)");
+
+        // Space becomes the ideographic space, the way the English path does.
+        check(imfw::wants_key(session, char_event(U' '), host),
+              "idle fullwidth space is claimed in Chinese state");
+        r = imfw::handle_key(session, char_event(U' '), host);
+        check(r.commit == std::u32string(1, U'\u3000'),
+              "idle fullwidth space commits U+3000");
+
+        // Symbols with no Chinese-punctuation entry take the fullwidth block.
+        r = imfw::handle_key(session, char_event(U'/'), host);
+        check(r.commit == std::u32string(1, U'\uFF0F'),
+              "'/' commits U+FF0F, not halfwidth");
+        r = imfw::handle_key(session, char_event(U'='), host);
+        check(r.commit == std::u32string(1, U'\uFF1D'),
+              "'=' widens while idle instead of paging an empty pager");
+        r = imfw::handle_key(session, char_event(U'{'), host);
+        check(r.commit == std::u32string(1, U'\uFF5B'),
+              "'{' commits U+FF5B");
+
+        // Chinese punctuation still wins over width: the two switches are
+        // independent, so '。' must not turn into '．'.
+        r = imfw::handle_key(session, char_event(U','), host);
+        check(r.commit == std::u32string(1, U'\uFF0C'),
+              "comma keeps the Chinese punctuation glyph");
+        r = imfw::handle_key(session, char_event(U'.'), host);
+        check(r.commit == std::u32string(1, U'\u3002'),
+              "period stays 。 and never becomes ．");
+        r = imfw::handle_key(session, char_event(U'\''), host);
+        check(r.commit == std::u32string(1, U'\u2018'),
+              "apostrophe stays the pinyin separator / Chinese quote");
+
+        // Letters are still the engine's: width applies where they are
+        // committed as text (RawCommit), not while composing.
+        r = imfw::handle_key(session, letter_event('A'), host);
+        check(r.commit.empty() && session.composing,
+              "a letter still opens a pinyin composition while fullwidth");
+    }
+
+    {
+        // ---- P2: mid-composition keys keep their IME meaning -------------
+        // The width branch must never turn a selection key into a digit
+        // commit, or the candidate window would stop being usable in fullwidth.
+        imfw::ImeSessionState session;
+        session.engine = std::make_unique<FakeEngine>();
+        SpyHost host;
+        session.fullwidth = true;
+        imfw::handle_key(session, letter_event('A'), host);
+        check(session.composing && !session.pager.empty(),
+              "composition is up with candidates on the page");
+
+        imfw::KeyResult r = imfw::handle_key(session, char_event(U'='), host);
+        check(r.commit.empty() && session.pager.page() == 1,
+              "fullwidth '=' still pages while composing");
+
+        r = imfw::handle_key(session, char_event(U'1'), host);
+        check(r.commit == U"a#J",
+              "digit 1 still selects page-relative candidate 10 (not U+FF11)");
+        check(!session.composing, "committing the only letter closes the session");
+
+        // Halfwidth is the pass-through path again, unchanged from M3.
+        imfw::ImeSessionState half;
+        half.engine = std::make_unique<FakeEngine>();
+        SpyHost half_host;
+        check(!imfw::wants_key(half, char_event(U'1'), half_host),
+              "halfwidth Chinese state leaves digits to the application");
+        check(!imfw::wants_key(half, char_event(U'/'), half_host),
+              "halfwidth Chinese state leaves '/' to the application");
+        check(!imfw::wants_key(half, char_event(U' '), half_host),
+              "halfwidth Chinese state leaves space to the application");
+
+        // English state still widens through its own branch (no regression).
+        half.fullwidth = true;
+        half_host.open = false;
+        check(imfw::wants_key(half, char_event(U'1'), half_host),
+              "English mode still claims the digit when fullwidth");
+        r = imfw::handle_key(half, char_event(U'1'), half_host);
+        check(r.commit == std::u32string(1, U'\uFF11'),
+              "English mode still emits U+FF11");
     }
 
     {

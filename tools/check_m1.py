@@ -770,6 +770,10 @@ def run(root: Path) -> int:
     # only the toolbar button / Ctrl+Shift+Space flips them, and English mode
     # widens every printable ASCII unit (letters come from Scheme::input_char,
     # not from event.ch -- reading only event.ch widened digits only).
+    # P2 (owner 2026-12-13): the switch must also reach the CHINESE state for
+    # digits, letters and symbols. The English claim keeps its `!is_open()`
+    # gate, and the Chinese claim is the separate idle resolver -- pin both so
+    # a future edit cannot drop one half again.
     host_key_src = strip_cpp_comments(read(root, "framework/src/host_key.cpp"))
     session_state_hdr = read(root, "framework/include/imfw/session_state.hpp")
     settings_hdr = read(root, "framework/include/imfw/settings.hpp")
@@ -779,9 +783,14 @@ def run(root: Path) -> int:
             "session.fullwidth = false;" in session_state_hdr and
             "session.fullwidth = !session.fullwidth;" in host_key_src and
             "state->fullwidth = !state->fullwidth;" in ime_ui_win32 and
-            "char32_t english_fullwidth_char(" in host_key_src and
+            "char32_t printable_ascii_unit(" in host_key_src and
+            "char32_t chinese_idle_fullwidth_unit(" in host_key_src and
             "!host.is_open() && session.fullwidth" in host_key_src and
+            "host.is_open() && session.fullwidth && !session.composing"
+                in host_key_src and
             "apply_character_width(std::u32string(1, cp), true)"
+                in host_key_src and
+            "apply_character_width(std::u32string(1, unit), true)"
                 in host_key_src)
 
     # R15/R23: right-clicking the keyboard icon opens a 25-category menu, and
