@@ -124,6 +124,14 @@ bool is_tone_digit(char c) noexcept {
     return c >= '1' && c <= '4';
 }
 
+// DEF-014 (owner 2026-12-13): CC-CEDICT marks a neutral tone with '5'
+// ("wo3men5"). It is NOT a tone digit -- it is the absence of a tone -- so
+// tone_of()/is_canonical() must keep rejecting it, while the syllable key must
+// strip it or the entry can never be reached by a typed "women".
+bool is_tone_marker(char c) noexcept {
+    return c >= '1' && c <= '5';
+}
+
 }  // namespace
 
 std::string marked_to_numeric(std::string_view marked) {
@@ -156,7 +164,9 @@ std::string syllable_of(std::string_view numeric) {
     std::string out;
     out.reserve(numeric.size());
     for (const char c : numeric) {
-        if (!is_tone_digit(c)) {
+        // is_tone_marker, not is_tone_digit: '5' (neutral tone) is stripped
+        // here but stays a non-tone everywhere else. See DEF-014.
+        if (!is_tone_marker(c)) {
             out.push_back(c);
         }
     }

@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <map>
+#include <set>
 
 namespace rospinyin {
 
@@ -259,6 +260,33 @@ void PinyinSession::recompute() {
         candidates_.push_back(std::move(candidate));
         candidate_syllable_counts_.push_back(1);
     }
+
+    // DEF-013 (owner 2026-12-13): the three bands above can offer the same
+    // text twice -- "jisuanji" gets 计算机 from the M5 sentence band (score
+    // 3,000,000) and again from the M4 word band (1,999,999), because the
+    // sentence band runs before the lexical lookup and nothing reconciled the
+    // two. The popup never shows two different meanings for one row, so one
+    // entry per text is the product rule. Keeping the FIRST occurrence also
+    // keeps the higher score: the assembly order is descending by
+    // construction (sentence > word > character).
+    //
+    // This is a de-duplication, not a re-rank: survivors keep their order and
+    // their score, and the rest of the list is never re-sorted.
+    std::set<std::u32string> seen;
+    std::vector<Candidate> unique;
+    unique.reserve(candidates_.size());
+    std::vector<std::size_t> unique_counts;
+    unique_counts.reserve(candidate_syllable_counts_.size());
+    for (std::size_t i = 0; i < candidates_.size(); ++i) {
+        if (!seen.insert(candidates_[i].text).second) continue;
+        unique.push_back(std::move(candidates_[i]));
+        // The syllable count must move with its candidate: commit_text() looks
+        // it up by index, so a stale vector would consume the wrong number of
+        // syllables and drop the typed remainder.
+        unique_counts.push_back(candidate_syllable_counts_[i]);
+    }
+    candidates_ = std::move(unique);
+    candidate_syllable_counts_ = std::move(unique_counts);
 }
 
 Result PinyinSession::commit(std::size_t index) {

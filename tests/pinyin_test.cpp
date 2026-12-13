@@ -76,6 +76,15 @@ int main() {
     check_equal(syllable_of(marked_to_numeric("lüè")), "lve",
                 "input 'lve' matches data 'lüè'");
 
+    // DEF-014 (owner 2026-12-13): CC-CEDICT writes the neutral tone as a
+    // trailing 5 ("wo3men5"). The syllable key must strip it, or the word can
+    // never be reached by typing "women". The 5 is still NOT a tone digit:
+    // the is_canonical/tone_of assertions below are the other half of this
+    // contract and must keep failing on it.
+    check_equal(syllable_of("wo3men5"), "women", "neutral tone 5 is stripped");
+    check_equal(syllable_of("yi1ge5"), "yige", "neutral tone 5 mid-word");
+    check_equal(syllable_of("shen2me5"), "shenme", "neutral tone 5 at the end");
+
     // Tone extraction and split.
     check(tone_of("zho1ng") == 1, "tone of zho1ng");
     check(tone_of("lv4") == 4, "tone of lv4");

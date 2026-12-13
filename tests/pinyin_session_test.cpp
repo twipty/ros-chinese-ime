@@ -5,6 +5,7 @@
 // v-key input, frequency ordering and commit paths. The table is built in
 // memory from a handful of entries; no dat file or network is required.
 
+#include <rospinyin/pinyin.hpp>
 #include <rospinyin/pinyin_session.hpp>
 
 #include <cstdio>
@@ -422,6 +423,52 @@ int main() {
         check(!session.candidates().empty() &&
                   session.candidates()[0].text == U"你",
               "single-syllable input keeps the M2 character path");
+    }
+
+    // DEF-014 + DEF-013 (owner 2026-12-13). Two halves of the same round:
+    //   1. a CC-CEDICT neutral-tone word ("wo3men5") is only reachable because
+    //      syllable_of() now strips the 5 -- the key is built with the very
+    //      function the dat loader uses, so the test cannot drift from it;
+    //   2. the M5 sentence band and the M4 word band both offer 计算机 for
+    //      "jisuanji"; the popup must show ONE row per text (DEF-013), and the
+    //      survivor must be the sentence band's higher-scoring entry.
+    {
+        imfw::CodeTable table;
+        rospinyin::add_reading(table, U'我', 10, "wo3");
+        rospinyin::add_reading(table, U'们', 40, "men5");
+        rospinyin::add_reading(table, U'计', 20, "ji4");
+        rospinyin::add_reading(table, U'算', 21, "suan4");
+        rospinyin::add_reading(table, U'机', 22, "ji1");
+        // The loader builds every key through syllable_of(); doing the same
+        // here is what makes the neutral tone 5 part of the assertion.
+        table.add_word(U"我们", 1, 2, rospinyin::pinyin::syllable_of("wo3men5"));
+        table.add_word(U"计算机", 1, 3, "jisuanji");
+        table.build_index();
+        auto shared = std::make_shared<const imfw::CodeTable>(std::move(table));
+
+        rospinyin::PinyinSession session(shared, nullptr, true /* sentence */);
+        session.on_select(true);
+        feed_string(session, "women");
+        check(!session.candidates().empty() &&
+                  session.candidates()[0].text == U"我们",
+              "a neutral-tone word is reachable once the 5 is stripped");
+
+        session.cancel();
+        feed_string(session, "jisuanji");
+        std::size_t occurrences = 0;
+        for (const auto& candidate : session.candidates()) {
+            if (candidate.text == U"计算机") ++occurrences;
+        }
+        check(occurrences == 1,
+              "the same text is offered once, not by-both-bands twice");
+        check(!session.candidates().empty() &&
+                  session.candidates()[0].text == U"计算机" &&
+                  session.candidates()[0].score == 3000000,
+              "dedup keeps the first (highest-scoring) occurrence");
+        const Result dedup_commit = session.feed(U' ');
+        check(dedup_commit.commit_text == U"计算机" &&
+                  session.composition().empty(),
+              "the deduped entry still consumes all three syllables");
     }
 
     // S2 Enter raw commit (AC1-AC4). The engine keeps a parallel UTF-32 buffer
