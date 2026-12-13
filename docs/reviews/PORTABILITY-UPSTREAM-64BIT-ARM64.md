@@ -3,6 +3,11 @@
 > 状态：**静态评估完成，实机验证未做**。本文基于 ReactOS 官方 wiki / JIRA / 官方发布公告（一手来源）、主流技术报道（二手佐证），以及本仓库代码与契约的逐行核对。
 > 范围说明：本文评估的两个对象是 **(1) ReactOS 官方主线的后续 64 位实现（AMD64/x64）** 与 **(2) ReactOS 官方主线的 ARM64（AArch64）移植**。这与已有的 [`libernt/PORTABILITY-ASSESSMENT.md`](../../libernt/PORTABILITY-ASSESSMENT.md) 不同——libernt 是**自研内核分支**，其 64 位成熟度、WoW64/FEX 能力、ImmInstallIMEW 行为均与上游不同，结论不可互换。
 > 评估日期：2026-11-17。本文不改动任何构建目标或契约。
+> **2026-12-13 复核**：P0-A（`offsetof` 断言）已修——`key_translate.cpp:101-117`
+> 分 ILP32 / LLP64 两支，`check_m1.py` 的 G1 断言要求两分支同时存在；P0-B 的构建半已解——
+> `win64-mingw` / `win64-cross` preset 与 CI `windows-x64-build` 已产出 PE32+ `rospinyin.ime`，
+> 并校验导入白名单。**仍然成立**的阻塞是上游环境：AMD64 无 WoW64、IMM32 无任何实测（阶段 2/3）。
+> §4 的 P0-A / P0-B 一行按此读，不要再引用「64 位编译必然失败」。
 
 ---
 

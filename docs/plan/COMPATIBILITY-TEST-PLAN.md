@@ -12,7 +12,7 @@
 |---|---|---|
 | 三方应用、浏览器、RichEdit | 只有记事本 EDIT 控件跑过 [M2 验收单](../milestones/m2/M2-ACCEPTANCE.md) 15/15；[ROADMAP §M7](../plan/ROADMAP.md) 把三方应用与 RichEdit 列为待办 | **未实测**，不是已知失败 |
 | 组合串消息链 | ReactOS imm32 未实现 `ImmSetCompositionString`，无 `WM_IME_STARTCOMPOSITION` / `WM_IME_COMPOSITION`，组合串靠自绘（[HANDOVER §11.4](../handover/HANDOVER.md)） | **机制性缺口**，应用侧内联预编辑可能拿不到 |
-| 64 位 / ARM64 / 真 Windows | 只有 i686 产物；上游 64 位无 WoW64 且 `offsetof` 断言在 64 位编译失败（[可移植性评估](../reviews/PORTABILITY-UPSTREAM-64BIT-ARM64.md)）；GUI 白名单只认 ReactOS（[Windows 评估](../reviews/WINDOWS-GUI-COMPATIBILITY-ASSESSMENT.md)） | **平台阻塞**，静态层面已明确 |
+| 64 位 / ARM64 / 真 Windows | **构建与断言已不再是阻塞**（2026-12-13 复核）：`win64-mingw` / `win64-cross` preset 已产出 PE32+ `rospinyin.ime`，CI 校验 PE32+ 格式与导入白名单；`offsetof` 断言已按位宽分支（`key_translate.cpp:101-117`，`check_m1` G1 守着两分支）。**剩余阻塞在上游环境**：AMD64 移植无 WoW64、IMM32 无实测；ARM64 无可用用户态（[可移植性评估](../reviews/PORTABILITY-UPSTREAM-64BIT-ARM64.md)）；GUI 白名单只认 ReactOS（[Windows 评估](../reviews/WINDOWS-GUI-COMPATIBILITY-ASSESSMENT.md)） | **环境阻塞**（原先记作「平台阻塞·静态层面已明确」，构建半已解除） |
 
 本计划用统一的用例 ID、判定等级和证据规范，把三者分开收口。
 
