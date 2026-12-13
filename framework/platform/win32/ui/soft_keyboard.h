@@ -20,12 +20,21 @@
 // WS_SYSMENU; the 13 page tabs occupy the top of the CLIENT area. A printable
 // physical key while the keyboard is visible commits the symbol shown under
 // that key on the selected page (R14).
+//
+// DEF-012 (2026-12-13): the pressed-key mirror was fed ONLY by a 60 ms poll of
+// GetAsyncKeyState(), which is a per-thread-queue reading and therefore always
+// 0 in this window's thread -- the drawn keyboard never showed a key held. The
+// IME key path now reports each key to note_physical_key() (same thread, plain
+// function call); the poll stays as the fallback for when no IME context is
+// involved. See imfw/soft_key_press.hpp.
 
 #pragma once
 
 #include "ui_window.h"
 
 #include "soft_keyboard_data.hpp"
+
+#include <imfw/soft_key_press.hpp>
 
 #include <windows.h>
 
@@ -67,6 +76,12 @@ public:
     // R15: the toolbar's right-click category menu selects a page directly,
     // whether the keyboard is already visible or is about to be opened.
     void select_page(int page_index);
+
+    // DEF-012: the IME key path reports every physical key it sees. This is the
+    // ONLY source that works while the focus sits in the target edit control
+    // (see imfw/soft_key_press.hpp for why polling cannot). `down` false means
+    // key-up; keys with no soft counterpart are ignored by note_key().
+    void note_physical_key(UINT vk, bool down);
 
     // R14: resolve a physical VK to the symbol currently shown under that key
     // on the selected page. Ctrl/Alt, modifiers and function keys are not
@@ -120,6 +135,10 @@ private:
     COLORREF accent_ = RGB(0xB8, 0x02, 0x59);
     SoftKeyPage page_ = SoftKeyPage::Punctuation;
     bool timer_running_ = false;
+    // DEF-012: the explicit press reported by the IME key path. It wins over
+    // the polling scan below while fresh (500 ms) and then yields, so a lost
+    // key-up heals itself.
+    SoftKeyPress press_;
     // Last mirrored state; -1 = no physical key currently held.
     int pressed_slot_ = -1;
     SoftKeyCase drawn_case_ = SoftKeyCase::Lower;

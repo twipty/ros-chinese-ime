@@ -59,6 +59,14 @@ void UiToolbarRefresh(rpimm::InputContext hIMC, bool full_glyph);
 // — the IMM32 layer then follows its normal key policy unchanged.
 bool UiSoftKeySymbol(rpimm::InputContext hIMC, UINT vk, std::u32string* out);
 
+// DEF-012: report one physical key to the soft keyboard's pressed-key mirror.
+// The IME key path is the only place that sees every key while the focus sits
+// in the target edit control, so the drawn keyboard learns "held" from here
+// instead of from GetAsyncKeyState(). Same thread, plain function call — no
+// message, no hook, nothing queued. Silent no-op when this HIMC has no UI
+// context or the keyboard is closed.
+void UiSoftKeyPress(rpimm::InputContext hIMC, UINT vk, bool down);
+
 // Window-operation counters for the diagnostic trace. Kept here (instead of
 // exposing framework/platform/win32/ui/ui_window.h) so the IMM32 layer never depends on UI
 // headers. Absolute values, monotonically increasing over the process.

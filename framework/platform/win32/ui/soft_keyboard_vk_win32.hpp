@@ -127,4 +127,22 @@ inline constexpr int kSoftKeyPhysicalScanVks[] = {
 inline constexpr std::size_t kSoftKeyPhysicalScanCount =
     sizeof(kSoftKeyPhysicalScanVks) / sizeof(kSoftKeyPhysicalScanVks[0]);
 
+// DEF-012 (S1 Q2=A): the slot a PHYSICAL KEY PRESS owns on the drawn keyboard,
+// as handed down by the IME key path. It resolves exactly like the polling scan
+// above -- same VK table, same slot table -- with one deliberate difference:
+// a modifier owns nothing. Shift/Caps already drive current_case() (the key
+// faces flip to their upper layer); they are not "which symbol key is held",
+// and lighting them would show a state no other part of the UI agrees with.
+//
+// Returning -1 for BOTH "unmapped" and "modifier" is what lets SoftKeyPress::
+// note_key() ignore an unrelated key release with one rule instead of two --
+// otherwise releasing Ctrl while `q` is held would darken `q`.
+inline int soft_key_mirror_slot_for_vk(int vk) noexcept {
+    namespace V = soft_key_vk;
+    if (vk == V::Shift || vk == V::LShift || vk == V::RShift ||
+        vk == V::Capital)
+        return -1;
+    return soft_key_slot_for_physical(soft_key_physical_from_vk(vk));
+}
+
 }  // namespace imfw

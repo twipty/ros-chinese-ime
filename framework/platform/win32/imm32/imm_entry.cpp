@@ -248,6 +248,15 @@ BOOL WINAPI ImeProcessKey(rpimm::InputContext hIMC, UINT uVirtKey, LPARAM lParam
     const imfw::KeyEvent event = imfw::win32::key_event_from(
         uVirtKey, static_cast<unsigned long>(lParam), lpbKeyState);
 
+    // DEF-012: mirror the physical key onto the soft keyboard BEFORE anything
+    // can return early. This must stay above the Shift branch and the key-up
+    // branch below, otherwise Shift (which always answers "not ours") and every
+    // key-up would never reach the mirror, and the drawn key would light up and
+    // stay lit. Same thread, plain function call: no SendMessage, no queue.
+    if (hIMC != nullptr) {
+        imfw::UiSoftKeyPress(hIMC, uVirtKey, !event.key_up);
+    }
+
     // fOpen moves without this DLL being told: imm32's Ctrl+Space sets it
     // directly, and while the IME is closed none of the keys are ours, so
     // ImeToAsciiEx never runs to notice. This is the one point every key

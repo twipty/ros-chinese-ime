@@ -400,6 +400,14 @@ bool UiSoftKeySymbol(rpimm::InputContext hIMC, UINT vk,
     return ctx->keyboard.symbol_for_vk(vk, out);
 }
 
+void UiSoftKeyPress(rpimm::InputContext hIMC, UINT vk, bool down) {
+    // find(), not get(): a key press must never CREATE a session context (or a
+    // window) just because no toolbar was ever shown for this HIMC.
+    ui::UiSessionContext* ctx = store().find(hIMC);
+    if (ctx == nullptr) return;
+    ctx->keyboard.note_physical_key(vk, down);
+}
+
 namespace ui {
 
 UiFeedback& default_ui_feedback() {

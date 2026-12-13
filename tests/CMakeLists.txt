@@ -160,6 +160,16 @@ add_executable(rospinyin-character-width character_width_test.cpp)
 target_link_libraries(rospinyin-character-width PRIVATE imfw-engine)
 add_test(NAME character-width COMMAND rospinyin-character-width)
 
+# DEF-012: the soft keyboard's pressed-key mirror. The state machine is in
+# framework/include (OS-free); the VK -> slot resolution lives in the UI dir's
+# OS-free table, reached here the same way soft-key-data reaches it (A0-3).
+# Both halves of the fix are host-decidable; the window itself is not.
+add_executable(rospinyin-soft-key-press soft_key_press_test.cpp)
+target_include_directories(rospinyin-soft-key-press PRIVATE
+    "${PROJECT_SOURCE_DIR}/framework/platform/win32/ui")
+target_link_libraries(rospinyin-soft-key-press PRIVATE imfw-engine)
+add_test(NAME soft-key-press COMMAND rospinyin-soft-key-press)
+
 # A3-2/P9 S2: the narrow UI backend interface, host-implementable with a
 # recording fake (proves no OS type leaked into core).
 add_executable(rospinyin-ui-backend ui_backend_test.cpp)

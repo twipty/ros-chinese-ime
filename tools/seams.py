@@ -71,13 +71,19 @@ SEAMS = (
         # ImeProcessKey (claim the key) and once in ImeToAsciiEx (emit the
         # symbol) — one new UI-exit function with two call sites, not a second
         # policy path. No existing call was removed or relaxed.
+        # DEF-012 raised it 15 -> 16: UiSoftKeyPress() is the single call that
+        # hands a physical key to the soft keyboard's pressed-key mirror. One
+        # new UI exit, one call site, and it sits on the key path before every
+        # early return on purpose (Shift and key-up are exactly what the mirror
+        # needs). The polling scan it complements stays inside the UI layer, so
+        # this is not a second policy path either.
         "ui-exit",
         (
             "framework/platform/win32/imm32/imm_entry.cpp",
             "framework/platform/win32/imm32/win32_host.cpp",
         ),
         r"\bUi[A-Z][A-Za-z0-9_]*\(",
-        15,
+        16,
     ),
     (
         "imm32-abi",

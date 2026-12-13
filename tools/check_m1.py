@@ -922,6 +922,55 @@ def run(root: Path) -> int:
                 cli_xingma.index('reg_delete_tree(HKEY_CURRENT_USER') and
             "rose::uninstall(" not in gui_pinyin and
             "rose::uninstall(" not in gui_xingma)
+    # DEF-012 (2026-12-13): the soft keyboard's pressed-key mirror read
+    # GetAsyncKeyState() only — a per-calling-thread-queue value that a window
+    # whose thread holds no focus can never see — so a held physical key was
+    # never painted. The fix is an explicit event from the IME key path (same
+    # thread, plain call) with the poll kept as a freshness-gated fallback.
+    # Three rules, each of which fails SILENTLY in the same way the bug did:
+    #   (a) the forward sits in ImeProcessKey BEFORE the Shift and key-up early
+    #       returns — those two are exactly the events the mirror needs, and
+    #       moving the line below them still compiles and still looks right;
+    #   (b) the window owns a state machine (note / freshness / reset) instead
+    #       of reading the async key state on its own;
+    #   (c) the polling scan survives for the no-IME-context case but is gated
+    #       by fresh(), so the explicit answer wins and a lost key-up heals.
+    soft_key_hdr = read(root, "framework/platform/win32/ui/soft_keyboard.h")
+    press_hdr = read(root, "framework/include/imfw/soft_key_press.hpp")
+    press_test = read(root, "tests/soft_key_press_test.cpp")
+    c.check("DEF-012: 按键转发在 Shift/key-up 早返回之前（同线程直调）",
+            "imfw::UiSoftKeyPress(" in entry_win32 and
+            "UiSoftKeyPress(hIMC, uVirtKey, !event.key_up)" in entry_win32 and
+            entry_win32.index("imfw::UiSoftKeyPress(") <
+                entry_win32.index("event.kind == imfw::KeyKind::Shift") and
+            entry_win32.index("imfw::UiSoftKeyPress(") <
+                entry_win32.index("if (event.key_up)") and
+            "void UiSoftKeyPress(rpimm::InputContext hIMC, UINT vk, bool down)"
+                in ime_ui_win32 and
+            "keyboard.note_physical_key(vk, down)" in ime_ui_win32)
+    c.check("DEF-012: 按下态由显式状态机驱动且可复位（OS-free 可测）",
+            "#include <imfw/soft_key_press.hpp>" in soft_key_hdr and
+            "SoftKeyPress press_;" in soft_key_hdr and
+            "void note_physical_key(UINT vk, bool down);" in soft_key_hdr and
+            "kExplicitFreshMs = 500" in press_hdr and
+            "void note_key(int slot_for_vk, bool down, std::uint32_t now_ms)"
+                in press_hdr and
+            "void reset() noexcept" in press_hdr and
+            "void SoftKeyboardWindow::note_physical_key(" in soft_key_win32 and
+            "press_.note_key(" in soft_key_win32 and
+            "press_.reset();" in soft_key_win32 and
+            "soft_key_mirror_slot_for_vk(" in soft_key_win32 and
+            "add_test(NAME soft-key-press" in read(root, "tests/CMakeLists.txt") and
+            "an unmapped key-UP does not darken a held key" in press_test)
+    c.check("DEF-012: 轮询保留但被显式态仲裁，槽位映射与扫描表不另起一套",
+            "press_.effective(physical_key_slot(), now)" in soft_key_win32 and
+            "int effective(int polled_slot, std::uint32_t now_ms) const noexcept"
+                in press_hdr and
+            "a fresh explicit press beats polling" in press_test and
+            "int SoftKeyboardWindow::physical_key_slot() const" in soft_key_win32 and
+            soft_key_win32.count("pressed_slot_ = pressed;") == 2 and
+            "soft_key_mirror_slot_for_vk" in vk_hdr and
+            "same slot as the polling scan for every key" in press_test)
     # P10 (2026-12-13): the WenJin pack is three files, ALL-OR-NOTHING, with
     # per-plane ownership. Three rules are worth pinning statically because
     # each one, broken, produces a silent half-install:

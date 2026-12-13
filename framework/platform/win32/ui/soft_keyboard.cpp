@@ -17,6 +17,13 @@
 
 #include <windows.h>
 
+// DEF-012 diagnostic: this window decides whether a physical key is mirrored,
+// and "decided not to" is exactly the state that was invisible from the outside
+// for a whole round. trace_line.h is the module's one writer (inert unless the
+// trace preset defines ROSPINYIN_TRACE); imm32/ is already on this target's
+// private include path.
+#include "trace_line.h"
+
 #include <cstdint>
 #include <cwchar>
 #include <string>
@@ -274,6 +281,9 @@ void SoftKeyboardWindow::dismiss() {
         timer_running_ = false;
     }
     pressed_slot_ = -1;
+    // DEF-012: forget the explicit press too, or the next show() would paint a
+    // key held for up to kExplicitFreshMs after the keyboard was closed.
+    press_.reset();
     UiWindow::hide();
     if (was_visible && visibility_handler_ != nullptr) {
         visibility_handler_(visibility_context_);
@@ -424,6 +434,12 @@ int SoftKeyboardWindow::physical_key_slot() const {
     // wins; a modifier is checked after the letter/digit it may modify.
     // The sequence is the OS-free kSoftKeyPhysicalScanVks table (DEF-010: its
     // first entry is VK_OEM_3=0xC0, not ASCII 0x60).
+    //
+    // DEF-012: this stays as the FALLBACK only. It reads GetAsyncKeyState(),
+    // which is per calling thread's message queue, so it is correct exactly
+    // when this thread does receive keyboard messages (no IME context, e.g.
+    // the keyboard opened from a foreign session). The explicit path below is
+    // the primary source -- do not "simplify" this away.
     for (const int vk : kSoftKeyPhysicalScanVks) {
         if ((GetAsyncKeyState(vk) & static_cast<short>(0x8000)) == 0) continue;
         const SoftKeyPhysicalKey physical = physical_from_vk(vk);
@@ -434,9 +450,38 @@ int SoftKeyboardWindow::physical_key_slot() const {
     return -1;
 }
 
+void SoftKeyboardWindow::note_physical_key(UINT vk, bool down) {
+    // Hidden keyboard: dismiss() already forgot the state, and a press arriving
+    // now must not survive into the next show(). visible() is a bool read.
+    if (!visible()) {
+        IMFW_TRACE("softkeypress vk=").h(vk).s(" down=").d(down ? 1 : 0)
+            .s(" hidden -> ignore");
+        return;
+    }
+    const int slot = soft_key_mirror_slot_for_vk(static_cast<int>(vk));
+    const std::uint32_t now = static_cast<std::uint32_t>(GetTickCount());
+    press_.note_key(slot, down, now);
+    // Repaint only when the DRAWN state actually changes: this runs on every
+    // keystroke, and a full grid repaint under TCG is ~1 ms of blit plus a
+    // cached raster (see the cache note in soft_keyboard.h).
+    const int pressed = press_.slot(now);
+    IMFW_TRACE("softkeypress vk=").h(vk).s(" down=").d(down ? 1 : 0)
+        .s(" slot=").d(slot).s(" drawn=").d(pressed);
+    if (pressed == pressed_slot_) return;
+    pressed_slot_ = pressed;
+    if (hwnd_ != nullptr) {
+        InvalidateRect(hwnd_, nullptr, TRUE);
+        note_invalidate();
+    }
+}
+
 void SoftKeyboardWindow::poll_physical_state() {
     const SoftKeyCase key_case = current_case();
-    const int pressed = physical_key_slot();
+    // DEF-012: an explicit answer from the IME key path wins while it is fresh
+    // (500 ms); afterwards, or when there was none, the polling scan decides.
+    // The arbitration itself lives in SoftKeyPress so the host can prove it.
+    const std::uint32_t now = static_cast<std::uint32_t>(GetTickCount());
+    const int pressed = press_.effective(physical_key_slot(), now);
     if (key_case == drawn_case_ && pressed == pressed_slot_) return;
     drawn_case_ = key_case;
     pressed_slot_ = pressed;
