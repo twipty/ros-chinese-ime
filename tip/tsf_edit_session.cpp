@@ -42,11 +42,15 @@ HRESULT STDMETHODCALLTYPE FixedCharEditSession::DoEditSession(TfEditCookie ec) {
     if (FAILED(hr)) return hr;
 
     ITfRange* range = nullptr;
-    const WCHAR probe_text[] = L"a";
     // dwFlags here is the TF_IAS_* set, not TF_IAF_* (that belongs to
     // ITfRange::SetText). 0 inserts the text and returns the range; asking for
-    // TF_IAS_NOQUERY would require a null ppRange.
-    hr = insert->InsertTextAtSelection(ec, 0, probe_text, 1, &range);
+    // TF_IAS_NOQUERY would require a null ppRange. An empty commit is a no-op.
+    if (m_text.empty()) {
+        insert->Release();
+        return S_OK;
+    }
+    hr = insert->InsertTextAtSelection(ec, 0, m_text.c_str(),
+                                       static_cast<ULONG>(m_text.size()), &range);
     if (range) range->Release();
     insert->Release();
     return hr;

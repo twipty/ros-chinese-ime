@@ -7,6 +7,8 @@
 
 #include "tip_internal.hpp"
 
+#include "ime_host.h"  // imfw::g_hInst, owned by imfw-win32-ui
+
 #include <atomic>
 #include <new>
 
@@ -57,9 +59,14 @@ extern "C" {
 BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID) {
     if (reason == DLL_PROCESS_ATTACH) {
         rospinyin::tip::g_dll_module = reinterpret_cast<HMODULE>(module);
+        // The shared Win32 popup layer registers its window classes against
+        // this instance; it is the same module as the COM server.
+        imfw::g_hInst = module;
+        DisableThreadLibraryCalls(module);
     }
     if (reason == DLL_PROCESS_DETACH) {
-        // No thread-owned resources in T0; TSF releases its own references.
+        // No thread-owned resources; TSF releases its own references.
+        imfw::g_hInst = nullptr;
     }
     return TRUE;
 }

@@ -39,6 +39,7 @@ target_compile_features(imfw-win32-imm32 PUBLIC cxx_std_17)
 
 add_library(imfw-win32-ui STATIC
     ui/ime_ui.cpp
+    ui/ui_instance.cpp
     ui/ui_window.cpp
     ui/composition_window.cpp
     ui/candidate_window.cpp
@@ -51,7 +52,9 @@ add_library(imfw-win32-ui STATIC
 target_include_directories(imfw-win32-ui PUBLIC
     "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/ui>")
 # ime_ui.cpp implements the bridge declared in imm32/ime_ui.h and reads
-# imfw::g_hInst from imm32/ime_host.h. Private: callers of the UI layer have no
+# imfw::g_hInst from imm32/ime_host.h; ui_instance.cpp owns that single
+# definition so a second frontend (the TSF TIP) can link this library without
+# pulling the IMM32 DllMain object in. Private: callers of the UI layer have no
 # business seeing the host's headers.
 target_include_directories(imfw-win32-ui PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/imm32")

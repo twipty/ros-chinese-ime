@@ -16,11 +16,8 @@
 
 #include <imfw/scheme.hpp>
 
-namespace imfw {
-
-HINSTANCE g_hInst = nullptr;
-
-}  // namespace imfw
+// imfw::g_hInst is owned by ui/ui_instance.cpp so both the IMM32 .ime and the
+// TSF TIP can link the UI library without a second DllMain.
 
 // ---- diagnostic trace (ROSPINYIN_TRACE) ------------------------------
 // The other probes live in imm_entry.cpp and can only fire once IMM32 starts

@@ -35,9 +35,8 @@
 ## 2. 路线分段
 
 ```
-R0 空 TIP 探针 ──✔ 已完成──▶ R1 决策收口 ──▶ R2 T1 前端接入 ──▶ R3 T2 交付
-                                  │
-                                  └─ 两条拍板项已收口（M0 红线 / T0.2 判据，见 §6）
+R0 空 TIP 探针 ──✔──▶ R1 决策收口 ──✔──▶ R2 T1 前端接入 ──✔──▶ R3 T2 交付
+                                                    （12-14 实机打通，见 §12）
 R4 i386 TIP：默认不做，随 R3 结束后再议
 ```
 
@@ -233,4 +232,20 @@ Preload 改 `1=0409 / 2=0804`（中文为语言之一但非默认）、SortOrder
 | 文档提交与推送 | 本文（原未跟踪）、6 份 K8 更正、S9 诊断宿主探针一并提交并推送；提交见 git log `docs(libernt): P0 收口` | ✔ 见提交记录 |
 | R2 门禁引用修正 | §2 R2 行的 `../docs/plan/M2-ACCEPTANCE.md` 改为实际路径 `../docs/milestones/m2/M2-ACCEPTANCE.md` | ✔ 链接已修 |
 
-P0 完成后 R2（T1 前端接入）**开工条件全部具备**；后续按 §2 R2 / §10.4-2 执行，`framework/platform/win32/tsf/` 尚未创建。
+P0 完成后 R2（T1 前端接入）开工条件全部具备；R2 已于当日完成，见 §12。
+
+---
+
+## 12. R2 完成记录（2026-12-14，T1 前端接入实机打通）
+
+**结论**：TIP 前端从 T0 固定字符探针升级为接入真实拼音引擎的 T1；6084 LiberNT（0.4.17 amd64）上 `nihao` + `space` 正确上屏「你好」。正式构建（诊断 trace 清理、`ROSPINYIN_TRACE=OFF`）同样通过。证据与排查全过程见 `../m0/vm/libernt/evidence/tsf-t0/t1-acceptance-20261214.md`。
+
+**落地代码**：`framework/platform/win32/tsf/`（`TsfHost` / `tsf_session` / `tsf_key_map`）、`ui/ui_instance.cpp`，以及 tip 与 UI 层的对接改动（详见验收文档「提交口径」）。
+
+**排查中修复的两个真根因**：
+1. **TSF session 漏调 `on_select(true)`**（产品缺陷）：`PinyinSession::feed()` 首行 `if (!active_) return {}`，IMM32 在 `activate_session()` 有这一步而 TSF 的 `Store::acquire()` 漏了；导致字母被 claim 但 composition 恒空。TSF acquire 创建 engine 后补 `on_select(true)`。
+2. **x64 TIP 与 32 位下载工具的 System32 视角不同**（部署口径）：`d:\wget.exe` 是 32 位，写 `C:\Windows\System32` 被 WoW64 重定向到 `SysWOW64`；x64 TIP 读真 System32 得到 `dat MISSING err=2` → 空表 → 无候选。须用 64 位进程把 dat/lexicon 放进真 System32。**R3 安装器 `/tsf` 分支必须按 64 位视角写这两个文件**。
+
+**门禁**：check_m1 180/180、check_core 10/10、check_docs 7/7、verify_t0_iid 50/50；产物 PE32+ x86-64。T1 实机证据已从 T0 门禁扫描的 `harness/` 移到 `t1-harness/`，避免污染 `verify_t0_iid.py` 的 AC6。
+
+**未取证（非门禁项）**：数字选字（harness 的 `VkKeyScanW` 在 0804+TIP 下把 `'1'` 误映射为字母 a，工具局限）、候选窗 `GetTextExt` anchor（自建 EDIT 无 document manager，走 caret fallback）、翻页键。留 R3 或有真实 document 的宿主窗口下补测。

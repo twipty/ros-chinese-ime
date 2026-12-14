@@ -310,9 +310,10 @@ void place_windows(ui::UiSessionContext& ctx, const POINT& anchor) {
 
 }  // namespace
 
-void UiShow(rpimm::InputContext hIMC, const wchar_t* composition_text,
-            const std::vector<std::string>& segments,
-            const CandidatePager& pager, bool full_glyph) {
+void show_impl(rpimm::InputContext hIMC, const wchar_t* composition_text,
+               const std::vector<std::string>& segments,
+               const CandidatePager& pager, bool full_glyph,
+               const POINT* caller_anchor) {
     ui::UiSessionContext* ctx = store().get(hIMC);
     if (ctx == nullptr) return;
 
@@ -327,13 +328,28 @@ void UiShow(rpimm::InputContext hIMC, const wchar_t* composition_text,
     // other half of "the box drifts while I type": the caret moves with every
     // committed character, and the IME's own popup followed it.
     if (!ctx->anchored) {
-        const POINT anchor = caret_anchor(*ctx);
+        const POINT anchor =
+            caller_anchor != nullptr ? *caller_anchor : caret_anchor(*ctx);
         const int screen_h = GetSystemMetrics(SM_CYSCREEN);
         ctx->anchor = anchor;
         ctx->flip = screen_h > 0 && anchor.y + kPopupBottomMargin > screen_h;
         ctx->anchored = true;
+        if (caller_anchor != nullptr) ctx->feedback->anchor_from_caret = 2;
     }
     place_windows(*ctx, ctx->anchor);
+}
+
+void UiShow(rpimm::InputContext hIMC, const wchar_t* composition_text,
+            const std::vector<std::string>& segments,
+            const CandidatePager& pager, bool full_glyph) {
+    show_impl(hIMC, composition_text, segments, pager, full_glyph, nullptr);
+}
+
+void UiShowAt(rpimm::InputContext hIMC, const wchar_t* composition_text,
+              const std::vector<std::string>& segments,
+              const CandidatePager& pager, bool full_glyph,
+              const POINT& anchor) {
+    show_impl(hIMC, composition_text, segments, pager, full_glyph, &anchor);
 }
 
 void UiHide(rpimm::InputContext hIMC) {

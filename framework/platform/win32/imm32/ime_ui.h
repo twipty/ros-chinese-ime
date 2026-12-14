@@ -26,6 +26,15 @@ void UiShow(rpimm::InputContext hIMC, const wchar_t* composition_text,
            const std::vector<std::string>& segments,
            const CandidatePager& pager, bool full_glyph);
 
+// Same as UiShow, but the caller already knows where the popups belong (a TSF
+// frontend can ask ITfContextView::GetTextExt for the insertion point). The
+// anchor is captured once per composition, exactly like the caret path; no
+// per-keystroke re-anchoring is done here. Coordinates are screen coordinates.
+void UiShowAt(rpimm::InputContext hIMC, const wchar_t* composition_text,
+              const std::vector<std::string>& segments,
+              const CandidatePager& pager, bool full_glyph,
+              const POINT& anchor);
+
 // Hide both windows without destroying them (composition committed/cancelled,
 // input context deactivated). Safe to call repeatedly.
 void UiHide(rpimm::InputContext hIMC);

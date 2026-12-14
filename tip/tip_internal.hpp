@@ -1,10 +1,9 @@
-// RosPinyin TIP - T0 internal declarations
+// RosPinyin TIP - TSF frontend internal declarations
 // SPDX-License-Identifier: MIT
 //
-// T0 is deliberately engine-free: one fixed key commits one fixed character.
-// The purpose is to prove the TSF chain (COM -> Activate -> key sink ->
-// ITfEditSession -> ITfInsertAtSelection -> unregister) before any pinyin
-// logic is attached in T1.
+// T0 proved the chain (COM -> Activate -> key sink -> ITfEditSession ->
+// ITfInsertAtSelection -> unregister). T1 keeps the shell and swaps the fixed
+// character for text produced by the shared imfw key policy + pinyin engine.
 
 #pragma once
 
@@ -12,6 +11,8 @@
 #include <msctf.h>
 
 #include <atomic>
+#include <string>
+#include <utility>
 
 #include "guids.hpp"
 
@@ -76,9 +77,13 @@ private:
     bool m_key_sink_advised{false};
 };
 
+// One edit session, one text to insert. T0 passed L"a"; T1 passes the engine's
+// UTF-16 commit. The class name stays stable because the T0 gate pins the
+// ITfEditSession identity and TF_IAS_* flag behaviour on this type.
 class FixedCharEditSession : public ITfEditSession {
 public:
-    explicit FixedCharEditSession(ITfContext* context) : m_context(context) {
+    FixedCharEditSession(ITfContext* context, std::wstring text)
+        : m_context(context), m_text(std::move(text)) {
         if (m_context) m_context->AddRef();
     }
 
@@ -94,6 +99,7 @@ private:
 
     long m_ref{1};
     ITfContext* m_context{nullptr};
+    std::wstring m_text;
 };
 
 }  // namespace rospinyin::tip
