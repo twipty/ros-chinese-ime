@@ -66,6 +66,18 @@ public:
     HRESULT STDMETHODCALLTYPE OnPreservedKey(ITfContext* pic, REFGUID rguid,
                                             WINBOOL* pfEaten) override;
 
+    // The context the last key arrived on. The floating toolbar is a thread-
+    // level window, but the state it paints lives in the per-context session;
+    // this is the pointer the toolbar bridge (tsf_toolbar.cpp) and the tray
+    // icon (tsf_tray.cpp) read and mutate.
+    void set_active_context(ITfContext* pic);
+    ITfContext* active_context() const { return m_active_ctx; }
+    TfClientId client_id() const { return m_tid; }
+    // Before the first key there is no pic yet: take the focused document's
+    // top context from the thread manager so the toolbar/tray already act on
+    // the real session (Activate, OnSetFocus(TRUE), tray click).
+    void adopt_focus_context();
+
 private:
     TextService() = default;
     ~TextService() = default;
@@ -75,7 +87,22 @@ private:
     ITfKeystrokeMgr* m_keystroke_mgr{nullptr};
     TfClientId m_tid{0};
     bool m_key_sink_advised{false};
+    ITfContext* m_active_ctx{nullptr};
 };
+
+// Floating toolbar + notification-area icon, the TSF counterpart of the IMM32
+// activate_session()/UiToolbarShow() pair (tsf_toolbar.cpp / tsf_tray.cpp).
+// activate/Deactivate follow ITfTextInputProcessor; set_focus follows
+// ITfKeyEventSink::OnSetFocus; sync repaints after a key changed the state.
+void toolbar_activate(TextService* service);
+void toolbar_deactivate(TextService* service);
+void toolbar_set_focus(TextService* service, bool foreground);
+void toolbar_sync(TextService* service);
+
+// Notification-area icon (tsf_tray.cpp). show/hide are called from the
+// toolbar lifecycle above; the icon is owned by the foreground TIP only.
+void tray_show(TextService* service);
+void tray_hide(TextService* service);
 
 // One edit session, one text to insert. T0 passed L"a"; T1 passes the engine's
 // UTF-16 commit. The class name stays stable because the T0 gate pins the

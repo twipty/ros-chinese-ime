@@ -4,6 +4,7 @@
 // second version truth. No second version literal is allowed here.
 
 #include "version.h"
+#include "resource.h"
 #include <windows.h>
 
 #ifdef _MSC_VER
@@ -11,6 +12,11 @@
 #endif
 
 LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED
+
+// The notification-area icon the TIP registers itself (tsf_tray.cpp). Same
+// single-frame 16x16 icon the .ime exposes to the ReactOS language bar; the
+// path is relative to this file's directory (found through windres -I).
+IDI_ROSPINYIN ICON "../ime/rospinyin.ico"
 
 1 VERSIONINFO
 FILEVERSION     ROSPINYIN_VERSION_COMMA

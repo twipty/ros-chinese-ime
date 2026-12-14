@@ -282,3 +282,23 @@ C:\TEST\UNIN.BAT
 
 要直接从「TIP 已装好并验收」的状态起（T1 安装基线），用
 `BASE=$PWD/m0/vm/libernt/snapshots/libernt-amd64-4b393a4-font-tip.qcow2 bash start-clone.sh reset`（再 `start`）。
+
+---
+
+## §C T5 可见性验收：工具条与托盘图标（2026-12-15，DEF-020）
+
+在 T1 基线克隆机上（已装 TIP、0804 激活、能打「你好」）：
+
+1. 打开一个 cmd：右下角应立即出现 7 图标浮动工具条（玫瑰/月牙/标点/快全/整句/齿轮/键盘），
+   位置随任务栏高度贴在任务区右上（任务栏变高时 y 会变，点击前先截图确认）。
+2. 点任务栏 `^` 溢出区：应有玫瑰图标，悬停提示「RosPinyin 拼音输入法」；左键点击切换中/英，
+   工具条首图标同步玫瑰↔A。
+3. 工具条依次点 Width（月牙↔满月）、Glyph（快/全）、齿轮（弹「RosPinyin 设置」，取消可关）、
+   Keyboard（弹软键盘，「标点」页 12 标签完整；标题若带「符号字体缺失」说明该机未装 RoseSymbol）。
+4. 输入验证：中文态 `nihao`+空格 → 上屏「你好」。
+5. 判定/证据格式、截图与已知限制见 `../m0/vm/libernt/evidence/tsf-t2/toolbar-tray-20261215/README.md`。
+
+注意：用 QMP `--inject type` 做上述操作前必须 `--inject key shift` 切英文（中文态会把字母组词）；
+若在本会话点过 Width/标点把状态切成全角，英文态打出的 ASCII 也会是全角，脚本会失败——请另开新 cmd
+（新会话默认半角）。QMP 空格键名是 `spc`。替换正在加载的 TIP DLL 需 `move` 旧文件再 `copy` 新文件并
+重开 cmd。

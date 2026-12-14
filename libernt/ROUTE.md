@@ -262,3 +262,22 @@ P0 完成后 R2（T1 前端接入）开工条件全部具备；R2 已于当日�
   `prop=0x000D000A`、三模块 `loaded=1`、无显式 `ACT` 即 `ours=1`、实机 `nihao`+空格→「你好」。
 - **R3/T2 开工**（`../m0/vm/libernt/evidence/tsf-t2/T2-ENTRY-20261215.md`）：TIP 在位时 `/step1` 被互斥门拒绝、
   重复 `/tsf` 幂等——两项首测通过；下一步 `/tsfu` 对称卸载 + 重装闭环，随后 T6 测试、T7 文档（G6）、CI 实跑验证。
+
+## 14. R3/T4 TSF 工具条与托盘图标（2026-12-15，DEF-020）
+
+- **问题**：Dec 基线上 TIP 能打「你好」，但任务栏无输入法图标、浮动工具条不出现（owner 实机反馈）。
+- **根因**：①IMM32 的工具条由 `activate_session()` 显示并以 `ImeSessionState`/`Win32Host(himc)` 驱动，
+  TIP 无此路径且会话键为 `ITfContext*`；②默认镜像不起 `ctfmon.exe`，且 `msutb`/`langbarmgr` 的
+  浮动语言栏接口均为 `E_NOTIMPL`；`Shell_NotifyIconW` 经 explorer 托盘实测可用。
+- **实现**：共享 UI 层新增 `imfw::UiToolbarBridge`（`state`/`action`/`reload`）；TIP 新增
+  `tip/tsf_toolbar.cpp`（`Activate`/`Deactivate`/`OnSetFocus`/按键同步、`adopt_focus_context` 兜底）
+  与 `tip/tsf_tray.cpp`（`Shell_NotifyIconW`、左键切中/英、右键菜单、`TaskbarCreated` 重建）；
+  `tip/CMakeLists.txt` 链 `shell32`。IMM32 路径与桥全空行为不变。
+- **实机**（clone QMP 6615，基线 `libernt-amd64-4b393a4-font-tip.qcow2`）：工具条 7 图标出现；
+  托盘图标 + tooltip 出现；点托盘切中/英首图标玫瑰↔A；Width/Glyph 生效；齿轮打开「RosPinyin 设置」
+  模态框（取消可关）；Keyboard 弹出软键盘标点页；最终产物 `e9668d01…`（3,563,533 B）重部署
+  `nihao`+空格→「你好」；`check_m1` 195/195、`check_docs` 7/7。
+  证据 `../m0/vm/libernt/evidence/tsf-t2/toolbar-tray-20261215/README.md`（截图 11 张 + 通道坑）。
+- **残余（T4 后续）**：设置对话框子控件在 LiberNT 不绘制（标题/取消可见）；托盘溢出区 3 个玫瑰图标
+  （每进程单窗，疑 explorer 同 `(hWnd,uID)` 重加不回收旧项）；explorer 激活后桌面常驻工具条；
+  托盘右键菜单未取证；`INST64.EXE` 未重建（`pkg/rospinyin-tip.dll` 已更新，安装器哈希 T2 同步）。

@@ -217,3 +217,13 @@ CONSOLE <pid> [N]    # 指定进程；FGPID 可查前台 pid
   不能用来绕过焦点管理。
 - 不做截图：抓帧仍用 HMP `screendump` / noVNC；本工具只负责输入与查询。
 - 目前只构建 x64（`win64-mingw` / `win64-cross`）；i686 guest 仍用 `guestctl.py`。
+
+### LiberNT TSF TIP 驻留时的注入注意（2026-12-15 实测）
+
+- TIP 在中文态会把 QMP `--inject type` 的字母吃成拼音组词，`deploy-on-guest.sh` 的引导命令会乱码；
+  先 `python3 m0/vm/qmp.py --port <qmp> --inject key shift` 切英文（工具条首图标变 A）再运行部署脚本。
+- 若同一会话在 UI 测试里切过全角/全角标点，英文态输出的 ASCII 仍可能是全角导致 cmd 不认命令：
+  UI 测试与注入部署分开做，或另开新 cmd（新会话默认半角）。
+- QMP 空格键名是 `spc`；`CONIN` 直写控制台输入队列，不经过 TIP，不受中/英态影响。
+- 替换 `C:\Windows\System32\rospinyin-tip.dll` 时必须先 `move` 旧文件再 `copy` 新文件并退出旧 cmd；
+  被映象占用的旧文件 `del` 会 Access denied，属正常。

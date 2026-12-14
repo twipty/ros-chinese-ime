@@ -65,10 +65,16 @@ HRESULT STDMETHODCALLTYPE TextService::Activate(ITfThreadMgr* ptim,
     hr = m_keystroke_mgr->AdviseKeyEventSink(
         m_tid, static_cast<ITfKeyEventSink*>(this), TRUE);
     m_key_sink_advised = SUCCEEDED(hr);
+    // Same moment as IMM32's ImeSelect/ImeSetActiveContext: the thread just
+    // became a Chinese input target, so the floating toolbar and the tray
+    // icon appear. They are hid again by Deactivate/OnSetFocus(FALSE).
+    if (m_key_sink_advised) toolbar_activate(this);
     return hr;
 }
 
 HRESULT STDMETHODCALLTYPE TextService::Deactivate() {
+    toolbar_deactivate(this);
+    set_active_context(nullptr);
     if (m_key_sink_advised && m_keystroke_mgr) {
         m_keystroke_mgr->UnadviseKeyEventSink(m_tid);
         m_key_sink_advised = false;

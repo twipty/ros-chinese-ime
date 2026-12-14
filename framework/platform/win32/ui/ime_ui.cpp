@@ -101,6 +101,28 @@ UiStore& store() {
 // four toggles go through the same Win32Host/key-policy path as their keyboard
 // shortcuts, so clicking and pressing Ctrl+Shift+X cannot diverge.
 void update_toolbar_buttons(ui::UiSessionContext& ctx) {
+    const Scheme& scheme = scheme_instance();
+    const Scheme::UiCapabilities caps = scheme.ui_capabilities();
+    if (ctx.toolbar_bridge.state != nullptr) {
+        // Non-IMM32 frontend (TSF TIP): the bridge owns the five session
+        // toggles; everything else is still the UI layer's own state.
+        ToolbarState icons;
+        bool open = true, fullwidth = false, english_punctuation = false;
+        bool full_glyph = false, sentence_enabled = true;
+        ctx.toolbar_bridge.state(ctx.toolbar_bridge.user, &open, &fullwidth,
+                                 &english_punctuation, &full_glyph,
+                                 &sentence_enabled);
+        icons.open = open;
+        icons.fullwidth = fullwidth;
+        icons.english_punctuation = english_punctuation;
+        icons.full_glyph = full_glyph;
+        icons.sentence_enabled = sentence_enabled;
+        icons.sentence_available = caps.sentence;
+        icons.keyboard_visible = ctx.keyboard.visible();
+        icons.accent_rgb = ui_accent(scheme.accent_rgb());
+        ctx.toolbar.set_state(icons);
+        return;
+    }
     ImeSessionState* state =
         ctx.himc != nullptr ? acquire_session(ctx.himc) : nullptr;
     bool open = true;
@@ -108,8 +130,6 @@ void update_toolbar_buttons(ui::UiSessionContext& ctx) {
         win32::Win32Host host(ctx.himc);
         open = host.is_open();
     }
-    const Scheme& scheme = scheme_instance();
-    const Scheme::UiCapabilities caps = scheme.ui_capabilities();
     const ToolbarState icons{
         open,
         // 2026-12-01 brand default: halfwidth until a session says otherwise.
@@ -131,7 +151,16 @@ void update_toolbar_buttons(ui::UiSessionContext& ctx) {
 
 void on_toolbar_action(ui::ToolbarAction action, void* context) {
     ui::UiSessionContext* ctx = static_cast<ui::UiSessionContext*>(context);
-    if (ctx == nullptr || ctx->himc == nullptr) return;
+    if (ctx == nullptr) return;
+    // A frontend bridge gets first refusal on every click; the actions it
+    // declines (Settings, soft keyboard) fall through to the UI layer below.
+    if (ctx->toolbar_bridge.action != nullptr &&
+        ctx->toolbar_bridge.action(ctx->toolbar_bridge.user,
+                                   static_cast<int>(action))) {
+        update_toolbar_buttons(*ctx);
+        return;
+    }
+    if (ctx->himc == nullptr) return;
     win32::Win32Host host(ctx->himc);
     ImeSessionState* state = acquire_session(ctx->himc);
 
@@ -170,6 +199,8 @@ void on_toolbar_action(ui::ToolbarAction action, void* context) {
     case ui::ToolbarAction::OpenSettings:
         if (scheme_instance().configure(ctx->toolbar.handle())) {
             reload_sessions();
+            if (ctx->toolbar_bridge.reload != nullptr)
+                ctx->toolbar_bridge.reload(ctx->toolbar_bridge.user);
         }
         break;
     case ui::ToolbarAction::ToggleKeyboard:
@@ -407,6 +438,18 @@ void UiToolbarHide(rpimm::InputContext hIMC) {
     ctx->toolbar.hide();
     ctx->toolbar_shown = false;
     ctx->keyboard.dismiss();  // no IME, no floating symbol window/menu
+}
+
+void UiToolbarSetBridge(rpimm::InputContext hIMC, const UiToolbarBridge& bridge) {
+    ui::UiSessionContext* ctx = store().get(hIMC);
+    if (ctx == nullptr) return;
+    ctx->toolbar_bridge = bridge;
+}
+
+void UiToolbarClearBridge(rpimm::InputContext hIMC) {
+    ui::UiSessionContext* ctx = store().find(hIMC);
+    if (ctx == nullptr) return;
+    ctx->toolbar_bridge = UiToolbarBridge{nullptr, nullptr, nullptr, nullptr};
 }
 
 bool UiSoftKeySymbol(rpimm::InputContext hIMC, UINT vk,

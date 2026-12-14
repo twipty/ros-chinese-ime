@@ -24,6 +24,9 @@ add_library(rospinyin-tip SHARED
     tsf_edit_session.cpp
     tsf_register.cpp
     tsf_probe.cpp
+    # R3/T4: toolbar + tray icon under TSF (platform language bar is E_NOTIMPL)
+    tsf_toolbar.cpp
+    tsf_tray.cpp
     rospinyin-tip.def
     tip_res.rc)
 
@@ -47,7 +50,7 @@ target_link_libraries(rospinyin-tip PRIVATE
     imfw-engine
     imfw-win32-ui
     imfw-win32-imm32
-    msctf ole32 user32 advapi32 gdi32)
+    msctf ole32 user32 advapi32 gdi32 shell32)
 
 # InstallLayoutOrTip is resolved dynamically from input.dll, so it is not in
 # the import table; msctf/ole32 are, and R3 will assert that explicitly.

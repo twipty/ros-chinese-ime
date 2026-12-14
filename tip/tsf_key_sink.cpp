@@ -118,7 +118,11 @@ private:
 
 }  // namespace
 
-HRESULT STDMETHODCALLTYPE TextService::OnSetFocus(WINBOOL /*fForeground*/) {
+HRESULT STDMETHODCALLTYPE TextService::OnSetFocus(WINBOOL fForeground) {
+    // TSF calls this when focus enters or leaves the thread although the TIP
+    // stays active: hide the thread-level toolbar and tray icon while another
+    // application is in front, mirroring ImeSetActiveContext(FALSE).
+    toolbar_set_focus(this, fForeground != FALSE);
     return S_OK;
 }
 
@@ -128,6 +132,7 @@ HRESULT STDMETHODCALLTYPE TextService::OnTestKeyDown(
         set_eaten(pfEaten, FALSE);
         return S_OK;
     }
+    set_active_context(pic);
     imfw::tsf::Session* session = imfw::tsf::acquire_session(pic, m_tid);
     const imfw::KeyEvent event = key_event(wParam, lParam);
     // wants_key() owns the Shift latch and hotkey flips, so it runs here once
@@ -136,6 +141,7 @@ HRESULT STDMETHODCALLTYPE TextService::OnTestKeyDown(
     session->test_valid = true;
     session->test_claimed = claimed;
     set_eaten(pfEaten, claimed ? TRUE : FALSE);
+    toolbar_sync(this);  // Shift / Ctrl+Shift+G/S/Space changed the state
     return S_OK;
 }
 
@@ -144,9 +150,11 @@ HRESULT STDMETHODCALLTYPE TextService::OnTestKeyUp(
     // Lone-Shift toggling happens on key-UP inside wants_key(); it never claims
     // the key, so TSF must still let it reach the application.
     if (pic != nullptr) {
+        set_active_context(pic);
         imfw::tsf::Session* session = imfw::tsf::acquire_session(pic, m_tid);
         const imfw::KeyEvent event = key_event(wParam, lParam);
         imfw::wants_key(session->state, event, session->host);
+        toolbar_sync(this);
     }
     set_eaten(pfEaten, FALSE);
     return S_OK;
@@ -158,6 +166,7 @@ HRESULT STDMETHODCALLTYPE TextService::OnKeyDown(
         set_eaten(pfEaten, FALSE);
         return S_OK;
     }
+    set_active_context(pic);
 
     imfw::tsf::Session* session = imfw::tsf::acquire_session(pic, m_tid);
     const imfw::KeyEvent event = key_event(wParam, lParam);
@@ -168,6 +177,7 @@ HRESULT STDMETHODCALLTYPE TextService::OnKeyDown(
     session->test_valid = false;
     if (!claimed) {
         set_eaten(pfEaten, FALSE);
+        toolbar_sync(this);
         return S_OK;
     }
 
@@ -196,6 +206,7 @@ HRESULT STDMETHODCALLTYPE TextService::OnKeyDown(
     }
 
     set_eaten(pfEaten, TRUE);
+    toolbar_sync(this);  // width/space/punctuation may have flipped mid-key
     return hr;
 }
 

@@ -127,6 +127,9 @@ struct UiSessionContext {
     // Per-session state; defaults keep the process behaviour bit-identical.
     UiFeedback* feedback = &default_ui_feedback();
     UiRuntime* runtime = &default_ui_runtime();
+    // Non-IMM32 frontend toolbar bridge (TSF TIP); all-null fields = the
+    // IMM32 path (see ime_ui.h).
+    UiToolbarBridge toolbar_bridge{nullptr, nullptr, nullptr, nullptr};
 };
 
 // Point ctx's four popups at ctx->runtime so their counters land in the

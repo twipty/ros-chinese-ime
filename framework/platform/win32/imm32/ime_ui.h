@@ -62,6 +62,28 @@ void UiToolbarHide(rpimm::InputContext hIMC);
 // state; this function only renders it and updates the remembered caption.
 void UiToolbarRefresh(rpimm::InputContext hIMC, bool full_glyph);
 
+// Frontend bridge for the floating toolbar. The UI layer normally reads the
+// toolbar toggles through IMM32's acquire_session()/Win32Host(); a TSF TIP
+// keeps its session in its own store, so it registers a bridge for its UI
+// handle instead. When one is registered, update_toolbar_buttons() takes the
+// five session toggles from state() and on_toolbar_action() offers every
+// click to action() first; an action the bridge declines keeps the UI-layer
+// default (Settings dialog, soft keyboard). `action` values are
+// imfw::ui::ToolbarAction as int: 0 ToggleOpen, 1 ToggleWidth,
+// 2 TogglePunctuation, 3 ToggleGlyph, 4 ToggleSentence, 5 OpenSettings,
+// 6 ToggleKeyboard. `reload` runs after a successful Settings dialog so the
+// frontend reloads its own sessions (the UI layer reloads IMM32's).
+struct UiToolbarBridge {
+    void* user;
+    void (*state)(void* user, bool* open, bool* fullwidth,
+                  bool* english_punctuation, bool* full_glyph,
+                  bool* sentence_enabled);
+    bool (*action)(void* user, int action);
+    void (*reload)(void* user);
+};
+void UiToolbarSetBridge(rpimm::InputContext hIMC, const UiToolbarBridge& bridge);
+void UiToolbarClearBridge(rpimm::InputContext hIMC);
+
 // R14: while the soft keyboard is visible, a printable physical key maps to
 // the symbol shown under that key on the selected page. Returns false for
 // modifiers, Ctrl/Alt shortcuts, function keys and when the keyboard is hidden
