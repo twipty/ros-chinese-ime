@@ -3,6 +3,8 @@
 > 状态：**静态评估完成，实机验证未做**。本文基于对 libernt 主线源码树（`main-nt10`，2026-11-17 核查）、官方文档/新闻、一手用户报告，以及本仓库代码与契约检查的交叉核对。
 > 前置背景见 [项目总览](../docs/projectoverall.md)、[M0-REPORT.md](../docs/milestones/M0-REPORT.md)、[M1-REPORT.md](../docs/milestones/M1-REPORT.md)。本文是独立评估文档，不改动任何构建目标或契约。
 > 评估日期：2026-11-17。
+>
+> ⚠️ **2026-12-14 口径更正（K8：挂更正不改写历史）**：当前唯一口径见 [ROUTE.md](ROUTE.md)。本文 §0「只有 i686 构建路径」与 §3.3-E「无 64 位构建路径」已被实装取代——`win64-mingw`/`win64-cross` preset 已产出 PE32+ `rospinyin.ime` 与 `rospinyin-tip.dll`，12-14 本机 x64 全量构建 exit=0；§0「不写 Preload 红线与 `ImmInstallIMEW` 冲突」亦须更新：该条 11-18 已由红线降为部署偏好，实测方案②（只加语言不设默认）不可行，当前走方案③（安装器写 `Preload` 首位）。LiberNT 侧已收敛为 TSF/TIP 单线，IMM32 x64 从本计划剥离。下文原文按 K8 保留。
 > 2026-11-29 补遗：[IME-CLAIM-VERIFICATION.md](IME-CLAIM-VERIFICATION.md) 核查了「LiberNT 可装微信输入法并在布局中设置后生效」的传闻，并修正分支事实（出片分支为 `master`，原 `main-nt10` 已不存在，本文所用 `main-nt10` 快照仅作历史证据）。
 
 ---

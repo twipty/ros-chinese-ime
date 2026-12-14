@@ -3,6 +3,8 @@
 > 状态：**2026-12-07 制定，2026-12-08 按项目进度重评并加入 LiberNT TSF/TIP 轨**。
 > owner 指令：「开始针对 liberNT 开发，列出需修改的点，制定开发计划」「项目进度已更新，请重新评估；liberNT 侧增加 TSF/TIP 的部分」。
 > 本文不改写既有评估文档，只把它们收敛成有行号、有门禁、有证据的可执行清单。
+> ⚠️ **2026-12-14：标题里的「双轨」已收敛为单线，当前口径见 [ROUTE.md](ROUTE.md)**——`LiberNT = TSF/TIP`、`ReactOS = IMM32`，A 泳道的 IMM32 x64 从本计划剥离（若做只为 ReactOS 未来 64 位，与本计划解耦）。本文原有段落按 K8 保留原文，不再作为门禁依据。
+> ⚠️ **2026-12-14 P0 收口：T0.2 判据已由 owner 正式改写为等价判据**（0804 为活动语言后 TIP 自动激活并实际激活上屏）；本文 §3.2 表中的「输入语言对话框能列出并选中」是历史判据，已降级为平台缺口，不再作为门禁。当前判据与决策记录见 [ROUTE.md](ROUTE.md) §2 R0 表 / §6-2 / §11。
 > 范围：**IMM32 仍是一份代码通吃 ReactOS + LiberNT 的主线**；**TSF/TIP 是仅给 LiberNT 新增的第二产物**（`rospinyin-tip.dll`），与 IMM32 共用引擎/数据/策略。ReactOS 侧不启用 TIP。
 > G6：原「明确非目标」**按本次 owner 指令收紧为「LiberNT 专项，触发已发生」**，但 `../docs/plan/CROSSCUTTING-SCHEDULE.md` 的 G6 行仍是旧口径，需 D9 同步后才算正式改状态。
 > 配套评估：[PORTABILITY-ASSESSMENT.md](PORTABILITY-ASSESSMENT.md)、[IME-CLAIM-VERIFICATION.md](IME-CLAIM-VERIFICATION.md)、[DUAL-STACK-FEASIBILITY.md](DUAL-STACK-FEASIBILITY.md)、[WINDOWS-LIBERNT-UNIFICATION.md](WINDOWS-LIBERNT-UNIFICATION.md)。
@@ -68,6 +70,8 @@
 分级：**L1** = 未超原功能影响模块，登记 `../docs/DEFECTS.md`，不进 dev-loop；**L2** = 跨域/公共层/冻结资产，走完整 dev-loop S0–S7。
 
 ### 2.1 构建与静态门禁（A 组）
+
+> **2026-12-14 状态注（K8）**：下表 A1/A2 的「现状 / 改动」写的是制定时（12-07）的待办状态，现已实施——`key_translate.cpp` 双分支断言 + `check_m1` 宽度感知门禁（A1/A2）12-08 落地，12-14 本机 x64 全量构建 exit=0、`check_m1` 180/180 复核通过；A3–A8（x64 preset / toolchain / CI job / 白名单分档）同批落地。但 A 泳道（IMM32 x64）已从当前计划剥离，当前唯一口径见 [ROUTE.md](ROUTE.md)。表格原文按 K8 保留，不再作为门禁依据。
 
 | # | 文件:行 | 现状 | 改动 | 优先级 / 分级 |
 |---|---|---|---|---|
@@ -174,6 +178,8 @@ B 泳道 TIP   ─────────────── T0 空 TIP 探针 �
 | T0.3 | 记事本 EDIT 上屏一个固定字符（如 `A`），验证 `ITfInsertAtSelection` 链路 | 真实上屏 |
 | T0.4 | 卸载：`UnregisterProfile` + `ILOT_UNINSTALL`，复查 `CTF\TIP` 与 `CTF\SortOrder\AssemblyItem` 无残留 | 无残留 |
 
+> **更正（2026-12-14，K8 不改写上表）**：T0.2 原出口「对话框可见可勾选」是 12-08 的历史判据；owner 已正式改写为「用户把 0804 设为活动语言后 TIP 自动激活并实际激活上屏」。LiberNT 面板只读 `Preload`、不枚举 TIP，属平台缺口，不再作为门禁。详见 [ROUTE.md](ROUTE.md) §6-2 / §11。
+
 **门禁**：四项全过才接引擎。注意 LiberNT `RemoveLanguageProfile=E_NOTIMPL`、`SubstituteKeyboardLayout=E_NOTIMPL` 可能只影响 API 卸载/布局替换；若 T0.4 失败，先用 `UnregisterProfile` 的直接删表路径，并记录为平台限制。
 
 **T1 — 前端接入（对齐 M2 输入体验）**
@@ -192,6 +198,8 @@ B 泳道 TIP   ─────────────── T0 空 TIP 探针 �
 **T3（待定）**：i386 TIP。LiberNT amd64 为首要目标，i386 TIP 是否投入由 PRE-3/PRE-6 决定；不默认承诺。
 
 ### 3.3 交汇约束
+
+> ⚠️ **2026-12-14 更正**：本节「T0 失败停 B 泳道、A 泳道继续」的前提已被实测推翻（T0 实质通过，且 A 泳道在 Cicero 常开下对 LiberNT 不成立）。按 [ROUTE.md](ROUTE.md) §2，LiberNT 只有 T 泳道；A 泳道移出本计划。
 
 - A1 的 x64 工具链/CI 是 B 泳道的前置；两条泳道共用引擎与数据，**任何引擎改动必须在两前端各跑一遍测试**。
 - IMM 的 A3 白名单放行与 TIP 的 T2 放行**分别取证**，不允许一次打包放行。
@@ -270,6 +278,8 @@ python3 tools/verify_t0_iid.py                                # 读回证据后�
 
 **2026-12-11 S8 实机验收：6084 上 TIP 真正激活并上屏（AC1–AC8 全过）**：宿主第一次跑到 `--keys`（此前只跑过 `--dump-env`），一轮里暴露出 6 处「纸面正确、一跑就断」的工具缺陷：`run-on-guest.sh` 的 wget 少了 `-O`（文件落进当前目录，`C:\RPTH.BAT` 不存在）、6084 工具盘没有 `ftpput` 且 system32 `ftp.exe` 不认 `-s:`（改用 stdin + `ftp -n < 脚本`）、`ftp_receive.py` 的 PASV 回 `127.0.0.1`（SLIRP hostfwd 让控制连接看起来是本机，guest 连自己）、注入串里的大写字母偶发丢 Shift 把 `RPTH.BAT` 打成 `RPTH.BaT` 触发 404（注入串全改小写）、`[ … ] && …` 在 `set -e` 下会中断脚本、以及**宿主从不切线程 HKL**。最后一项是核心缺口：LiberNT 的 `activate_default_textservice` 按**线程 HKL 的语言**去 `find_user_input_method`，宿主一直跑在 0409，TIP 注册在 0804，所以无论按多少键都到不了第 8 步。新增 `--layout 0804`（`LoadKeyboardLayout` + `ActivateKeyboardLayout`，并在建窗后**再切一次**——建窗会把线程布局打回 0409，实测 `0x08040804 → 0x04090409`）后，同一份 DLL 在同一台 6084 上 `profile active=1`、`MODULE|rospinyin-tip.dll|loaded=1`、`a` 与 `Shift+a` 各触发一次 `WM_IME_STARTCOMPOSITION → COMPOSITION(RESULTSTR) → ENDCOMPOSITION`，而 `x`/`b` 走纯 `WM_CHAR` 透传——归属明确。实测：`--keys a` 0→1 `a`；`--keys "a,Shift+a,x,b"` 0→4 `aaxb`；记事本 `a`→`a`、`Shift+a`→`a`、对照 `Shift+b`→`B`、`x`/`b` 正常，文档 `aaBxb`。**结论改写**：6084 的 T0 失败不是「平台不支持第三方 TIP」，而是调用方缺少 0804 布局这一步；12-09/12-10 的「平台缺口」表述对本链路不再成立（IID 错值仍是真根因之一）。AC7 口径差异：6084 记事本状态栏只有 `Line/column` 没有字符数，故用 column 当计数（起点 0，非 S0 原文的 86）；AC5 口径差异：`TIP|Activate`/`AdviseKeyEventSink` 只能由产品 DLL 自己写，release 版不含日志，改用 `profile active=1` + `MODULE loaded=1` + `vk=0xE5/WM_IME_COMPOSITION` 同源替代，与 `verify_t0_iid.py::_harness_chain` 的既有判定一致。门禁：`check_m1` 164 → **167**（新增 H14 布局切换顺序、H15 注入串小写/`-O`/`ftp -n <`、H16 masquerade 地址），与 main 上 M6 的断言合并后为 **169**；`verify_t0_iid` **50/50 全部成立**（含 8 条 AC；实机跑的时候是 48/48，提交前为 AC6 补了单键/四键两条断言）。证据：`m0/vm/libernt/evidence/tsf-t0/harness/s8-*/` 与 `s8-shots/`，交接文档 `.devloop/S8-实机验收.md`。
 
+> ⚠️ 本节有两处表述已被 2026-12-14 源码复核更正：①「Cicero 走 `activate_default_textservice`」——guest `8e478a2` 中**无此函数**（那是 master `4b393a4` 才加的）；②「`m_currentLanguage` 跟的是线程键盘布局」——初值是 `GetUserDefaultLCID()`，guest 的 `ChangeCurrentLanguage` 还是 `E_NOTIMPL`。正文按 K8 保留原文，更正见本节末「2026-12-14 源码复核」。
+
 **2026-12-12 平台结论更新：T0 实质通过，TSF/TIP 在 LiberNT 可行（§3.2「T0 未全过、不得进 T1」作废，按 K8 保留原文）**
 
 - **T0 四项的现状**：T0.1 注册 ✔（`HKLM\SOFTWARE\Microsoft\CTF\TIP\{A45DA680…}` 的 `Category` + `LanguageProfile` 冷重启后仍在）；T0.3 上屏 ✔（真实应用与宿主都实测）；T0.4 卸载 ✔（12-09 已过）。**T0.2 按原判据仍不通过**：`control input.dll` 的 Settings 页只认扁平 `Preload`、不枚举 TIP（上游 PR #2085 未合入）；但**等价路径已实测成立**——把 0804 设为用户默认布局后，我们的 TIP 作为该语言的默认 profile 自动激活，真实应用无需宿主即可上屏。据此 T0.2 的判据应从「面板列出 TIP」改为「用户能把 0804 设为活动语言」。
@@ -279,3 +289,5 @@ python3 tools/verify_t0_iid.py                                # 读回证据后�
 - **对双泳道的含义（重要）**：LiberNT 在 Cicero 常开（`CUAS=1`、`Imm32LoadCtfIme` 硬编码 `0x04090409`）时，`ImmLoadLayout` 只认全局 `CurrentVersion\IMM\IME File`（= `msctfime.ime`），**按布局装 `.ime` 的路子在 LiberNT 上不成立**。所以 LiberNT 上 TIP 不是「可选前端」而是**唯一路线**；A 泳道 IMM32 x64 只对 ReactOS 成立，除非关掉 `CUAS`（等于关掉 TSF 栈）。12-08 计划把两者当平行双轨的表述需按此收敛。
 - **余下缺口（两条，都不影响「能不能用」）**：① UI 枚举——用户无法在系统对话框里看到 TIP，只看到「中文(简体) - 美国键盘」这个语言；② **M0 红线冲突**——不变量 1 禁止安装器写 `Preload`/设默认输入法，而「用户把 0804 设为默认」正是当前唯一可用入口，需 owner 裁决：由用户手动加语言 / 安装器只加语言不设默认 / 首启向导显式提示。
 - **T1 的前置**：TIP 前端接入（引擎 + Scheme + `.dat` + 候选/翻页/光标定位）与现有 IMM 宿主（1,396 行）同量级；`GetTextExt` 在 LiberNT 的表现仍需实测，退化到 `GetCaretPos` 要记为已知限制。
+
+**2026-12-14 源码复核（对 12-12 结论逐条验证，含两处更正 + 一条未闭合）**：按镜像对应 commit `8e478a2` 逐文件取原文复核（本地 `~/.workbuddy/tmp/libernt-src` 是 master `4b393a4`，目录与实现都不同，只作对照）。**成立**：① Cicero 开启时 `ImmLoadLayout` 只认全局 `Software\Microsoft\Windows NT\CurrentVersion\IMM\IME File`，按布局装 `.ime` 拿不到自己的 DLL（`imm32/imm.c:83-93`），`Imm32LoadCtfIme` 硬编码 `0x04090409` 且该值不是 IME HKL（`IME_MASK=0xE0000000`）；② `ITfInputProcessorProfileMgr::ActivateProfile` 在 guest 是 `E_NOTIMPL`（`msctf/inputprocessor.cpp:756`，12-09 原文正确）；③ 桥 `msctfime.ime` 由 `LoadLibraryW` 加载在应用进程内，`ctfmon` 不在也能用；④ `input.dll` 的 Settings 页只读 `HKCU\Keyboard Layout\Preload`、`currently keyboard only`，不枚举 TIP。**更正两条**：① 12-12 写「Cicero 走 `activate_default_textservice`」——guest 的 `base/ctf/msctf` 全目录零命中该符号与 `find_user_input_method`，属误引 master；guest 的 `ActivateEx`（`threadmgr.cpp:781-814`）只调 `activate_textservices`（遍历 `AtsList`）。② 「`m_currentLanguage` 跟线程键盘布局」不成立——初值 `GetUserDefaultLCID()`（`inputprocessor.cpp:295`），guest 的 `ChangeCurrentLanguage` 是 `FIXME + E_NOTIMPL`。**新增两条机制**：（a）Cicero 下按布局的 DLL 除传统 `Ime*` 外还被追加要求 `CtfImeInquireExW/SelectEx/EscapeEx/GetGuidAtom/IsGuidMapEnable` 五个导出，缺一即 `FreeLibrary`（`imm32/ime.c:232-249`），且 `Imm32InquireIme` 此时只调 `CtfImeInquireExW`——我们的 `ime/rospinyin.def` 16 个传统导出里没有这 5 个，这解释了当年装 `.ime` 为何连加载都不过；（b）存在可关 Cicero 的 `IMM\DontLoadCTFIME=1`（`ntuser/metric.c:32-38`，boot 时读一次），关掉后按布局取值恢复——即「按布局装 `.ime`」不是被平台禁止，而是被 Cicero 优先级压住，优先级本身有开关。**未闭合（不得据此写产品文档）**：`AtsList` 的唯一写入口是 `add_active_textservice`，全 guest 源码只有 `ActivateLanguageProfile`（`inputprocessor.cpp:557`）调用它，而没有任何代码调用 `ActivateLanguageProfile`；但实测日志 `profile active=1` 确凿（`fActive` 来自 `get_active_textservice`，`inputprocessor.cpp:1176`），未注册对照为 `active=0`。⇒ 现象成立、写入路径静态不可定位，S9 需在宿主里于 `TF_CreateThreadMgr` / `ImmGetContext` 前后各打一次 active 来定位。**净结论不变但加限定**：TSF/TIP 在 LiberNT 可用（实测），在「不动全局 `IMM\IME File`」前提下是唯一路线；备选两条为「替换 Cicero 桥（改全局键，导出 8+5 个 `CtfIme*`）」与「`DontLoadCTFIME=1` 关 Cicero 走传统 `.ime`」，均未实施。详见 `m0/vm/libernt/evidence/tsf-t0/source-confirm-20261214.md`。

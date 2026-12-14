@@ -8,6 +8,7 @@
 > `win64-mingw` / `win64-cross` preset 与 CI `windows-x64-build` 已产出 PE32+ `rospinyin.ime`，
 > 并校验导入白名单。**仍然成立**的阻塞是上游环境：AMD64 无 WoW64、IMM32 无任何实测（阶段 2/3）。
 > §4 的 P0-A / P0-B 一行按此读，不要再引用「64 位编译必然失败」。
+> **2026-12-14 复核补充**：P0-A 已由本机 x64 全量构建实测确认修复（`cmake --build --preset win64-cross` 55/55 目标、`exit=0`，`key_translate.cpp` 双分支断言编译通过），`check_m1` 180/180、`verify_t0_iid` 50/50；TIP 侧 `tsf_probe.cpp` 的两条 `sizeof` 断言（`TfEditCookie`/`TfClientId` = `DWORD`）同样通过。LiberNT 实际交付路线已收敛为 TIP 单线（[ROUTE.md](../../libernt/ROUTE.md)），IMM32 x64 与本路线解耦。本文 §2.2/§4/§5 正文的「必然失败 / 无 x64 构建」按 K8 保留原文，一律按本段与 12-13 复核读。
 
 ---
 

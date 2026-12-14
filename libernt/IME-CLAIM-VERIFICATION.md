@@ -5,6 +5,8 @@
 > 配套文档：`PORTABILITY-ASSESSMENT.md`（2026-11-17 静态评估，结论「中等偏高可行」）、[`DUAL-STACK-FEASIBILITY.md`](DUAL-STACK-FEASIBILITY.md)（IMM32+TSF 双栈）、[`WINDOWS-LIBERNT-UNIFICATION.md`](WINDOWS-LIBERNT-UNIFICATION.md)（真正 Windows 与 LiberNT 的适配能否合并）。本文不推翻其结论，只补充新证据、修正分支事实、给出决策建议。
 > 核查范围：LiberNT 官网/仓库/issue 原始数据、微信输入法官网页与二手技术分析、本仓库源码与既有红线。
 > **2026-12-08 口径注**：§4.4 第 6 步「不做键鼠注入」只针对 **6084 LiberNT（尚未授权）**；6080/6081/6082 三台按 owner 12-08 裁定，模拟键鼠与手打等效，可用 `guestctl.py` 注入并直接计入验收证据。
+>
+> ⚠️ **2026-12-14 口径更正（K8）**：本文关于「第三方 TIP 能否在 LiberNT 用」的历史讨论已由实测定论——6084 上 TIP 真正激活并上屏、机制闭合、竞争输入法共存双平台通过，且 6084 键鼠注入已获 owner 单独授权（qmp.py 计入验收）。当前唯一口径见 [ROUTE.md](ROUTE.md)；上文「尚未授权」按 K8 保留原文，不再适用。
 
 ---
 

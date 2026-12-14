@@ -2,6 +2,8 @@
 
 > 状态：静态分析 + 已有证据交叉核对，**未做 Windows / LiberNT 实机验证**。本文不改动任何白名单、构建目标或发布资产。
 > 分析日期：2026-11-29。
+>
+> ⚠️ **2026-12-14 口径更正（K8：挂更正不改写历史）**：当前唯一口径见 [ROUTE.md](ROUTE.md)。本文 §3.3「只有 i686 构建路径」与 §5 第 1 条「修 64 位硬阻塞」已被实装取代——`offsetof(TransMsgList, TransMsg)` 断言 12-08 已改为 ILP32/LLP64 双分支（`../framework/platform/win32/imm32/key_translate.cpp:101-117`），12-14 本机 x64 全量构建 exit=0、`check_m1` 180/180 复核通过；但 LiberNT 的 A 泳道（IMM32 x64）已从当前计划剥离（`LiberNT = TSF/TIP` 单线），「先补 64 位构建再合并」不再是当前方向。下文原文按 K8 保留，不再作为门禁依据。
 > 配套文档：[PORTABILITY-ASSESSMENT.md](PORTABILITY-ASSESSMENT.md)（LiberNT 单栈移植）、[IME-CLAIM-VERIFICATION.md](IME-CLAIM-VERIFICATION.md)（现代输入法传闻与必要性）、[DUAL-STACK-FEASIBILITY.md](DUAL-STACK-FEASIBILITY.md)（IMM32+TSF 双栈）、[PLATFORM-ABSTRACTION-PLAN.md](../docs/plan/PLATFORM-ABSTRACTION-PLAN.md)（Haiku 抽象化）。
 
 ---

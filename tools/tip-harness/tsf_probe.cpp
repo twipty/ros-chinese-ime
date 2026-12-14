@@ -104,6 +104,75 @@ unsigned probe_profiles(LANGID langid) {
 
 }  // namespace
 
+// S9 (2026-12-14): locate the exact moment AtsList.active flips 0->1.
+// source-confirm-20261214.md §3 proved the phenomenon (active=1 when
+// registered, 0 in the control) but could not statically find any caller of
+// ActivateLanguageProfile -- the only writer of AtsList. The host is the only
+// place that can observe the flip, so this probe is self-contained: idempotent
+// COM init + its own profiles object, callable on either side of BOTH
+// ImmGetContext (imm32_watch.cpp) and TF_CreateThreadMgr (below), which live
+// in different translation units.
+//
+// Two signals are recorded on purpose:
+//   - GetActiveLanguageProfile(CLSID) -> langid + profile guid
+//   - fActive from EnumLanguageProfiles(0x0804) -> the field every existing
+//     harness log has called "active" (inputprocessor.cpp:1176 maps it from
+//     get_active_textservice, which reads AtsList).
+// Recording both keeps the flip unambiguous even if one API is E_NOTIMPL on
+// this guest (ActivateProfile and ChangeCurrentLanguage already are).
+void rp_h_s9_active(const char* when) {
+    HRESULT hr = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    const bool com_ok = SUCCEEDED(hr) || hr == RPC_E_CHANGED_MODE;
+
+    ITfInputProcessorProfiles* profiles = nullptr;
+    if (com_ok) {
+        hr = CoCreateInstance(CLSID_TF_InputProcessorProfiles, nullptr,
+                              CLSCTX_INPROC_SERVER,
+                              IID_ITfInputProcessorProfiles,
+                              reinterpret_cast<void**>(&profiles));
+    }
+
+    LANGID active_langid = 0;
+    GUID active_profile = GUID_NULL;
+    HRESULT galp_hr = (profiles != nullptr)
+        ? profiles->GetActiveLanguageProfile(
+              rospinyin::tip::kClsidRosPinyinTip, &active_langid,
+              &active_profile)
+        : E_FAIL;
+    char profile_text[64] = "";
+    guid_text(active_profile, profile_text, sizeof(profile_text));
+
+    int enum_active = -1;
+    unsigned enum_total = 0;
+    if (profiles != nullptr) {
+        IEnumTfLanguageProfiles* iter = nullptr;
+        if (SUCCEEDED(profiles->EnumLanguageProfiles(0x0804, &iter)) &&
+            iter != nullptr) {
+            TF_LANGUAGEPROFILE item;
+            ULONG fetched = 0;
+            while (iter->Next(1, &item, &fetched) == S_OK && fetched == 1) {
+                ++enum_total;
+                if (IsEqualGUID(item.clsid,
+                                rospinyin::tip::kClsidRosPinyinTip)) {
+                    enum_active = item.fActive ? 1 : 0;
+                }
+            }
+            iter->Release();
+        }
+    }
+
+    rp_h_logf("S9", when,
+              "com_ok=%d galp_hr=0x%08lX langid=0x%04X profile=%s ours=%d "
+              "enum0804_total=%u enum0804_active=%d",
+              com_ok ? 1 : 0, static_cast<unsigned long>(galp_hr),
+              static_cast<unsigned>(active_langid), profile_text,
+              IsEqualGUID(active_profile,
+                          rospinyin::tip::kGuidRosPinyinTipProfile) ? 1 : 0,
+              enum_total, enum_active);
+
+    if (profiles != nullptr) profiles->Release();
+}
+
 void rp_h_probe_tsf(void) {
     HRESULT hr = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     rp_h_logf("TSF", "CoInitializeEx", "hr=0x%08lX",
@@ -139,8 +208,10 @@ void rp_h_probe_tsf(void) {
     }
 
     ITfThreadMgr* thread_mgr = nullptr;
+    rp_h_s9_active("before_TF_CreateThreadMgr");
     hr = create(&thread_mgr);
     log_hr("TF_CreateThreadMgr", hr);
+    rp_h_s9_active("after_TF_CreateThreadMgr");
     if (FAILED(hr) || thread_mgr == nullptr) {
         rp_h_fail("tf_createthreadmgr", "hr=0x%08lX mgr=%p",
                   static_cast<unsigned long>(hr),

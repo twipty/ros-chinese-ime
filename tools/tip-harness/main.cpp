@@ -53,6 +53,7 @@ void rp_h_dump_env(void);
 // tsf_probe.cpp
 void rp_h_probe_tsf(void);
 void rp_h_probe_modules(void);
+void rp_h_s9_active(const char* when);
 
 namespace {
 
@@ -512,6 +513,13 @@ int wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     rp_h_logf("INIT", "harness", "start pid=%lu",
               static_cast<unsigned long>(GetCurrentProcessId()));
 
+    // S9 point 0: the process start, before any apply_layout / window /
+    // ImmGetContext. If active is already 1 here, the flip happened before
+    // this host did anything (i.e. the registry/SortOrder decides it, not the
+    // in-process call chain) -- that distinguishes "pre-existing state" from
+    // "a call inside this process did it".
+    rp_h_s9_active("at_process_start");
+
     if (g_script[0] != 0 && !load_script(g_script)) {
         rp_h_close_log();
         return 2;
@@ -534,11 +542,13 @@ int wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     // makes LiberNT call CtfImmTIMActivate, and that call resolves the TIP from
     // the *thread* layout. Switching afterwards would have already missed it.
     apply_layout();
+    rp_h_s9_active("after_first_apply_layout");
     if (!create_window(inst, &frame)) {
         write_json(2, 0);
         rp_h_close_log();
         return 2;
     }
+    rp_h_s9_active("after_create_window");
 
     // Layout again after the window exists: creating a window makes LiberNT
     // re-activate the desktop layout for this thread (observed: the switch reads
@@ -552,11 +562,17 @@ int wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     rp_h_logf("INIT", "edit_len_before", "%d", len_before);
 
     apply_layout();
+    rp_h_s9_active("after_second_apply_layout");
     rp_h_logf("HKL", "GetKeyboardLayout", "hkl=0x%08lX requested=%ls",
               static_cast<unsigned long>(
                   reinterpret_cast<UINT_PTR>(GetKeyboardLayout(0))),
               g_layout[0] != 0 ? g_layout : L"-");
+    // S9: bracket ImmGetContext (inside watch_install) with active probes.
+    // Order on this guest is watch_install -> probe_tsf, so the four S9 points
+    // fall as: before/after ImmGetContext, then before/after CreateThreadMgr.
+    rp_h_s9_active("before_ImmGetContext");
     rp_h_watch_install(g_edit);
+    rp_h_s9_active("after_ImmGetContext");
     rp_h_probe_tsf();
     rp_h_probe_modules();
 

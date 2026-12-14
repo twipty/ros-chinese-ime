@@ -4,6 +4,8 @@
 > 状态：**静态可行性分析完成，未新增任何构建目标或源码**。本文只回答"能不能做、成本在哪、什么时候做"，不启动实现。
 > 配套文档：[`PORTABILITY-ASSESSMENT.md`](PORTABILITY-ASSESSMENT.md)（单栈 IMM32→LiberNT 移植）、[`IME-CLAIM-VERIFICATION.md`](IME-CLAIM-VERIFICATION.md)（现代输入法传闻核查与必要性判断）。
 > 与项目计划的关系：本文结论与 [`docs/plan/CROSSCUTTING-SCHEDULE.md`](../docs/plan/CROSSCUTTING-SCHEDULE.md) 的 **G6（TSF/Cicero 支持：明确非目标，触发后另立新项目）** 一致，**不修改 G6 状态**。
+>
+> ⚠️ **2026-12-14 口径更正（K8）**：上面「G6 明确非目标、不修改 G6 状态」已过时——G6 现为「LiberNT 专项进行中，ReactOS 仍不启用」（`../docs/plan/CROSSCUTTING-SCHEDULE.md:61`）。LiberNT 已实测走 TSF/TIP 单线（T0 四项 + S9 机制 + B 义双平台共存均闭环），本文的双栈分析作历史保留；当前唯一口径见 [ROUTE.md](ROUTE.md)。
 
 ---
 
