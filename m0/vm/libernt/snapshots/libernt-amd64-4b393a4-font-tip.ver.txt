@@ -1,0 +1,18 @@
+build: 0.4.17-amd64-dev 20261209-4b393a4
+file:  snapshots/libernt-amd64-4b393a4-font-tip.qcow2 (582,184,448 B, qemu-img convert -O qcow2 -c)
+sha256: 6e91353b98478e0956a60ce97d7b738e2d3be107d21f987592692f11b59c888a
+source: clone/libernt-clone.qcow2 (diff on libernt-amd64-base-4b393a4-font.qcow2), stopped 2026-12-15 03:40
+taken:  2026-12-15 03:41 (desktop clean, 1280x800, watermark master-4b393a4.amd64-clang.1112-091225)
+state:  Dec font baseline + /tsf installation ACCEPTED (T1 on clean baseline)
+        - C:\Windows\System32\rospinyin-tip.dll, rospinyin.dat, rospinyin-lexicon.dat (64-bit view, installed by INST64.EXE)
+        - HKCR\CLSID\{A45DA680-5DA9-4F56-BAB7-9477DCDB62A6} registered; CTF TIP machine+user profile 0804\{C0F7AF71-...} Enable=1
+        - HKCU\Keyboard Layout\Preload = 1:00000804 (backup 2:00000409 in HKCU\SOFTWARE\RosPinyin\Tip)
+        - HKCU\Control Panel\International\Locale = 00000804 (backup in HKCU\SOFTWARE\RosPinyin\Tip\LocaleBackup)
+        - IMM\IME File = msctfime.ime (no rpmsctf.ime bridge; system file 307,656 B)
+        - Droid font + FontLink SystemLink 10 families (incl. Lucida Console/Consolas/Courier New)
+        - C:\TEST\{GET,PKG,TIP,STAT,...}.BAT + PKG64\{INST.EXE,rospinyin-tip.dll,rospinyin.dat,rospinyin-lexicon.dat}
+verified: r3m-dec-nihao-space — plain_load_flag=2 at all 7 observation points, prop=0x000D000A,
+          msctfime.ime/msctf.dll/rospinyin-tip.dll loaded=1, auto-active at create_window (ours=1, no ACT line),
+          cmd "nihao"+space -> candidate -> 你好 (evidence/tsf-t0/r3-harness/r3m-dec-nihao-space/)
+restore: start-clone.sh reset && start with BASE=snapshots/libernt-amd64-4b393a4-font-tip.qcow2
+note:   C:\TEST 安装现场原样保留；不修改本快照（reset 差分盘即可复用）

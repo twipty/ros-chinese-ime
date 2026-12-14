@@ -109,3 +109,26 @@ python3 guestctl_e2e_test.py          # 9/9：mock VNC+HMP 服务端，端到端
 - 历史文档中「注入路径≠真人路径」的**技术理由仍然成立**，只是现在由 guestctl 的可靠性修复来消解，
   而非靠禁止注入规避；涉及输入法按键节奏的用例，用 `--human` 复现。
 - 注入必须留痕：注入操作记入测试矩阵时标注入方式（fast/human）与 profile；截图/抓帧照常归档。
+
+## 8. 6084 / Win11 的 guest 内注入（ginject）
+
+6084 的注入口径在 2026-12-08 已由 owner 明确为「等效手打」（见
+`QMP-EQUIVALENCE-PROTOCOL.md` §7），与 6080/6081/6082 同一条纪律；上文的
+「6084 不在授权内」是当时的历史状态，不再适用。
+
+6084/Win11 属于 amd64 测试机，QMP/VNC 注入在长命令、焦点和键位表上坑较多，
+因此另有一条**guest 内部**通道：在 guest 里跑一个小型 TCP 服务，用本机
+`SendInput`/`mouse_event` 产生键鼠事件，宿主只发协议命令。详见
+[`tools/ginject/README.md`](../../tools/ginject/README.md)。
+
+- 启动入口：`tools/ginject/deploy-on-guest.sh --command "..." --id <名>`；
+  它只注入一条 bat 启动命令，后续全部走控制通道，并自动追加 `QUIT`。
+- 宿主客户端：`m0/vm/ginject.py send|serve|selftest`。默认走 guest 回连
+  `10.0.2.2:6623`，不需 QEMU hostfwd 或重启；如需 guest 监听，另配 hostfwd。
+- 分工：`guestctl.py` 管 6080/6081/6082 的 VNC+HMP 与抓帧；`ginject` 管
+  6084/Win11 的键鼠与前台查询。两者都计入实机验收，均须留痕。
+- **owner 的 6084 工作机不得用于 agent 实验**：用 `m0/vm/libernt/start-clone.sh`
+  从冻结快照复制独立测试机（QMP 6615 / noVNC 6085 / HTTP 8001，
+  独立差分盘与 `m0/share-clone`），部署时给 `deploy-on-guest.sh` 传
+  `--qmp-port 6615 --http-port 8001 --share <repo>/m0/share-clone`；用完 `reset`。
+

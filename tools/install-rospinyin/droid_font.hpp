@@ -10,6 +10,7 @@
 #ifndef ROSPINYIN_DROID_FONT_HPP
 #define ROSPINYIN_DROID_FONT_HPP
 
+#include <cstddef>
 #include <string>
 #include <string_view>
 
@@ -24,6 +25,33 @@ inline constexpr wchar_t kDroidFontValue[] = L"Droid Sans Fallback (TrueType)";
 inline constexpr wchar_t kFontsKey[] =
     L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Fonts";
 inline constexpr wchar_t kDroidOwnedValue[] = L"DroidFontOwned";
+
+// FontLink: nightly ships DROID.TTF but no SystemLink entry, so the UI font
+// (Tahoma on ReactOS, Segoe UI on LiberNT) never falls back to it and Chinese
+// renders as boxes even though the glyphs are on disk. The list below is the
+// narrowest set that covers both shells; each value is a REG_MULTI_SZ of
+// "file,face" lines and we only ever append/remove our own line, so a host
+// that already chains other fallbacks keeps them.
+inline constexpr wchar_t kFontLinkKey[] =
+    L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\FontLink\\SystemLink";
+inline constexpr wchar_t kDroidFontLinkLine[] = L"DROID.TTF,Droid Sans Fallback";
+inline constexpr const wchar_t* kFontLinkFamilies[] = {
+    L"Tahoma",            // ReactOS default dialog/UI face
+    L"MS Shell Dlg",      // legacy alias used by shipped dialogs
+    L"MS Shell Dlg 2",
+    L"Microsoft Sans Serif",
+    L"Segoe UI",          // LiberNT shell face
+    L"Arial",
+    L"Lucida Sans Unicode",  // Wine/LiberNT UI fallback face
+    // Console faces. cmd.exe draws through conhost, whose default TTF face is
+    // Lucida Console; without a SystemLink entry the console never falls back
+    // to a CJK face and Chinese shows up as boxes even when the UI is fine.
+    L"Lucida Console",
+    L"Consolas",
+    L"Courier New",
+};
+inline constexpr std::size_t kFontLinkFamilyCount =
+    sizeof(kFontLinkFamilies) / sizeof(kFontLinkFamilies[0]);
 
 inline constexpr unsigned long long kDroidFontExpectedSize = 3081908ULL;
 inline constexpr char kDroidFontExpectedSha256[] =

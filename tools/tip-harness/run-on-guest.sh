@@ -36,13 +36,18 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 EXE="$REPO_ROOT/build-cross64/tools/tip-harness/rospinyin-tip-harness.exe"
 SHARE="$REPO_ROOT/m0/share"
 UPLOADS="$REPO_ROOT/m0/vm/uploads"
-EVIDENCE_ROOT="$REPO_ROOT/m0/vm/libernt/evidence/tsf-t0/harness"
+EVIDENCE_ROOT="${EVIDENCE_ROOT:-$REPO_ROOT/m0/vm/libernt/evidence/tsf-t0/harness}"
 QMP="$REPO_ROOT/m0/vm/qmp.py"
-QMP_PORT=6614
+# 6614 = 6084 (owner's machine, never use for experiments);
+# 6615 = the throwaway clone from start-clone.sh.
+QMP_PORT="${QMP_PORT:-6614}"
 
 KEYS="a"
 ID=""
 DUMP_ENV=0
+ACTIVATE=0
+WARM=0
+TIM=0
 LAYOUT=""
 TIMEOUT_S=180
 DO_CLEANUP=1
@@ -52,6 +57,9 @@ while [ $# -gt 0 ]; do
         --keys) KEYS="$2"; shift 2 ;;
         --id) ID="$2"; shift 2 ;;
         --dump-env) DUMP_ENV=1; shift ;;
+        --activate) ACTIVATE=1; shift ;;
+        --warm) WARM=1; shift ;;
+        --tim) TIM=1; shift ;;
         --layout) LAYOUT="$2"; shift 2 ;;
         --timeout) TIMEOUT_S="$2"; shift 2 ;;
         --no-cleanup) DO_CLEANUP=0; shift ;;
@@ -90,11 +98,23 @@ fi
 mkdir -p "$SHARE" "$UPLOADS" "$EVIDENCE_ROOT/$ID"
 cp -f "$EXE" "$SHARE/rpth.exe"
 
-ARGS="--log C:\\HARNESS.LOG --json C:\\HARNESS.JSN"
+# Relative names, and the batch cd's to C:\ first. The guest ftp.exe eats the
+# backslash in `put C:\HARNESS.LOG` and asks for `C:HARNESS.LOG` (owner catch,
+# 2026-12-14), so no local path in the upload script may contain one.
+ARGS="--log HARNESS.LOG --json HARNESS.JSN"
 # `[ ... ] && ARGS=...` would return 1 when no layout was asked for, and
 # `set -e` would then abort the run before the batch file is even written.
 if [ -n "$LAYOUT" ]; then
     ARGS="$ARGS --layout $LAYOUT"
+fi
+if [ "$ACTIVATE" -eq 1 ]; then
+    ARGS="$ARGS --activate"
+fi
+if [ "$WARM" -eq 1 ]; then
+    ARGS="$ARGS --warm"
+fi
+if [ "$TIM" -eq 1 ]; then
+    ARGS="$ARGS --tim"
 fi
 if [ "$DUMP_ENV" -eq 1 ]; then
     ARGS="$ARGS --dump-env"
@@ -102,28 +122,49 @@ else
     ARGS="$ARGS --keys \"$KEYS\""
 fi
 
+# The upload script is written HERE, not on the guest (owner, 2026-12-14):
+# `echo put C:\HARNESS.LOG` in a guest batch loses the backslash by the time
+# ftp.exe parses it and asks for `C:HARNESS.LOG`. A host-side file is
+# byte-exact, and the batch only has to `ftp -n < C:\UP.TXT`.
+{
+    echo "open 10.0.2.2 2121"
+    echo "user anonymous anonymous"
+    echo "binary"
+    echo "put HARNESS.LOG HARNESS.LOG"
+    echo "put HARNESS.JSN HARNESS.JSN"
+    echo "bye"
+} | sed 's/$/\r/' > "$SHARE/up.txt"
+
 # The guest batch is line-oriented on purpose: typing a long compound command
 # into a cmd prompt loses the first character now and then (2026-12-08), while a
 # batch file is transferred byte-exact over HTTP.
 {
     echo "@echo off"
-    echo "del C:\\HARNESS.LOG >nul 2>&1"
-    echo "del C:\\HARNESS.JSN >nul 2>&1"
+    echo "C:"
+    echo "cd \\"
+    echo "del HARNESS.LOG >nul 2>&1"
+    echo "del HARNESS.JSN >nul 2>&1"
     echo "D:\\WGET.EXE http://10.0.2.2:8000/rpth.exe -O C:\\RPTH.EXE"
-    echo "start /wait C:\\RPTH.EXE $ARGS"
-    # The LiberNT 6084 tools disc ships no ftpput (only WGET/RHASH), and
-    # system32 has an ftp.exe that rejects `-s:<script>`. It does accept a
-    # script on stdin, so the upload script is generated on the guest and fed
-    # in with `<`. Passive mode is used; ftp_receive.py masquerades 10.0.2.2.
-    echo "echo open 10.0.2.2 2121 > C:\\UP.TXT"
-    echo "echo user anonymous anonymous >> C:\\UP.TXT"
-    echo "echo binary >> C:\\UP.TXT"
-    echo "echo put C:\\HARNESS.LOG HARNESS.LOG >> C:\\UP.TXT"
-    echo "echo put C:\\HARNESS.JSN HARNESS.JSN >> C:\\UP.TXT"
-    echo "echo bye >> C:\\UP.TXT"
+    echo "D:\\WGET.EXE http://10.0.2.2:8000/up.txt -O C:\\UP.TXT"
+    # `start /wait` does NOT wait for a GUI image on LiberNT: it returns as soon
+    # as the process is created, so the upload ran before the harness had even
+    # written its first log line (2026-12-14, R3 evidence run 1). Poll for the
+    # json instead -- the harness writes it right before exiting -- and only
+    # then upload. PING is the only delay primitive the guest cmd ships.
+    echo "start C:\\RPTH.EXE $ARGS"
+    echo ":rpth_wait"
+    echo "if exist HARNESS.JSN goto rpth_up"
+    echo "ping -n 2 127.0.0.1 >nul"
+    echo "goto rpth_wait"
+    echo ":rpth_up"
+    # One extra beat: the json is flushed before the process fully exits.
+    echo "ping -n 3 127.0.0.1 >nul"
     echo "ftp -n < C:\\UP.TXT"
     echo "del C:\\UP.TXT >nul 2>&1"
-} > "$SHARE/rpth.bat"
+# CRLF, not LF: the guest cmd runs plain sequential lines fine on LF, but a
+# `goto`/`:label` loop is misparsed (observed 2026-12-14: the wait loop fell
+# straight through to ftp). Batch files are CRLF by contract here.
+} | sed 's/$/\r/' > "$SHARE/rpth.bat"
 
 rm -f "$UPLOADS/HARNESS.LOG" "$UPLOADS/HARNESS.JSN"
 
@@ -137,7 +178,9 @@ inject_type() {
 }
 
 say "注入下载并执行 rpth.bat（前台必须是 cmd）"
-inject_type "d:\\wget.exe http://10.0.2.2:8000/rpth.bat && rpth.bat"
+# `wget` is on PATH in the 2026-12-14 baseline (C:\TOOLS). Hardcoding d:\wget.exe
+# was only valid for the old 6084 tools ISO and fails on a fresh clone.
+inject_type "wget http://10.0.2.2:8000/rpth.bat && rpth.bat"
 
 # ------------------------------------------------------------------- collect
 say "等待 guest 回传日志（最多 ${TIMEOUT_S}s）"

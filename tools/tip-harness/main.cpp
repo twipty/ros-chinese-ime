@@ -54,6 +54,12 @@ void rp_h_dump_env(void);
 void rp_h_probe_tsf(void);
 void rp_h_probe_modules(void);
 void rp_h_s9_active(const char* when);
+void rp_h_activate_ours(void);
+void rp_h_probe_imm(HWND hwnd);
+void rp_h_probe_ime_exports(void);
+void rp_h_probe_flag(const char* when);
+void rp_h_warm_globals(void);
+void rp_h_probe_tim(HWND hwnd);
 
 namespace {
 
@@ -61,6 +67,9 @@ HWND g_edit = nullptr;
 DWORD g_budget_ms = 15000;
 DWORD g_started = 0;
 bool g_timed_out = false;
+bool g_activate = false;
+bool g_warm = false;
+bool g_tim = false;
 
 wchar_t g_keys[512] = L"";
 wchar_t g_script[MAX_PATH] = L"";
@@ -496,6 +505,12 @@ int wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
         } else if (_wcsicmp(a, L"--layout") == 0 && more) {
             wcsncpy(g_layout, argv[++i], 15);
             g_layout[15] = 0;
+        } else if (_wcsicmp(a, L"--warm") == 0) {
+            g_warm = true;
+        } else if (_wcsicmp(a, L"--tim") == 0) {
+            g_tim = true;
+        } else if (_wcsicmp(a, L"--activate") == 0) {
+            g_activate = true;
         } else if (_wcsicmp(a, L"--dump-env") == 0) {
             dump_env = true;
         } else if (_wcsicmp(a, L"--help") == 0 || _wcsicmp(a, L"-h") == 0) {
@@ -519,6 +534,11 @@ int wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     // in-process call chain) -- that distinguishes "pre-existing state" from
     // "a call inside this process did it".
     rp_h_s9_active("at_process_start");
+    // Nothing has been called yet: if tfs_disabled is already 1 here, the
+    // filter was set before this process touched TSF at all.
+    rp_h_probe_imm(nullptr);
+    if (g_warm) rp_h_warm_globals();
+    rp_h_probe_ime_exports();
 
     if (g_script[0] != 0 && !load_script(g_script)) {
         rp_h_close_log();
@@ -541,14 +561,21 @@ int wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     // Layout before the window: ImmGetContext (inside watch_install) is what
     // makes LiberNT call CtfImmTIMActivate, and that call resolves the TIP from
     // the *thread* layout. Switching afterwards would have already missed it.
+    // Point 0.5: the flag of the layout under test *before* this process loads
+    // it. 0 means the session has not latched a failure yet, so a later 1 is
+    // this load's own verdict; 1 means some earlier process already failed and
+    // nothing in this session can recover.
+    rp_h_probe_flag("before_first_apply_layout");
     apply_layout();
     rp_h_s9_active("after_first_apply_layout");
+    rp_h_probe_flag("after_first_apply_layout");
     if (!create_window(inst, &frame)) {
         write_json(2, 0);
         rp_h_close_log();
         return 2;
     }
     rp_h_s9_active("after_create_window");
+    rp_h_probe_flag("after_create_window");
 
     // Layout again after the window exists: creating a window makes LiberNT
     // re-activate the desktop layout for this thread (observed: the switch reads
@@ -571,8 +598,18 @@ int wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     // Order on this guest is watch_install -> probe_tsf, so the four S9 points
     // fall as: before/after ImmGetContext, then before/after CreateThreadMgr.
     rp_h_s9_active("before_ImmGetContext");
+    rp_h_probe_flag("before_ImmGetContext");
+    // Activate BEFORE the IMM context exists: msctfime builds its IME context
+    // from the TIPs that are active at InitIMMX time; activating afterwards
+    // leaves the bridge with a context that ignores us (measured 2026-12-14:
+    // dll loaded, but ime_msgs=0 and keys stayed ASCII).
+    if (g_activate) rp_h_activate_ours();
     rp_h_watch_install(g_edit);
     rp_h_s9_active("after_ImmGetContext");
+    rp_h_probe_flag("after_ImmGetContext");
+    // Same decision points, now with a real EDIT/HIMC in hand.
+    rp_h_probe_imm(g_edit);
+    if (g_tim) rp_h_probe_tim(g_edit);
     rp_h_probe_tsf();
     rp_h_probe_modules();
 

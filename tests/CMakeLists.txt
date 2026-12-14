@@ -196,7 +196,10 @@ add_test(NAME code-table COMMAND rospinyin-code-table)
 # 纯逻辑。它们是路线 C 与 Windows 误装闸门在 Linux CI 上唯一可直接验的部分。
 add_executable(rospinyin-installer-logic installer_logic_test.cpp)
 target_include_directories(rospinyin-installer-logic PRIVATE
-    "${PROJECT_SOURCE_DIR}/tools/install-rospinyin")
+    "${PROJECT_SOURCE_DIR}/tools/install-rospinyin"
+    # installer_logic_test.cpp includes <imfw/rose_symbol_font.hpp>; without
+    # this the target never compiled on the host, so its assertions were dead.
+    "${PROJECT_SOURCE_DIR}/framework/include")
 add_test(NAME installer-logic COMMAND rospinyin-installer-logic)
 
 # M4 S2 / AC2: the word-list rejection guard is a Windows-free pure function.

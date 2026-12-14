@@ -261,6 +261,24 @@ jobs:
               }
             done
           done
+          # R3/T2 split: each frontend must import its own platform stack.
+          # The allowlist above is intentionally shared, so it cannot tell a
+          # TIP that forgot msctf from a correct one -- and both are PE32+.
+          # Required imports per target, asserted positively:
+          #   rospinyin-tip.dll -> MSCTF + OLE32 (TSF text service + COM server)
+          #   rospinyin.ime     -> IMM32 (IMM32 host path, x64 build of the .ime)
+          imports_of() {
+            objdump -p "$1" | awk '/DLL Name:/ {print tolower($3)}'
+          }
+          imports_of "$TIP" | grep -qx 'ole32.dll' || {
+            echo "FATAL: $TIP must import OLE32.dll"; exit 1;
+          }
+          imports_of "$TIP" | grep -qx 'msctf.dll' || {
+            echo "FATAL: $TIP must import MSCTF.dll"; exit 1;
+          }
+          imports_of "$IME" | grep -qx 'imm32.dll' || {
+            echo "FATAL: $IME must import IMM32.dll"; exit 1;
+          }
       - name: Stage x64 assets
         shell: msys2 {0}
         run: |

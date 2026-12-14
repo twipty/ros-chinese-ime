@@ -94,6 +94,26 @@ def function_body(src: str, signature_re: str) -> str | None:
     return m.group(1) if m else None
 
 
+def guid_string_from_header(text: str, name: str) -> str | None:
+    """Format a `const GUID name = {0xA, 0xB, 0xC, {0xD, ...}}` as a string.
+
+    R3: the installer duplicates the frozen TIP GUIDs as registry-path strings
+    (it never links msctf). This turns the authoritative binary definition in
+    tip/guids.hpp into the same "{XXXXXXXX-...}" form so the two are compared
+    instead of trusted, which is the failure mode that cost a full round on
+    2026-12-08 (a one-byte CLSID typo).
+    """
+    m = re.search(re.escape(name) + r"\s*=\s*\{(.*?)\}\s*;", text, re.S)
+    if not m:
+        return None
+    numbers = [int(v, 16) for v in re.findall(r"0x([0-9a-fA-F]+)", m.group(1))]
+    if len(numbers) < 11:
+        return None
+    data4 = numbers[3:11]
+    return ("{%08X-%04X-%04X-%02X%02X-%02X%02X%02X%02X%02X%02X}"
+            % (numbers[0], numbers[1], numbers[2], *data4))
+
+
 TRACE_GUARD_RE = re.compile(
     r"#\s*if\s+defined\s*\(\s*ROSPINYIN_TRACE\s*\)(.*?)#\s*endif", re.S)
 
@@ -492,21 +512,64 @@ def run(root: Path) -> int:
     # write -- whatever it is called -- needs a new subkey expression and
     # fails here, which is what a blocklist of words could not deliver.
     # P2 optional font pack adds one narrowly-scoped HKLM Fonts value; the
-    # default-input-language red line is enforced separately below.
-    allowed_subkeys = {"kRegInstall", "sub", "kFontsKey"}
-    allowed_hives = {"HKEY_CURRENT_USER", "HKEY_LOCAL_MACHINE"}
+    # default-input-language preference is enforced separately below.
+    # R3 adds two, both owned by the TIP branch: kTipStateKey is our own HKCU
+    # backup slot, and kPreloadKey is the layout list that only /tsfdefault
+    # may rewrite (pinned by the R3 checks further down).
+    # 2026-12-14 adds kFontLinkKey: the font pack's fallback chain. Additive by
+    # construction (append one line per family, never clear a list), and /u
+    # removes exactly that line -- pinned immediately below.
+    # R3/T2 adds kChineseLayoutKey: LiberNT ships no 00000804 layout, so /tsf
+    # creates that one key (only when missing) and /tsfu deletes it only when
+    # the marker says we made it -- both pinned further down.
+    # 2026-12-14 adds kUserProfileKey: activate_default_textservice's
+    # find_user_input_method reads HKCU\Control Panel\International\User
+    # Profile\<tag> for the "0804:{CLSID}{Profile}" DWORD. intl.cpl writes it
+    # on Windows; LiberNT ships no equivalent, so /tsf writes exactly that one
+    # value and /tsfu removes it (both pinned in the R3 block below).
+    # 2026-12-15 adds kInternationalKey and kImeKey (DEF-015/016): the TIP
+    # cannot be activated unless the user Locale matches the profile language,
+    # and 0804 cannot load at all while the image's msctfime.ime lacks
+    # IME_PROP_UNICODE. /tsf writes exactly one value in each key, backs the
+    # old value up in kTipStateKey first, and /tsfu puts it back -- pinned in
+    # the R3 block below.
+    allowed_subkeys = {"kRegInstall", "sub", "kFontsKey", "kTipStateKey",
+                       "kPreloadKey", "kTipClsidKey", "kFontLinkKey",
+                       "kChineseLayoutKey", "kUserProfileKey",
+                       "kInternationalKey", "kImeKey"}
+    # `root` is the hive parameter of the three REG_SZ helpers added for
+    # DEF-015/016; it is not a free pass -- the check right below pins every
+    # call site of those helpers to one of the two real hives.
+    allowed_hives = {"HKEY_CURRENT_USER", "HKEY_LOCAL_MACHINE",
+                     "HKEY_CLASSES_ROOT", "root"}
     writes = reg_key_writes(code)
     # Namespace-qualified constants are the same key as the bare name.
     def bare_subkey(expr: str) -> str:
-        return expr.rsplit("::", 1)[-1].strip()
+        # `sub` and `sub.c_str()` denote the same key; the allowlist names the
+        # variable, so drop the accessor syntax before comparing (2026-12-14:
+        # the user-profile write passes sub.c_str() and was reported as an
+        # unknown key even though `sub` is allowed).
+        name = expr.rsplit("::", 1)[-1].strip()
+        return name.replace(".c_str", "").replace("()", "").replace(" ", "")
 
     bad_writes = [(h, s) for h, s in writes
                   if h not in allowed_hives or
                   bare_subkey(s) not in allowed_subkeys]
-    c.check("installer registry writes stay in the three-key allowlist "
-            "(own HKCU key, the layout key and the optional Fonts key)",
+    c.check("installer registry writes stay in the narrow allowlist "
+            "(own HKCU key, layout key, optional Fonts key, FontLink, TIP keys)",
             bool(writes) and not bad_writes,
             "no Reg*Key call found" if not writes else str(bad_writes))
+    # The REG_SZ helpers take the hive as an argument, so the allowlist above
+    # cannot see it. Pin the call sites instead: only the per-user international
+    # key and the machine IMM key may be touched, and only through them.
+    helper_hives = set(re.findall(
+        r"\b(?:read_sz_value|write_sz_value|delete_sz_value)\s*\(\s*"
+        r"(HKEY_[A-Z_]+)\s*,", code))
+    c.check("the REG_SZ helpers are only called with a real HKEY_* constant",
+            bool(helper_hives) and
+            helper_hives <= {"HKEY_CURRENT_USER", "HKEY_LOCAL_MACHINE"},
+            f"hives: {sorted(helper_hives)}")
+
     # Every place that formats a registry path must start from kKeyboardLayouts.
     # `sub` appears in both the install and the uninstall path, so a rule that
     # only looked at the first occurrence would let the second one drift.
@@ -534,10 +597,95 @@ def run(root: Path) -> int:
             "ImmInstallIMEW" in code and "save_hkl(hkl)" in code and
             "E0100804" not in code)
     steps = ["/step1", "/step2", "/step3", "/step4", "/status", "/u", "/i",
-             "/fontinstall"]
+             "/fontinstall", "/tsf", "/tsfdefault", "/tsfu"]
     c.check("installer exposes step-by-step registration commands",
             all(s in code for s in steps),
             ", ".join(s for s in steps if s not in code))
+
+    # R3 (2026-12-14): the LiberNT TIP package. Four properties are pinned
+    # because each one fails silently or breaks a working install:
+    #   a) IMM and TIP are mutually exclusive on one 0804, in both directions;
+    #   b) the TIP payload is dll + dat + lexicon, the same three files the
+    #      runtime needs, copied through the native (non-redirected) view;
+    #   c) a default layout is written ONLY in the explicit /tsfdefault branch,
+    #      after a backup, and /tsfu restores it;
+    #   d) the installer's identifiers equal the frozen ones in tip/guids.hpp.
+    tip_cli = code
+    cli_wmain = function_body(tip_cli, r"int wmain\(int argc, wchar_t\*\* argv\)") or ""
+    install_tip_body = function_body(
+        tip_cli, r"int install_tip\(bool make_default\)") or ""
+    uninstall_tip_body = function_body(tip_cli, r"int uninstall_tip\(\)") or ""
+    apply_preload_body = function_body(
+        tip_cli, r"int apply_preload_default\(\)") or ""
+    read_preload_body = function_body(
+        tip_cli, r"bool read_preload\(std::vector<std::wstring>\* out\)") or ""
+    write_preload_body = function_body(
+        tip_cli,
+        r"bool write_preload\(const std::vector<std::wstring>& ids\)") or ""
+    tip_copy_body = function_body(
+        tip_cli, r"int tip_copy_one\(const wchar_t\* name\)") or ""
+    regsvr32_body = function_body(
+        tip_cli, r"int run_regsvr32\(const wchar_t\* dll_path, bool unregister\)") or ""
+
+    c.check("R3: IMM 与 TIP 双包在 0804 上双向强制互斥",
+            "imm_package_present()" in install_tip_body and
+            "tip_registered()" in function_body(
+                tip_cli, r"int step1_copy_payload\(\)") and
+            "tip_dll_present()" in function_body(
+                tip_cli, r"int step1_copy_payload\(\)"))
+
+    c.check("R3: HKCR CLSID 只被只读探测，注册/反注册交给 TIP 的 regsvr32",
+            tip_cli.count("kTipClsidKey") == 2 and
+            "kTipClsidKey" in (function_body(
+                tip_cli, r"bool tip_registered\(\)") or "") and
+            "RegSetValueExW" not in (function_body(
+                tip_cli, r"bool tip_registered\(\)") or ""),
+            f"kTipClsidKey occurrences: {tip_cli.count('kTipClsidKey')}")
+
+    c.check("R3: TIP 按 dll + dat + lexicon 三件成套拷贝并逐件校验",
+            "tip::kTipDllFileName" in install_tip_body and
+            "kDatFileName" in install_tip_body and
+            "kLexiconFileName" in install_tip_body and
+            "tip_verify_copy" in install_tip_body)
+
+    c.check("R3: TIP 文件与 regsvr32 走 native System32 视图（x64 TIP 读真 System32）",
+            "Wow64DisableWow64FsRedirection" in tip_cli and
+            "Wow64RedirectionScope" in tip_copy_body and
+            "Wow64RedirectionScope" in regsvr32_body and
+            "GetSystemDirectoryW" in regsvr32_body)
+
+    c.check("R3: 默认布局只在 /tsfdefault 显式分支写入，且先备份后写",
+            "if (make_default)" in install_tip_body and
+            "apply_preload_default()" in install_tip_body and
+            'L"/tsf") == 0) return install_tip(false)' in cli_wmain and
+            'L"/tsfdefault") == 0) return install_tip(true)' in cli_wmain and
+            "write_tip_state(kPreloadBackupValue" in apply_preload_body and
+            "write_preload(want)" in apply_preload_body and
+            "restore_preload_default()" in uninstall_tip_body and
+            'L"/tsfu") == 0) return uninstall_tip()' in cli_wmain)
+
+    c.check("R3: Preload 键只被 read/write_preload 触碰（改动面最小）",
+            tip_cli.count("kPreloadKey") == 3 and
+            "kPreloadKey" in read_preload_body and
+            "kPreloadKey" in write_preload_body,
+            f"kPreloadKey occurrences: {tip_cli.count('kPreloadKey')}")
+
+    # The 2026-12-08 TIP round lost half a day to a CLSID typed with one wrong
+    # field (DCD62A6 instead of DCDB62A6). The installer needs the string form
+    # for registry paths, so compare it against the binary definition rather
+    # than trusting a second hand copy.
+    tip_product_hdr = read(root, "tip/guids.hpp")
+    installer_tip_hdr = read(root, "tools/install-rospinyin/tip_guids.hpp")
+    product_clsid = guid_string_from_header(tip_product_hdr,
+                                            "kClsidRosPinyinTip")
+    product_profile = guid_string_from_header(tip_product_hdr,
+                                              "kGuidRosPinyinTipProfile")
+    c.check("R3: 安装器 TIP 标识与冻结 tip/guids.hpp 逐字段一致",
+            product_clsid is not None and product_profile is not None and
+            f'L"{product_clsid}"' in installer_tip_hdr and
+            f'L"{product_profile}"' in installer_tip_hdr and
+            f'L"0804:{product_clsid}"' in installer_tip_hdr,
+            f"clsid={product_clsid} profile={product_profile}")
 
     # The GUI must stay a true single-exe installer. The CLI is the third
     # RCDATA payload and (M4) the word list is the fourth. windres needs
@@ -909,14 +1057,21 @@ def run(root: Path) -> int:
     # always classified as System and survived uninstall. Pin the corrected
     # ordering statically: both CLIs sample owned() before deleting that key,
     # and neither GUI tries to clean up the font itself any more.
+    # The ordering is compared inside uninstall() only: R3 added a second
+    # RegDeleteKeyW(HKEY_CURRENT_USER) call for the TIP state slot, and a
+    # whole-file search would have compared against that unrelated call site.
+    cli_pinyin_uninstall = function_body(
+        strip_cpp_comments(cli_pinyin), r"int uninstall\(\)") or ""
     c.check("DEF-011: 字体卸载所有权在删键前捕获且仅由 CLI 清理",
             "needs_reboot_delete" in font_meta and
             "cleanup_ok" in font_meta and
             "MOVEFILE_DELAY_UNTIL_REBOOT" in font_cleanup and
             "CleanupOutcome uninstall(bool owned_snapshot" in font_cleanup and
-            "rose::owned(" in cli_pinyin and
-            cli_pinyin.index("rose::owned(") <
-                cli_pinyin.index("RegDeleteKeyW(HKEY_CURRENT_USER") and
+            "rose::owned(" in cli_pinyin_uninstall and
+            "RegDeleteKeyW(HKEY_CURRENT_USER" in cli_pinyin_uninstall and
+            cli_pinyin_uninstall.index("rose::owned(") <
+                cli_pinyin_uninstall.index(
+                    "RegDeleteKeyW(HKEY_CURRENT_USER") and
             "rose::owned(" in cli_xingma and
             cli_xingma.index("rose::owned(") <
                 cli_xingma.index('reg_delete_tree(HKEY_CURRENT_USER') and
@@ -995,11 +1150,11 @@ def run(root: Path) -> int:
             "should_remove_wenjin_plane" in wenjin_hdr and
             "wenjin_state_label" in wenjin_hdr)
     c.check("P10: /u 按平面位图清理且在删 HKCU 键前采样所有权",
-            "const unsigned wenjin_owned = wenjin_owned_mask();" in cli_pinyin
-            and
-            cli_pinyin.index(
+            "const unsigned wenjin_owned = wenjin_owned_mask();" in
+                cli_pinyin_uninstall and
+            cli_pinyin_uninstall.index(
                 "const unsigned wenjin_owned = wenjin_owned_mask();") <
-                cli_pinyin.index("RegDeleteKeyW(HKEY_CURRENT_USER") and
+                cli_pinyin_uninstall.index("RegDeleteKeyW(HKEY_CURRENT_USER") and
             "should_remove_wenjin_plane(wenjin_owned, i)" in cli_pinyin)
     c.check("P10: /fontinstall 按入参类型分流，DROID 单文件通道保留",
             "FILE_ATTRIBUTE_DIRECTORY" in cli_pinyin and
@@ -1007,6 +1162,55 @@ def run(root: Path) -> int:
             "font_install_droid(source)" in cli_pinyin and
             "wenjin font   : " in cli_pinyin and
             "wenjin font reg: " in cli_pinyin)
+    # 2026-12-14: FontLink is part of /fontinstall, not a README step. The
+    # stock nightly ships DROID.TTF with no SystemLink chain, so the glyphs are
+    # on disk while Tahoma renders boxes next to a clean /status -- the exact
+    # 6084 state. Five properties, one per way this can regress silently.
+    droid_body = function_body(code, r"int font_install_droid\([^)]*\)")
+    c.check("F1: /fontinstall 装完字体必须接 FontLink（新装与已存在两条路都接）",
+            droid_body is not None and
+            droid_body.count("fontlink_apply()") == 2,
+            "body missing" if droid_body is None else
+            f"fontlink_apply x{droid_body.count('fontlink_apply()')}")
+    link_body = function_body(code, r"int fontlink_apply\(\)")
+    write_body = function_body(code, r"bool fontlink_write_family\(.*?\)")
+    c.check("F2: FontLink 只追加自己那一行，绝不清空宿主已有链",
+            link_body is not None and
+            "lines.emplace_back(font::kDroidFontLinkLine)" in link_body and
+            "RegDeleteValueW" not in link_body and
+            write_body is not None and "REG_MULTI_SZ" in write_body,
+            "apply body missing or not additive")
+    uninstall_body = function_body(code, r"int uninstall\(\)")
+    c.check("F3: /u 先摘 FontLink 再删字体，且只摘自己那一行",
+            uninstall_body is not None and
+            "fontlink_remove();" in uninstall_body and
+            "DeleteFileW(font)" in uninstall_body and
+            uninstall_body.index("fontlink_remove();") <
+                uninstall_body.index("DeleteFileW(font)") and
+            "std::wstring(font::kDroidFontLinkLine)" in code,
+            "uninstall body missing or order/scope wrong")
+    c.check("F4: /status 单列 droid fontlink（字体在≠链在）",
+            "droid fontlink: " in code, "status line missing")
+    # 2026-12-14 second half: /u deletes the Fonts value but GDI keeps the file
+    # mapped, so the "already present" path runs with a live file and no value.
+    # Both entry paths must register; otherwise the reinstall looks fine and the
+    # next reboot still shows boxes.
+    c.check("F6: 两条 /fontinstall 路径都补写 Fonts 值",
+            droid_body is not None and
+            droid_body.count("droid_register_font_file()") == 2 and
+            function_body(code, r"int droid_register_font_file\(\)") is not None,
+            "one path skips registration")
+    c.check("F7: /u 删不掉的字体排队到重启，不静默留下冒充系统字体",
+            uninstall_body is not None and
+            "MOVEFILE_DELAY_UNTIL_REBOOT" in uninstall_body and
+            "will disappear after a reboot" in uninstall_body,
+            "silent leftover path still reachable")
+    droid_hdr = read(root, "tools/install-rospinyin/droid_font.hpp")
+    c.check("F5: FontLink 家族表覆盖 ReactOS 与 LiberNT 的两套外壳字体",
+            "kFontLinkKey" in droid_hdr and "Tahoma" in droid_hdr and
+            "Segoe UI" in droid_hdr and
+            "DROID.TTF,Droid Sans Fallback" in droid_hdr,
+            "family table drifted")
     # A missing font must be visible, not silent: the caption gains a marker
     # while window_title() itself keeps the pinned "Rose软键盘-<page>" format.
     c.check("M6 字体缺失降级提示：标题追加标记且原格式不变",

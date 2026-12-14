@@ -1,0 +1,9 @@
+build: 0.4.17-amd64-dev 20261209-4b393a4
+source: GitHub Actions run 48298563858 -> artifact 16282652759 (LiberNT-img-clang-amd64-4b393a48998.zip)
+zip_sha256: 16fc71806b82b0294fe18a6d703acac203b65f0f29a28fd4d18fdf95d2b04dba
+img: LiberNT.img 1,610,612,736 B, 2026-12-09 12:21 (zip timestamp)
+msctfime.ime(system32): 307,656 B
+built_from: snapshots/libernt-amd64-base-4b393a4.qcow2 (qemu-img convert -O qcow2 -c)
+prepared: 2026-12-15 01:30 (Setup wizard closed, C:\TOOLS{WGET,RHASH}, HKLM Path incl. C:\TOOLS, reboot applied)
+verified: wget http://10.0.2.2:8001/netcheck.txt -> 22 bytes; rhash sha256 matches host
+font: NOT installed yet (Droid + FontLink SystemLink still to do)

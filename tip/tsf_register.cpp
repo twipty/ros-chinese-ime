@@ -47,6 +47,29 @@ constexpr WCHAR kSortOrderPath[] =
     L"SOFTWARE\\Microsoft\\CTF\\SortOrder\\AssemblyItem\\0x00000804"
     L"\\{34745C63-B2F0-4784-8B67-5E12C8701A31}";
 
+// The MACHINE copy of the same profile. LiberNT's EnumLanguageProfiles reads
+// this tree and nothing else: a profile written only by
+// ITfInputProcessorProfiles::AddLanguageProfile (HKCU) is invisible to every
+// consumer, so /tsf reported success while the harness counted 0804 profiles
+// = 0 for our CLSID (measured 2026-12-14, harness r3-t2-nihao-4..9). The same
+// key written into HKLM shows up immediately, which is also how msctfime's own
+// entry is registered. InstallLayoutOrTip cannot stand in for it on this build:
+// the export exists but writes nothing (it answers TRUE for install AND for
+// uninstall, then leaves the tree untouched).
+constexpr WCHAR kMachineTipRoot[] =
+    L"SOFTWARE\\Microsoft\\CTF\\TIP\\{A45DA680-5DA9-4F56-BAB7-9477DCDB62A6}";
+constexpr WCHAR kMachineProfilePath[] =
+    L"SOFTWARE\\Microsoft\\CTF\\TIP\\{A45DA680-5DA9-4F56-BAB7-9477DCDB62A6}"
+    L"\\LanguageProfile\\0x00000804"
+    L"\\{C0F7AF71-7740-40F7-B931-E309A3596618}";
+// ITfCategoryMgr::RegisterCategory is per-user as well; the keyboard category
+// item has to exist in the machine tree for the profile to be pickable.
+constexpr WCHAR kMachineCategoryPath[] =
+    L"SOFTWARE\\Microsoft\\CTF\\TIP\\{A45DA680-5DA9-4F56-BAB7-9477DCDB62A6}"
+    L"\\Category\\Item\\{A45DA680-5DA9-4F56-BAB7-9477DCDB62A6}"
+    L"\\{34745C63-B2F0-4784-8B67-5E12C8701A31}";
+constexpr WCHAR kTipDescription[] = L"RosPinyin";
+
 class RegKey {
 public:
     RegKey() = default;
@@ -172,6 +195,35 @@ HRESULT unregister_user_enable() {
     // value is enough, and a non-empty key is left untouched.
     RegDeleteKeyW(HKEY_CURRENT_USER, kUserProfilePath);
     return S_OK;
+}
+
+// Additive machine-wide registration: create only what is missing, never
+// overwrite a Description another install already put there (a second /tsf on
+// top of a working one must be a no-op, like the rest of the installer).
+HRESULT register_machine_profile() {
+    RegKey profile;
+    HRESULT hr = open_or_create(HKEY_LOCAL_MACHINE, kMachineProfilePath,
+                                KEY_SET_VALUE | KEY_QUERY_VALUE, profile);
+    if (FAILED(hr)) return hr;
+    {
+        std::wstring existing;
+        if (FAILED(read_string(profile.get(), L"Description", existing))) {
+            hr = set_string(profile.get(), L"Description", kTipDescription);
+            if (FAILED(hr)) return hr;
+        }
+    }
+    hr = set_dword(profile.get(), L"Enable", 1);
+    if (FAILED(hr)) return hr;
+
+    RegKey item;
+    return open_or_create(HKEY_LOCAL_MACHINE, kMachineCategoryPath,
+                          KEY_SET_VALUE, item);
+}
+
+HRESULT unregister_machine_profile() {
+    // We own the whole {CLSID} subtree under CTF\TIP -- nothing else writes
+    // there for us -- so removing it wholesale is the symmetric cleanup.
+    return delete_key_tree(HKEY_LOCAL_MACHINE, kMachineTipRoot);
 }
 
 bool sort_order_entry_matches(HKEY parent, const WCHAR* child) {
@@ -342,6 +394,20 @@ HRESULT WINAPI register_body() {
         debug_hr(L"InstallLayoutOrTip missing; SortOrder fallback", hr);
         hr = install_sort_order_fallback();
     }
+
+    // LAST, not before InstallLayoutOrTip: on LiberNT that call re-syncs the
+    // machine profile key from its own template and drops the Enable value
+    // (measured 2026-12-14: Description + IconFile present, Enable absent, and
+    // the profile then absent from EnumLanguageProfiles while msctfime's
+    // Enable=1 entry was listed). Writing Enable after ILOT survives.
+    // A non-elevated regsvr32 cannot write HKLM, which is fine on a real
+    // Windows install where the per-user registration is the one that counts.
+    const HRESULT machine_hr = register_machine_profile();
+    debug_hr(L"register_machine_profile", machine_hr);
+    if (FAILED(machine_hr) &&
+        machine_hr != HRESULT_FROM_WIN32(ERROR_ACCESS_DENIED)) {
+        return machine_hr;
+    }
     return hr;
 }
 
@@ -390,11 +456,14 @@ HRESULT WINAPI unregister_body() {
 
     const HRESULT enable_hr = unregister_user_enable();
     debug_hr(L"unregister_user_enable", enable_hr);
+    const HRESULT machine_hr = unregister_machine_profile();
+    debug_hr(L"unregister_machine_profile", machine_hr);
     const HRESULT com_hr = unregister_com_server();
     debug_hr(L"unregister_com_server", com_hr);
 
     if (FAILED(hr)) return hr;
     if (FAILED(enable_hr)) return enable_hr;
+    if (FAILED(machine_hr)) return machine_hr;
     return com_hr;
 }
 

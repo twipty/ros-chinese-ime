@@ -53,7 +53,8 @@
         "ROSPINYIN_BUILD_TESTS": "OFF",
         "ROSPINYIN_BUILTIN_TABLE": "OFF",
         "ROSPINYIN_BUILD_TIP": "ON",
-        "ROSPINYIN_BUILD_TIP_HARNESS": "ON"
+        "ROSPINYIN_BUILD_TIP_HARNESS": "ON",
+        "ROSPINYIN_BUILD_GUEST_INJECT": "ON"
       }
     },
     {
@@ -97,7 +98,8 @@
       "toolchainFile": "$env{ROSPINYIN_MINGW_TOOLCHAIN}",
       "cacheVariables": {
         "ROSPINYIN_BUILD_TESTS": "OFF",
-        "ROSPINYIN_BUILTIN_TABLE": "OFF"
+        "ROSPINYIN_BUILTIN_TABLE": "OFF",
+        "ROSPINYIN_BUILD_GUEST_INJECT": "ON"
       }
     },
     {
@@ -112,7 +114,8 @@
         "ROSPINYIN_BUILD_TESTS": "OFF",
         "ROSPINYIN_BUILTIN_TABLE": "OFF",
         "ROSPINYIN_BUILD_TIP": "ON",
-        "ROSPINYIN_BUILD_TIP_HARNESS": "ON"
+        "ROSPINYIN_BUILD_TIP_HARNESS": "ON",
+        "ROSPINYIN_BUILD_GUEST_INJECT": "ON"
       }
     },
     {

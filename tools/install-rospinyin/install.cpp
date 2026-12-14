@@ -38,10 +38,20 @@
 // M4 update (2026-11-26): the payload is THREE files. rospinyin-lexicon.dat
 // carries the word list; without it the IME loads but produces no phrases.
 // All three are copied, size- and SHA-256-verified, and removed on /u.
+//
+// R3 update (2026-12-14): LiberNT does not reach an .ime through a layout
+// (ROUTE.md §1-A), so the same repository now ships a second frontend,
+// rospinyin-tip.dll, over the same engine and data. /tsf installs that package
+// and /tsfu removes it. The two packages are mutually exclusive: one 0804 with
+// both an IMM layout and a TIP profile makes the selection ambiguous, which is
+// the R3 gate. /tsf never touches the default layout; /tsfdefault is the
+// explicit "make Simplified Chinese the default" branch the owner approved as
+// option 3 (ROUTE.md §9.3) and it backs up the old list before writing.
 
 #include <windows.h>
 #include <imm.h>
 #include "droid_font.hpp"
+#include "tip_guids.hpp"
 // P10: the WenJin three-plane pack. Same shape as droid_font.hpp (OS-free
 // table + pure decisions); a separate header because the two packs follow
 // different ownership rules (see its file comment).
@@ -56,11 +66,14 @@
 // so the CLI stays small.
 #include "rose_symbol_cleanup.hpp"
 #include <rospinyin/lexicon_guard.hpp>
+#include <algorithm>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cwchar>
 #include <initializer_list>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -76,6 +89,33 @@ constexpr wchar_t kRegHklValue[]     = L"HKL";
 constexpr wchar_t kLayoutDisplayName[] =
     L"@%SystemRoot%\\system32\\rospinyin.ime,-1024";
 
+// R3: the TIP package. Same dat/lexicon names as the IMM package (one engine,
+// one data format), plus the text-service DLL (tip_guids.hpp owns that name
+// and the frozen identifiers).
+// Per-user bookkeeping for the TIP branch only. Separate from kRegInstall:
+// /u (the IMM uninstall) deletes that key wholesale, and it must never be able
+// to take the TIP's Preload backup with it.
+constexpr wchar_t kTipStateKey[] = L"SOFTWARE\\RosPinyin\\Tip";
+constexpr wchar_t kPreloadKey[] = L"Keyboard Layout\\Preload";
+constexpr wchar_t kPreloadBackupValue[] = L"PreloadBackup";
+constexpr wchar_t kPreloadWrittenValue[] = L"PreloadWritten";
+// The TSF layout id for Simplified Chinese, as stored in Preload ("00000804").
+constexpr wchar_t kChineseLayoutId[] = L"00000804";
+// LiberNT ships NO 00000804 keyboard layout at all -- its Keyboard Layouts key
+// holds only the western and central-european ones (measured 2026-12-14). A
+// clean machine therefore has no name to show for the TIP's language, and
+// nothing for the shell to resolve when the language is selected. /tsf creates
+// the minimal key when it is missing; /tsfu removes it again only when it was
+// ours (kLayoutKeyCreatedValue), exactly like the optional font pack.
+constexpr wchar_t kChineseLayoutKey[] =
+    L"SYSTEM\\CurrentControlSet\\Control\\Keyboard Layouts\\00000804";
+constexpr wchar_t kLayoutKeyCreatedValue[] = L"LayoutKeyCreated";
+constexpr wchar_t kBaseLayoutFile[] = L"kbdus.dll";
+// TSF registration lives under the merged HKCR view, never SOFTWARE\Classes
+// (that prefix would create a nested, invisible key -- ROUTE.md §12).
+constexpr wchar_t kTipClsidKey[] =
+    L"CLSID\\{A45DA680-5DA9-4F56-BAB7-9477DCDB62A6}";
+
 // Exit codes are part of the contract with m0/vm/*.sh: 0 = done, 2 = the
 // payload could not be placed (reboot required), 3 = registry, 4 = the
 // installed copy does not match the source (partial write).
@@ -87,6 +127,12 @@ enum : int {
     kRegError = 3,
     kVerifyFailed = 4,
 };
+
+// R3: defined with the rest of the TIP branch further down; step1 needs only
+// these two predicates for the mutual-exclusion gate.
+bool tip_dll_present();
+bool tip_registered();
+void report_tip();
 
 void log_error(const wchar_t* what, DWORD error) {
     std::fwprintf(stderr, L"[error] %ls (GetLastError=%lu)\n", what,
@@ -221,6 +267,17 @@ bool file_sha256(const wchar_t* path, std::string* out) {
 }
 
 int step1_copy_payload() {
+    // R3: one 0804 cannot carry both an IMM layout and a TIP profile. This
+    // check lives on the IMM side too, so a machine that already has the TIP
+    // cannot be turned into the ambiguous state by /step1.
+    if (tip_registered() || tip_dll_present()) {
+        std::fwprintf(stderr,
+                      L"[error] the LiberNT TIP (rospinyin-tip.dll) is "
+                      L"installed.\n"
+                      L"        Run /tsfu first: the IMM and TIP packages are "
+                      L"mutually exclusive.\n");
+        return kRegError;
+    }
     const int ime = copy_one(kImeFileName);
     if (ime != kOk) return ime;
     const int dat = copy_one(kDatFileName);
@@ -704,6 +761,224 @@ int font_install_wenjin(const wchar_t* dir) {
     return kOk;
 }
 
+// --- FontLink: let the UI face fall back to DROID.TTF ---------------------
+// Nightly ships the font file but no SystemLink entry, so Tahoma/Segoe UI
+// never reaches it and Chinese renders as boxes even with the glyphs on disk
+// (2026-12-14, found while taking R3 evidence). The write is additive: read
+// each family's existing REG_MULTI_SZ, append our single "file,face" line only
+// when absent, and write it back. A host that already chains other fallbacks
+// keeps every line it had.
+bool fontlink_read_family(HKEY key, const wchar_t* family,
+                          std::vector<std::wstring>* lines, bool* existed) {
+    lines->clear();
+    *existed = false;
+    DWORD type = 0;
+    DWORD bytes = 0;
+    LSTATUS st = RegQueryValueExW(key, family, nullptr, &type, nullptr, &bytes);
+    if (st == ERROR_FILE_NOT_FOUND) {
+        return true;  // absent is not an error: we start a new list
+    }
+    if (st != ERROR_SUCCESS) return false;
+    if (type != REG_MULTI_SZ && type != REG_SZ) return false;
+    *existed = true;
+    if (bytes == 0) return true;
+    // +2 guards against a value that came back without its trailing NUL.
+    std::vector<wchar_t> buf(bytes / sizeof(wchar_t) + 2, L'\0');
+    DWORD got = bytes;
+    if (RegQueryValueExW(key, family, nullptr, &type,
+                         reinterpret_cast<BYTE*>(buf.data()), &got) !=
+        ERROR_SUCCESS) {
+        return false;
+    }
+    for (std::size_t i = 0; i < buf.size();) {
+        const std::size_t len = std::wcslen(buf.data() + i);
+        if (len == 0) break;
+        lines->push_back(std::wstring(buf.data() + i, len));
+        i += len + 1;
+    }
+    return true;
+}
+
+// An empty list deletes the value: leaving a REG_MULTI_SZ of one NUL behind
+// would make the family look configured while chaining nothing.
+bool fontlink_write_family(HKEY key, const wchar_t* family,
+                           const std::vector<std::wstring>& lines) {
+    if (lines.empty()) {
+        RegDeleteValueW(key, family);
+        return true;
+    }
+    std::vector<wchar_t> buf;
+    for (const std::wstring& line : lines) {
+        buf.insert(buf.end(), line.begin(), line.end());
+        buf.push_back(L'\0');
+    }
+    buf.push_back(L'\0');  // REG_MULTI_SZ terminator
+    const DWORD bytes = static_cast<DWORD>(buf.size() * sizeof(wchar_t));
+    return RegSetValueExW(key, family, 0, REG_MULTI_SZ,
+                          reinterpret_cast<const BYTE*>(buf.data()),
+                          bytes) == ERROR_SUCCESS;
+}
+
+bool fontlink_open(HKEY* out, REGSAM access) {
+    LSTATUS st = RegOpenKeyExW(HKEY_LOCAL_MACHINE,
+                               rospinyin::installer::kFontLinkKey, 0, access,
+                               out);
+    if (st != ERROR_SUCCESS) {
+        st = RegCreateKeyExW(HKEY_LOCAL_MACHINE,
+                             rospinyin::installer::kFontLinkKey, 0, nullptr,
+                             REG_OPTION_NON_VOLATILE, access, nullptr, out,
+                             nullptr);
+    }
+    return st == ERROR_SUCCESS;
+}
+
+// Families currently chaining our line. /status reports the count, and the
+// zero case is the difference between "font installed" and "Chinese visible".
+unsigned fontlink_linked() {
+    namespace font = rospinyin::installer;
+    HKEY key = nullptr;
+    if (!fontlink_open(&key, KEY_READ)) return 0;
+    unsigned linked = 0;
+    for (std::size_t i = 0; i < font::kFontLinkFamilyCount; ++i) {
+        std::vector<std::wstring> lines;
+        bool existed = false;
+        if (!fontlink_read_family(key, font::kFontLinkFamilies[i], &lines,
+                                  &existed)) {
+            continue;
+        }
+        if (std::find(lines.begin(), lines.end(), font::kDroidFontLinkLine) !=
+            lines.end()) {
+            ++linked;
+        }
+    }
+    RegCloseKey(key);
+    return linked;
+}
+
+int fontlink_apply() {
+    namespace font = rospinyin::installer;
+    wchar_t dst[MAX_PATH]{};
+    if (!droid_font_path(dst, MAX_PATH) ||
+        GetFileAttributesW(dst) == INVALID_FILE_ATTRIBUTES) {
+        std::fwprintf(stderr,
+                      L"[fontlink] DROID.TTF is not in the Fonts directory; "
+                      L"no fallback written\n");
+        return kIoError;
+    }
+    HKEY key = nullptr;
+    if (!fontlink_open(&key, KEY_READ | KEY_WRITE)) {
+        log_error(L"cannot open the FontLink SystemLink key", GetLastError());
+        return kRegError;
+    }
+    unsigned linked = 0;
+    for (std::size_t i = 0; i < font::kFontLinkFamilyCount; ++i) {
+        const wchar_t* family = font::kFontLinkFamilies[i];
+        std::vector<std::wstring> lines;
+        bool existed = false;
+        if (!fontlink_read_family(key, family, &lines, &existed)) continue;
+        if (std::find(lines.begin(), lines.end(), font::kDroidFontLinkLine) ==
+            lines.end()) {
+            lines.emplace_back(font::kDroidFontLinkLine);
+            if (!fontlink_write_family(key, family, lines)) continue;
+        }
+        ++linked;
+    }
+    RegCloseKey(key);
+    if (linked == 0) {
+        log_error(L"cannot write any FontLink SystemLink value", GetLastError());
+        return kRegError;
+    }
+    std::fwprintf(stdout,
+                  L"[fontlink] DROID.TTF chained for %u/%llu UI families; "
+                  L"reboot to render Chinese\n",
+                  linked,
+                  static_cast<unsigned long long>(font::kFontLinkFamilyCount));
+    return kOk;
+}
+
+// Only our own line is removed, whichever pack put the font on disk: a line
+// pointing at DROID.TTF cannot predate this installer, and a system-shipped
+// font that the host itself chained stays exactly as the host left it.
+int fontlink_remove() {
+    namespace font = rospinyin::installer;
+    HKEY key = nullptr;
+    if (!fontlink_open(&key, KEY_READ | KEY_WRITE)) return kOk;  // nothing to do
+    unsigned cleaned = 0;
+    for (std::size_t i = 0; i < font::kFontLinkFamilyCount; ++i) {
+        const wchar_t* family = font::kFontLinkFamilies[i];
+        std::vector<std::wstring> lines;
+        bool existed = false;
+        if (!fontlink_read_family(key, family, &lines, &existed) || !existed) {
+            continue;
+        }
+        const auto before = lines.size();
+        lines.erase(std::remove(lines.begin(), lines.end(),
+                                std::wstring(font::kDroidFontLinkLine)),
+                    lines.end());
+        if (lines.size() == before) continue;
+        if (fontlink_write_family(key, family, lines)) ++cleaned;
+    }
+    RegCloseKey(key);
+    if (cleaned > 0) {
+        std::fwprintf(stdout,
+                      L"[uninstall] FontLink entry for DROID.TTF removed "
+                      L"(%u families)\n",
+                      cleaned);
+    }
+    return kOk;
+}
+
+// One Fonts value, two entry paths: a fresh copy and a file the host already
+// had. /u deletes the value but GDI may keep the file mapped, so the "already
+// present" path is reached with a live file and no value -- leaving it
+// unregistered means the reboot after reinstall still shows boxes.
+int droid_register_font_file() {
+    namespace font = rospinyin::installer;
+    HKEY fonts = nullptr;
+    LSTATUS st = RegOpenKeyExW(HKEY_LOCAL_MACHINE, font::kFontsKey, 0,
+                               KEY_WRITE, &fonts);
+    if (st != ERROR_SUCCESS) {
+        st = RegCreateKeyExW(HKEY_LOCAL_MACHINE, font::kFontsKey, 0, nullptr,
+                             REG_OPTION_NON_VOLATILE, KEY_WRITE, nullptr,
+                             &fonts, nullptr);
+    }
+    if (st != ERROR_SUCCESS) {
+        log_error(L"cannot open the Fonts registry key", st);
+        return kRegError;
+    }
+    st = RegSetValueExW(fonts, font::kDroidFontValue, 0, REG_SZ,
+                        reinterpret_cast<const BYTE*>(font::kDroidFontFile),
+                        sizeof(font::kDroidFontFile));
+    RegCloseKey(fonts);
+    if (st != ERROR_SUCCESS) {
+        log_error(L"cannot register DROID.TTF", st);
+        return kRegError;
+    }
+    return kOk;
+}
+
+// Ownership marker. /u removes it with the rest of kRegInstall, and a file it
+// could not delete (GDI kept it mapped) then looks like a host font, so the
+// reclaim path below has to be able to write it again.
+int droid_mark_owned() {
+    namespace font = rospinyin::installer;
+    HKEY own = nullptr;
+    LSTATUS st = RegCreateKeyExW(HKEY_CURRENT_USER, kRegInstall, 0, nullptr,
+                                 REG_OPTION_NON_VOLATILE, KEY_WRITE, nullptr,
+                                 &own, nullptr);
+    if (st == ERROR_SUCCESS) {
+        const DWORD one = 1;
+        st = RegSetValueExW(own, font::kDroidOwnedValue, 0, REG_DWORD,
+                            reinterpret_cast<const BYTE*>(&one), sizeof(one));
+        RegCloseKey(own);
+    }
+    if (st != ERROR_SUCCESS) {
+        log_error(L"cannot record font-pack ownership", st);
+        return kRegError;
+    }
+    return kOk;
+}
+
 // Q2=A: one command, two packs, decided by what the path is -- a directory is
 // the three-plane WenJin pack, a file is the single DROID.TTF. The Droid path
 // keeps its original behaviour byte for byte.
@@ -727,56 +1002,48 @@ int font_install_droid(const wchar_t* source) {
         return kIoError;
     }
     // Rule: never replace a font the OS already shipped. Only a previously
-    // owned file (from our own optional pack) may be refreshed.
+    // owned file (from our own optional pack) may be refreshed. The FontLink
+    // step still runs: a stock nightly ships the file without the chain, so
+    // "already present" is the case that most needs the link.
     if (GetFileAttributesW(dst) != INVALID_FILE_ATTRIBUTES && !droid_owned()) {
+        // A file carrying no Fonts value is our own orphan: /u deleted the
+        // value while GDI kept the mapped file. Reclaim ownership so the next
+        // /u still cleans it. A host-shipped font has its value and is left
+        // exactly as the host registered it.
+        const bool orphan = !droid_registered();
         std::fwprintf(stdout,
                       L"[fontinstall] system Droid font already present; "
-                      L"not replacing it\n");
-        return kVerifyFailed;
+                      L"not replacing it, only chaining it\n");
+        const int reg_rc = droid_register_font_file();
+        if (reg_rc) return reg_rc;
+        if (orphan) {
+            const int own_rc = droid_mark_owned();
+            if (own_rc) return own_rc;
+            std::fwprintf(stdout,
+                          L"[fontinstall] reclaimed ownership of the orphaned "
+                          L"DROID.TTF left by an earlier /u\n");
+        }
+        return fontlink_apply();
     }
     if (!CopyFileW(source, dst, FALSE)) {
         log_error(L"cannot copy DROID.TTF into the Fonts directory",
                   GetLastError());
         return kIoError;
     }
-    HKEY fonts = nullptr;
-    LSTATUS st = RegOpenKeyExW(HKEY_LOCAL_MACHINE, font::kFontsKey, 0,
-                               KEY_WRITE, &fonts);
-    if (st != ERROR_SUCCESS) {
-        st = RegCreateKeyExW(HKEY_LOCAL_MACHINE, font::kFontsKey, 0, nullptr,
-                             REG_OPTION_NON_VOLATILE, KEY_WRITE, nullptr,
-                             &fonts, nullptr);
+    {
+        const int reg_rc = droid_register_font_file();
+        if (reg_rc) return reg_rc;
     }
-    if (st != ERROR_SUCCESS) {
-        log_error(L"cannot open the Fonts registry key", st);
-        return kRegError;
-    }
-    st = RegSetValueExW(fonts, font::kDroidFontValue, 0, REG_SZ,
-                        reinterpret_cast<const BYTE*>(font::kDroidFontFile),
-                        sizeof(font::kDroidFontFile));
-    RegCloseKey(fonts);
-    if (st != ERROR_SUCCESS) {
-        log_error(L"cannot register DROID.TTF", st);
-        return kRegError;
-    }
-    HKEY own = nullptr;
-    st = RegCreateKeyExW(HKEY_CURRENT_USER, kRegInstall, 0, nullptr,
-                         REG_OPTION_NON_VOLATILE, KEY_WRITE, nullptr, &own,
-                         nullptr);
-    if (st == ERROR_SUCCESS) {
-        const DWORD one = 1;
-        st = RegSetValueExW(own, font::kDroidOwnedValue, 0, REG_DWORD,
-                            reinterpret_cast<const BYTE*>(&one), sizeof(one));
-        RegCloseKey(own);
-    }
-    if (st != ERROR_SUCCESS) {
-        log_error(L"cannot record font-pack ownership", st);
-        return kRegError;
+    {
+        const int own_rc = droid_mark_owned();
+        if (own_rc) return own_rc;
     }
     std::fwprintf(stdout,
                   L"[fontinstall] installed optional Droid font pack; "
                   L"reboot to render Chinese on nightly\n");
-    return kOk;
+    // Installing the file without the chain is the half-install that produced
+    // boxes on an otherwise correct machine, so the link is part of the step.
+    return fontlink_apply();
 }
 
 int font_install(const wchar_t* source) {
@@ -829,6 +1096,11 @@ int show_status() {
                   rospinyin::installer::droid_font_state_label(state));
     std::fwprintf(stdout, L"droid font reg: %ls\n",
                   registered ? L"present" : L"missing");
+    // Font present + FontLink missing = boxes on screen with a correct /status;
+    // the two lines have to be read separately for that reason.
+    const unsigned linked = fontlink_linked();
+    std::fwprintf(stdout, L"droid fontlink: %ls\n",
+                  linked > 0 ? L"present" : L"missing");
     const auto hint = rospinyin::installer::droid_font_status_hint(
         state, registered);
     if (!hint.empty()) {
@@ -851,6 +1123,9 @@ int show_status() {
     if (!wenjin_hint.empty()) {
         std::fwprintf(stdout, L"%ls\n", wenjin_hint.data());
     }
+    // R3: the TIP is a separate package with its own state; one block keeps the
+    // IMM answer and the TIP answer from being read as one install.
+    report_tip();
     return kOk;
 }
 
@@ -973,6 +1248,999 @@ int create_start_menu_shortcut() {
     return kOk;
 }
 
+// --- R3: LiberNT TIP package (rospinyin-tip.dll) ---------------------------
+//
+// LiberNT reaches TSF/Cicero, not an IMM layout, so the pinyin product ships a
+// second frontend over the same engine and data (ROUTE.md §0/§1). This branch
+// installs that package; /u above still owns the IMM package only, and /tsfu
+// below never removes an IMM payload.
+//
+// Two properties drive the code:
+//
+// 1. 64-bit view. This installer is a 32-bit image, so System32 I/O is
+//    redirected to SysWOW64 by WoW64, while the x64 TIP reads the real
+//    System32 (T1 root cause 2, ROUTE.md §12). Every TIP file operation and
+//    the regsvr32 spawn therefore run with the redirection disabled. On a
+//    32-bit OS the API pair is absent and there is nothing to redirect.
+//
+// 2. Mutual exclusion. An IMM layout and a TIP profile registered on the same
+//    0804 make the selection ambiguous (R3 gate), so /tsf refuses while an
+//    IMM package is present, and /step1 refuses while a TIP is present.
+//
+// /tsf registers and copies only. /tsfdefault additionally puts 0804 first in
+// the per-user Preload list, which is the only thing that makes Simplified
+// Chinese the *default* layout and hence activates the TIP automatically
+// (M0② result, ROUTE.md §9.2). That write is the owner's option 3, so it is
+// a separate, explicit command; the previous list is backed up and /tsfu puts
+// it back only if the list still holds exactly what we wrote.
+
+namespace tip = rospinyin::installer::tip;
+
+class Wow64RedirectionScope {
+public:
+    Wow64RedirectionScope() {
+        PVOID previous = nullptr;
+        if (Wow64DisableWow64FsRedirection(&previous)) {
+            previous_ = previous;
+            active_ = true;
+        }
+    }
+    ~Wow64RedirectionScope() {
+        if (active_) Wow64RevertWow64FsRedirection(previous_);
+    }
+    Wow64RedirectionScope(const Wow64RedirectionScope&) = delete;
+    Wow64RedirectionScope& operator=(const Wow64RedirectionScope&) = delete;
+
+private:
+    PVOID previous_{nullptr};
+    bool active_{false};
+};
+
+int tip_copy_one(const wchar_t* name) {
+    wchar_t src[MAX_PATH]{}, dst[MAX_PATH]{};
+    if (!source_path(name, src, MAX_PATH)) {
+        log_error(L"cannot resolve the TIP source path", GetLastError());
+        return kIoError;
+    }
+    if (!system_path(name, dst, MAX_PATH)) {
+        log_error(L"cannot resolve the native system path", GetLastError());
+        return kIoError;
+    }
+    if (GetFileAttributesW(src) == INVALID_FILE_ATTRIBUTES) {
+        std::fwprintf(stderr,
+                      L"[error] %ls is missing next to this exe.\n"
+                      L"        Build the win64-cross preset first.\n",
+                      name);
+        return kIoError;
+    }
+
+    Wow64RedirectionScope native_view;
+    if (CopyFileW(src, dst, FALSE)) {
+        std::fwprintf(stdout, L"[tsf] copied %ls\n", dst);
+        return kOk;
+    }
+    const DWORD error = GetLastError();
+    if (error != ERROR_SHARING_VIOLATION && error != ERROR_ACCESS_DENIED) {
+        log_error(L"CopyFileW failed for the TIP payload", error);
+        return kIoError;
+    }
+    if (!move_aside(dst)) {
+        std::fwprintf(stderr,
+                      L"[error] %ls is in use and cannot be renamed aside "
+                      L"(err=%lu). Reboot, then rerun /tsf.\n",
+                      dst, static_cast<unsigned long>(GetLastError()));
+        return kNeedsReboot;
+    }
+    if (!CopyFileW(src, dst, FALSE)) {
+        log_error(L"CopyFileW after renaming the TIP payload aside",
+                  GetLastError());
+        return kNeedsReboot;
+    }
+    std::fwprintf(stdout,
+                  L"[tsf] copied %ls (old file kept as %ls.old)\n", dst, dst);
+    return kOk;
+}
+
+bool native_file_size(const wchar_t* name, unsigned long long* out) {
+    wchar_t dst[MAX_PATH]{};
+    if (!system_path(name, dst, MAX_PATH)) return false;
+    Wow64RedirectionScope native_view;
+    return file_size(dst, out);
+}
+
+int tip_verify_copy(const wchar_t* name) {
+    wchar_t src[MAX_PATH]{};
+    if (!source_path(name, src, MAX_PATH)) return kVerifyFailed;
+    unsigned long long a = 0, b = 0;
+    if (!file_size(src, &a) || !native_file_size(name, &b)) {
+        log_error(L"cannot stat the copied TIP file", GetLastError());
+        return kVerifyFailed;
+    }
+    if (a != b) {
+        std::fwprintf(stderr,
+                      L"[error] %ls: source %lu bytes, installed %lu bytes\n",
+                      name, static_cast<unsigned long>(a),
+                      static_cast<unsigned long>(b));
+        return kVerifyFailed;
+    }
+    std::fwprintf(stdout, L"[tsf] %ls verified (%lu bytes)\n", name,
+                  static_cast<unsigned long>(a));
+    return kOk;
+}
+
+// regsvr32 must be the 64-bit one: a 32-bit regsvr32 cannot load an x64
+// in-proc server, and with redirection on, "System32\regsvr32.exe" would
+// resolve to exactly that. The scope makes the path real.
+int run_regsvr32(const wchar_t* dll_path, bool unregister) {
+    Wow64RedirectionScope native_view;
+    wchar_t system[MAX_PATH]{};
+    if (GetSystemDirectoryW(system, MAX_PATH) == 0) {
+        log_error(L"cannot resolve the system directory", GetLastError());
+        return kIoError;
+    }
+    const std::wstring exe = std::wstring(system) + L"\\regsvr32.exe";
+    if (GetFileAttributesW(exe.c_str()) == INVALID_FILE_ATTRIBUTES) {
+        std::fwprintf(stderr,
+                      L"[error] %ls not found; this branch needs an amd64 "
+                      L"LiberNT image\n",
+                      exe.c_str());
+        return kRegError;
+    }
+    std::wstring command = L"\"" + exe + L"\" /s";
+    if (unregister) command += L" /u";
+    command += L" \"" + std::wstring(dll_path) + L"\"";
+
+    std::vector<wchar_t> buffer(command.begin(), command.end());
+    buffer.push_back(L'\0');
+    STARTUPINFOW startup{};
+    startup.cb = sizeof(startup);
+    PROCESS_INFORMATION process{};
+    if (!CreateProcessW(exe.c_str(), buffer.data(), nullptr, nullptr, FALSE, 0,
+                        nullptr, nullptr, &startup, &process)) {
+        log_error(L"cannot start regsvr32", GetLastError());
+        return kRegError;
+    }
+    WaitForSingleObject(process.hProcess, INFINITE);
+    DWORD code = 1;
+    GetExitCodeProcess(process.hProcess, &code);
+    CloseHandle(process.hThread);
+    CloseHandle(process.hProcess);
+    if (code != 0) {
+        std::fwprintf(stderr,
+                      L"[error] regsvr32 %ls the TIP returned %lu\n",
+                      unregister ? L"unregistering" : L"registering",
+                      static_cast<unsigned long>(code));
+        return kRegError;
+    }
+    std::fwprintf(stdout, L"[tsf] regsvr32 %ls OK\n",
+                  unregister ? L"/u" : L"/s");
+    return kOk;
+}
+
+// --- Preload: the explicit default-layout branch --------------------------
+// HKCU\Keyboard Layout\Preload is an ordered list ("1"="00000804", ...).
+// Value names are numeric positions; a list shorter than the old one must not
+// leave an orphaned tail, so a rewrite deletes every value first.
+
+bool read_preload(std::vector<std::wstring>* out) {
+    out->clear();
+    HKEY key = nullptr;
+    const LONG opened = RegOpenKeyExW(HKEY_CURRENT_USER, kPreloadKey, 0,
+                                      KEY_READ, &key);
+    if (opened != ERROR_SUCCESS) {
+        // Absent list = no layouts configured yet; that is an empty start, not
+        // an error. Anything else is reported so we never "back up" garbage.
+        return opened == ERROR_FILE_NOT_FOUND;
+    }
+    std::vector<std::pair<unsigned long, std::wstring>> rows;
+    for (DWORD index = 0;; ++index) {
+        wchar_t name[64]{};
+        wchar_t value[64]{};
+        DWORD name_length = 64;
+        DWORD value_length = sizeof(value);
+        DWORD type = 0;
+        const LONG lr = RegEnumValueW(
+            key, index, name, &name_length, nullptr, &type,
+            reinterpret_cast<BYTE*>(value), &value_length);
+        if (lr == ERROR_NO_MORE_ITEMS) break;
+        if (lr != ERROR_SUCCESS) {
+            RegCloseKey(key);
+            return false;
+        }
+        if (type != REG_SZ) continue;
+        value[63] = L'\0';
+        const unsigned long slot = std::wcstoul(name, nullptr, 10);
+        if (slot == 0) continue;
+        rows.emplace_back(slot, std::wstring(value));
+    }
+    RegCloseKey(key);
+    std::sort(rows.begin(), rows.end(),
+              [](const auto& a, const auto& b) { return a.first < b.first; });
+    for (const auto& row : rows) out->push_back(row.second);
+    return true;
+}
+
+bool write_preload(const std::vector<std::wstring>& ids) {
+    HKEY key = nullptr;
+    if (RegCreateKeyExW(HKEY_CURRENT_USER, kPreloadKey, 0, nullptr,
+                        REG_OPTION_NON_VOLATILE, KEY_READ | KEY_WRITE, nullptr,
+                        &key, nullptr) != ERROR_SUCCESS) {
+        return false;
+    }
+    for (;;) {
+        wchar_t name[64]{};
+        DWORD name_length = 64;
+        const LONG lr = RegEnumValueW(key, 0, name, &name_length, nullptr,
+                                      nullptr, nullptr, nullptr);
+        if (lr == ERROR_NO_MORE_ITEMS) break;
+        if (lr != ERROR_SUCCESS) {
+            RegCloseKey(key);
+            return false;
+        }
+        const LONG deleted = RegDeleteValueW(key, name);
+        if (deleted != ERROR_SUCCESS && deleted != ERROR_FILE_NOT_FOUND) {
+            RegCloseKey(key);
+            return false;
+        }
+    }
+    bool ok = true;
+    for (std::size_t i = 0; i < ids.size(); ++i) {
+        wchar_t name[32]{};
+        std::swprintf(name, 32, L"%lu", static_cast<unsigned long>(i + 1));
+        const DWORD bytes = static_cast<DWORD>(
+            (ids[i].size() + 1) * sizeof(wchar_t));
+        if (RegSetValueExW(key, name, 0, REG_SZ,
+                           reinterpret_cast<const BYTE*>(ids[i].c_str()),
+                           bytes) != ERROR_SUCCESS) {
+            ok = false;
+            break;
+        }
+    }
+    RegCloseKey(key);
+    return ok;
+}
+
+std::wstring join_layout_ids(const std::vector<std::wstring>& ids) {
+    std::wstring text;
+    for (const auto& id : ids) {
+        if (!text.empty()) text += L",";
+        text += id;
+    }
+    return text;
+}
+
+std::vector<std::wstring> split_layout_ids(const std::wstring& text) {
+    std::vector<std::wstring> ids;
+    std::wstring current;
+    for (const wchar_t ch : text) {
+        if (ch == L',') {
+            if (!current.empty()) ids.push_back(current);
+            current.clear();
+        } else {
+            current += ch;
+        }
+    }
+    if (!current.empty()) ids.push_back(current);
+    return ids;
+}
+
+bool read_tip_state(const wchar_t* name, std::wstring* out) {
+    HKEY key = nullptr;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, kTipStateKey, 0, KEY_READ, &key) !=
+        ERROR_SUCCESS) {
+        return false;
+    }
+    wchar_t value[512]{};
+    DWORD bytes = sizeof(value);
+    DWORD type = 0;
+    const LONG lr = RegQueryValueExW(key, name, nullptr, &type,
+                                     reinterpret_cast<BYTE*>(value), &bytes);
+    RegCloseKey(key);
+    if (lr != ERROR_SUCCESS || type != REG_SZ) return false;
+    value[511] = L'\0';
+    *out = value;
+    return true;
+}
+
+bool write_tip_state(const wchar_t* name, const std::wstring& value) {
+    HKEY key = nullptr;
+    if (RegCreateKeyExW(HKEY_CURRENT_USER, kTipStateKey, 0, nullptr,
+                        REG_OPTION_NON_VOLATILE, KEY_WRITE, nullptr, &key,
+                        nullptr) != ERROR_SUCCESS) {
+        return false;
+    }
+    const DWORD bytes = static_cast<DWORD>(
+        (value.size() + 1) * sizeof(wchar_t));
+    const LONG lr = RegSetValueExW(key, name, 0, REG_SZ,
+                                   reinterpret_cast<const BYTE*>(value.c_str()),
+                                   bytes);
+    RegCloseKey(key);
+    return lr == ERROR_SUCCESS;
+}
+
+void delete_tip_state() {
+    RegDeleteKeyW(HKEY_CURRENT_USER, kTipStateKey);
+}
+
+bool has_preload_backup(std::wstring* backup, std::wstring* written) {
+    return read_tip_state(kPreloadBackupValue, backup) &&
+           read_tip_state(kPreloadWrittenValue, written);
+}
+
+int apply_preload_default() {
+    std::vector<std::wstring> current;
+    if (!read_preload(&current)) {
+        log_error(L"cannot read the keyboard layout list", GetLastError());
+        return kRegError;
+    }
+    std::vector<std::wstring> want;
+    want.push_back(kChineseLayoutId);
+    for (const auto& id : current) {
+        if (id != kChineseLayoutId) want.push_back(id);
+    }
+    if (current == want) {
+        std::fwprintf(stdout,
+                      L"[tsf] Simplified Chinese is already the first layout\n");
+        return kOk;
+    }
+
+    std::wstring backup, written;
+    if (!has_preload_backup(&backup, &written)) {
+        // First /tsfdefault: remember the user's own list so /tsfu can restore
+        // it. A second run does NOT overwrite this with an already-modified
+        // list, or the original would be lost for good.
+        if (!write_tip_state(kPreloadBackupValue, join_layout_ids(current)) ||
+            !write_tip_state(kPreloadWrittenValue, join_layout_ids(want))) {
+            log_error(L"cannot back up the keyboard layout list", GetLastError());
+            return kRegError;
+        }
+        std::fwprintf(stdout,
+                      L"[tsf] keyboard list backed up: %ls -> %ls\n",
+                      join_layout_ids(current).c_str(),
+                      join_layout_ids(want).c_str());
+    }
+    if (!write_preload(want)) {
+        log_error(L"cannot write the keyboard layout list", GetLastError());
+        return kRegError;
+    }
+    std::fwprintf(stdout,
+                  L"[tsf] Simplified Chinese is now the default layout "
+                  L"(Preload[1]=00000804)\n");
+    return kOk;
+}
+
+int restore_preload_default() {
+    std::wstring backup, written;
+    if (!has_preload_backup(&backup, &written)) return kOk;  // we never wrote
+
+    std::vector<std::wstring> current;
+    if (!read_preload(&current)) {
+        log_error(L"cannot read the keyboard layout list", GetLastError());
+        return kRegError;
+    }
+    if (current != split_layout_ids(written)) {
+        std::fwprintf(stdout,
+                      L"[tsfu] keyboard layout list changed after install; "
+                      L"leaving it untouched\n");
+        return kOk;
+    }
+    const std::vector<std::wstring> original = split_layout_ids(backup);
+    if (original.empty()) {
+        std::fwprintf(stderr,
+                      L"[tsfu] backup is empty; refusing to clear the layout "
+                      L"list\n");
+        return kRegError;
+    }
+    if (!write_preload(original)) {
+        log_error(L"cannot restore the keyboard layout list", GetLastError());
+        return kRegError;
+    }
+    std::fwprintf(stdout,
+                  L"[tsfu] keyboard layout list restored: %ls\n",
+                  join_layout_ids(original).c_str());
+    return kOk;
+}
+
+// True when this machine's 00000804 layout key was created by /tsf, not by the
+// OS. The marker is per-user (same HKCU key as the Preload backup) while the
+// layout key is machine-wide: enough for the single-user test images this
+// package targets, and it guarantees /tsfu never deletes a key it did not make.
+bool chinese_layout_key_created_by_us() {
+    std::wstring flag;
+    return read_tip_state(kLayoutKeyCreatedValue, &flag) && flag == L"1";
+}
+
+int ensure_chinese_layout_key() {
+    HKEY key = nullptr;
+    LSTATUS st = RegOpenKeyExW(HKEY_LOCAL_MACHINE, kChineseLayoutKey, 0,
+                               KEY_QUERY_VALUE, &key);
+    if (st == ERROR_SUCCESS) {
+        RegCloseKey(key);
+        std::fwprintf(stdout,
+                      L"[tsf] keyboard layout 00000804 already present; "
+                      L"left untouched\n");
+        return kOk;
+    }
+    if (st != ERROR_FILE_NOT_FOUND) {
+        log_error(L"cannot query the Chinese keyboard layout key", st);
+        return kRegError;
+    }
+
+    st = RegCreateKeyExW(HKEY_LOCAL_MACHINE, kChineseLayoutKey, 0, nullptr,
+                         REG_OPTION_NON_VOLATILE, KEY_WRITE, nullptr, &key,
+                         nullptr);
+    if (st != ERROR_SUCCESS) {
+        log_error(L"cannot create the Chinese keyboard layout key", st);
+        return kRegError;
+    }
+    // "Layout Id" is deliberately NOT written. user32!IntLoadKeyboardLayout
+    // (windows/input.c:795-799) turns it into hkl high word `0xF000 | id`,
+    // i.e. LoadKeyboardLayout("00000804") returns 0xF8040804 -- a special-id
+    // HKL that msctf never maps back to our language profile (measured
+    // 2026-12-14: active stayed 0, TIP dll never loaded). Without the value the
+    // same call returns the real layout HKL 0x08040804 and activation works.
+    const bool written =
+        write_value(key, L"Layout File", kBaseLayoutFile, REG_SZ) &&
+        write_value(key, L"Layout Text", kLayoutText, REG_SZ);
+    RegCloseKey(key);
+    if (!written) {
+        log_error(L"cannot write the Chinese keyboard layout values",
+                  GetLastError());
+        return kRegError;
+    }
+    if (!write_tip_state(kLayoutKeyCreatedValue, L"1")) {
+        log_error(L"cannot record the layout-key ownership", GetLastError());
+        return kRegError;
+    }
+    std::fwprintf(stdout,
+                  L"[tsf] keyboard layout 00000804 created (LiberNT ships "
+                  L"none)\n");
+    return kOk;
+}
+
+int remove_chinese_layout_key() {
+    if (!chinese_layout_key_created_by_us()) return kOk;
+    const LSTATUS lr = RegDeleteKeyW(HKEY_LOCAL_MACHINE, kChineseLayoutKey);
+    if (lr != ERROR_SUCCESS && lr != ERROR_FILE_NOT_FOUND) {
+        log_error(L"cannot remove the Chinese keyboard layout key", lr);
+        return kRegError;
+    }
+    std::fwprintf(stdout, L"[tsfu] keyboard layout 00000804 removed\n");
+    return kOk;
+}
+
+bool imm_package_present() {
+    HKEY key = nullptr;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, kRegInstall, 0, KEY_READ, &key) ==
+        ERROR_SUCCESS) {
+        wchar_t text[16]{};
+        DWORD bytes = sizeof(text);
+        DWORD type = 0;
+        const LONG lr = RegQueryValueExW(key, kRegHklValue, nullptr, &type,
+                                         reinterpret_cast<BYTE*>(text), &bytes);
+        RegCloseKey(key);
+        if (lr == ERROR_SUCCESS && type == REG_SZ) return true;
+    }
+    wchar_t ime[MAX_PATH]{};
+    if (!system_path(kImeFileName, ime, MAX_PATH)) return false;
+    return GetFileAttributesW(ime) != INVALID_FILE_ATTRIBUTES;
+}
+
+bool tip_dll_present() {
+    wchar_t dll[MAX_PATH]{};
+    if (!system_path(tip::kTipDllFileName, dll, MAX_PATH)) return false;
+    Wow64RedirectionScope native_view;
+    return GetFileAttributesW(dll) != INVALID_FILE_ATTRIBUTES;
+}
+
+bool tip_registered() {
+    HKEY key = nullptr;
+    if (RegOpenKeyExW(HKEY_CLASSES_ROOT, kTipClsidKey, 0, KEY_READ, &key) !=
+        ERROR_SUCCESS) {
+        return false;
+    }
+    RegCloseKey(key);
+    return true;
+}
+
+// HKCU\Control Panel\International\User Profile is where intl.cpl records
+// "this language uses this input method". msctf reads exactly this in
+// find_user_input_method() (inputprocessor.cpp:1740-1814) and
+// activate_default_textservice() activates nothing without it. A TIP cannot be
+// activated by its layout key alone -- measured 2026-12-14 on a clean box: the
+// key and the machine profile were present, EnumLanguageProfiles listed us,
+// and active still stayed 0 with the dll never loaded.
+constexpr wchar_t kUserProfileKey[] =
+    L"Control Panel\\International\\User Profile";
+// Tag intl.cpl uses for Simplified Chinese (fallback would be "0804"); the
+// exact spelling only has to match the "Languages" list below.
+constexpr wchar_t kUserLanguageTag[] = L"zh-Hans-CN";
+
+bool ensure_language_tag() {
+    HKEY key = nullptr;
+    // Create, not open: a clean profile has no "User Profile" key at all
+    // (measured 2026-12-14, first /tsf run on the fresh clone).
+    if (RegCreateKeyExW(HKEY_CURRENT_USER, kUserProfileKey, 0, nullptr,
+                        REG_OPTION_NON_VOLATILE,
+                        KEY_QUERY_VALUE | KEY_SET_VALUE, nullptr, &key,
+                        nullptr) != ERROR_SUCCESS) {
+        return false;
+    }
+
+    std::vector<std::wstring> tags;
+    DWORD type = 0, cb = 0;
+    if (RegQueryValueExW(key, L"Languages", nullptr, &type, nullptr, &cb) ==
+            ERROR_SUCCESS &&
+        type == REG_MULTI_SZ && cb >= 2 * sizeof(wchar_t)) {
+        std::wstring raw(cb / sizeof(wchar_t), L'\0');
+        if (RegQueryValueExW(key, L"Languages", nullptr, &type,
+                             reinterpret_cast<BYTE*>(&raw[0]), &cb) ==
+            ERROR_SUCCESS) {
+            for (size_t i = 0; i < raw.size();) {
+                const size_t len = std::wcslen(raw.c_str() + i);
+                if (len == 0) break;
+                tags.emplace_back(raw.c_str() + i, len);
+                i += len + 1;
+            }
+        }
+    }
+
+    const bool present =
+        std::any_of(tags.begin(), tags.end(), [](const std::wstring& tag) {
+            return _wcsicmp(tag.c_str(), kUserLanguageTag) == 0;
+        });
+    if (!present) tags.emplace_back(kUserLanguageTag);
+
+    std::wstring multi;
+    for (const auto& tag : tags) {
+        multi += tag;
+        multi.push_back(L'\0');
+    }
+    multi.push_back(L'\0');  // REG_MULTI_SZ ends with an extra terminator
+
+    const bool ok = RegSetValueExW(
+                        key, L"Languages", 0, REG_MULTI_SZ,
+                        reinterpret_cast<const BYTE*>(multi.data()),
+                        static_cast<DWORD>(multi.size() * sizeof(wchar_t))) ==
+                    ERROR_SUCCESS;
+    RegCloseKey(key);
+    return ok;
+}
+
+std::wstring user_profile_subkey() {
+    return std::wstring(kUserProfileKey) + L"\\" + kUserLanguageTag;
+}
+
+// Value name is "<langid>:<{CLSID}><{Profile}>" -- exactly what
+// FormatEntryName() writes in dll/cpl/input/layout_or_tip.c:154 and what
+// parse_input_method() expects.
+bool add_user_input_method() {
+    if (!ensure_language_tag()) return false;
+
+    HKEY key = nullptr;
+    const std::wstring sub = user_profile_subkey();
+    if (RegCreateKeyExW(HKEY_CURRENT_USER, sub.c_str(), 0, nullptr,
+                        REG_OPTION_NON_VOLATILE, KEY_SET_VALUE, nullptr, &key,
+                        nullptr) != ERROR_SUCCESS) {
+        return false;
+    }
+    const DWORD one = 1;
+    const LSTATUS st = RegSetValueExW(
+        key, std::wstring(tip::kLayoutId).c_str(), 0, REG_DWORD,
+        reinterpret_cast<const BYTE*>(&one), sizeof(one));
+    RegCloseKey(key);
+    return st == ERROR_SUCCESS;
+}
+
+void remove_user_input_method() {
+    HKEY key = nullptr;
+    const std::wstring sub = user_profile_subkey();
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, sub.c_str(), 0, KEY_SET_VALUE, &key) ==
+        ERROR_SUCCESS) {
+        RegDeleteValueW(key, std::wstring(tip::kLayoutId).c_str());
+        RegCloseKey(key);
+    }
+    // Leave the tag in "Languages" alone: the layout key may still be there and
+    // other entries may share the subkey.
+}
+
+// --- R3 prerequisites: user locale and the Cicero bridge --------------------
+//
+// Two things have to be true before the TIP can be *activated* on LiberNT:
+//
+// 1. The process's user language id must be 0804. ActivateLanguageProfile
+//    rejects a profile whose langid differs from GetUserDefaultLCID() with
+//    0x80070057, and msctf's ChangeCurrentLanguage is E_NOTIMPL in this build,
+//    so the per-user Locale value is the only lever (DEF-016, measured
+//    2026-12-15: Locale=0409 -> E_INVALIDARG, Locale=0804 -> S_OK).
+//
+// 2. The IME imm32 loads for a Cicero layout must report IME_PROP_UNICODE for
+//    0804. The image's System32\msctfime.ime of 2026-10-13 returns
+//    0x0003000A (no 0x80000), so imm32 takes its ANSI branch, converts the
+//    wide class name down to "M", GetClassInfoW fails and the layout is
+//    latched as failed for the whole session (DEF-015, evidence
+//    tsf-t0/r3-harness/FINDING-msctfime-unicode-bit.md). The build in base/
+//    ctf/msctfime already ORs the bit in unconditionally; the shipped binary
+//    predates that line. Until the image ships a rebuilt msctfime.ime, this
+//    package brings its own copy and points the documented knob at it.
+//
+// Both changes are recorded with their previous value so /tsfu can undo them.
+constexpr wchar_t kInternationalKey[] = L"Control Panel\\International";
+constexpr wchar_t kChineseLocale[] = L"00000804";
+constexpr wchar_t kLocaleBackupValue[] = L"LocaleBackup";
+constexpr wchar_t kLocaleWrittenValue[] = L"LocaleWritten";
+constexpr wchar_t kImeKey[] =
+    L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\IMM";
+constexpr wchar_t kBridgeFileName[] = L"rpmsctf.ime";
+constexpr wchar_t kBridgeBackupValue[] = L"ImeFileBackup";
+constexpr wchar_t kBridgeWrittenValue[] = L"ImeFileWritten";
+constexpr wchar_t kValueAbsent[] = L"<absent>";
+
+bool read_sz_value(HKEY root, const wchar_t* sub, const wchar_t* name,
+                   std::wstring* out, bool* found) {
+    *found = false;
+    HKEY key = nullptr;
+    if (RegOpenKeyExW(root, sub, 0, KEY_QUERY_VALUE, &key) != ERROR_SUCCESS) {
+        return true;  // no key == no value, not an error
+    }
+    wchar_t buffer[512]{};
+    DWORD bytes = sizeof(buffer) - sizeof(wchar_t);
+    DWORD type = 0;
+    const LSTATUS lr = RegQueryValueExW(key, name, nullptr, &type,
+                                        reinterpret_cast<BYTE*>(buffer), &bytes);
+    RegCloseKey(key);
+    if (lr == ERROR_FILE_NOT_FOUND) return true;
+    if (lr != ERROR_SUCCESS || type != REG_SZ) return false;
+    buffer[511] = L'\0';
+    *out = buffer;
+    *found = true;
+    return true;
+}
+
+bool write_sz_value(HKEY root, const wchar_t* sub, const wchar_t* name,
+                    const std::wstring& value) {
+    HKEY key = nullptr;
+    if (RegCreateKeyExW(root, sub, 0, nullptr, REG_OPTION_NON_VOLATILE,
+                        KEY_SET_VALUE, nullptr, &key, nullptr) != ERROR_SUCCESS) {
+        return false;
+    }
+    const DWORD bytes =
+        static_cast<DWORD>((value.size() + 1) * sizeof(wchar_t));
+    const LSTATUS lr = RegSetValueExW(
+        key, name, 0, REG_SZ, reinterpret_cast<const BYTE*>(value.c_str()),
+        bytes);
+    RegCloseKey(key);
+    return lr == ERROR_SUCCESS;
+}
+
+void delete_sz_value(HKEY root, const wchar_t* sub, const wchar_t* name) {
+    HKEY key = nullptr;
+    if (RegOpenKeyExW(root, sub, 0, KEY_SET_VALUE, &key) == ERROR_SUCCESS) {
+        RegDeleteValueW(key, name);
+        RegCloseKey(key);
+    }
+}
+
+// Puts Locale=00000804 in place, remembering the old value once.
+int ensure_user_locale() {
+    std::wstring current;
+    bool present = false;
+    if (!read_sz_value(HKEY_CURRENT_USER, kInternationalKey, L"Locale",
+                       &current, &present)) {
+        log_error(L"cannot read the user locale", GetLastError());
+        return kRegError;
+    }
+    if (present && _wcsicmp(current.c_str(), kChineseLocale) == 0) {
+        std::fwprintf(stdout, L"[tsf] user locale already 00000804\n");
+        return kOk;
+    }
+
+    std::wstring recorded;
+    if (!read_tip_state(kLocaleBackupValue, &recorded)) {
+        write_tip_state(kLocaleBackupValue, present ? current : kValueAbsent);
+    }
+    if (!write_sz_value(HKEY_CURRENT_USER, kInternationalKey, L"Locale",
+                        kChineseLocale)) {
+        log_error(L"cannot write the user locale", GetLastError());
+        return kRegError;
+    }
+    write_tip_state(kLocaleWrittenValue, L"1");
+    std::fwprintf(stdout,
+                  L"[tsf] user locale set to 00000804 (was %ls); takes effect "
+                  L"after a reboot\n",
+                  present ? current.c_str() : L"<absent>");
+    return kOk;
+}
+
+int restore_user_locale() {
+    std::wstring written;
+    if (!read_tip_state(kLocaleWrittenValue, &written) || written != L"1") {
+        return kOk;
+    }
+    std::wstring backup;
+    const bool has = read_tip_state(kLocaleBackupValue, &backup);
+    if (has && !backup.empty() && backup != kValueAbsent) {
+        write_sz_value(HKEY_CURRENT_USER, kInternationalKey, L"Locale", backup);
+        std::fwprintf(stdout, L"[tsfu] user locale restored to %ls\n",
+                      backup.c_str());
+    } else {
+        delete_sz_value(HKEY_CURRENT_USER, kInternationalKey, L"Locale");
+        std::fwprintf(stdout, L"[tsfu] user locale value removed\n");
+    }
+    return kOk;
+}
+
+// Deploys the patched Cicero bridge and points IMM\IME File at it.
+int ensure_bridge_component() {
+    wchar_t src[MAX_PATH]{};
+    if (!source_path(kBridgeFileName, src, MAX_PATH) ||
+        GetFileAttributesW(src) == INVALID_FILE_ATTRIBUTES) {
+        std::fwprintf(stderr,
+                      L"[tsf] %ls is not next to this exe: 0804 will not load "
+                      L"on an image whose\n"
+                      L"      System32\\msctfime.ime predates the "
+                      L"IME_PROP_UNICODE fix (DEF-015).\n",
+                      kBridgeFileName);
+        return kOk;
+    }
+    const int copied = tip_copy_one(kBridgeFileName);
+    if (copied != kOk) return copied;
+    const int verified = tip_verify_copy(kBridgeFileName);
+    if (verified != kOk) return verified;
+
+    std::wstring current;
+    bool present = false;
+    if (read_sz_value(HKEY_LOCAL_MACHINE, kImeKey, L"IME File", &current,
+                      &present)) {
+        std::wstring recorded;
+        if (!read_tip_state(kBridgeBackupValue, &recorded)) {
+            write_tip_state(kBridgeBackupValue, present ? current : kValueAbsent);
+        }
+    }
+    if (!write_sz_value(HKEY_LOCAL_MACHINE, kImeKey, L"IME File",
+                        kBridgeFileName)) {
+        log_error(L"cannot point IMM\\IME File at the bridge component",
+                  GetLastError());
+        return kRegError;
+    }
+    write_tip_state(kBridgeWrittenValue, L"1");
+    std::fwprintf(stdout,
+                  L"[tsf] IMM\\IME File -> %ls (patched bridge; the image's "
+                  L"msctfime.ime lacks\n"
+                  L"      IME_PROP_UNICODE for 0804, DEF-015)\n",
+                  kBridgeFileName);
+    return kOk;
+}
+
+int restore_bridge_component() {
+    std::wstring written;
+    if (!read_tip_state(kBridgeWrittenValue, &written) || written != L"1") {
+        return kOk;
+    }
+    std::wstring backup;
+    const bool has = read_tip_state(kBridgeBackupValue, &backup);
+    if (has && !backup.empty() && backup != kValueAbsent) {
+        write_sz_value(HKEY_LOCAL_MACHINE, kImeKey, L"IME File", backup);
+        std::fwprintf(stdout, L"[tsfu] IMM\\IME File restored to %ls\n",
+                      backup.c_str());
+    } else {
+        delete_sz_value(HKEY_LOCAL_MACHINE, kImeKey, L"IME File");
+        std::fwprintf(stdout, L"[tsfu] IMM\\IME File value removed\n");
+    }
+    wchar_t dst[MAX_PATH]{};
+    if (system_path(kBridgeFileName, dst, MAX_PATH)) {
+        Wow64RedirectionScope native_view;
+        if (!DeleteFileW(dst)) {
+            std::fwprintf(stdout,
+                          L"[tsfu] %ls is in use; it will disappear after a "
+                          L"reboot\n",
+                          dst);
+        }
+    }
+    return kOk;
+}
+
+int install_tip(bool make_default) {
+    if (imm_package_present()) {
+        std::fwprintf(stderr,
+                      L"[error] the IMM package (rospinyin.ime) is installed.\n"
+                      L"        A layout and a TIP on the same 0804 are "
+                      L"mutually exclusive.\n"
+                      L"        Run /u first, then /tsf.\n");
+        return kRegError;
+    }
+
+    for (const wchar_t* name :
+         {tip::kTipDllFileName, kDatFileName, kLexiconFileName}) {
+        const int copied = tip_copy_one(name);
+        if (copied != kOk) return copied;
+    }
+    for (const wchar_t* name :
+         {tip::kTipDllFileName, kDatFileName, kLexiconFileName}) {
+        const int verified = tip_verify_copy(name);
+        if (verified != kOk) return verified;
+    }
+
+    wchar_t dll_path[MAX_PATH]{};
+    if (!system_path(tip::kTipDllFileName, dll_path, MAX_PATH)) {
+        return kIoError;
+    }
+    // Before regsvr32: the profile it registers points at this layout, and the
+    // shell reads the key name to label the language.
+    const int layout_key = ensure_chinese_layout_key();
+    if (layout_key != kOk) return layout_key;
+
+    const int registration = run_regsvr32(dll_path, false);
+    if (registration != kOk) return registration;
+
+    // Without this the TIP is registered and enumerable but never activated
+    // (msctf picks the language's input method from the user profile).
+    if (!add_user_input_method()) {
+        log_error(L"cannot record the input method in the user profile",
+                  GetLastError());
+        return kRegError;
+    }
+
+    // Activation prerequisites (DEF-015/016). Both are idempotent and both
+    // remember the previous state so /tsfu can put it back.
+    const int bridge = ensure_bridge_component();
+    if (bridge != kOk) return bridge;
+    const int locale = ensure_user_locale();
+    if (locale != kOk) return locale;
+
+    if (make_default) {
+        const int preload = apply_preload_default();
+        if (preload != kOk) return preload;
+    } else {
+        std::fwprintf(stdout,
+                      L"[tsf] default layout untouched. To activate the TIP "
+                      L"automatically,\n"
+                      L"      set Chinese (Simplified) as the active/default "
+                      L"language, or run /tsfdefault.\n");
+    }
+
+    std::fwprintf(stdout,
+                  L"[tsf] TIP installed: %ls + dat + lexicon in the native "
+                  L"System32\n"
+                  L"[tsf] reboot, then use Chinese (Simplified) in any TSF "
+                  L"application\n",
+                  dll_path);
+    return kOk;
+}
+
+int uninstall_tip() {
+    if (!tip_dll_present() && !tip_registered()) {
+        // Idempotent: a previous /tsfu may have removed the package but left a
+        // Preload backup if the restore was interrupted.
+        restore_preload_default();
+        restore_bridge_component();
+        restore_user_locale();
+        remove_chinese_layout_key();
+        delete_tip_state();
+        std::fwprintf(stdout, L"[tsfu] the TIP package is not installed\n");
+        return kOk;
+    }
+
+    wchar_t dll_path[MAX_PATH]{};
+    int result = kOk;
+    if (system_path(tip::kTipDllFileName, dll_path, MAX_PATH) &&
+        tip_dll_present()) {
+        // Unregister before deleting the file: regsvr32 needs the image, and
+        // leaving the CLSID behind would make the next /tsf load a missing
+        // path.
+        result = run_regsvr32(dll_path, true);
+        if (result != kOk) {
+            std::fwprintf(stderr,
+                          L"[tsfu] unregister failed; the CLSID key may remain "
+                          L"and must be removed manually\n");
+        }
+    }
+
+    const int restored = restore_preload_default();
+    if (restored != kOk && result == kOk) result = restored;
+
+    // dat/lexicon are shared with the IMM package. Removing them while an IMM
+    // payload is present would break a working IME, so they stay in that case.
+    const bool imm_present = imm_package_present();
+    for (const wchar_t* name :
+         {tip::kTipDllFileName, kDatFileName, kLexiconFileName}) {
+        if (imm_present && name != tip::kTipDllFileName) continue;
+        wchar_t dst[MAX_PATH]{};
+        if (!system_path(name, dst, MAX_PATH)) continue;
+        Wow64RedirectionScope native_view;
+        if (!DeleteFileW(dst)) {
+            const DWORD error = GetLastError();
+            if (error == ERROR_SHARING_VIOLATION ||
+                error == ERROR_ACCESS_DENIED) {
+                std::fwprintf(stdout,
+                              L"[tsfu] %ls is in use; it will disappear after "
+                              L"a reboot\n",
+                              dst);
+            }
+        }
+        std::wcscat(dst, L".old");
+        DeleteFileW(dst);
+    }
+    remove_chinese_layout_key();
+    remove_user_input_method();
+    restore_bridge_component();
+    restore_user_locale();
+    delete_tip_state();
+
+    if (result == kOk) {
+        std::fwprintf(stdout, L"[tsfu] TIP package removed\n");
+    }
+    return result;
+}
+
+void report_tip() {
+    std::fwprintf(stdout, L"--- LiberNT TIP ---\n");
+    wchar_t dll[MAX_PATH]{};
+    if (system_path(tip::kTipDllFileName, dll, MAX_PATH)) {
+        unsigned long long size = 0;
+        {
+            Wow64RedirectionScope native_view;
+            if (file_size(dll, &size)) {
+                std::fwprintf(stdout, L"tip dll       : present (%lu bytes)\n",
+                              static_cast<unsigned long>(size));
+            } else {
+                std::fwprintf(stdout, L"tip dll       : MISSING\n");
+            }
+        }
+    } else {
+        std::fwprintf(stdout, L"tip dll       : <path error>\n");
+    }
+    std::fwprintf(stdout, L"tip CLSID     : %ls\n",
+                  tip_registered() ? L"registered" : L"missing");
+    {
+        HKEY key = nullptr;
+        const bool present =
+            RegOpenKeyExW(HKEY_LOCAL_MACHINE, kChineseLayoutKey, 0,
+                          KEY_QUERY_VALUE, &key) == ERROR_SUCCESS;
+        if (key) RegCloseKey(key);
+        const wchar_t* state = L"MISSING";
+        if (present) {
+            state = chinese_layout_key_created_by_us() ? L"present (ours)"
+                                                       : L"present (system)";
+        }
+        std::fwprintf(stdout, L"layout 00000804: %ls\n", state);
+    }
+
+    std::vector<std::wstring> preload;
+    if (read_preload(&preload)) {
+        std::fwprintf(stdout, L"preload[1]    : %ls\n",
+                      preload.empty() ? L"(empty)" : preload[0].c_str());
+    } else {
+        std::fwprintf(stdout, L"preload[1]    : <unreadable>\n");
+    }
+    std::wstring backup, written;
+    if (has_preload_backup(&backup, &written)) {
+        std::fwprintf(stdout, L"preload backup: %ls (our write: %ls)\n",
+                      backup.c_str(), written.c_str());
+    }
+    std::fwprintf(stdout, L"imm package   : %ls\n",
+                  imm_package_present()
+                      ? L"present (the two packages are mutually exclusive)"
+                      : L"absent");
+    {
+        std::wstring loc;
+        bool found = false;
+        read_sz_value(HKEY_CURRENT_USER, kInternationalKey, L"Locale", &loc,
+                      &found);
+        std::fwprintf(stdout, L"user locale   : %ls\n",
+                      found ? loc.c_str() : L"<absent>");
+    }
+    {
+        std::wstring ime;
+        bool found = false;
+        read_sz_value(HKEY_LOCAL_MACHINE, kImeKey, L"IME File", &ime, &found);
+        std::fwprintf(stdout, L"IMM\\IME File  : %ls%ls\n",
+                      found ? ime.c_str() : L"<absent>",
+                      (found && _wcsicmp(ime.c_str(), kBridgeFileName) == 0)
+                          ? L"  (our bridge)" : L"");
+    }
+}
+
 int uninstall() {
     // DEF-011: sample RoseSymbol ownership BEFORE the HKCU install key is
     // deleted below — the marker lives inside that very key, so asking later
@@ -1060,6 +2328,10 @@ int uninstall() {
             break;
     }
 
+    // The fallback chain goes first: removing the file while a family still
+    // chains it leaves GDI pointing at a name that no longer resolves.
+    fontlink_remove();
+
     // Optional nightly font pack: symmetric cleanup only when we installed it.
     if (remove_font) {
         HKEY fonts = nullptr;
@@ -1070,8 +2342,27 @@ int uninstall() {
             RegCloseKey(fonts);
         }
         wchar_t font[MAX_PATH]{};
-        if (droid_font_path(font, MAX_PATH)) {
-            DeleteFileW(font);
+        if (droid_font_path(font, MAX_PATH) &&
+            GetFileAttributesW(font) != INVALID_FILE_ATTRIBUTES) {
+            // GDI keeps the file mapped while any chained family uses it, so a
+            // plain delete fails with ACCESS_DENIED. Silently leaving it made a
+            // later /status call our own leftover a "system font" (2026-12-14,
+            // 6084). Queue the delete for the next boot and say so.
+            if (!DeleteFileW(font)) {
+                const DWORD error = GetLastError();
+                if ((error == ERROR_SHARING_VIOLATION ||
+                     error == ERROR_ACCESS_DENIED) &&
+                    MoveFileExW(font, nullptr, MOVEFILE_DELAY_UNTIL_REBOOT)) {
+                    std::fwprintf(stdout,
+                                  L"[uninstall] DROID.TTF is mapped by GDI; it "
+                                  L"will disappear after a reboot.\n");
+                } else {
+                    std::fwprintf(stderr,
+                                  L"[uninstall] cannot remove DROID.TTF "
+                                  L"(err=%lu): %ls\n",
+                                  error, font);
+                }
+            }
         }
         HKEY own = nullptr;
         if (RegOpenKeyExW(HKEY_CURRENT_USER, kRegInstall, 0, KEY_WRITE,
@@ -1147,11 +2438,18 @@ void usage() {
         L"  /i       all steps at once (Windows reference machine ONLY)\n"
         L"  /status  show payload / lexicon hash / HKL / layout / font state\n"
         L"  /u       uninstall\n"
-        L"  /fontinstall <DROID.TTF>  optional nightly font pack\n"
+        L"  /fontinstall <DROID.TTF>  optional nightly font pack "
+        L"(copies + FontLink)\n"
         L"  /fontinstall <dir>        optional WenJin 3-plane pack "
         L"(all-or-nothing)\n"
+        L"  /tsf     install the LiberNT TIP (amd64: rospinyin-tip.dll + "
+        L"dat + lexicon)\n"
+        L"  /tsfdefault  same, and make Chinese (Simplified) the default "
+        L"layout (backs up the list)\n"
+        L"  /tsfu    uninstall the TIP and restore the previous layout list\n"
         L"On ReactOS run /step1../step4 separately and reboot after each.\n"
-        L"This tool never adds a default keyboard layout (M0 0xF4 red line).\n");
+        L"The TIP and IMM packages are mutually exclusive; this tool never\n"
+        L"selects a default layout except /tsfdefault, which the user asks for.\n");
 }
 
 }  // namespace
@@ -1176,6 +2474,9 @@ int wmain(int argc, wchar_t** argv) {
     if (std::wcscmp(cmd, L"/i") == 0) return install_all();
     if (std::wcscmp(cmd, L"/status") == 0) return show_status();
     if (std::wcscmp(cmd, L"/u") == 0) return uninstall();
+    if (std::wcscmp(cmd, L"/tsf") == 0) return install_tip(false);
+    if (std::wcscmp(cmd, L"/tsfdefault") == 0) return install_tip(true);
+    if (std::wcscmp(cmd, L"/tsfu") == 0) return uninstall_tip();
     if (font_install_cmd) return font_install(argv[2]);
     usage();
     return kBadArgs;

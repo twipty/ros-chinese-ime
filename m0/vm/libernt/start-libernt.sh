@@ -6,6 +6,9 @@
 #   ./start-libernt.sh status       只看状态
 #   ./start-libernt.sh stop         只停本 VM（不动 noVNC/HTTP/FTP/其它 VM）
 #   ./start-libernt.sh reset        停 VM 并丢弃工作盘差分，下次从干净基底重启
+#   ./start-libernt.sh snapshot <名> 停 VM 并把当前工作盘压成独立快照
+#                                   （snapshots/libernt-amd64-<名>.qcow2）
+#   ./start-libernt.sh restore <名>  停 VM 并丢弃工作盘，用该快照重建差分（回到快照时刻）
 #
 # 端口/角色:
 #   LiberNT amd64  磁盘 libernt-amd64.qcow2（基于官方 raw img 的 qcow2 差分）
@@ -30,8 +33,12 @@ QEMU="$QEMU_HOME/usr/bin/qemu-system-x86_64"
 QEMU_IMG="$QEMU_HOME/usr/bin/qemu-img"
 export LD_LIBRARY_PATH="$QEMU_HOME/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
-BASE="$LIB_DIR/libernt-amd64-base.qcow2"
+# Baseline is named by build (2026-12-15: everything older than the 2026-12-09
+# 4b393a4 build was purged). See snapshots/libernt-amd64-base-<build>.ver.txt.
+BASE="${BASE:-$LIB_DIR/snapshots/libernt-amd64-base-4b393a4.qcow2}"
 LIVE="$LIB_DIR/libernt-amd64.qcow2"
+SNAPDIR="$LIB_DIR/snapshots"
+SNAP_NAME="${2:-}"
 PROFILE=6084
 VNC_DISPLAY=5
 VNC_PORT=$((5900 + VNC_DISPLAY))
@@ -45,7 +52,10 @@ SERIAL_LOG="$LOG_DIR/serial-6084.log"
 ACTION="${1:-start}"
 case "$ACTION" in
     start|status|stop|reset) ;;
-    *) echo "用法: $0 [start|status|stop|reset]" >&2; exit 2 ;;
+    snapshot|restore)
+        [ -n "$SNAP_NAME" ] || { echo "用法: $0 $ACTION <快照名>" >&2; exit 2; }
+        ;;
+    *) echo "用法: $0 [start|status|stop|reset|snapshot <名>|restore <名>]" >&2; exit 2 ;;
 esac
 
 port_open() {
@@ -97,7 +107,9 @@ stop_vm() {
     local pid=""
     if [ -f "$PIDFILE" ]; then
         candidate="$(cat "$PIDFILE")"
-        if tr '\0' ' ' <"/proc/$candidate/cmdline" 2>/dev/null | grep -q 'qemu-system-x86_64'; then
+        # 陈旧 pidfile 常见于 guest 自行关机：进程已消失，别让 /proc 读取在最外层报错。
+        if [ -d "/proc/$candidate" ] &&
+           tr '\0' ' ' <"/proc/$candidate/cmdline" 2>/dev/null | grep -q 'qemu-system-x86_64'; then
             pid="$candidate"
         fi
     fi
@@ -128,6 +140,29 @@ case "$ACTION" in
         [ -f "$LIVE" ] && rm -f "$LIVE" && echo "[reset] 已丢弃差分工作盘"
         prepare_disk
         echo "[reset] 下次启动回到干净基底"
+        exit 0
+        ;;
+    snapshot)
+        stop_vm
+        mkdir -p "$SNAPDIR"
+        snap="$SNAPDIR/libernt-amd64-$SNAP_NAME.qcow2"
+        [ -f "$snap" ] && { echo "[snapshot] 快照已存在: $snap（换名或先删除）" >&2; exit 1; }
+        # 压平成一个不依赖基底/差分的独立盘，避免快照链日后被 reset 弄断。
+        echo "[snapshot] 压平 $LIVE -> $snap"
+        "$QEMU_IMG" convert -c -O qcow2 "$LIVE" "$snap"
+        echo "[snapshot] 完成 $(du -h "$snap" | cut -f1)  恢复: $0 restore $SNAP_NAME"
+        exit 0
+        ;;
+    restore)
+        snap="$SNAPDIR/libernt-amd64-$SNAP_NAME.qcow2"
+        [ -f "$snap" ] || {
+            echo "[restore] 没有快照 $SNAP_NAME；现有: $(ls "$SNAPDIR" 2>/dev/null | tr '\n' ' ')" >&2
+            exit 1
+        }
+        stop_vm
+        rm -f "$LIVE"
+        "$QEMU_IMG" create -f qcow2 -F qcow2 -b "$snap" "$LIVE" >/dev/null
+        echo "[restore] 已用快照 $SNAP_NAME 重建工作盘，下次启动即回到该时刻"
         exit 0
         ;;
     start)

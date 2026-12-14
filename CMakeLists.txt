@@ -48,6 +48,9 @@ option(ROSPINYIN_BUILD_TIP   "Build rospinyin-tip.dll (LiberNT TSF/TIP T0)" OFF)
 # IMM32/TSF observation. OFF by default like the TIP: it is a tool we run on a
 # guest to find where a character stops, never something a package ships.
 option(ROSPINYIN_BUILD_TIP_HARNESS "Build rospinyin-tip-harness.exe (T0 diagnostics)" OFF)
+# Guest-side key/mouse injection service (test infrastructure). Never part of
+# a released package; only the win64 presets enable it.
+option(ROSPINYIN_BUILD_GUEST_INJECT "Build ginject.exe (guest injection service)" OFF)
 # Diagnostic channel: when ON, every IMM32 entry-point call appends a line to
 # C:\rospinyin-trace.log (framework/platform/win32/imm32). Off by default so a
 # shipped .ime carries no trace code at all. Declared here, not in ime/: the
@@ -133,6 +136,9 @@ endif()
 # baseline runs). Both are amd64-only and the subdirectories enforce it.
 if(WIN32 AND ROSPINYIN_BUILD_TIP_HARNESS)
     add_subdirectory(tools/tip-harness)
+endif()
+if(WIN32 AND ROSPINYIN_BUILD_GUEST_INJECT)
+    add_subdirectory(tools/ginject)
 endif()
 # Standalone package extras. The in-tree form does not build them: ReactOS's own
 # build machinery owns registration there.

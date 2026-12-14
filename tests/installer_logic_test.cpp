@@ -214,6 +214,29 @@ void test_droid_font_pack() {
     check(font::droid_font_status_hint(font::DroidFontState::System, true)
               .empty(),
           "healthy system font emits no warning");
+
+    // FontLink: the pack is not "installed" until the UI face can reach it.
+    // Both shells are covered and every line keeps the "file,face" shape GDI
+    // parses -- a truncated or misordered line silently chains nothing.
+    check(font::kFontLinkFamilyCount >= 2,
+          "FontLink表覆盖至少两个外壳字体家族");
+    check(std::wstring_view(font::kFontLinkFamilies[0]) == L"Tahoma",
+          "Tahoma(ReactOS)是第一条链");
+    bool covers_segoe = false;
+    for (std::size_t i = 0; i < font::kFontLinkFamilyCount; ++i) {
+        if (std::wstring_view(font::kFontLinkFamilies[i]) == L"Segoe UI") {
+            covers_segoe = true;
+        }
+    }
+    check(covers_segoe, "Segoe UI(LiberNT)在链表内");
+    const std::wstring_view line(font::kDroidFontLinkLine);
+    check(line.find(L',') != std::wstring_view::npos &&
+              std::wstring_view(font::kDroidFontFile) ==
+                  line.substr(0, line.find(L',')),
+          "FontLink 行首是 8.3 文件名，逗号后接族名");
+    check(std::wstring_view(font::kFontLinkKey).find(L"FontLink\\SystemLink") !=
+              std::wstring_view::npos,
+          "FontLink 键指向 SystemLink");
 }
 
 // P10: the WenJin pack is three files, all-or-nothing, with per-plane

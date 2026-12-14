@@ -1,0 +1,8 @@
+build: 0.4.17-amd64-dev 20261209-4b393a4
+base: snapshots/libernt-amd64-base-4b393a4.qcow2 (unchanged, still what 6084 boots from)
+this: flattened clone state AFTER /fontinstall + reboot (2026-12-15 02:36)
+added: C:\Windows\Fonts\DROID.TTF (3,081,908 B), Fonts reg "Droid Sans Fallback (TrueType)",
+       FontLink SystemLink on 10 families (incl. Lucida Console / Consolas / Courier New),
+       C:\TEST\PKG\{DROID.TTF,INST.EXE}, C:\TEST\cjk.txt
+verified: cmd renders "中文渲染测试" / "第一行：你好，世界" as real glyphs (see evidence/ginject-clone/font-cmd-20261215)
+note: user locale still 00000409, IMM\IME File = msctfime.ime (no rpmsctf.ime bridge)
