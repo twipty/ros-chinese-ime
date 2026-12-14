@@ -249,3 +249,16 @@ P0 完成后 R2（T1 前端接入）开工条件全部具备；R2 已于当日�
 **门禁**：check_m1 180/180、check_core 10/10、check_docs 7/7、verify_t0_iid 50/50；产物 PE32+ x86-64。T1 实机证据已从 T0 门禁扫描的 `harness/` 移到 `t1-harness/`，避免污染 `verify_t0_iid.py` 的 AC6。
 
 **未取证（非门禁项）**：数字选字（harness 的 `VkKeyScanW` 在 0804+TIP 下把 `'1'` 误映射为字母 a，工具局限）、候选窗 `GetTextExt` anchor（自建 EDIT 无 document manager，走 caret fallback）、翻页键。留 R3 或有真实 document 的宿主窗口下补测。
+
+---
+
+## 13. T1 基线留档与 R3/T2 开工（2026-12-15）
+
+- **T1 安装基线已留档**：从 Dec `4b393a4` 的字体基线 `snapshots/libernt-amd64-base-4b393a4-font.qcow2`
+  完整重跑 `/tsf` → `/tsfdefault` → 重启 → 判定，压平为
+  `snapshots/libernt-amd64-4b393a4-font-tip.qcow2`（sha256 `6e91353b…c888a`）。全过程、判据、哈希与测试通道
+  坑见 `../m0/vm/libernt/T1-INSTALL-BASELINE-20261215.md`，恢复复验见
+  `../m0/vm/libernt/evidence/tsf-t0/r3-harness/snap-restore-check/`。实测 `plain_load_flag` 全程 =2（不翻 1）、
+  `prop=0x000D000A`、三模块 `loaded=1`、无显式 `ACT` 即 `ours=1`、实机 `nihao`+空格→「你好」。
+- **R3/T2 开工**（`../m0/vm/libernt/evidence/tsf-t2/T2-ENTRY-20261215.md`）：TIP 在位时 `/step1` 被互斥门拒绝、
+  重复 `/tsf` 幂等——两项首测通过；下一步 `/tsfu` 对称卸载 + 重装闭环，随后 T6 测试、T7 文档（G6）、CI 实跑验证。
