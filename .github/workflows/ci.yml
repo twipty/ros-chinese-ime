@@ -399,10 +399,13 @@ jobs:
           path: m2-stage
       # LiberNT (amd64) assets from the x64 job: the TIP DLL and the x64 CLI
       # installer. ReactOS stays i686; the two packages never mix on one disk.
+      # The x64 job is a separate runner job that can be red while the release
+      # still ships; a missing artifact warns instead of failing the job.
       - uses: actions/download-artifact@v4
         with:
           name: rospinyin-x64-libernt
           path: x64-stage
+          if-no-files-found: warn
       - name: Verify IME tray icon resource
         # ReactOS kbswitch only paints a layout icon for IME layouts when the
         # .ime carries an RT_GROUP_ICON resource; otherwise the tray stays
@@ -493,9 +496,16 @@ jobs:
           # list. NOTICE 第 1/5 条「见 LICENSE」所指正文一并入包。
           mkdir -p cli-bundle
           cp stage/install-rospinyin.exe cli-bundle/
-          cp x64-stage/install-rospinyin-x64.exe cli-bundle/
-          cp x64-stage/rospinyin-tip.dll cli-bundle/
           cp LICENSE NOTICE.txt cli-bundle/
+          # The x64 LiberNT job is a separate, historically flaky runner job; the
+          # release must still ship when it is red. Bundle the x64 binaries when
+          # the artifact exists, and say so loudly when it does not.
+          if [ -f x64-stage/install-rospinyin-x64.exe ] && [ -f x64-stage/rospinyin-tip.dll ]; then
+            cp x64-stage/install-rospinyin-x64.exe cli-bundle/
+            cp x64-stage/rospinyin-tip.dll cli-bundle/
+          else
+            echo "WARNING: x64 LiberNT artifact missing (windows-x64-build red?); CLI bundle ships i686-only this run"
+          fi
           (cd cli-bundle && zip -q ../out/rospinyin-cli-bundle.zip .)
           # M4: the word list is mandatory and is not stored in git as a
           # binary. Restore it byte-for-byte from the checked-in generated
