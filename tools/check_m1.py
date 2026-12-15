@@ -2352,6 +2352,35 @@ def run(root: Path) -> int:
             and "icon_file.c_str(), static_cast<ULONG>(icon_file.size()), 0" in register_a,
             "Win11 shows the IME brand icon only when LanguageProfile has "
             "IconFile/IconIndex; an empty string leaves only the language label")
+    key_sink_a = strip_cpp_comments(read(root, "tip/tsf_key_sink.cpp"))
+    c.check("DEF020-A8: same-process TSF hosts accept the live TIP thread",
+            "if (thread == GetCurrentThreadId()) return true;" in tray_a
+            and "if (foreground_pid != GetCurrentProcessId()) return false;" in tray_a
+            and "return service->has_input_focus();" in tray_a,
+            "Win11 Notepad runs its window and its TIP on different threads of "
+            "one process; a thread-equality-only test hides the toolbar on "
+            "every key (DEF-024). The process gate still rejects other apps")
+    c.check("DEF020-A9: input-focus signal survives a null GetFocus document",
+            "void set_tsf_foreground(bool on)" in tip_hdr_a
+            and "m_tsf_foreground" in tip_hdr_a
+            and "bool has_input_focus() const" in tip_hdr_a
+            and "set_tsf_foreground(foreground);" in key_sink_a
+            and "if (pic != nullptr) m_tsf_foreground = true;" in bar_a
+            and "m_tsf_foreground = false;" in strip_cpp_comments(
+                read(root, "tip/tsf_text_service.cpp")),
+            "GetFocus() stays null after Win+D/Alt+Tab on Win11 Notepad while "
+            "the same TIP thread keeps receiving keys; OnSetFocus and key "
+            "contexts must keep the live thread visible")
+    c.check("DEF020-A10: shell surfaces never keep the toolbar/tray alive",
+            "bool is_shell_surface(HWND hwnd)" in tray_a
+            and "L\"Progman\"" in tray_a
+            and "L\"WorkerW\"" in tray_a
+            and "L\"Shell_TrayWnd\"" in tray_a
+            and "L\"Shell_SecondaryTrayWnd\"" in tray_a
+            and "if (is_shell_surface(foreground)) return false;" in tray_a,
+            "Win+D puts Progman in front on explorer's own TIP thread; that "
+            "thread still reports a TSF focus document, so the desktop and "
+            "taskbar classes must be rejected before the focus checks")
 
     return c.summary()
 

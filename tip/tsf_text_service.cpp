@@ -74,6 +74,7 @@ HRESULT STDMETHODCALLTYPE TextService::Activate(ITfThreadMgr* ptim,
 
 HRESULT STDMETHODCALLTYPE TextService::Deactivate() {
     toolbar_deactivate(this);
+    m_tsf_foreground = false;
     set_active_context(nullptr);
     if (m_key_sink_advised && m_keystroke_mgr) {
         m_keystroke_mgr->UnadviseKeyEventSink(m_tid);

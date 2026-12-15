@@ -310,3 +310,35 @@ P0 完成后 R2（T1 前端接入）开工条件全部具备；R2 已于当日�
 - **未闭环**：通知区玫瑰图标总数 ≤1 的 10 次切换截图序列、右键菜单、设置框 21 子控件仍未取证；
   `IconFile` 正式路径固化（DEF-023）、Win10 补 dat 复验（DEF-022）、输入条显隐 owner 宿主复验，
   均需后续处理，不并入已提交的 `7251be8`。
+
+## 16. 第 20 轮 A 判据在真 Win11 的修正（2026-12-15 下午，DEF-024）
+
+- **问题（owner 真机反馈）**：Win11 上用本 TIP，记事本激活并打字时**绝大部分时间不显示输入条/工具条**；
+  同时复现 Win+D 回桌面工具条残留、Win+Space 切微软拼音后浮工具条仍残留。
+- **根因（实机 trace + 源码）**：
+  1. 真 Win11 Notepad 顶层窗口线程（2068）与 TSF TIP 线程（4844/2284）**不同但同进程**；A 方案
+     `tip_has_foreground_focus()` 原判据只接受 `thread == GetCurrentThreadId()`，导致记事本进程内
+     所有槽位 `want=0`，工具条/托盘出炉后被压低。
+  2. Win+D 恢复后 Notepad 虽在前台，但同一 TIP 的 `ITfThreadMgr::GetFocus` 仍为空（连续 492 个
+     看门狗 tick `tsf=0`），仅凭 focus document 仍会拒绝该槽位。
+  3. Win+D 回桌面时 `Progman` 属 explorer 进程且其 TIP 线程 4748 正是前台窗口线程、`tsf=1`，
+     原同线程分支把桌面当文本宿主，工具条与托盘图标留在桌面。
+- **修复（只改 `tip/` 前端 + 门禁；共享层/引擎零改动）**：
+  - `tip_has_foreground_focus()`：前台为 `Progman`/`WorkerW`/`Shell_TrayWnd`/`Shell_SecondaryTrayWnd`
+    直接 false；同线程仍 true；同进程异线程需 `service->has_input_focus()`（进程门拒绝其他应用）。
+  - `TextService` 新增 `m_tsf_foreground`：`OnSetFocus(TRUE/FALSE)` 记录/清除（失焦同时清 stale
+    `m_active_ctx`），`set_active_context(pic!=nullptr)` 标记 live TIP 线程；`has_input_focus()` =
+    `m_tsf_foreground || m_active_ctx != nullptr || has_focus_document()`。`Deactivate` 清标志。
+  - `check_m1.py` 新增 DEF020-A8/A9/A10（205/205）；`check_docs` 7/7、`check_core` 10/10。
+- **真 Win11 复验（VirtualBox `win11` 26200.9974，RDP 3390；admin cmd 同口径部署）**：
+  - clean DLL `ef3f9866…`（3,568,268 B）装到 `C:\Windows\System32\rospinyin-tip.dll` + regsvr32 +
+    `INSTALLTIP.EXE` 退出 0；`IconFile=C:\Windows\System32\rospinyin-tip.dll`/`IconIndex=0` 自动写出；
+    dat `db0c7bcf…` / lexicon `a89ec5e5…` 在 64 位 System32。
+  - 截图 `m0/vm/win11/evidence/def020-a-win11-r2/`：`102/103`（`nihao` 出经典候选 `1.你好…9.腻`
+    `- 1/7 +`，空格上屏「你好」）；`112/113`（重启后新记事本激活，7 图标工具条+托盘玫瑰+候选）；
+    `114-wind-clean2.png`（Win+D 桌面不再残留工具条）；`121/122`（Win+D 后 Alt+Tab 激活记事本，
+    `zhongwen` 出候选 `1.中文 2.中 3.种…`，空格上屏「中文」且工具条全程可见）。
+  - 注：Win+D 直接恢复后若 edit 未取键盘焦点，按键不进 TIP；Alt+Tab 激活窗口后正常（属 Win11 焦点行为）。
+- **残余（记录不掩蔽）**：Win+Space 切到微软拼音后我们的自画工具条仍显示（`123-switch-ms.png`；
+  TSF 未给 OnSetFocus(FALSE)/Deactivate，需按活动 TIP profile 过滤，另开单）；Win10 补 dat 复验未做；
+  托盘右键菜单、设置对话框 21 子控件、图标 ≤1 切换序列仍未取证。

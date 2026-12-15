@@ -181,6 +181,20 @@ bool tray_ensure_window() {
     return g_tray_wnd != nullptr;
 }
 
+// Shell surfaces are never text targets. Windows 11 puts the desktop on
+// explorer's own TIP thread and that thread still reports a TSF focus
+// document, so Win+D left the toolbar and tray icon on the empty desktop
+// (DEF-024). The desktop/taskbar class names are shared with ReactOS's
+// explorer.
+bool is_shell_surface(HWND hwnd) {
+    wchar_t cls[32] = {};
+    if (GetClassNameW(hwnd, cls, 32) == 0) return false;
+    return lstrcmpiW(cls, L"Progman") == 0 ||
+           lstrcmpiW(cls, L"WorkerW") == 0 ||
+           lstrcmpiW(cls, L"Shell_TrayWnd") == 0 ||
+           lstrcmpiW(cls, L"Shell_SecondaryTrayWnd") == 0;
+}
+
 }  // namespace
 
 void tray_show(TextService* service) {
@@ -220,17 +234,37 @@ bool tip_has_foreground_focus(TextService* service) {
     // briefly own the foreground while the menu is up.
     if (g_context_menu_open && g_tray_owner == service) return true;
     // TSF focus document is the primary signal when the host exposes one;
-    // Win32 foreground thread cross-checks it (two threads can briefly report
-    // a document during a hand-over). Console hosts such as cmd.exe keep the
-    // TIP active without publishing a TSF top document -- measured on the
-    // clone -- so they are accepted once the foreground thread is ours.
-    // Never accept a non-foreground thread: that is the DEF-020 duplicate.
+    // Win32 foreground information cross-checks it (two threads can briefly
+    // report a document during a hand-over). Console hosts such as cmd.exe
+    // keep the TIP active without publishing a TSF top document -- measured
+    // on the clone -- so they are accepted once the foreground thread is
+    // ours. Never accept a non-foreground thread: that is the DEF-020
+    // duplicate.
+    //
+    // Real Windows TSF hosts are not always one-thread-per-window: Windows 11
+    // Notepad puts the top-level window on one thread and the TSF text
+    // service on another thread of the same process (measured 2026-12-15:
+    // foreground window thread 1192, TSF threads 5136/9112, only 5136 has
+    // the focus document). A thread-equality-only test then rejected every
+    // TIP thread and the toolbar never appeared (DEF-024). Accept this TIP
+    // thread once the foreground window belongs to our own process AND the
+    // thread has an input-focus signal (OnSetFocus / key context / focus
+    // document): GetFocus() alone can stay null after Win+D or Alt+Tab even
+    // though the same thread keeps receiving and committing keys, which is
+    // how "Notepad active and typing, no toolbar" happens. The process gate
+    // still rejects every background host, and the side-by-side idle TIP
+    // thread of the same process has no focus signal, so the one-icon rule
+    // is unchanged.
     const bool tsf_focus = service->has_focus_document();
     HWND foreground = GetForegroundWindow();
     if (foreground == nullptr) return tsf_focus;
-    const DWORD thread = GetWindowThreadProcessId(foreground, nullptr);
+    if (is_shell_surface(foreground)) return false;
+    DWORD foreground_pid = 0;
+    const DWORD thread = GetWindowThreadProcessId(foreground, &foreground_pid);
     if (thread == 0) return tsf_focus;
-    return thread == GetCurrentThreadId();
+    if (thread == GetCurrentThreadId()) return true;
+    if (foreground_pid != GetCurrentProcessId()) return false;
+    return service->has_input_focus();
 }
 
 }  // namespace rospinyin::tip

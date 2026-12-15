@@ -81,6 +81,15 @@ public:
     // context. This is the TSF-side half of "the TIP owns the foreground UI";
     // tsf_tray.cpp cross-checks it against the Win32 foreground thread.
     bool has_focus_document() const;
+    // OnSetFocus / key events: this TIP thread is the one TSF gave the input
+    // focus. Real Windows hosts can return GetFocus()==nullptr right after a
+    // focus hand-over (Win+D/Alt+Tab) while keys still arrive here (DEF-024),
+    // so the foreground predicate needs this per-thread signal as well.
+    void set_tsf_foreground(bool on) { m_tsf_foreground = on; }
+    bool has_input_focus() const {
+        return m_tsf_foreground || m_active_ctx != nullptr ||
+               has_focus_document();
+    }
 
 private:
     TextService() = default;
@@ -91,6 +100,7 @@ private:
     ITfKeystrokeMgr* m_keystroke_mgr{nullptr};
     TfClientId m_tid{0};
     bool m_key_sink_advised{false};
+    bool m_tsf_foreground{false};
     ITfContext* m_active_ctx{nullptr};
 };
 

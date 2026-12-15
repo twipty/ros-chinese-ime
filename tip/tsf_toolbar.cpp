@@ -154,6 +154,9 @@ void bridge_reload(void*) { imfw::tsf::reload_sessions(); }
 }  // namespace
 
 void TextService::set_active_context(ITfContext* pic) {
+    // Keys and focus hand-offs only reach the TIP thread that owns the input:
+    // record that this thread is the live one even when GetFocus() is late.
+    if (pic != nullptr) m_tsf_foreground = true;
     if (pic == m_active_ctx) return;
     if (m_active_ctx != nullptr) m_active_ctx->Release();
     m_active_ctx = pic;

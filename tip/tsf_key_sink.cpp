@@ -122,7 +122,13 @@ HRESULT STDMETHODCALLTYPE TextService::OnSetFocus(WINBOOL fForeground) {
     // TSF calls this when focus enters or leaves the thread although the TIP
     // stays active: hide the thread-level toolbar and tray icon while another
     // application is in front, mirroring ImeSetActiveContext(FALSE).
-    toolbar_set_focus(this, fForeground != FALSE);
+    const bool foreground = fForeground != FALSE;
+    set_tsf_foreground(foreground);
+    // A TIP that lost focus must not keep an old context around: another text
+    // service thread in this process (Win11 Notepad has several) could
+    // otherwise satisfy has_input_focus() with a stale document.
+    if (!foreground) set_active_context(nullptr);
+    toolbar_set_focus(this, foreground);
     return S_OK;
 }
 
