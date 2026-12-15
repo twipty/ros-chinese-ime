@@ -243,6 +243,40 @@ LRESULT CALLBACK dialog_proc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp) {
         }
         return 0;
     }
+    case WM_ERASEBKGND: {
+        // DEF-020 residual: LiberNT's background erase does not honour
+        // WS_CLIPCHILDREN for a hand-built dialog; its WM_PAINT/erase runs
+        // again after each child paints, so the grey fill covered every
+        // child except the last-painted one (only "取消" survived). Paint the
+        // grey ourselves with the child rectangles excluded from the DC;
+        // whatever order the platform runs the paints in, a completed child
+        // is never overpainted. Trace 2026-12-15 (DLGTRACE.TXT): 42 children
+        // all painted, with 22 interleaved dialog WM_ERASEBKGND calls.
+        HDC dc = reinterpret_cast<HDC>(wp);
+        RECT cr{};
+        GetClientRect(dlg, &cr);
+        const int saved = SaveDC(dc);
+        for (HWND child = GetWindow(dlg, GW_CHILD); child != nullptr;
+             child = GetWindow(child, GW_HWNDNEXT)) {
+            RECT r{};
+            if (!GetWindowRect(child, &r)) continue;
+            MapWindowPoints(nullptr, dlg, reinterpret_cast<POINT*>(&r), 2);
+            ExcludeClipRect(dc, r.left, r.top, r.right, r.bottom);
+        }
+        HBRUSH bg = CreateSolidBrush(RGB(192, 192, 192));
+        if (bg != nullptr) {
+            FillRect(dc, &cr, bg);
+            DeleteObject(bg);
+        }
+        RestoreDC(dc, saved);
+        return TRUE;
+    }
+    case WM_PAINT: {
+        PAINTSTRUCT ps{};
+        BeginPaint(dlg, &ps);
+        EndPaint(dlg, &ps);
+        return 0;
+    }
     case WM_COMMAND: {
         const int id = static_cast<int>(LOWORD(wp));
         if (id == ID_OK) {
@@ -308,9 +342,14 @@ bool show_settings_dialog(HINSTANCE inst, HWND parent, Settings* inout,
 
     DialogState state{inout, false, options};
     const wchar_t* title = options.title != nullptr ? options.title : kNeutralTitle;
+    // WS_CLIPCHILDREN (DEF-020 residual): this is a hand-built dialog, not a
+    // dialog-manager resource template, so nothing sets the clip style for
+    // us. Without it the parent's LTGRAY_BRUSH WM_ERASEBKGND paints straight
+    // over every child after WM_CREATE; on LiberNT's window paint order only
+    // the last-created button (Cancel) survived (settings controls blank).
     HWND dlg = CreateWindowExW(
-        WS_EX_DLGMODALFRAME, class_name.c_str(), title,
-        WS_CAPTION | WS_SYSMENU | WS_POPUP,
+        WS_EX_DLGMODALFRAME | WS_EX_CONTROLPARENT, class_name.c_str(), title,
+        WS_CAPTION | WS_SYSMENU | WS_POPUP | WS_CLIPCHILDREN,
         CW_USEDEFAULT, CW_USEDEFAULT, kDialogWidth, kDialogHeight,
         parent, nullptr, inst, &state);
     if (dlg == nullptr) return false;

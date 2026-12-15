@@ -1,6 +1,7 @@
 # RoseSymbol：软键盘符号字体的交付链
 
-> 状态：**代码与发行链已落地（2026-12-06），干净 guest 实机复验未做**。
+> 状态：**代码与发行链已落地（2026-12-06）；2026-12-15 干净克隆机实机复验通过**
+> （含纵向度量修正后的键面可读性与 CLI `/tsf` 自动安装）。
 > 本文只描述 M6 软键盘键面符号字体的分发问题。全角/扩展区汉字字体
 > （文津明朝、Droid Sans Fallback）是另一条线，见本目录其余文档。
 
@@ -57,15 +58,40 @@ ownership 机制"解决：只删自己装的，绝不覆盖或删除系统已有
 
 ```
 size    221504
-sha256  bbb6c119c58c2a9452574eaa11e78a486c4c4899e7e64ae2f0eb210a60121618
+sha256  3c5047061e82dfceb0c6f6a7822bcc1495944c11cf8d5b82e0a22bb462041756
 family  RoseSymbol
 cmap    1172 code points（覆盖 1168 个键面码点）
 ```
+
+**2026-12-15 纵向度量修正**：U6 合并产物沿用了 NotoSansMath 的
+`OS/2.usWinAscent/usWinDescent = 3105/2550`（hhea 1480/-738），而 GDI 的
+`CreateFontW(正 lfHeight)` 把 lfHeight 映射到 winAscent+winDescent 的单元上，
+于是 16 px 字号下字形只有约 1/3 大——装好 `ROSESYM.TTF` 后软键盘键面反而
+变成小点（此前缺字体回退 Droid Sans Fallback 时反而可读）。`build_rose_symbol.py`
+现对所有输入先过 `remediate()`：若字节仍是旧 U6 pin（`bbb6c119…21618`）则用
+fontTools `recalcTimestamp=False` 只改写四个纵向度量字段（其余表与全部轮廓
+逐字节不变，幂等、确定性），再按新 pin 校验/编码：
+
+```
+hhea.ascent / descent / lineGap          1069 / -293 / 0
+OS/2.sTypoAscender / Descender / LineGap 1069 / -293 / 0
+OS/2.usWinAscent / usWinDescent          1069 / 293
+```
+
+新单元 1362/1000 与 Droid Sans Fallback 的 335/256 接近：16 px 下
+TEXTMETRIC asc=13 desc=3，与 Droid 一致，实测样例墨迹宽 84 px（Droid 78 px）
+——键面文字恢复可读。13 个上游源字体的原始合并脚本未入仓（仅 `--reproduce`
+校验其逐文件 SHA-256），故该修正以"对 U6 产物的确定性变换"形式记录。
 
 上游版权行与 OFL 全文见 `OFL.txt` 与 `NOTICE.txt §6.2`；字体是**独立 OFL
 授权单元**，不并入项目 MIT 代码单元。
 
 ### 3.2 为什么安装逻辑在 GUI 而不是 CLI
+
+> 2026-12-15 补记：以下解释的是「字体字节为何由 GUI 链接」的历史原因；CLI 的
+> `/tsf`、`/tsfdefault` 随后也集成了字体安装（`install.cpp::install_tip_font()`
+> 调用同一个 `rose::install()`，`/tsfu` 调 `remove_tip_font()`），见 §3.5。
+> 两条路径共享同一 `rose_symbol_install.hpp` 与同一 ownership 规则。
 
 两个 GUI 的架构注释都写明"注册表写入走 CLI"。但拼音线的
 `tools/install-rospinyin/payload_base64.hpp` 是 **28.9 MB 入库快照**，其中
@@ -113,6 +139,30 @@ CLI，改动不会生效；重生成则要与 CI 的 MinGW 构建逐字节一致
 两条 release job 用 `--emit-ttf` 从入仓文本头还原出独立的
 `RoseSymbol.ttf`，连同 `OFL.txt` 一起写入 `SHA256SUMS.txt`。这样离线用户、
 只下 CLI 的用户、以及需要逐字节核验的审计方都能拿到同一份字体。
+
+### 3.5 CLI `/tsf` / `/tsfdefault` / `/tsfu` 集成（2026-12-15）
+
+LiberNT 的 TIP 由 CLI 安装（没有 GUI shell 负责字体），因此：
+
+- `/tsf` 与 `/tsfdefault` 在 `install_tip()` 末尾调用 `install_tip_font()`：
+  字体缺失或为**自有副本（Owned）**时调用 `rose::install(kPinyinInstallKey)` 写出/刷新
+  `ROSESYM.TTF`，并打印 `bundled RoseSymbol soft-keyboard font installed (ROSESYM.TTF);
+  reboot to render key faces`；自有副本被 GDI 占用（软键盘已打开）时先写
+  `ROSESYM.NEW`，用 `MoveFileExW(..., MOVEFILE_REPLACE_EXISTING |
+  MOVEFILE_DELAY_UNTIL_REBOOT)` 登记重启替换。预先存在的系统字体
+  （`FontState::System`）保持 `already present; left untouched`，绝不覆盖。
+- `/tsfu` 在删除安装键 / state 之前先采样 `rose::owned(kPinyinInstallKey)`，
+  再调用 `remove_tip_font(rose_owned)`；只丢弃自己拥有的字体，已有系统字体保留。
+- 实机（2026-12-15，clone QMP 6615，干净 Dec 基线 `4b393a4-font`）：
+  `/tsf` 安装新字体 → `rhash` 回读 `C:\Windows\Fonts\ROSESYM.TTF`
+  `221,504 B`、`sha256=3c5047061e82dfceb0c6f6a7822bcc1495944c11cf8d5b82e0a22bb462041756`
+  （与仓内 pin 一致）；重启后软键盘标点/注音/数学页键面文字正常可读；设置框
+  全控件可读并可「确定」关闭。追加验证（`verify-final-20261215/README.md`）：
+  软键盘打开时对 Owned 字体再次 `/tsf` 会登记 `ROSESYM.NEW -> ROSESYM.TTF` 重启替换，
+  重启后 `.NEW` 与 Pending 值消失，仅剩新 `ROSESYM.TTF`；`/tsfu` 在 TIP 激活中登记
+  `rospinyin-tip.dll` 与 `ROSESYM.TTF` 重启删除，重启后 System32/Fonts 均无残留
+  （保留 200 B 用户设置 `rospinyin-settings.dat`）。证据
+  `m0/vm/libernt/evidence/def020-cleanup-20261215/verify-final-20261215/`。
 
 ## 4. 门禁
 

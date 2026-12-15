@@ -32,8 +32,9 @@ jobs:
         # i686 branch is covered by the MINGW32 job below.
         run: >-
           g++ -std=c++17 -fsyntax-only -D_WIN32 -D_WIN64
-          -Itools/syntax_stub -Iframework/include -Iframework/platform/win32/imm32
-          -Iframework/platform/win32/ui -Ipinyin/include -Iime -Isamples/toy-scheme
+          -Itools/syntax_stub -Itools/shared -Iframework/include
+          -Iframework/platform/win32/imm32 -Iframework/platform/win32/ui
+          -Ipinyin/include -Iime -Isamples/toy-scheme
           framework/platform/win32/imm32/dllmain.cpp framework/platform/win32/imm32/imm_entry.cpp
           framework/platform/win32/imm32/key_translate.cpp framework/platform/win32/imm32/trace_line.cpp
           framework/platform/win32/imm32/win32_host.cpp

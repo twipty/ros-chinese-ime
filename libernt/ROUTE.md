@@ -342,3 +342,61 @@ P0 完成后 R2（T1 前端接入）开工条件全部具备；R2 已于当日�
 - **残余（记录不掩蔽）**：Win+Space 切到微软拼音后我们的自画工具条仍显示（`123-switch-ms.png`；
   TSF 未给 OnSetFocus(FALSE)/Deactivate，需按活动 TIP profile 过滤，另开单）；Win10 补 dat 复验未做；
   托盘右键菜单、设置对话框 21 子控件、图标 ≤1 切换序列仍未取证。
+
+## 17. 逐项清扫轮：T2 缺陷修复、字体度量与安装器字体集成（2026-12-15 晚）
+
+- **本轮授权**：owner「逐项清扫，另增加需求：安装器集成软键盘字体；暂不管 arm64 和
+  riscv 架构的实测，这两个架构发行时给出实验性构建即可」。
+- **① 设置对话框子控件空白（DEF-020 残余，立项 DEF-025）**：
+  - `dlgprobe2` 证实 42 个子控件全部存在、`vis=1`、样式/坐标正确；`DLGTRACE.TXT`
+    消息追踪显示 `dlg_paint` 后 42 次 `child_paint` 与 22 次 `dlg_erase` 交错——
+    LiberNT 对自建父窗口的背景擦除不遵守 `WS_CLIPCHILDREN`，后擦覆盖前画，只剩
+    最后绘制的「取消」。独立 `dlgtest` 证明子控件类本身可正常绘制。
+  - 修复 `framework/platform/win32/ui/settings_dialog.cpp`：`WM_ERASEBKGND`
+    自行灰底填充前遍历 `GW_CHILD` 用 `ExcludeClipRect` 排除全部子窗口矩形；
+    `WM_PAINT` 只 `BeginPaint/EndPaint`；临时追踪代码全部移除。
+- **② RoseSymbol 字体纵向度量异常（新立项 DEF-026）**：U6 合并沿用
+  NotoSansMath `OS/2.usWinAscent/usWinDescent=3105/2550`（hhea 1480/-738），
+  GDI 正 lfHeight 按 win 单元映射，键面字形只剩约 1/3（实测 16 px 墨迹宽 21 px，
+  Droid 对照 78 px）。`build_rose_symbol.py` 新增确定性 `remediate()`/
+  `fix_vertical_metrics()`（`recalcTimestamp=False`），新度量 hhea/typo
+  `1069/-293/0`、win `1069/293`；新 pin `3c5047061e82dfceb0c6f6a7822bcc1495944c11cf8d5b82e0a22bb462041756`
+  / 221,504 B；重新生成 `rose_symbol_font_data.hpp` 并同步 `rose_symbol_font.hpp`、
+  `tests/installer_logic_test.cpp`、`docs/font/ROSE-SYMBOL-FONT.md`。实测 16 px
+  `asc=13 desc=3`、墨迹宽 84 px。
+- **③ 安装器集成软键盘字体（DEF-027）**：`tools/install-rospinyin/install.cpp`
+  的 `/tsf`、`/tsfdefault` 末尾调用 `install_tip_font()` → `rose::install()`；
+  `/tsfu` 先采样 `rose::owned()` 再 `remove_tip_font()`。已有字体一律保留，
+  只清理自己拥有的副本。64/32 位安装器均重建嵌入新字体头。
+- **④ 产物与门禁**：
+  - `build-cross64/tip/rospinyin-tip.dll` `caec75fc…`（3,573,712 B，无追踪代码）；
+    `build-cross64/.../install-rospinyin.exe` `1337a4ae…`（3,165,739 B）；
+    `build-cross/.../install-rospinyin.exe` `86507960…`（1,209,501 B）。
+  - 升级/卸载补强：自有字体被 GDI 占用时写 `ROSESYM.NEW` 并登记
+    `MOVEFILE_REPLACE_EXISTING|MOVEFILE_DELAY_UNTIL_REBOOT`，重启替换生效；
+    `/tsfu`（及 `/u`、桥组件）对占用中的 DLL/font 改为真实登记
+    `MoveFileExW(..., MOVEFILE_DELAY_UNTIL_REBOOT)`——此前只打印「重启后消失」而未登记，
+    实测重启后 `rospinyin-tip.dll` 残留；实机验证重启后 DLL/dat/lexicon/字体均消失
+    （仅保留 200 B 用户设置 `rospinyin-settings.dat`）。
+  - `check_m1` **218/218**（新增 DEF025-B1..B3、DEF026-B1..B3、TIPFONT-B1..B4、
+    DEF015-B1/B2、DEF016-B1）；`check_docs` 7/7、`check_core` 10/10；
+    `ctest` 两配置各 33/33；CI 同款 Win32 语法桩 `SYNTAX_OK`（`tools/syntax_stub/windows.h`
+    补 `GetTickCount`/`GetWindow`/`GetWindowRect` BOOL/`MapWindowPoints`/
+    `ExcludeClipRect`/`SaveDC`/`RestoreDC`/`GW_CHILD`/`GW_HWNDNEXT`）；
+    `build_rose_symbol.py --check` OK；`objdump -p` 复核 TIP 导入 `ole32/msctf`、
+    IME 导入 `IMM32`。
+- **⑤ 干净 clone 实机复验**（QMP 6615，`start-clone.sh reset` 回
+  `libernt-amd64-base-4b393a4-font.qcow2`）：`/tsf` 安装新 TIP/数据/字体并写
+  `Locale=0804` → `/tsfdefault` 幂等（字体 `already present; left untouched`）→
+  `rhash ROSESYM.TTF`=`3c504706…`/221,504 B → 重启 → 工具条 7 图标 → 软键盘标点/
+  注音/数学页键面正常可读 → 设置框全部字段可见 → 点「确定」正常关闭。证据
+  `../m0/vm/libernt/evidence/def020-cleanup-20261215/verify-final-20261215/README.md`
+  与 10 张截图。
+- **⑥ arm64 / riscv 口径（owner 2026-12-15）**：暂不做实机测试；发行时仅为
+  arm64、riscv 提供**实验性构建**（标注 experimental / 未验收，不纳入支持矩阵，
+  不阻塞 amd64/x64 发行门）；该口径同步写入 `libernt/DEVELOPMENT-PLAN.md` 与
+  `docs/plan/COMPATIBILITY-TEST-PLAN.md`。
+- **仍未闭环（保留到后续轮次）**：托盘溢出区玫瑰图标重复（`RosPinyinTipTrayWnd`
+  多窗）、托盘右键菜单、通知区图标计数截图序列；T2 反向互斥（IMM 在位 → `/tsf`
+  拒绝）、`/tsfu` 后再 `/tsf` 往返、数字选字 1–9、翻页键 `- = , .`、候选定位；
+  Win11 侧 DEF-022/023/024 的 owner 实机复验。

@@ -335,8 +335,8 @@ void test_rose_symbol_font() {
     check(rose::kFontByteCount == 221504,
           "bundled font pins the exact U6 subset size");
     check(std::string_view(rose::kFontSha256) ==
-              "bbb6c119c58c2a9452574eaa11e78a486c4c4899e7e64ae2f0eb210a60121618",
-          "bundled font pins the exact U6 subset SHA-256");
+              "3c5047061e82dfceb0c6f6a7822bcc1495944c11cf8d5b82e0a22bb462041756",
+          "bundled font pins the metric-remediated subset SHA-256");
     check(std::wstring_view(rose::kFontFamilyName) == L"RoseSymbol",
           "family name matches CreateUiFont's first candidate");
     check(std::wstring_view(rose::kFontFileName) == L"ROSESYM.TTF",

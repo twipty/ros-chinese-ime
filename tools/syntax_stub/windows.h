@@ -44,6 +44,9 @@ using ATOM     = std::uint16_t;
 using COLORREF = DWORD;
 
 using VOID      = void;
+using PVOID     = void*;
+using LONGLONG  = std::int64_t;
+struct LARGE_INTEGER { LONGLONG QuadPart; };
 using INT_PTR   = std::intptr_t;
 using HANDLE    = void*;
 using HINSTANCE = void*;
@@ -59,6 +62,16 @@ using HPEN      = void*;
 using HGDIOBJ   = void*;
 using HFONT     = void*;
 using HMENU     = void*;
+using HMODULE   = void*;
+using LANGID    = WORD;
+using HRESULT   = LONG;
+struct STARTUPINFOW {
+    DWORD cb;
+};
+struct PROCESS_INFORMATION {
+    HANDLE hProcess;
+    HANDLE hThread;
+};
 
 using LPSTR  = char*;
 using LPCSTR = const char*;
@@ -67,6 +80,15 @@ using LPCSTR = const char*;
 #define CALLBACK
 #define TRUE  1
 #define FALSE 0
+
+// msctfime_inquire_unicode(): dynamic probe of System32\msctfime.ime.
+using FARPROC = INT_PTR (WINAPI*)();
+HMODULE WINAPI LoadLibraryW(LPCWSTR);
+FARPROC WINAPI GetProcAddress(HMODULE, LPCSTR);
+BOOL    WINAPI FreeLibrary(HMODULE);
+#define S_OK 0
+#define SUCCEEDED(hr) (((HRESULT)(hr)) >= 0)
+#define MAKELONG(a, b) ((LONG)(((DWORD)((WORD)(a))) | ((DWORD)((WORD)(b)) << 16)))
 
 #define MAX_PATH 260
 #define CS_IME   0x00001000
@@ -79,16 +101,21 @@ using LPCSTR = const char*;
 
 #define REG_SZ         1
 #define REG_DWORD      4
+#define REG_MULTI_SZ   7
 #define REG_EXPAND_SZ  2
 #define REG_OPTION_NON_VOLATILE 0
 #define KEY_READ       0x20019
 #define KEY_WRITE      0x20006
+#define KEY_QUERY_VALUE 0x0001
+#define KEY_SET_VALUE  0x0002
+#define HKEY_CLASSES_ROOT ((HKEY)(std::uintptr_t)0x80000000u)
 #define ERROR_SUCCESS  0
 #define INVALID_FILE_ATTRIBUTES 0xFFFFFFFFu
 
 // Rename-in-place and its error codes (install.cpp:move_aside).
 // A mapped .ime cannot be overwritten, only renamed around.
 #define MOVEFILE_REPLACE_EXISTING 0x00000001u
+#define MOVEFILE_DELAY_UNTIL_REBOOT 0x00000004u
 #define ERROR_ACCESS_DENIED       5u
 #define ERROR_SHARING_VIOLATION   32u
 #define GetFileExInfoStandard     0
@@ -97,6 +124,8 @@ using LPCSTR = const char*;
 #define GENERIC_READ          0x80000000u
 #define GENERIC_WRITE         0x40000000u
 #define FILE_SHARE_READ       0x00000001u
+#define FILE_SHARE_DELETE     0x00000004u
+#define INFINITE              0xFFFFFFFFu
 #define OPEN_EXISTING         3u
 #define FILE_ATTRIBUTE_NORMAL 0x00000080u
 #define INVALID_HANDLE_VALUE  reinterpret_cast<HANDLE>(static_cast<std::uintptr_t>(-1))
@@ -164,6 +193,8 @@ using LPCSTR = const char*;
 // They belong to the Win32 SDK (winuser.h / wingdi.h); the host stub supplies
 // illustrative values here, while real builds take them from <windows.h>.
 #define GWLP_USERDATA      (-21)
+#define GW_CHILD           5
+#define GW_HWNDNEXT        2
 #define WS_POPUP           0x80000000L
 #define WS_EX_TOOLWINDOW   0x00000080L
 #define WS_EX_TOPMOST      0x00000008L
@@ -222,8 +253,10 @@ using LPCSTR = const char*;
 #define WS_CAPTION         0x00C00000L
 #define WS_SYSMENU         0x00080000L
 #define WS_CLIPSIBLINGS    0x04000000L
+#define WS_CLIPCHILDREN    0x02000000L
 #define WS_OVERLAPPEDWINDOW 0x00CF0000L
 #define WS_EX_DLGMODALFRAME 0x00000001L
+#define WS_EX_CONTROLPARENT 0x00010000L
 #define CW_USEDEFAULT      ((int)0x80000000)
 #define SW_SHOW            5
 #define BN_CLICKED         0
@@ -341,12 +374,19 @@ BOOL   WINAPI MoveFileExW(LPCWSTR, LPCWSTR, DWORD);
 DWORD  WINAPI GetFileAttributesW(LPCWSTR);
 BOOL   WINAPI GetFileAttributesExW(LPCWSTR, int, LPVOID);
 DWORD  WINAPI GetLastError(void);
+BOOL   WINAPI Wow64DisableWow64FsRedirection(PVOID*);
+BOOL   WINAPI CreateProcessW(LPCWSTR, LPWSTR, LPVOID, LPVOID, BOOL, DWORD, LPVOID, LPCWSTR, STARTUPINFOW*, PROCESS_INFORMATION*);
+DWORD  WINAPI WaitForSingleObject(HANDLE, DWORD);
+BOOL   WINAPI GetExitCodeProcess(HANDLE, DWORD*);
+int    _wcsicmp(const wchar_t*, const wchar_t*);
+BOOL   WINAPI Wow64RevertWow64FsRedirection(PVOID);
 
 // File I/O (ime/dat_loader.cpp).
 HANDLE WINAPI CreateFileW(LPCWSTR, DWORD, DWORD, LPVOID, DWORD, DWORD, HANDLE);
 BOOL   WINAPI ReadFile(HANDLE, LPVOID, DWORD, DWORD*, LPVOID);
 BOOL   WINAPI CloseHandle(HANDLE);
 DWORD  WINAPI GetFileSize(HANDLE, DWORD*);
+BOOL   WINAPI GetFileSizeEx(HANDLE, LARGE_INTEGER*);
 
 // Win32 critical section (ime/session_store.cpp, ui/ime_ui.cpp).
 void WINAPI InitializeCriticalSection(CRITICAL_SECTION*);
@@ -406,6 +446,12 @@ COLORREF WINAPI SetTextColor(HDC, COLORREF);
 BOOL     WINAPI TextOutW(HDC, int, int, LPCWSTR, int);
 BOOL     WINAPI GetTextExtentPoint32W(HDC, LPCWSTR, int, SIZE*);
 BOOL     WINAPI InvalidateRect(HWND, const RECT*, BOOL);
+int      WINAPI SaveDC(HDC);
+BOOL     WINAPI RestoreDC(HDC, int);
+int      WINAPI ExcludeClipRect(HDC, int, int, int, int);
+HWND     WINAPI GetWindow(HWND, UINT);
+int      WINAPI MapWindowPoints(HWND, HWND, POINT*, UINT);
+DWORD    WINAPI GetTickCount(void);
 BOOL     WINAPI UpdateWindow(HWND);
 HBITMAP  WINAPI CreateCompatibleBitmap(HDC, int, int);
 BOOL     WINAPI BitBlt(HDC, int, int, int, int, HDC, int, int, DWORD);
@@ -445,7 +491,7 @@ BOOL     WINAPI MoveWindow(HWND, int, int, int, int, BOOL);
 HWND     WINAPI GetParent(HWND);
 BOOL     WINAPI IsWindowVisible(HWND);
 BOOL     WINAPI IsWindow(HWND);
-VOID     WINAPI GetWindowRect(HWND, RECT*);
+BOOL     WINAPI GetWindowRect(HWND, RECT*);
 HWND     WINAPI SetCapture(HWND);
 BOOL     WINAPI ReleaseCapture(void);
 INT_PTR  WINAPI DialogBoxParamW(HINSTANCE, LPCWSTR, HWND,
@@ -476,7 +522,9 @@ BOOL     WINAPI DestroyMenu(HMENU);
 #define TRUNCATE_EXISTING 5u
 #define FILE_END        2
 #define ERROR_FILE_NOT_FOUND 2u
+#define ERROR_PATH_NOT_FOUND 3u
 #define ERROR_NO_MORE_FILES  18u
+#define ERROR_NO_MORE_ITEMS  259u
 #define ERROR_INSUFFICIENT_BUFFER 122u
 #define FORMAT_MESSAGE_FROM_SYSTEM 0x00001000u
 #define FORMAT_MESSAGE_IGNORE_INSERTS 0x00000200u
@@ -496,6 +544,7 @@ LSTATUS WINAPI RegQueryValueExW(HKEY, LPCWSTR, DWORD*, DWORD*, LPBYTE, DWORD*);
 LSTATUS WINAPI RegSetValueExW(HKEY, LPCWSTR, DWORD, DWORD, const BYTE*, DWORD);
 LSTATUS WINAPI RegDeleteKeyW(HKEY, LPCWSTR);
 LSTATUS WINAPI RegDeleteValueW(HKEY, LPCWSTR);
+LSTATUS WINAPI RegEnumValueW(HKEY, DWORD, LPWSTR, DWORD*, DWORD*, DWORD*, LPBYTE, DWORD*);
 LSTATUS WINAPI RegCloseKey(HKEY);
 
 }  // extern "C"

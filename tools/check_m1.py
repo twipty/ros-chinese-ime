@@ -2392,6 +2392,137 @@ def run(root: Path) -> int:
             "thread still reports a TSF focus document, so the desktop and "
             "taskbar classes must be rejected before the focus checks")
 
+
+    # 2026-12-15 cleanup round:
+    #   DEF-025 — settings_dialog's child controls were overpainted on LiberNT
+    #   because WM_ERASEBKGND ignores WS_CLIPCHILDREN; the dialog now excludes
+    #   every child rectangle before filling grey.
+    #   DEF-026 — the bundled RoseSymbol font's U6 merge kept NotoSansMath
+    #   win metrics (3105/2550), shrinking every key face to ~1/3; the pin is
+    #   now the metric-remediated subset and the script carries the exact
+    #   deterministic transform.
+    #   Installer font integration — /tsf and /tsfdefault install the bundled
+    #   font (the CLI has no GUI shell), /tsfu removes only an owned copy.
+    dlg_clean = strip_cpp_comments(
+        read(root, "framework/platform/win32/ui/settings_dialog.cpp"))
+    c.check("DEF025-B1: settings dialog erase excludes child windows",
+            "case WM_ERASEBKGND:" in dlg_clean
+            and "ExcludeClipRect(dc, r.left, r.top, r.right, r.bottom)" in dlg_clean
+            and "GetWindow(dlg, GW_CHILD)" in dlg_clean
+            and "FillRect(dc, &cr, bg)" in dlg_clean
+            and "RestoreDC(dc, saved)" in dlg_clean,
+            "LiberNT ignores WS_CLIPCHILDREN on hand-built dialogs; the parent "
+            "erase must not paint over already-drawn child controls")
+    c.check("DEF025-B2: settings dialog ships without temporary tracing",
+            "RP_DLG_TRACE" not in dlg_clean
+            and "DLGTRACE" not in dlg_clean
+            and "child_trace_proc" not in dlg_clean
+            and "CreateFileW" not in dlg_clean
+            and "WriteFile" not in dlg_clean
+            and "GWLP_WNDPROC" not in dlg_clean,
+            "the DLGTRACE instrumentation must not reach the product DLL")
+    c.check("DEF025-B3: WM_PAINT does not re-fill over children",
+            "case WM_PAINT:" in dlg_clean
+            and "BeginPaint(dlg, &ps);" in dlg_clean
+            and "EndPaint(dlg, &ps);" in dlg_clean
+            and "FillRect" not in dlg_clean.split("case WM_PAINT:", 1)[1].split(
+                "case ", 1)[0],
+            "child paints interleave with the dialog's; the parent paint path "
+            "must leave child rectangles alone")
+    c.check("DEF026-B1: RoseSymbol pin is the metric-remediated subset",
+            "3c5047061e82dfceb0c6f6a7822bcc1495944c11cf8d5b82e0a22bb462041756"
+            in font_meta
+            and "3c5047061e82dfceb0c6f6a7822bcc1495944c11cf8d5b82e0a22bb462041756"
+            in font_gen
+            and "3c5047061e82dfceb0c6f6a7822bcc1495944c11cf8d5b82e0a22bb462041756"
+            in font_script
+            and "bbb6c119c58c2a9452574eaa11e78a486c4c4899e7e64ae2f0eb210a60121618"
+            in font_script,
+            "the legacy U6 product must be transformed deterministically; an "
+            "untouched pin reintroduces the tiny key-face glyphs")
+    c.check("DEF026-B2: vertical metrics fix is deterministic and complete",
+            "def fix_vertical_metrics(data: bytes)" in font_script
+            and "def remediate(data: bytes)" in font_script
+            and "recalcTimestamp=False" in font_script
+            and "hhea.ascent = 1069" in font_script
+            and "hhea.descent = -293" in font_script
+            and "os2.sTypoAscender = 1069" in font_script
+            and "os2.sTypoDescender = -293" in font_script
+            and "os2.usWinAscent = 1069" in font_script
+            and "os2.usWinDescent = 293" in font_script
+            and "data = remediate(load_font_bytes())" in font_script,
+            "all four win/typo/hhea metric groups must be pinned; one missing "
+            "group leaves GDI scaling glyphs on its own win box")
+    c.check("DEF026-B3: docs record the metric remediation",
+            "1069" in read(root, "docs/font/ROSE-SYMBOL-FONT.md")
+            and "3c504706" in read(root, "docs/font/ROSE-SYMBOL-FONT.md")
+            and "usWinAscent" in read(root, "docs/font/ROSE-SYMBOL-FONT.md"),
+            "the font doc must explain why the byte stream changed")
+    code_iro = strip_cpp_comments(
+        read(root, "tools/install-rospinyin/install.cpp"))
+    install_tip_body = function_body(code_iro, r"int install_tip\(bool make_default\)") or ""
+    uninstall_tip_body = function_body(code_iro, r"int uninstall_tip\(\)") or ""
+    inquire_body = function_body(code_iro, r"bool msctfime_inquire_unicode\(\)") or ""
+    bridge_body = function_body(code_iro, r"int ensure_bridge_component\(\)") or ""
+    locale_body = function_body(code_iro, r"int ensure_user_locale\(\)") or ""
+    restore_locale_body = function_body(code_iro, r"int restore_user_locale\(\)") or ""
+    c.check("TIPFONT-B1: /tsf and /tsfdefault install the bundled font",
+            "install_tip_font();" in install_tip_body
+            and "rose::install(rose::kPinyinInstallKey" in code_iro
+            and "already present" in code_iro
+            and "(ROSESYM.TTF); reboot" in code_iro,
+            "the CLI TIP path has no GUI shell to install RoseSymbol; the "
+            "installer itself must deliver it")
+    c.check("TIPFONT-B2: /tsfu samples ownership before deleting the key",
+            "rose::owned(" in uninstall_tip_body
+            and "delete_tip_state();" in uninstall_tip_body
+            and uninstall_tip_body.index("rose::owned(")
+            < uninstall_tip_body.index("delete_tip_state();")
+            and "remove_tip_font(rose_owned);" in uninstall_tip_body,
+            "the marker lives in the install key; sampling after deletion "
+            "would classify our font as System and leave it behind (DEF-011)")
+    c.check("DEF015-B1: installer probes msctfime dynamically, no byte signature",
+            "LoadLibraryW(path)" in inquire_body
+            and "GetProcAddress(mod, \"CtfImeInquireExW\")" in inquire_body
+            and "IME_PROP_UNICODE" in inquire_body
+            and "SUCCEEDED(hr)" in inquire_body
+            and "FreeLibrary(mod)" in inquire_body
+            and "msctfime_inquire_unicode()" in bridge_body
+            and "0x000B000A" not in code_iro
+            and "0x0003000A" not in code_iro,
+            "the Dec image's rebuilt msctfime.ime already carries the bit; "
+            "only older images need rpmsctf.ime")
+    c.check("DEF016-B1: locale ensure/restore is backed up and marker-gated",
+            "kLocaleBackupValue" in locale_body
+            and "kLocaleWrittenValue" in locale_body
+            and "write_sz_value(HKEY_CURRENT_USER, kInternationalKey, L\"Locale\"" in locale_body
+            and "restore_user_locale();" in uninstall_tip_body
+            and "kLocaleWrittenValue" in restore_locale_body
+            and "kInternationalKey, L\"Locale\", backup" in restore_locale_body,
+            "/tsf must remember and /tsfu must restore the user locale")
+    c.check("TIPFONT-B4: /tsfu schedules a locked TIP file for reboot deletion",
+            "MoveFileExW(dst, nullptr, MOVEFILE_DELAY_UNTIL_REBOOT)" in uninstall_tip_body,
+            "a DLL still mapped by explorer cannot be deleted now; without "
+            "MOVEFILE_DELAY_UNTIL_REBOOT the promised reboot cleanup never "
+            "happens and the file stays in System32 after /tsfu")
+    c.check("TIPFONT-B3: locked owned font upgrades via pending reboot move",
+            "L\"ROSESYM.NEW\"" in font_win
+            and "before == imfw::rose_symbol::FontState::Owned" in font_win
+            and "MOVEFILE_REPLACE_EXISTING |" in font_win
+            and "MOVEFILE_DELAY_UNTIL_REBOOT" in font_win
+            and "MoveFileExW(staged.c_str(), path," in font_win,
+            "a font mapped by GDI cannot be overwritten; stage a sibling and "
+            "move it over ROSESYM.TTF on the reboot the install already asks "
+            "for, or upgraded users keep the legacy tiny-metric font")
+    c.check("DEF015-B2: /tsfu restores the bridge component too",
+            "restore_bridge_component();" in uninstall_tip_body
+            and "ensure_bridge_component();" in install_tip_body
+            and "kBridgeBackupValue" in (function_body(
+                code_iro, r"int restore_bridge_component\(\)") or "")
+            and "kBridgeWrittenValue" in (function_body(
+                code_iro, r"int restore_bridge_component\(\)") or ""),
+            "a deployed rpmsctf.ime bridge must be restored on /tsfu")
+
     return c.summary()
 
 

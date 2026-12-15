@@ -70,7 +70,19 @@ SOURCE_SHA256 = {
         "6c5e4ca047263ed8f07b174be2f7c396d245504ce0f77adc1d26b0978bc95426",
 }
 
-FONT_SHA256 = "bbb6c119c58c2a9452574eaa11e78a486c4c4899e7e64ae2f0eb210a60121618"
+# 2026-12-15 vertical-metrics remediation: the U6 merge kept NotoSansMath's
+# OS/2 usWinAscent/usWinDescent (3105/2550) alongside hhea 1480/-738, so GDI
+# (CreateFontW with positive lfHeight maps lfHeight onto winAscent+winDescent)
+# drew every glyph at ~1/3 size -- soft-keyboard key faces became dots once
+# ROSESYM.TTF was installed. The remediation rewrites only the four vertical
+# metrics (all other tables and every outline stay byte-identical):
+#   hhea.ascent/descent/lineGap          = 1069 / -293 / 0
+#   OS/2.sTypoAscender/Descender/LineGap = 1069 / -293 / 0
+#   OS/2.usWinAscent/usWinDescent        = 1069 / 293
+# (Noto Sans baseline at unitsPerEm=1000; cell 1362 -> close to Droid Sans
+# Fallback's 335/256 so key faces keep the size the UI was laid out for.)
+LEGACY_U6_SHA256 = "bbb6c119c58c2a9452574eaa11e78a486c4c4899e7e64ae2f0eb210a60121618"
+FONT_SHA256 = "3c5047061e82dfceb0c6f6a7822bcc1495944c11cf8d5b82e0a22bb462041756"
 FONT_SIZE = 221504
 EXPECTED_CODE_POINTS = 1168
 
@@ -111,6 +123,42 @@ def load_font_bytes() -> bytes:
     if HEADER_PATH.is_file():
         return decode_header()
     sys.exit("RoseSymbol.ttf missing and no generated header to decode")
+
+
+def fix_vertical_metrics(data: bytes) -> bytes:
+    """Rewrite the vertical metrics of the legacy U6 merge (idempotent).
+
+    Only hhea and OS/2 vertical fields change; glyph outlines, cmap, hmtx and
+    the name table are untouched. Needs fontTools (only when the input is
+    still the legacy byte stream; already-remediated bytes pass through)."""
+    import io
+    from fontTools.ttLib import TTFont
+    # recalcTimestamp=False: keep head.modified from the source so the output
+    # bytes (and therefore the pinned SHA-256) are deterministic.
+    f = TTFont(io.BytesIO(data), recalcTimestamp=False)
+    hhea = f["hhea"]
+    hhea.ascent = 1069
+    hhea.descent = -293
+    hhea.lineGap = 0
+    os2 = f["OS/2"]
+    os2.sTypoAscender = 1069
+    os2.sTypoDescender = -293
+    os2.sTypoLineGap = 0
+    os2.usWinAscent = 1069
+    os2.usWinDescent = 293
+    buf = io.BytesIO()
+    f.save(buf)
+    return buf.getvalue()
+
+
+def remediate(data: bytes) -> bytes:
+    """Apply the metrics fix once; already-fixed bytes are returned as-is."""
+    if sha256_bytes(data) == LEGACY_U6_SHA256:
+        fixed = fix_vertical_metrics(data)
+        print("[INFO] applied 2026-12-15 vertical-metrics remediation "
+              f"(legacy U6 {LEGACY_U6_SHA256[:8]} -> {sha256_bytes(fixed)[:8]})")
+        return fixed
+    return data
 
 
 def decode_header() -> bytes:
@@ -214,7 +262,7 @@ def main() -> None:
         ap.print_help()
         return
 
-    data = load_font_bytes()
+    data = remediate(load_font_bytes())
     if not check(data):
         sys.exit("font verification failed")
 

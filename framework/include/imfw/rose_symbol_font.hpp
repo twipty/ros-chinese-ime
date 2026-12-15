@@ -40,9 +40,12 @@ inline constexpr wchar_t kOwnedValueName[] = L"RoseSymbolFontOwned";
 // CreateFontIfResolved() (GetTextFaceW check) will reject it.
 inline constexpr wchar_t kFontFamilyName[] = L"RoseSymbol";
 
+// 2026-12-15 vertical-metrics remediation (see build_rose_symbol.py): the
+// legacy U6 merge pinned SHA bbb6c119...21618 drew every glyph at ~1/3 size
+// under GDI positive lfHeight (winAscent+winDescent was 3105+2550).
 inline constexpr std::size_t kFontByteCount = 221504;
 inline constexpr const char* kFontSha256 =
-    "bbb6c119c58c2a9452574eaa11e78a486c4c4899e7e64ae2f0eb210a60121618";
+    "3c5047061e82dfceb0c6f6a7822bcc1495944c11cf8d5b82e0a22bb462041756";
 
 // OFL attribution: the merged font is a Modified Version. Its family name
 // contains no Reserved Font Name ('Source'), so renaming is permitted.

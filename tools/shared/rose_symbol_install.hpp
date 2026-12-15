@@ -99,8 +99,42 @@ inline bool install(const wchar_t* install_key, std::wstring* detail) {
         return false;
     }
     if (!write_font_file(path)) {
-        if (detail) *detail = L"写入 ROSESYM.TTF 失败";
-        return false;
+        // The old copy is still mapped by GDI (for example the soft keyboard
+        // was opened before an upgrade). Stage the new bytes as a sibling and
+        // let the kernel move them over the locked file during the next boot,
+        // before any font is loaded. Only an owned copy reaches this branch:
+        // a pre-existing System font returned above.
+        if (before == imfw::rose_symbol::FontState::Owned) {
+            static constexpr wchar_t kSiblingSuffix[] = L"ROSESYM.NEW";
+            std::wstring staged(path);
+            const std::size_t slash = staged.find_last_of(L"\\");
+            if (slash != std::wstring::npos) {
+                staged.resize(slash + 1);
+                staged += kSiblingSuffix;
+                DeleteFileW(staged.c_str());
+                if (write_font_file(staged.c_str()) &&
+                    MoveFileExW(staged.c_str(), path,
+                                MOVEFILE_REPLACE_EXISTING |
+                                    MOVEFILE_DELAY_UNTIL_REBOOT)) {
+                    if (detail) {
+                        *detail = L"字体正被占用，已在重启时替换 ROSESYM.TTF";
+                    }
+                    // Fall through to refresh the registry/ownership values;
+                    // the file swap completes on the reboot the install
+                    // already asks for.
+                } else {
+                    DeleteFileW(staged.c_str());
+                    if (detail) *detail = L"写入 ROSESYM.TTF 失败";
+                    return false;
+                }
+            } else {
+                if (detail) *detail = L"写入 ROSESYM.TTF 失败";
+                return false;
+            }
+        } else {
+            if (detail) *detail = L"写入 ROSESYM.TTF 失败";
+            return false;
+        }
     }
     HKEY fonts = nullptr;
     LSTATUS st = RegOpenKeyExW(HKEY_LOCAL_MACHINE, kFontsKey, 0, KEY_WRITE,

@@ -61,10 +61,11 @@
 // this CLI with the 27 MB generated macro. lexicon_guard.hpp is the single
 // source of the pinned size/hash shared with the IME loader and CI.
 #include "payload_blob.hpp"
-// DEF-011: RoseSymbol cleanup needs metadata only (file name, registry value,
-// ownership marker) — this header deliberately excludes the 221 KB glyph blob
-// so the CLI stays small.
+// DEF-011 / R3: RoseSymbol cleanup needs metadata only, while /tsf now
+// installs the bundled soft-keyboard font (the LiberNT TIP has no GUI shell
+// in front of it to do that). Both headers stay header-only.
 #include "rose_symbol_cleanup.hpp"
+#include "rose_symbol_install.hpp"
 #include <rospinyin/lexicon_guard.hpp>
 #include <algorithm>
 #include <cstdint>
@@ -1386,8 +1387,11 @@ int run_regsvr32(const wchar_t* dll_path, bool unregister) {
                       exe.c_str());
         return kRegError;
     }
-    std::wstring command = L"\"" + exe + L"\" /s";
+    // Canonical switch order: `/u` before `/s` (regsvr32's documented syntax
+    // is `regsvr32 [/u] [/s] dllname`).
+    std::wstring command = L"\"" + exe + L"\"";
     if (unregister) command += L" /u";
+    command += L" /s";
     command += L" \"" + std::wstring(dll_path) + L"\"";
 
     std::vector<wchar_t> buffer(command.begin(), command.end());
@@ -1406,13 +1410,27 @@ int run_regsvr32(const wchar_t* dll_path, bool unregister) {
     CloseHandle(process.hThread);
     CloseHandle(process.hProcess);
     if (code != 0) {
+        // LiberNT's ITfCategoryMgr::UnregisterCategory is half-implemented
+        // (T0 result.md): DllUnregisterServer returns E_FAIL — regsvr32 exits
+        // 5 — after it has already removed the CLSID and CTF keys. The
+        // residue, not the child's exit code, decides success: if the CLSID
+        // is gone the unregistration did its job.
+        if (unregister && !tip_registered()) {
+            std::fwprintf(stdout,
+                          L"[tsfu] regsvr32 /u exited %lu; CLSID key already "
+                          L"gone, treating as unregistered\n",
+                          static_cast<unsigned long>(code));
+            return kOk;
+        }
         std::fwprintf(stderr,
                       L"[error] regsvr32 %ls the TIP returned %lu\n",
                       unregister ? L"unregistering" : L"registering",
                       static_cast<unsigned long>(code));
+        std::fwprintf(stderr, L"        command: %ls\n", command.c_str());
         return kRegError;
     }
-    std::fwprintf(stdout, L"[tsf] regsvr32 %ls OK\n",
+    std::fwprintf(stdout, L"[%ls] regsvr32 %ls OK\n",
+                  unregister ? L"tsfu" : L"tsf",
                   unregister ? L"/u" : L"/s");
     return kOk;
 }
@@ -1971,10 +1989,118 @@ int restore_user_locale() {
 }
 
 // Deploys the patched Cicero bridge and points IMM\IME File at it.
+// R3: the Dec image ships a rebuilt System32\msctfime.ime whose 0804
+// CtfImeInquireExW already sets IME_PROP_UNICODE (0x000D000A measured in
+// T1-INSTALL-BASELINE-20261215; 307,656 B, no longer the Oct build's movabs
+// immediate, so a byte scan of the old pattern misses it). Only older images
+// need rpmsctf.ime, so ask the installed module the same question
+// imm32/ime.c's Imm32InquireIme asks. A load/export/call failure falls back
+// to warning, the safe side.
+#ifndef IME_PROP_UNICODE
+#define IME_PROP_UNICODE 0x00080000
+#endif
+bool msctfime_inquire_unicode() {
+    struct ImeInfoCompat {
+        DWORD dwPrivateDataSize;
+        DWORD fdwProperty;
+        DWORD fdwConversionCaps;
+        DWORD fdwSentenceCaps;
+        DWORD fdwUICaps;
+        DWORD fdwSCSCaps;
+        DWORD fdwSelectCaps;
+    };
+    using PfnInquire = HRESULT(WINAPI*)(ImeInfoCompat*, LPWSTR, DWORD, HKL);
+    wchar_t path[MAX_PATH]{};
+    if (!system_path(L"msctfime.ime", path, MAX_PATH)) return false;
+    Wow64RedirectionScope native_view;
+    HMODULE mod = LoadLibraryW(path);
+    if (mod == nullptr) return false;
+    const PfnInquire inquire = reinterpret_cast<PfnInquire>(
+        GetProcAddress(mod, "CtfImeInquireExW"));
+    if (inquire == nullptr) {
+        FreeLibrary(mod);
+        return false;
+    }
+    ImeInfoCompat info{};
+    wchar_t ui_class[64]{};
+    const HKL hkl = reinterpret_cast<HKL>(
+        static_cast<UINT_PTR>(MAKELONG(0x0804, 0x0804)));
+    const HRESULT hr = inquire(&info, ui_class, 0, hkl);
+    FreeLibrary(mod);
+    return SUCCEEDED(hr) && (info.fdwProperty & IME_PROP_UNICODE) != 0;
+}
+
+int install_tip_font() {
+    namespace rose = rospinyin::shared::rose;
+    const auto before = rose::state(rose::kPinyinInstallKey);
+    // Only a pre-existing System font is left untouched. Our own copy is
+    // refreshed on upgrade: the legacy U6 font had broken vertical metrics and
+    // would keep rendering key faces as tiny dots if we skipped Owned.
+    if (before == imfw::rose_symbol::FontState::System) {
+        std::fwprintf(stdout,
+                      L"[tsf] RoseSymbol soft-keyboard font already present; "
+                      L"left untouched\n");
+        return kOk;
+    }
+    std::wstring detail;
+    if (!rose::install(rose::kPinyinInstallKey, &detail)) {
+        // Same rule as the GUI installer: the input method works without the
+        // exotic key faces, so surface the failure without rolling back.
+        std::fwprintf(stderr,
+                      L"[tsf] bundled RoseSymbol soft-keyboard font install "
+                      L"failed: %ls\n",
+                      detail.empty() ? L"unknown error" : detail.c_str());
+        return kOk;
+    }
+    if (!detail.empty()) {
+        std::fwprintf(stdout, L"[tsf] %ls\n", detail.c_str());
+    }
+    std::fwprintf(stdout,
+                  L"[tsf] bundled RoseSymbol soft-keyboard font installed "
+                  L"(ROSESYM.TTF); reboot to render key faces\n");
+    return kOk;
+}
+
+void remove_tip_font(bool owned) {
+    namespace rose = rospinyin::shared::rose;
+    std::wstring detail;
+    const auto outcome = rose::uninstall(owned, rose::kPinyinInstallKey,
+                                         &detail);
+    switch (outcome) {
+        case imfw::rose_symbol::CleanupOutcome::Cleaned:
+            if (owned) {
+                std::fwprintf(stdout,
+                              L"[tsfu] bundled RoseSymbol soft-keyboard font "
+                              L"removed\n");
+            } else {
+                std::fwprintf(stdout,
+                              L"[tsfu] RoseSymbol font left untouched (not "
+                              L"installed by this package)\n");
+            }
+            break;
+        case imfw::rose_symbol::CleanupOutcome::DeferredToReboot:
+            std::fwprintf(stdout,
+                          L"[tsfu] bundled RoseSymbol font is in use; it will "
+                          L"disappear after a reboot\n");
+            break;
+        case imfw::rose_symbol::CleanupOutcome::Failed:
+            std::fwprintf(stderr,
+                          L"[tsfu] bundled RoseSymbol cleanup failed: %ls\n",
+                          detail.empty() ? L"unknown error" : detail.c_str());
+            break;
+    }
+}
+
 int ensure_bridge_component() {
     wchar_t src[MAX_PATH]{};
     if (!source_path(kBridgeFileName, src, MAX_PATH) ||
         GetFileAttributesW(src) == INVALID_FILE_ATTRIBUTES) {
+        if (msctfime_inquire_unicode()) {
+            std::fwprintf(stdout,
+                          L"[tsf] System32\\msctfime.ime already reports "
+                          L"IME_PROP_UNICODE; no bridge needed\n");
+            return kOk;
+        }
         std::fwprintf(stderr,
                       L"[tsf] %ls is not next to this exe: 0804 will not load "
                       L"on an image whose\n"
@@ -2031,10 +2157,15 @@ int restore_bridge_component() {
     if (system_path(kBridgeFileName, dst, MAX_PATH)) {
         Wow64RedirectionScope native_view;
         if (!DeleteFileW(dst)) {
-            std::fwprintf(stdout,
-                          L"[tsfu] %ls is in use; it will disappear after a "
-                          L"reboot\n",
-                          dst);
+            const DWORD error = GetLastError();
+            if ((error == ERROR_SHARING_VIOLATION ||
+                 error == ERROR_ACCESS_DENIED) &&
+                MoveFileExW(dst, nullptr, MOVEFILE_DELAY_UNTIL_REBOOT)) {
+                std::fwprintf(stdout,
+                              L"[tsfu] %ls is in use; it will disappear after "
+                              L"a reboot\n",
+                              dst);
+            }
         }
     }
     return kOk;
@@ -2099,6 +2230,11 @@ int install_tip(bool make_default) {
                       L"language, or run /tsfdefault.\n");
     }
 
+    // R3: the TIP package is installed by the CLI (no GUI shell owns the font
+    // here), so /tsf /tsfdefault install the bundled soft-keyboard font too.
+    const int font = install_tip_font();
+    if (font != kOk) return font;
+
     std::fwprintf(stdout,
                   L"[tsf] TIP installed: %ls + dat + lexicon in the native "
                   L"System32\n"
@@ -2109,6 +2245,10 @@ int install_tip(bool make_default) {
 }
 
 int uninstall_tip() {
+    // Sample the font ownership before anything below touches the install
+    // key; the marker lives in HKCU\SOFTWARE\RosPinyin\Install.
+    const bool rose_owned = rospinyin::shared::rose::owned(
+        rospinyin::shared::rose::kPinyinInstallKey);
     if (!tip_dll_present() && !tip_registered()) {
         // Idempotent: a previous /tsfu may have removed the package but left a
         // Preload backup if the restore was interrupted.
@@ -2116,6 +2256,7 @@ int uninstall_tip() {
         restore_bridge_component();
         restore_user_locale();
         remove_chinese_layout_key();
+        remove_tip_font(rose_owned);
         delete_tip_state();
         std::fwprintf(stdout, L"[tsfu] the TIP package is not installed\n");
         return kOk;
@@ -2150,8 +2291,9 @@ int uninstall_tip() {
         Wow64RedirectionScope native_view;
         if (!DeleteFileW(dst)) {
             const DWORD error = GetLastError();
-            if (error == ERROR_SHARING_VIOLATION ||
-                error == ERROR_ACCESS_DENIED) {
+            if ((error == ERROR_SHARING_VIOLATION ||
+                 error == ERROR_ACCESS_DENIED) &&
+                MoveFileExW(dst, nullptr, MOVEFILE_DELAY_UNTIL_REBOOT)) {
                 std::fwprintf(stdout,
                               L"[tsfu] %ls is in use; it will disappear after "
                               L"a reboot\n",
@@ -2165,6 +2307,7 @@ int uninstall_tip() {
     remove_user_input_method();
     restore_bridge_component();
     restore_user_locale();
+    remove_tip_font(rose_owned);
     delete_tip_state();
 
     if (result == kOk) {
@@ -2239,6 +2382,12 @@ void report_tip() {
                       (found && _wcsicmp(ime.c_str(), kBridgeFileName) == 0)
                           ? L"  (our bridge)" : L"");
     }
+    {
+        const auto state = rospinyin::shared::rose::state(
+            rospinyin::shared::rose::kPinyinInstallKey);
+        const std::wstring label(imfw::rose_symbol::state_label(state));
+        std::fwprintf(stdout, L"RoseSymbol    : %ls\n", label.c_str());
+    }
 }
 
 int uninstall() {
@@ -2278,8 +2427,9 @@ int uninstall() {
         if (!system_path(name, dst, MAX_PATH)) continue;
         if (!DeleteFileW(dst)) {
             const DWORD error = GetLastError();
-            if (error == ERROR_SHARING_VIOLATION ||
-                error == ERROR_ACCESS_DENIED) {
+            if ((error == ERROR_SHARING_VIOLATION ||
+                 error == ERROR_ACCESS_DENIED) &&
+                MoveFileExW(dst, nullptr, MOVEFILE_DELAY_UNTIL_REBOOT)) {
                 std::fwprintf(stdout,
                               L"[uninstall] %ls is in use; it will disappear "
                               L"after a reboot.\n",
@@ -2443,7 +2593,7 @@ void usage() {
         L"  /fontinstall <dir>        optional WenJin 3-plane pack "
         L"(all-or-nothing)\n"
         L"  /tsf     install the LiberNT TIP (amd64: rospinyin-tip.dll + "
-        L"dat + lexicon)\n"
+        L"dat + lexicon + RoseSymbol font)\n"
         L"  /tsfdefault  same, and make Chinese (Simplified) the default "
         L"layout (backs up the list)\n"
         L"  /tsfu    uninstall the TIP and restore the previous layout list\n"
