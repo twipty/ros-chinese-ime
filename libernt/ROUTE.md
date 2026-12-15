@@ -396,7 +396,11 @@ P0 完成后 R2（T1 前端接入）开工条件全部具备；R2 已于当日�
   arm64、riscv 提供**实验性构建**（标注 experimental / 未验收，不纳入支持矩阵，
   不阻塞 amd64/x64 发行门）；该口径同步写入 `libernt/DEVELOPMENT-PLAN.md` 与
   `docs/plan/COMPATIBILITY-TEST-PLAN.md`。
-- **仍未闭环（保留到后续轮次）**：托盘溢出区玫瑰图标重复（`RosPinyinTipTrayWnd`
-  多窗）、托盘右键菜单、通知区图标计数截图序列；T2 反向互斥（IMM 在位 → `/tsf`
-  拒绝）、`/tsfu` 后再 `/tsf` 往返、数字选字 1–9、翻页键 `- = , .`、候选定位；
-  Win11 侧 DEF-022/023/024 的 owner 实机复验。
+- **2026-12-15 补（第二轮清扫）**：T2 反向互斥实机取证通过（clone：`/tsfu` →
+  `/step1` 装 IMM → `/tsf` 明确拒绝 `[error] the IMM package (rospinyin.ime) is
+  installed…Run /u first, then /tsf.`（RC≠0）→ `/u` → `/tsf` 恢复成功；`/step1`
+  对 TIP 在位同样拒绝）；owner 手测确认**数字选字（1–9）与翻页键（- = , .）成功**。
+  证据 `m0/vm/libernt/evidence/def020-cleanup-20261215/t1-mutex3/`（MUTEX3.TXT，
+  putfile 回传）+ owner 手测口述。外观项 owner 目检确认（2026-12-15 21:37）：**工具条
+  不消失、托盘多图标（枇杷重复）均已无**。仍未闭环：托盘右键菜单自动取证、Win11 侧
+  DEF-022/023/024 的 owner 实机复验。
