@@ -94,7 +94,11 @@ OK|<payload>        ERR|<message>
 | `WHEEL <delta>` | 滚轮 | `OK|wheel` |
 | `FG` | 前台窗口 class/title | `OK|hwnd=…\|class=…\|title=…` |
 | `SCREEN` | 屏幕像素尺寸 | `OK|w=…\|h=…` |
-| `READ` | Ctrl+A/Ctrl+C 后读剪贴板文本（逐字节断言用） | `OK\|len\|clip\|<text>` |
+| `READ` | 前台 EDIT 后代 `WM_GETTEXT`（剪贴板兜底），逐字节断言 | `OK\|len\|edit\|<text>` |
+| `FINDWIN <class>` / `FINDCHILD <parent> <class>` / `CHILDREN <parent>` | 定位窗口/子控件，句柄回传（`g_last_hwnd` 链式复用） | `OK\|hwnd=0x…` |
+| `READHWND [hwnd]` | 显式句柄 `WM_GETTEXT` 读回，不依赖焦点 | `OK\|len\|hwnd\|<text>` |
+| `CLEARHWND <hwnd>` | `WM_SETTEXT` 清空指定控件 | `OK\|clearhwnd` |
+| `FOCUS [hwnd]` | 激活窗口（诊断用，不作为注入验收路径） | `OK\|focus` |
 | `CONSOLE [parent\|pid] [N]` | 读 cmd 控制台屏幕缓冲区（含滚动历史） | `OK\|len\|console\|<text>` |
 | `FGPID` | 前台窗口所属进程 pid | `OK\|hwnd=…\|pid=…` |
 | `CLEAR` | Ctrl+A + DEL 清空焦点控件 | `OK\|clear` |
@@ -130,6 +134,38 @@ python3 m0/vm/ginject.py serve --script steps.txt --out out.txt   # 等 guest �
 其实是焦点错了。让 `EXEC notepad` 自然聚焦 EDIT，注入后再 `READ` 才可信。
 `FINDWIN`/`FINDCHILD`/`READHWND`/`CLEARHWND`/`FOCUS` 仅供诊断窗口树，不作为
 注入验收路径。
+
+### 读回文本框/输入栏（免视觉验收，2026-12-15 研究）
+
+主模型无视觉时，验收不靠截图：`READ`/`READHWND` 走跨进程 `WM_GETTEXT`
+（`SendMessageTimeout` + `SMTO_ABORTIFHUNG`），实测记事本 EDIT（含 CJK
+`OK|3|hwnd|你`）逐字节读回，且**不依赖焦点**（`RESTORE` 把焦点还给 cmd
+后仍可 `READHWND`）。cmd 走 `CONSOLE`（屏幕缓冲区）。覆盖 `Edit`/
+`RichEdit20W/A`/`RichEdit50W` 与组合框内嵌编辑子窗口；读不到自绘控件、
+UWP、cmd 窗口本身的 `WM_GETTEXT`。证据
+`m0/vm/libernt/evidence/ginject-clone/readback-research/RESEARCH.md`。
+
+**Dec 基线（4b393a4）注意**：`TYPE`/`TYPEKS`/`KEY` 进记事本 EDIT **只落
+首字符**（多次单字符也不累积）；旧基线（8e478a2，key-test2）全文落地。
+基线差异，非注入器缺陷——IME 提交走 WM_CHAR/IME 消息路径，不受此影响。
+
+### 提升 guest 调试级别（直接拿日志，2026-12-15 实测）
+
+串口日志（`m0/vm/libernt/logs/serial-clone.log`，QEMU `-serial file:`）默认只收
+err/warn/fixme。**用户态调试通道可运行时提升**：在测试 cmd 里
+
+```
+set DEBUGCHANNEL=+all        # 或定向：+win,+ctf（win32k / msctf 路径）
+```
+
+再启动被测应用，trace 级日志立即涌入串口文件（实测 8 秒 14,322 行，含
+win32k 消息队列与 ctf/ime 路径 2,759 行）。排查 IME/TIP 问题时用定向通道，
+`+all` 会洪水般增长。注册表路径
+`HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment\DEBUGCHANNEL`
+（REG_MULTI_SZ）写入成功但会话继承未确证，以会话级 `set` 为准。**内核态
+DPRINT/DPRINT1 是编译期（NDEBUG）决定**，本镜像无法运行时提升，需 ReactOS
+debug 构建。注意：CONIN 通道会吃引号，带引号的命令（reg query 等）走 HTTP
+下发 bat（CRLF）；日志跨启动追加。
 
 ### 往控制台输入：不要用 TYPE（2026-12-15 Dec 构建实测）
 

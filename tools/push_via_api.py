@@ -79,8 +79,17 @@ def main():
             entries.append({"path": path, "mode": mode, "type": "blob", "sha": blob["sha"]})
             print(f"  blob {path} {blob['sha'][:7]} {len(content)}B")
 
-        tree = call("POST", f"/repos/{OWNER}/{REPO}/git/trees",
-                    {"base_tree": parent_tree, "tree": entries})
+        # GitHub's tree API mis-merges a large one-shot entry list against
+        # base_tree (measured 2026-12-15: 57 entries applied at once produced a
+        # tree that agreed with local only when applied incrementally). Apply
+        # in batches and chain each batch's tree as the next base.
+        tree_sha = parent_tree
+        for start in range(0, len(entries), 20):
+            batch = entries[start:start + 20]
+            tree = call("POST", f"/repos/{OWNER}/{REPO}/git/trees",
+                        {"base_tree": tree_sha, "tree": batch})
+            tree_sha = tree["sha"]
+        tree = {"sha": tree_sha}
         if tree["sha"] != local_tree:
             sys.exit(f"tree 不一致：远端 {tree['sha']} vs 本地 {local_tree}（已中止，ref 未动）")
 
