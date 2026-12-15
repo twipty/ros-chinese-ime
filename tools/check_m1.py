@@ -2344,6 +2344,14 @@ def run(root: Path) -> int:
             and "UiToolbarWatchdog" not in ui_hdr_a
             and "UiTrayHide" not in ui_hdr_a,
             "A lives entirely in tip/; the IMM32 bridge header gains no entry")
+    register_a = strip_cpp_comments(read(root, "tip/tsf_register.cpp"))
+    c.check("DEF020-A7: TIP registration publishes its own icon path",
+            "HRESULT own_dll_path(std::wstring& out)" in register_a
+            and "L\"IconFile\"" in register_a
+            and "L\"IconIndex\"" in register_a
+            and "icon_file.c_str(), static_cast<ULONG>(icon_file.size()), 0" in register_a,
+            "Win11 shows the IME brand icon only when LanguageProfile has "
+            "IconFile/IconIndex; an empty string leaves only the language label")
 
     return c.summary()
 

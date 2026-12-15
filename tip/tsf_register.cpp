@@ -151,17 +151,30 @@ HRESULT delete_key_tree(HKEY root, const WCHAR* path) {
     return HRESULT_FROM_WIN32(lr);
 }
 
-HRESULT register_com_server() {
+// The platform's input indicator reads LanguageProfile\IconFile to paint the
+// IME brand icon. An empty value leaves only the language label ("简体"/"英")
+// on Windows 11 even though the TIP is active (owner 2026-12-15, DEF-023).
+// DllRegisterServer runs inside regsvr32, so GetModuleFileNameW(nullptr, ...)
+// would name the host; use the real DLL handle captured in DllMain.
+HRESULT own_dll_path(std::wstring& out) {
     WCHAR dll_path[MAX_PATH]{};
     const DWORD length = GetModuleFileNameW(g_dll_module, dll_path, MAX_PATH);
     if (length == 0) return HRESULT_FROM_WIN32(GetLastError());
     if (length >= MAX_PATH) return HRESULT_FROM_WIN32(ERROR_INSUFFICIENT_BUFFER);
+    out.assign(dll_path, length);
+    return S_OK;
+}
+
+HRESULT register_com_server() {
+    std::wstring dll_path;
+    HRESULT hr = own_dll_path(dll_path);
+    if (FAILED(hr)) return hr;
 
     RegKey key;
-    HRESULT hr = open_or_create(HKEY_CLASSES_ROOT, kClsidKeyPath,
-                                KEY_SET_VALUE, key);
+    hr = open_or_create(HKEY_CLASSES_ROOT, kClsidKeyPath,
+                        KEY_SET_VALUE, key);
     if (FAILED(hr)) return hr;
-    hr = set_string(key.get(), nullptr, dll_path);
+    hr = set_string(key.get(), nullptr, dll_path.c_str());
     if (FAILED(hr)) return hr;
     return set_string(key.get(), L"ThreadingModel", L"Apartment");
 }
@@ -214,6 +227,15 @@ HRESULT register_machine_profile() {
     }
     hr = set_dword(profile.get(), L"Enable", 1);
     if (FAILED(hr)) return hr;
+    {
+        std::wstring dll_path;
+        hr = own_dll_path(dll_path);
+        if (FAILED(hr)) return hr;
+        hr = set_string(profile.get(), L"IconFile", dll_path.c_str());
+        if (FAILED(hr)) return hr;
+        hr = set_dword(profile.get(), L"IconIndex", 0);
+        if (FAILED(hr)) return hr;
+    }
 
     RegKey item;
     return open_or_create(HKEY_LOCAL_MACHINE, kMachineCategoryPath,
@@ -368,10 +390,16 @@ HRESULT WINAPI register_body() {
     hr = profiles->Register(kClsidRosPinyinTip);
     if (SUCCEEDED(hr)) {
         const WCHAR description[] = L"RosPinyin TIP T0";
+        std::wstring icon_file;
+        HRESULT icon_hr = own_dll_path(icon_file);
+        if (FAILED(icon_hr)) {
+            profiles->Release();
+            return icon_hr;
+        }
         hr = profiles->AddLanguageProfile(
             kClsidRosPinyinTip, 0x0804, kGuidRosPinyinTipProfile,
             description, static_cast<ULONG>(sizeof(description) / sizeof(WCHAR) - 1),
-            L"", 0, 0);
+            icon_file.c_str(), static_cast<ULONG>(icon_file.size()), 0);
     }
     profiles->Release();
     if (FAILED(hr)) return hr;

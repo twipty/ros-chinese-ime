@@ -297,11 +297,16 @@ P0 完成后 R2（T1 前端接入）开工条件全部具备；R2 已于当日�
   新 DLL `aabe3b0f…`（3,566,782 B）`/tsf` 幂等重装后，记事本 `nihao` 仍出「你好」候选；
   工具条在记事本前台可见、cmd 前台隐藏。`check_m1` 201/201（DEF020-A1..A6）、ctest 33/33。
   证据 `../m0/vm/libernt/evidence/def020-a/clone/README.md`。
-- **真 Win11 验证门（R1/K8，2026-12-15）**：同一 A 版 DLL（`aabe3b0f…`）部署到 VirtualBox
-  `win11` 26200.9974，`regsvr32`/`INSTALLTIP` 退出码均 0；输入法浮层列出 `RosPinyin TIP T0`，
-  `tasklist /m fixA.dll` 见 Notepad 加载。通知区有平台 `简体` 输入指示器但**无品牌图标**；
-  A 浮动手工具条与 `简体` 同屏，通知区未出现第二个输入图标 ⇒ 按 S1 判据**维持 A，不追加 H/M0**。
-  证据 `../m0/vm/win11/evidence/def020-a-win11/result.md`。
-- **未闭环**：通知区玫瑰图标总数 ≤1 的 10 次切换截图序列、右键菜单、设置框 21 子控件仍未取证，
-  不得写成通过。owner 12-15 另报 Win10「可切换输入法、有组合窗无候选窗」，截图证实两处但图片路径
-  尚未交回，已登记 DEF-022 独立于本轮。
+- **真 Win11 验证门（R1/K8，2026-12-15；原裁决撤回后复测澄清）**：同一 A 版 DLL（`aabe3b0f…`）
+  部署到 VirtualBox `win11` 26200.9974，注册/激活成功。owner 12:58 反馈「只有 `简体` 无品牌图、
+  组合有候选无且字不上屏」后复测：①首轮手工部署**漏了 64 位 System32 的 dat/lexicon**，
+  补 `db0c7bcf…`/`a89ec5e5…` 后 `nihao` 出候选并上屏「你好」——功能链路无产品缺陷（DEF-022 澄清）；
+  ②`INSTALLTIP.EXE` 写出的 `IconFile` 为空，手动写入 `C:\fixA.dll` 后通知区出现玫瑰品牌图——
+  平台通道一直在，缺的是交付元数据（DEF-023 已定位）。`tip/tsf_register.cpp` 已改为
+  `AddLanguageProfile`/`register_machine_profile` 写自身 DLL 路径的 `IconFile`/`IconIndex=0`，
+  `check_m1` 增 DEF020-A7（202/202），待 Win11 重新注册自动复验。原「维持 A，不追加 H/M0」不再作为裁决引用；
+  新结论是「A 的功能/注册需补齐交付步骤，H/M0 是否追加仍待品牌图固化后重新裁决」。
+  证据 `../m0/vm/win11/evidence/def020-a-win11/result.md` §12:58 复测。
+- **未闭环**：通知区玫瑰图标总数 ≤1 的 10 次切换截图序列、右键菜单、设置框 21 子控件仍未取证；
+  `IconFile` 正式路径固化（DEF-023）、Win10 补 dat 复验（DEF-022）、输入条显隐 owner 宿主复验，
+  均需后续处理，不并入已提交的 `7251be8`。
