@@ -859,7 +859,7 @@ def run(root: Path) -> int:
             "scheme_instance().toggle_punctuation_mode()" in ime_ui_win32 and
             "state->punct_fullwidth = !english" in ime_ui_win32 and
             "ToolbarIcon::Punctuation" in toolbar_window_win32 and
-            "draw_punctuation(dc, kit, x, y, active_[i])" in toolbar_window_win32 and
+            "active_[i] ? kPunctuationZh : kPunctuationEn" in toolbar_window_win32 and
             "ID_ENG_PUNCT" not in settings_dialog_win32 and
             "bool toggle_punctuation_mode() const" in read(
                 root, "pinyin/include/rospinyin/scheme.hpp"))
@@ -868,19 +868,29 @@ def run(root: Path) -> int:
             f"call sites={entry_win32.count('imfw::UiToolbarSetOpen(')}")
 
     # 2026-12-01 UI-ICON-SPEC.md adjustment (R12): the design-time PNGs are
-    # compiled into ui_icon_raster.hpp and blitted as spans. 2026-12-06:
-    # [快]/[全] joined the raster set (photocraft text re-render, 16x16 ink),
-    # so no toolbar icon depends on a runtime GDI font. Accent comes from Scheme.
+    # compiled into ui_icon_raster.hpp and blitted as spans. 2026-12-15
+    # ArtCraft vector redraw: all seven buttons (13 states x 2 products) come
+    # from the .vectorcraft masters, so toolbar_window.cpp has no GDI font or
+    # geometric painter left; the live Scheme accent picks the product set.
     toolbar_state_hdr = read(root,
         "framework/platform/win32/ui/toolbar_state.hpp")
     scheme_hdr = read(root, "framework/include/imfw/scheme.hpp")
-    c.check("R12: 最新图标方案落地（反色主图标/⚙/⌨/快全 位图 + 注入主题色）",
+    c.check("R12: 最新图标方案落地（ArtCraft 矢量重绘 7 按钮全栅格 + 注入主题色）",
             '#include "ui_icon_raster.hpp"' in toolbar_window_win32 and
-            toolbar_window_win32.count("draw_raster(dc, raster_for(") >= 4 and
+            toolbar_window_win32.count("draw_raster(dc, raster_for(") >= 7 and
             "draw_glyph_text" not in toolbar_window_win32 and
-            "active ? 5 : 4" in toolbar_window_win32 and
+            "CreateUiFont" not in toolbar_window_win32 and
+            "Ellipse(" not in toolbar_window_win32 and
+            "active_[i] ? kOpenOn : kOpenOff" in toolbar_window_win32 and
+            "active_[i] ? kWidthFull : kWidthHalf" in toolbar_window_win32 and
+            "active_[i] ? kPunctuationZh : kPunctuationEn" in toolbar_window_win32 and
+            "active_[i] ? kGlyphFull : kGlyphQuick" in toolbar_window_win32 and
+            "active_[i] ? kSentenceOn : kSentenceOff" in toolbar_window_win32 and
+            "raster_for(accent_, kSettings)" in toolbar_window_win32 and
+            "active_[i] ? kKeyboardOn : kKeyboardOff" in toolbar_window_win32 and
             "kxingmaGlyphQuick" in toolbar_window_win32 and
             "kpinyinGlyphFull" in toolbar_window_win32 and
+            "kpinyinOpenOff" in toolbar_window_win32 and
             "petals" not in toolbar_window_win32 and
             "bool fullwidth = false" in toolbar_state_hdr and
             "std::uint32_t accent_rgb = 0" in toolbar_state_hdr and

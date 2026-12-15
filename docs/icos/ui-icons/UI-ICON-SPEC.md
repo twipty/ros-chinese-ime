@@ -1,76 +1,120 @@
-# rose-im 双输入法 UI 图标规格（工具条 / 软键盘 · 2026-12-01 调整版）
+# rose-im 双输入法 UI 图标规格（工具条 / 软键盘 · 2026-12-15 ArtCraft 矢量重绘版）
 
-> 依据：`ros-pinyin/docs/plan/UI-ICON-REQUIREMENTS.md` + owner 本轮调整。
-> 品牌：`rose-im-brand/COLOR-SPEC.md` 主色 + `ros-pinyin/ico/*-512.png` 原始徽章。
-> 本轮**覆盖**需求 §1.1 基线：`Open` 开态用反色 SVG 重绘位图、`Glyph` 用文字、
-> `Settings` 与 `Keyboard` 用预栅格化位图；其余仍按 GDI 图元绘制。
+> 依据：`ros-pinyin/docs/plan/UI-ICON-REQUIREMENTS.md` + 品牌色
+> `rose-im-brand/COLOR-SPEC.md` + `ros-pinyin/ico/*-512.png` 原始徽章。
+> 2026-12-15 起工具条图标改为 **ArtCraft VectorCraft 矢量重绘**：先建
+> `.vectorcraft` 矢量母版（13 画板 × 18×18），再由矢量直接导出 SVG 与
+> 18/36/54/72/144/288 px 六档透明位图；任何档位都不从低清位图缩放放大。
 
 ## 1. 产品色变量
 
-| 产品 | 激活色 | RGB | 空闲/英文态 | 主图标源 |
-| --- | --- | --- | --- | --- |
-| RosePinyin | `#B80259` | 184, 2, 89 | `#989898` | `ico/pinyin-512.png` 白色负形 → `svg/pinyin-inverted.svg` |
-| RoseXingma | `#7C17DF` | 124, 23, 223 | `#989898` | `ico/xingma-512.png` 白色负形 → `svg/xingma-inverted.svg` |
+| 产品 | 激活色 | RGB | 空闲/英文态 | 母版 | 主图标源 |
+| --- | --- | --- | --- | --- | --- |
+| RosePinyin | `#B80259` | 184, 2, 89 | `#989898` | `artcraft/rosepinyin-toolbar.vectorcraft` | `ico/pinyin-512.png` 白色负形追踪 → `toolbar-open-on` 矢量路径 |
+| RoseXingma | `#7C17DF` | 124, 23, 223 | `#989898` | `artcraft/rosexingma-toolbar.vectorcraft` | `ico/xingma-512.png` 白色负形追踪 → `toolbar-open-on` 矢量路径 |
 
 两款共用几何，只替换激活色变量；辅助色：墨色 `#383838`（大写 A）、`#464646`
 （软键盘标题栏常态）、白 `#FFFFFF`、条底 `LTGRAY #C0C0C0`、标题栏中性灰 `#E8E8E8`。
 
-## 2. 工具条七枚图标（18×18，步距 20，条宽 148）
+## 2. 工具条七枚图标（18×18 盒，步距 20，条宽 148）
 
 | 序 | 枚举 | 默认/主态 | 另一态 | 语义 |
 | --- | --- | --- | --- | --- |
-| 1 | `Open` | **512 反色 SVG 重绘主图标**：主体主题色，周边留白 | 大写 `A`（墨色） | 中文开 / 英文关 |
-| 2 | `Width` | **新月（半角，主题色，默认）** | 满月（全角，主题色） | 字符宽度，只改 ASCII |
-| 3 | `Punctuation` **新增** | 中文「。」空心圈 +「，」水滴（主题色） | 英文「,」水滴 +「.」实心点（灰） | 标点字形，与全半角独立 |
-| 4 | `Glyph` | 「快」**预栅格位图**（主题色，16×16 墨迹） | 「全」**预栅格位图**（主题色，16×16 墨迹） | 字形可见性，靠文字区分 |
-| 5 | `Sentence` | 三行线主题色，第三行短 | 三行线灰，**第三行同长** | 整句开关，只靠颜色区分 |
-| 6 | `Settings` | `⚙` **预栅格位图**（主题色） | 同左 | 纯动作，不表示状态 |
-| 7 | `Keyboard` | `⌨` **预栅格位图**：常态主题色 | **按下＝反色**（主题色底 + 白色键盘） | 软键盘显示 / 隐藏 |
+| 1 | `Open` | 产品徽章负形（主题色），居中 | 大写 `A`（墨色）字形轮廓 | 中文开 / 英文关 |
+| 2 | `Width` | 新月（半角，主题色，默认） | 满月（全角，主题色） | 字符宽度，只改 ASCII |
+| 3 | `Punctuation` | 中文「。」圆环 +「，」弯尾逗号（主题色） | 英文「,」弯尾逗号 +「.」圆点（灰） | 标点字形，与全半角独立 |
+| 4 | `Glyph` | 「快」字形轮廓（主题色） | 「全」字形轮廓（主题色） | 字形可见性，靠文字区分 |
+| 5 | `Sentence` | 三条圆头横线主题色，第三条略短 | 三行线灰，**第三条同长** | 整句开关，只靠颜色区分 |
+| 6 | `Settings` | 齿轮 + 中心圆孔（主题色） | 同左 | 纯动作，不表示状态 |
+| 7 | `Keyboard` | 三列键位 + 空格键，主题色外框/按键 | 按下＝主题色圆角底 + 白板 + 主题色键 | 软键盘显示 / 隐藏 |
 
-默认状态据此修正：`fullwidth = false`（半角），`english_punctuation = false`（中文标点）。
+默认状态：`fullwidth = false`（半角），`english_punctuation = false`（中文标点），
+`full_glyph = false`（快），`sentence_enabled = true`，`keyboard_visible = false`。
+状态到主/副态的映射在 `framework/platform/win32/ui/toolbar_state.hpp`。
 
-几何（相对 18×18 盒左上角）：
+矢量几何（18×18 画板坐标，y 向下；全部由 `build_artcraft_toolbar.py` 生成）：
 
-| 图标 | 图元 |
+| 图标 | 构造 |
 | --- | --- |
-| Open | 从 `ico/*-512.png` 按白色度阈值 128 提取负形，用 `potrace -a 1.0 -O 0.2` 追踪为 SVG，viewBox 收紧到图形边界、填充改主题色；`rsvg-convert` 栅格化为 16×16 后居中落入 18×18 白底图标盒。关态居中大写 `A`，14 pt Bold，`#383838` |
-| Width | 满月 `Ellipse(3,2,15,16)`；新月再叠白色 `Ellipse(6,1,18,13)` 挖出月牙 |
-| Punctuation | 中文圈 `Ellipse(2,8,8,14)` 白填充 + 主题色 2 px 描边；水滴 `Ellipse(11,2,15,6)` + 三角 `(13,5)(10,11)(15,9)`；英文态水滴缩至 0.8 倍置左、实心点 `Ellipse(10,10,14,14)` 置右 |
-| Glyph | 2026-12-06 起由 **photocraft 文字工具**重新渲染：`快` 16 pt、`全` 17 pt（Noto Sans CJK SC，主题色），在 18×18 盒内居中为 16×16 墨迹、四边各留 1 px，与其余图标视觉大小统一；运行时直接取位图，不再查字体 |
-| Sentence | 线 `(4,4)-(14,4)`、`(4,8)-(14,8)`、第三行 `(4,12)-(10,12)`；两态几何相同，仅颜色主题色 / 灰 |
-| Settings | `⚙`（U+2699）17 pt 居中，设计期一次性栅格化为 18×18 PNG（Noto Sans Symbols）；常态主题色，运行时直接取位图，不再用几何齿轮 |
-| Keyboard | 17 pt `⌨`（U+2328）**设计期一次性栅格化**为 18×18 PNG；常态主题色图形，按下态主题色底 + 白色图形，均从位图取用，运行时无字体依赖 |
+| Open 开态 | 从 `ico/*-512.png` 取白色负形掩膜，4× 超采样后 `potrace -a 1.0 -O 1.2 -t 10` 追踪平滑曲线，收入 18 盒（内容盒 15.3 pt）填主题色；单条多子路径矢量轮廓 |
+| Open 关态 | Noto Sans Bold `A` 字形经 fontTools 轮廓转路径，内容盒 11.4 pt，填 `#383838` |
+| Width | 满月 = 圆 (9,9) r 6.75；新月 = 同圆减去右上切圆 (11.97,6.03) r 6.36，外轮廓与满月同圆 |
+| Punctuation | 中：圆环 (6.0,11.9) 外 r 3.45 / 内 r 1.5（双轮廓）+ 弯尾逗号 (13.0,5.0) r 2.55，主题色；英：弯尾逗号 (5.55,4.95) r 2.05 + 圆点 (12.15,12.75) r 2.35，均 `#989898` |
+| Glyph | Noto Sans CJK SC Medium（ttc idx 2）的「快」/「全」字形轮廓，内容盒 15.7 pt，填主题色 |
+| Sentence | 三条胶囊线（高 1.9，圆头）：y=4.5 与 y=9.0 两条 x 3.5→14.5，第三条 y=13.5 且 x 3.5→10.4；两态几何相同，仅主题色 / `#989898` |
+| Settings | 根盘圆 (9,9) r 5.4 与 8 个圆角齿（中心半径 6.15、2.35×2.4、r 0.55，每 45° 一齿）经 `pathfinder.unite` 合并，再 `minusFront` 减去中心圆 (9,9) r 2.3 得圆孔 |
+| Keyboard | 常态：圆角外框 (1.5,3.4,15.0,11.2,r2.2) 减内孔 (3.0,4.9,12.0,8.2,r0.7) 得镂空框 + 3 列键（列心 x 5.7/9.0/12.3，行心 y 5.55/8.15/10.75，键 2.4×1.7 r0.55）+ 底行空格键（x 5.6，宽 6.8）；按下态：圆角底砖 (1.1,1.1,15.8,15.8,r3.0) 主题色 + 白底板 (2.7,4.5,12.6,9.0,r1.8) + 主题色键（列心 x 5.6/9.0/12.4，行心 y 5.3/8.05/10.8，键 2.4×1.9 r0.6，空格键同宽 6.8） |
 
-## 3. 软键盘标题栏图标（形态未调整）
+## 3. 软键盘标题栏图标（未在本轮重绘范围）
 
 标题栏 26 px 高，左端产品色 R 徽章 + 名称，右端页菜单 20×18、关闭 16×18；
 页菜单键盘轮廓与当前页打勾用产品色，常态 `#464646`，关闭恒灰。
+三枚 PNG（`softkey-menu-on/off`、`softkey-close`）沿用 2026-12-01 静态资产，
+仍存于 `pinyin/`、`xingma/`，不在 ArtCraft 13 画板之内。
 
-## 4. 落地影响（2026-12-01 已在 ros-pinyin 落地）
+## 4. ArtCraft 矢量资产与多分辨率位图
 
-| # | 位置 | 需要做的事 |
-| --- | --- | --- |
-| 1 | `imfw::ToolbarIcon` / `ToolbarState` | 新增 `Punctuation` + `english_punctuation`；枚举 6→7、`kToolbarIconCount=7`；默认 `fullwidth=false` |
-| 2 | `toolbar_window.cpp` | 条宽 128→148；`kRose` 改产品注入；Open 开态用反色 SVG 预生成位图、关态绘 A；Width 改满月/新月；Glyph 两态文字均主题色；Settings 直接绘制 `⚙` 位图；键盘直接绘制 `⌨` 位图；Punctuation 新增绘制与分发 |
-| 3 | `UI-ICON-REQUIREMENTS.md` | §1.2 六图标表同步为七图标；§1.4 补「反色 SVG 位图 / 文字 / ⚙、⌨ 位图」例外；软键盘与设置条款不变 |
-| 4 | `soft_keyboard.cpp` | 标题栏中性灰底、页菜单激活/打勾改产品色（本轮未调整形态） |
-| 5 | 资源链 | 主图标从 `ico/*-512.png` 追踪反色 SVG 后栅格化为 16 px，`⚙` 与两态 `⌨` 各预生成 18×18 PNG；运行时不做反色、不查字体。进 IME/framework 需过 `check_icons.py` 与 ICO 一致性闸门 |
-| 6 | 设置界面 | 「中/英标点」控件已随 R4 去重删除，Punctuation 按钮为唯一入口 |
+### 4.1 生成流程
 
-落地位置：`ros-pinyin/tools/mk_ui_icon_raster.py` 把本节 8 张 PNG 编成
-`framework/platform/win32/ui/ui_icon_raster.hpp`；`toolbar_window.cpp` 直接取游程位图，
-Glyph 用 `CreateUiFont(13, true)` 绘主题色文字，`Scheme::accent_rgb()` 注入产品色；
-`check_icons.py` 用本节 PNG 的 SHA-256 钉住生成快照，防止品牌稿与工具条分叉。
+`docs/icos/ui-icons/_build/build_artcraft_toolbar.py` 是可复现的唯一出图入口：
 
-## 5. 交付物
+1. 每个产品建一份 VectorCraft 原生文档，13 个 18×18 画板按 `toolbar-<key>-<state>`
+   命名（水平步距 28 pt），每个图标一个同名分组；齿轮/键盘外框/圆孔用
+   `object.pathfinder.unite` / `minusFront` 完成布尔造型；
+2. 通过 `flatpak run --command=vectorcraft-cli ai.storyteller.vectorcraft run --commands -`
+   无头批处理：stdin 下发命令 JSON，stdout 收结果（base64 回传），宿主机落盘；
+3. 同一份矢量文档按画板导出 `document.export`：SVG 1 份 + 透明底 PNG 六档
+   （scale = size/18），`document.save` 保留 `.vectorcraft` 母版；
+4. 18 px 档原样复制到 `pinyin/`、`xingma/`（沿用历史文件名），供运行时栅格头使用；
+5. 按原尺寸 PNG 拼出 `ui-icon-sheet.png` 总览图（不缩放）。
 
-- `ui-icon-sheet.png`：双产品七图标状态矩阵、软键盘标题栏、148 px 条带落位。
-- `pinyin/`、`xingma/`：各 16 枚设计对照 PNG（六组双态 + 设置单态 + 三枚标题栏图标）。
-- `svg/`：两产品反色 SVG（`pinyin-inverted.svg` / `xingma-inverted.svg`），由 512 原图白色负形追踪、主题色填充。
-- `_build/inverted-bitmaps/`：两份 16×16 透明位图，由 SVG 栅格化，落入 18 px 图标盒。
-- `_build/gear-bitmaps/`：两产品 18×18 `⚙` 位图；`_build/keyboard-bitmaps/`：两产品 × 两态 18×18 `⌨` 位图。
-- `_build/draw_ui_icons.py`：参数化生成脚本；`_build/validate.py`：尺寸、色值、SVG 与位图资产校验。
-  追踪用的中间 PGM 写在 `~/.workbuddy/tmp/ui-icons-trace/`，不入库。
+### 4.2 资产清单
 
-验收沿用需求 §4，另加：反色 SVG 主图标在 18 px 比直接缩放清晰且形状可辨、快/全两态同色且 16×16 墨迹与其他图标一致、
-设置与键盘均为预栅格位图（键盘按下反色）、整句第三行两态同长。
+| 路径 | 内容 |
+| --- | --- |
+| `artcraft/rosepinyin-toolbar.vectorcraft`、`artcraft/rosexingma-toolbar.vectorcraft` | 矢量母版，各 13 画板（18×18 pt）、同名分组、可继续在 VectorCraft 编辑 |
+| `artcraft/svg/<product>/toolbar-<key>-<state>.svg` | 26 份符号 SVG，`viewBox="0 0 18 18"`，`<title>` 为画板名 |
+| `artcraft/png/<size>/<product>/toolbar-<key>-<state>.png` | 156 份 RGBA 透明底位图；size ∈ {18,36,54,72,144,288} |
+| `pinyin/`、`xingma/` | 各 13 枚 18 px 工具条图标（与 `artcraft/png/18/` 逐字节一致）+ 3 枚软键盘标题栏图标 |
+| `ui-icon-sheet.png` | 1800×1340 总览图：两产品 13 状态（72 px 档）、148×26 条带落位（54 px 档）、open-on 分辨率阶梯（1:1） |
+| `_build/build_artcraft_toolbar.py` | 矢量绘制 + 导出 + 总览图生成脚本 |
+| `_build/validate.py` | 矢量/SVG/PNG 各档尺寸、18 px 副本一致、品牌色存在性校验 |
+
+分辨率档与用途：18 px＝运行时图标盒（编进 `ui_icon_raster.hpp`）；36/54/72 px＝
+1.5×/2×/3× 显示与文档插图；144/288 px＝4×/8× 高分屏、关于框或印刷展示。
+所有档位都由 VectorCraft 直接渲染，**不存在由 18 px 放大或由 512 px 缩小而来的位图**。
+
+### 4.3 运行时落地
+
+- `tools/mk_ui_icon_raster.py` 读 `artcraft/png/18/{pinyin,xingma}/toolbar-*.png`
+  共 26 枚，alpha 合成到白底后编码为 18×18 调色板 + 逐行游程，生成
+  `framework/platform/win32/ui/ui_icon_raster.hpp`（26 个 `Image`）；
+- `toolbar_window.cpp` 的 7 个按钮全部走 `draw_raster(dc, raster_for(...))`，
+  13 个状态槽由 `RasterSlot` 枚举索引；不再有 `CreateUiFont` 文字、`Ellipse`/
+  `LineTo` 图元绘制；`Scheme::accent_rgb()` 注入的产品色选择 pinyin/xingma 图集；
+- `tools/check_icons.py`（52 项）除原有的 ICO/PNG 契约外，钉住头文件里 26 枚
+  源 PNG 的 SHA-256，并核对母版、26 份 SVG、156 份 PNG 各档尺寸与 18 px 副本一致；
+- `tools/check_m1.py` R11/R12 断言已同步为「7 按钮全栅格、无 GDI 字体/几何绘制」；
+- 未做：运行时按 DPI 切换 36/72/144 px 档（当前仍取 18 px 档，由系统 DPI 拉伸）。
+
+## 5. 校验与复现
+
+```bash
+# 1) 重出矢量母版 + SVG + 6 档 PNG + 总览图（需要 vectorcraft flatpak、potrace、Pillow/numpy/fonttools）
+/home/twipty/.workbuddy/binaries/python/envs/default/bin/python \
+    docs/icos/ui-icons/_build/build_artcraft_toolbar.py
+
+# 2) 重编运行时栅格头
+/home/twipty/.workbuddy/binaries/python/envs/default/bin/python \
+    tools/mk_ui_icon_raster.py
+
+# 3) 校验资产与门禁
+/home/twipty/.workbuddy/binaries/python/envs/default/bin/python \
+    docs/icos/ui-icons/_build/validate.py
+python3 tools/check_icons.py     # 期望 52/52 PASS
+python3 tools/check_m1.py        # 期望 205/205 PASS
+```
+
+验收沿用需求 §4，另加：全部位图来自同一矢量母版、18 px 档在工具栏 18 px 盒内
+形状清晰可辨、快/全两态同色且墨迹大小一致、设置与键盘无字体依赖（键盘按下反色）、
+整句第三行两态同长。

@@ -38,19 +38,24 @@
 
 - 纯图标，**不渲染任何文字字幕**；单个图标按钮同时是「动作」与「状态指示器」（按钮与图标合一）。
 - 图标盒 18×18 px，按钮间距 20 px，7 枚按钮，条宽 148 px（旧文字版 274 px）。R11 按 `rose-im-brand/ui-icons/UI-ICON-SPEC.md` 的七图标矩阵落位。
-- R12 起按最新规格分两类：**Open 开态 / Settings / Keyboard 两态**直接取设计期预栅格位图（由 `tools/mk_ui_icon_raster.py` 编成 `ui_icon_raster.hpp` 的调色板+游程，运行时只 `CreateSolidBrush`+`FillRect`，不做 PNG 解码/字体查找）；**Glyph** 用 13 px 主题色文字；其余仍用 GDI 图元（`Rectangle`/`Ellipse`/`LineTo`）。托盘 ICO 兼容链不受影响。
+- 2026-12-15 ArtCraft 矢量重绘起：七枚按钮的 13 个状态（两产品 26 枚）全部由
+  `docs/icos/ui-icons/artcraft/` 的 `.vectorcraft` 母版直出 18 px 位图，经
+  `tools/mk_ui_icon_raster.py` 编成 `ui_icon_raster.hpp` 的调色板+游程；运行时只
+  `CreateSolidBrush`+`FillRect`，不做 PNG 解码/字体查找，也无 GDI 几何图元；主题色由
+  `Scheme::accent_rgb()` 注入并选择产品图集。规格见 `docs/icos/ui-icons/UI-ICON-SPEC.md`。
+  托盘 ICO 兼容链不受影响。
 
 ### 1.2 七枚图标清单
 
 | 序 | 枚举 | 语义 | 状态表现 | 点击动作 |
 | --- | --- | --- | --- | --- |
-| 1 | `ToolbarIcon::Open` | 中文 / 英文输入态 | 512 反色 SVG 预栅格主图标（主题色）=中文打开；墨色大写 `A`=英文 | `ToggleOpen` |
-| 2 | `ToolbarIcon::Width` | 全角 / 半角**字符宽度**（默认半角） | 主题色满月=全角（ASCII 转 U+FF01–U+FF5E）；主题色新月（白色挖出）=半角 | `ToggleWidth` |
-| 3 | `ToolbarIcon::Punctuation` | **中 / 英标点字形**（R11 独立按钮） | 主题色空心「。」圈 + 「，」水滴=中文标点；灰色「,」+「.」=英文标点 | `TogglePunctuation` |
-| 4 | `ToolbarIcon::Glyph` | `[快]` / `[全]` 字形可见性 | 13 px 主题色文字「快」/「全」，两态同色，仅字形不同 | `ToggleGlyph` |
-| 5 | `ToolbarIcon::Sentence` | 整句输入开关 | 三行线主题色=开、灰=关；第三行两态等长，只靠颜色区分 | `ToggleSentence` |
-| 6 | `ToolbarIcon::Settings` | 打开设置对话框（纯动作，无状态） | 主题色 ⚙ 预栅格位图（无运行时字体依赖） | `OpenSettings` |
-| 7 | `ToolbarIcon::Keyboard` | 软键盘显示 | 常态主题色 ⌨ 位图；按下＝主题色底 + 白色 ⌨ 反色位图 | `ToggleKeyboard` |
+| 1 | `ToolbarIcon::Open` | 中文 / 英文输入态 | 产品徽章负形矢量图标（主题色）=中文打开；墨色 `A` 字形轮廓=英文 | `ToggleOpen` |
+| 2 | `ToolbarIcon::Width` | 全角 / 半角**字符宽度**（默认半角） | 主题色满月=全角（ASCII 转 U+FF01–U+FF5E）；同圆减去切圆的新月=半角 | `ToggleWidth` |
+| 3 | `ToolbarIcon::Punctuation` | **中 / 英标点字形**（R11 独立按钮） | 主题色空心「。」圆环 +「，」弯尾逗号=中文标点；灰色「,」+「.」=英文标点 | `TogglePunctuation` |
+| 4 | `ToolbarIcon::Glyph` | `[快]` / `[全]` 字形可见性 | 主题色「快」/「全」字形轮廓，两态同色，仅字形不同 | `ToggleGlyph` |
+| 5 | `ToolbarIcon::Sentence` | 整句输入开关 | 三行圆头线主题色=开、灰=关；第三行两态等长，只靠颜色区分 | `ToggleSentence` |
+| 6 | `ToolbarIcon::Settings` | 打开设置对话框（纯动作，无状态） | 主题色 8 齿齿轮+圆孔矢量图标（无运行时字体依赖） | `OpenSettings` |
+| 7 | `ToolbarIcon::Keyboard` | 软键盘显示 | 常态主题色三列键位+空格键；按下＝主题色圆角底 + 白底板 + 主题色键 | `ToggleKeyboard` |
 
 状态→图标的映射集中在平台无关的 `imfw::ToolbarState::icon_active()`，Win32 绘制层与宿主测试共用同一份判据。
 

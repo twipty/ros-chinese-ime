@@ -22,6 +22,9 @@ Checks, all off checked-in files (no compiler, no Windows toolchain):
   6. both .rc files point at the .ico beside them
   7. both .rc files list that .ico in the CMake OBJECT_DEPENDS (otherwise
      swapping it silently keeps the old badge until a full rebuild)
+  8. the ArtCraft toolbar set (2026-12-15): the two .vectorcraft masters, 26
+     SVG exports with an 18x18 viewBox, 26 x 6 PNG size tiers (18..288 px)
+     whose IHDR matches the tier, and the 18 px copy in pinyin/ / xingma/
 
 Run directly or in CI (`Icon assets consistency gate` in engine-smoke).
 """
@@ -190,23 +193,79 @@ def run(root: Path) -> int:
         c.check(f"{cmake_rel}: {rc_name} OBJECT_DEPENDS includes {ico_name}", ok,
                 "swapping the ico would keep the old tray badge until a full rebuild")
 
-    # 2026-12-01 toolbar bitmaps: ui_icon_raster.hpp is a generated snapshot
-    # of rose-im-brand/ui-icons. Pin every source PNG by SHA-256 so a brand
-    # sheet change cannot silently leave the compiled toolbar on old art.
+    # 2026-12-15 ArtCraft vector redraw: ui_icon_raster.hpp is a generated
+    # snapshot of docs/icos/ui-icons/artcraft/png/18. Pin every source PNG by
+    # SHA-256 so a vector-master re-export cannot silently leave the compiled
+    # toolbar on old art.
     raster = root / "framework/platform/win32/ui/ui_icon_raster.hpp"
     if not raster.is_file():
         c.check("generated UI icon raster header exists", False, str(raster))
     else:
         text = raster.read_text(encoding="utf-8")
         pins = re.findall(r"// sha256\(([^)]+)\) = ([0-9a-f]{64})", text)
-        c.check("UI icon raster header pins all 12 source bitmaps", len(pins) == 12,
+        c.check("UI icon raster header pins all 26 source bitmaps", len(pins) == 26,
                 f"pins={len(pins)}")
+        c.check("UI icon raster header defines 26 images",
+                text.count("static const Image k") == 26,
+                f"images={text.count('static const Image k')}")
         brand = root / "docs" / "icos" / "ui-icons"
         for rel, digest in pins:
             src = brand / rel
             ok = src.is_file() and hashlib.sha256(
                 src.read_bytes()).hexdigest() == digest
             c.check(f"UI icon raster source {rel} matches pin", ok)
+
+    # 2026-12-15 ArtCraft toolbar set: vector masters -> SVG -> PNG tiers.
+    states = ("open-on", "open-off", "width-half", "width-full",
+              "punctuation-zh", "punctuation-en", "glyph-quick",
+              "glyph-full", "sentence-on", "sentence-off", "settings-single",
+              "keyboard-on", "keyboard-off")
+    art = "docs/icos/ui-icons/artcraft"
+    missing_docs = [f"{art}/{title}.vectorcraft"
+                    for title in ("rosepinyin-toolbar", "rosexingma-toolbar")
+                    if not (root / art / f"{title}.vectorcraft").is_file()]
+    c.check("ArtCraft native vector masters exist (2 products)", not missing_docs,
+            ", ".join(missing_docs))
+    svg_bad = []
+    for product in ("pinyin", "xingma"):
+        for state in states:
+            rel = f"{art}/svg/{product}/toolbar-{state}.svg"
+            path = root / rel
+            if not path.is_file():
+                svg_bad.append(rel)
+                continue
+            text = path.read_text(encoding="utf-8")
+            if 'viewBox="0 0 18 18"' not in text:
+                svg_bad.append(rel)
+    c.check("ArtCraft SVG exports: 26 masters with 18x18 viewBox",
+            not svg_bad, f"bad={len(svg_bad)}")
+    tiers = (18, 36, 54, 72, 144, 288)
+    png_bad = []
+    for size in tiers:
+        for product in ("pinyin", "xingma"):
+            for state in states:
+                rel = f"{art}/png/{size}/{product}/toolbar-{state}.png"
+                path = root / rel
+                if not path.is_file():
+                    png_bad.append(rel)
+                    continue
+                dims = png_dimension(path.read_bytes())
+                if dims != (size, size):
+                    png_bad.append(f"{rel}:{dims}")
+    c.check(f"ArtCraft PNG exports: {len(tiers) * 2 * len(states)} files at "
+            f"{'/'.join(str(s) for s in tiers)} px", not png_bad,
+            f"bad={png_bad[:3]}")
+    copy_bad = []
+    for product in ("pinyin", "xingma"):
+        for state in states:
+            name = f"toolbar-{state}.png"
+            src = root / art / "png" / "18" / product / name
+            dst = root / "docs/icos/ui-icons" / product / name
+            if not (src.is_file() and dst.is_file()
+                    and src.read_bytes() == dst.read_bytes()):
+                copy_bad.append(f"{product}/{name}")
+    c.check("pinyin/ and xingma/ 18 px copies equal the ArtCraft 18 px export",
+            not copy_bad, f"mismatch={copy_bad[:3]}")
 
     return c.summary()
 

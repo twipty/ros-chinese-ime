@@ -116,21 +116,28 @@ engine-smoke job（`Icon assets consistency gate` 步骤，Linux 上无需工具
 换图标不会触发增量重编。两者都已修复并由闸门防回归。本地验证：
 
 ```
-python3 tools/check_icons.py     # 期望 20/20 PASS
+python3 tools/check_icons.py     # 期望 52/52 PASS
 ```
 
 CI 的 publish 阶段仍保留 `llvm-readobj` 校验构建产物带 ICON 资源（二进制层），与这里的
 源码资产层互补：前者防「构建丢资源」，后者防「换图不同步」。
 
-## 7. 工具条 / 软键盘 UI 图标设计稿（2026-12-01）
+## 7. 工具条 / 软键盘 UI 图标（2026-12-15 ArtCraft 矢量重绘版）
 
-七枚工具条图标与软键盘标题栏图标的设计对照在 [`ui-icons/`](ui-icons/)：
-[规格说明](ui-icons/UI-ICON-SPEC.md) + [总览图](ui-icons/ui-icon-sheet.png)；
-两产品各有 16 枚 18×18 / 20×18 对照 PNG，以及反色 SVG、`⚙` / `⌨` 预栅格位图源资产。
+七枚工具条图标（13 个状态 × 2 产品）与软键盘标题栏图标的设计对照在 [`ui-icons/`](ui-icons/)：
+[规格说明](ui-icons/UI-ICON-SPEC.md) + [总览图](ui-icons/ui-icon-sheet.png)。
 
-- 主图标「开」态从 `ico/*-512.png` 提取白色负形，追踪为 `svg/*-inverted.svg` 后栅格化，
-  不从 512 直接缩放；`关` 态为大写 A。
-- 全/半角＝满月/新月、中英标点＝「。」+「，」/「,」+「.」、全/快＝文字、整句＝三行线、
-  设置＝`⚙` 位图、软键盘＝`⌨` 位图（按下反色）。具体坐标与状态语义见规格 §2。
-- 本目录是**设计对照与资源源**，尚未接入 `toolbar_window.cpp` / `soft_keyboard.cpp`；
-  与现有实现的差异及落地清单见规格 §4。`_build/draw_ui_icons.py` 可从仓库根目录重出全部对照稿。
+- **先矢量、再位图**：`ui-icons/_build/build_artcraft_toolbar.py` 通过 ArtCraft
+  VectorCraft 无头 CLI 为每个产品建 13 画板 18×18 的 `.vectorcraft` 母版
+  （`ui-icons/artcraft/`），再由同一矢量文档直出 26 份 SVG（`artcraft/svg/`）和
+  18/36/54/72/144/288 px 六档 RGBA 透明 PNG（`artcraft/png/`，共 156 份）。
+  所有档位都是矢量直出，没有由低清位图缩放放大或由 512 px 缩小的位图。
+- `ui-icons/pinyin/`、`ui-icons/xingma/` 保存 18 px 运行时档（与 `artcraft/png/18/`
+  逐字节一致）+ 3 枚软键盘标题栏静态图标（本轮未重绘）。
+- 运行时：`tools/mk_ui_icon_raster.py` 取 18 px 档编成 `ui_icon_raster.hpp`（26 枚），
+  `toolbar_window.cpp` 七个按钮全部按游程位图绘制，不再有 GDI 字体或几何图元；
+  `check_icons.py` 钉住 26 枚源 PNG 的 SHA-256 并校验母版/SVG/各档 PNG。
+- 几何要点：Open 开态是 512 徽章白色负形追踪的矢量轮廓、关态是 `A` 字形轮廓；
+  全/半角＝满月/同圆新月；中英标点＝「。」圆环+「，」弯尾逗号 / 「,」+「.」；
+  全/快＝「快」「全」字形轮廓；整句＝三条圆头线（第三行两态同长）；设置＝8 齿齿轮
+  圆孔；软键盘＝三列键位+空格键（按下为主题色底+白板+主题色键）。详见规格 §2。

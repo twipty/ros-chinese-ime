@@ -141,7 +141,7 @@ tag 前缀决定说明所在目录，由 `tools/check_release_version.py` 强制
 | 文件 | 内容 |
 | --- | --- |
 | [README.md](icos/README.md) | `ico/` 目录两枚单帧 16×16 ICO 与十个 PNG（16/24/32/48/512）的清单、场景用法、色值与使用约束；含 2026-11-29 拼音枇杷 / 形码聚花果双切换、b64 真源与 DIB 帧候选稿 |
-| [ui-icons/UI-ICON-SPEC.md](icos/ui-icons/UI-ICON-SPEC.md) | 七枚工具条图标 + 软键盘标题栏图标的双产品设计稿：状态语义、18px 坐标、反色 SVG/⚙/⌨ 位图源资产与落地差异；总览图 `ui-icon-sheet.png` |
+| [ui-icons/UI-ICON-SPEC.md](icos/ui-icons/UI-ICON-SPEC.md) | 七枚工具条图标 + 软键盘标题栏图标的双产品设计稿：状态语义、矢量几何、ArtCraft 母版（`.vectorcraft`）/SVG/18–288 px 六档位图资产与运行时落地；总览图 `ui-icon-sheet.png` |
 
 ### 留在原处的子系统文档（不归 docs/）
 
