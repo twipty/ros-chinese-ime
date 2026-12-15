@@ -202,6 +202,91 @@
       "note": ""
     },
     {
+      "at": "2026-12-09 10:27:59",
+      "stage": "S0",
+      "note": "新一轮：LiberNT T0 修复：COM 自注册 + HKCU Enable + SortOrder 兜底"
+    },
+    {
+      "at": "2026-12-09 10:32:46",
+      "stage": "S1",
+      "note": "S0 已确认，进入 S1 方案"
+    },
+    {
+      "at": "2026-12-09 10:34:24",
+      "stage": "S2",
+      "note": "S1 已确认，进入 S2 TDD"
+    },
+    {
+      "at": "2026-12-09 10:46:46",
+      "stage": "S3",
+      "note": "S2 已确认，进入 S3"
+    },
+    {
+      "at": "2026-12-09 10:48:50",
+      "stage": "S4",
+      "note": "S3 已确认，进入 S4"
+    },
+    {
+      "at": "2026-12-09 10:49:20",
+      "stage": "S5",
+      "note": "S4 已确认，进入 S5"
+    },
+    {
+      "at": "2026-12-09 10:50:49",
+      "stage": "S6",
+      "note": "S5 已确认，进入 S6"
+    },
+    {
+      "at": "2026-12-09 10:52:01",
+      "stage": "S7",
+      "note": "S6 已确认，进入 S7"
+    },
+    {
+      "at": "2026-12-10 08:53:39",
+      "stage": "S0",
+      "note": "新一轮：方向①：x64 自写激活调用方，ChangeCurrentLanguage(0804)+ActivateProfile 激活 TIP 接管键盘"
+    },
+    {
+      "at": "2026-12-10 09:21:09",
+      "stage": "S1",
+      "note": ""
+    },
+    {
+      "at": "2026-12-10 09:30:43",
+      "stage": "S2",
+      "note": ""
+    },
+    {
+      "at": "2026-12-10 19:09:56",
+      "stage": "S0",
+      "note": "新一轮：IID_IClassFactory 常量修复：解除 TIP COM 实例化前提阻断，重跑 T0 门禁"
+    },
+    {
+      "at": "2026-12-10 19:43:34",
+      "stage": "S1",
+      "note": ""
+    },
+    {
+      "at": "2026-12-10 19:52:06",
+      "stage": "S2",
+      "note": ""
+    },
+    {
+      "at": "2026-12-11 15:32:34",
+      "stage": "S0",
+      "note": "新一轮：LiberNT 最终解决：在 6084 上让 TIP 真正激活并上屏，收敛平台差异"
+    },
+    {
+      "at": "2026-12-11 16:16:46",
+      "stage": "S2",
+      "note": "按 B 路线写 tools/tip-harness"
+    },
+    {
+      "at": "2026-12-11 16:20:00",
+      "stage": "S0",
+      "note": "（记录修复）误触 state --round 2 产生的空轮已撤销，恢复本轮名称与 11 项改造清单"
+    },
+    {
       "at": "2026-12-12 01:10",
       "stage": "S1",
       "note": "S0/S1 已确认：顺带修 CLI（重打 payload）→ S1 v2"
@@ -287,14 +372,14 @@
       "note": "第17轮 P2：owner 裁定修中文态+全角（含数字字母符号）。根因是唯一全角分支带 !is_open 门，中文态空组合把 1-9/空格/符号全交系统半角。S2 落 chinese_idle_fullwidth_unit + 两路径同判据，宿主 33/33、check_m1 174/174、win32 构建通过；实机待验"
     },
     {
-      "at": "2026-12-13 13:56",
-      "stage": "S2→S7",
-      "note": "第16轮落实：DEF-014（is_tone_marker 剥轻声 5）+ DEF-013（装配末尾按 text 去重）。lexeval 58.20%→65.20%、未出现 55→0；6082 实机三词候选 1 命中、jisuanji 去重；P2 中文态全角实机 A/B 通过并关闭。遗留：payload 重打、DEF-012"
-    },
-    {
       "at": "2026-12-13 13:44",
       "stage": "S7",
       "note": "推送前发现本地/远端自 38c0d86 起分成两条链（18 对提交树全等、仅 SHA 不同，.git/shallow 挡住 merge-base）：备份分支 backup/pre-push-20261213，rebase --onto origin/main 重放 6 笔，HEAD 树 d9bb0669 不变，push 98ca669..ebbe6eb 快进成功。随后重打 payload 并复核全部门禁。"
+    },
+    {
+      "at": "2026-12-13 13:56",
+      "stage": "S2→S7",
+      "note": "第16轮落实：DEF-014（is_tone_marker 剥轻声 5）+ DEF-013（装配末尾按 text 去重）。lexeval 58.20%→65.20%、未出现 55→0；6082 实机三词候选 1 命中、jisuanji 去重；P2 中文态全角实机 A/B 通过并关闭。遗留：payload 重打、DEF-012"
     },
     {
       "at": "2026-12-13 14:40",
@@ -381,6 +466,51 @@
   "created_at": "2026-11-23 15:40:40",
   "updated_at": "2026-12-13 22:35",
   "rounds": [
+    {
+      "name": "轻声词条归一化：含 5 的词条永远不可达（DEF-014，owner 2026-12-13 指定走轮）",
+      "items": [
+        {
+          "item": "S0-需求澄清 v1：根因链逐行核对、三方案代价、连带影响、五问",
+          "at": "2026-12-13 12:48"
+        },
+        {
+          "item": "owner 答复五问：A / 先修 / 先定位 / DEF-013 并入；Q4 定位到「什么地方」走整句段",
+          "at": "2026-12-13 12:56"
+        },
+        {
+          "item": "S1 v1 + 确认单 + 确认状态：归一化 6 行、去重放装配末尾、9 条判据",
+          "at": "2026-12-13 13:00"
+        },
+        {
+          "item": "owner 2026-12-13 13:11「S1：授权你这轮按此方案落实」→ S2–S5 一次落实",
+          "at": "2026-12-13 13:11"
+        },
+        {
+          "item": "S2：pinyin.cpp is_tone_marker + syllable_of 一行；recompute 末尾按 text 去重并同步音节计数",
+          "at": "2026-12-13 13:36"
+        },
+        {
+          "item": "lexeval 500：首选 65.20%（≥63%）、未出现 0（≤5）、含轻声 69.6%；probe jisuanji 唯一",
+          "at": "2026-12-13 13:38"
+        },
+        {
+          "item": "S3 审计 + S5 健康：ctest 33/33、check_m1 174/174、check_core 10/10、check_docs 7/7、win32-mingw 通过",
+          "at": "2026-12-13 13:42"
+        },
+        {
+          "item": "6082 实机：换 system32\\rospinyin.ime（1,183,205 B）→ 重启 → 三轻声词候选 1 命中、jisuanji 去重、P2 全角 6 键",
+          "at": "2026-12-13 13:24"
+        },
+        {
+          "item": "S7 提交清单：发布包 payload 未重打（唯一未收口交付项）",
+          "at": "2026-12-13 13:54"
+        },
+        {
+          "item": "发布包 payload 重打：pack_payload.py + GUI 重建，exe 内 IME/DAT/CLI/LEX 逐字节命中，ctest 33/33",
+          "at": "2026-12-13 13:40"
+        }
+      ]
+    },
     {
       "at": "2026-11-23 15:40:49",
       "name": "M3 中文体验补齐：中文标点、全角/半角、中英状态记忆、Shift 临时英文、Ctrl+Space 热键、状态提示",
@@ -796,6 +926,57 @@
       "items": []
     },
     {
+      "at": "2026-12-09 10:27:59",
+      "name": "LiberNT T0 修复：COM 自注册 + HKCU Enable + SortOrder 兜底",
+      "items": []
+    },
+    {
+      "at": "2026-12-10 08:53:39",
+      "name": "方向①：x64 自写激活调用方，ChangeCurrentLanguage(0804)+ActivateProfile 激活 TIP 接管键盘",
+      "items": []
+    },
+    {
+      "at": "2026-12-10 19:09:56",
+      "name": "IID_IClassFactory 常量修复：解除 TIP COM 实例化前提阻断，重跑 T0 门禁",
+      "items": []
+    },
+    {
+      "at": "2026-12-11 15:32:34",
+      "name": "LiberNT 最终解决：在 6084 上让 TIP 真正激活并上屏，收敛平台差异",
+      "items": [
+        {
+          "item": "C1 | tip/guids.hpp | 改 | kIidIClassFactory Data1 由 0x101 改 0x1 + 两条 static_assert",
+          "at": "2026-12-11 12:56:42",
+          "done": false
+        },
+        {
+          "item": "C2 | tip/tsf_edit_session.cpp | 改 | InsertTextAtSelection flags 改 0、QI 认 IID_ITfEditSession",
+          "at": "2026-12-11 12:56:42",
+          "done": false
+        },
+        {
+          "item": "C3 | tip/tsf_register.cpp | 改 | 卸载三处修复：删 CLSID 整树、SortOrder 索引推进、回退无条件执行",
+          "at": "2026-12-11 12:56:46",
+          "done": false
+        },
+        {
+          "item": "C4 | tools/check_m1.py | 改 | 新增 T0-R5/R5b/R6/R7/R8/R9/R10/R10b/R11",
+          "at": "2026-12-11 12:56:46",
+          "done": false
+        },
+        {
+          "item": "C5 | tools/verify_t0_iid.py | 新增 | AC1–AC8 断言集中在一支",
+          "at": "2026-12-11 12:56:46",
+          "done": false
+        },
+        {
+          "item": "C6 | libernt/DEVELOPMENT-PLAN.md | 改 | 追加根因与结论",
+          "at": "2026-12-11 12:56:46",
+          "done": false
+        }
+      ]
+    },
+    {
       "at": "2026-12-12 00:52",
       "name": "DEF-011 字体卸载残留（双线所有权捕获 + 延迟删除）",
       "items": []
@@ -841,51 +1022,6 @@
         {
           "item": "S7：提交 976a51a（实现）+ 文档提交，推送远端",
           "at": "2026-12-13 12:20"
-        }
-      ]
-    },
-    {
-      "name": "轻声词条归一化：含 5 的词条永远不可达（DEF-014，owner 2026-12-13 指定走轮）",
-      "items": [
-        {
-          "item": "S0-需求澄清 v1：根因链逐行核对、三方案代价、连带影响、五问",
-          "at": "2026-12-13 12:48"
-        },
-        {
-          "item": "owner 答复五问：A / 先修 / 先定位 / DEF-013 并入；Q4 定位到「什么地方」走整句段",
-          "at": "2026-12-13 12:56"
-        },
-        {
-          "item": "S1 v1 + 确认单 + 确认状态：归一化 6 行、去重放装配末尾、9 条判据",
-          "at": "2026-12-13 13:00"
-        },
-        {
-          "item": "owner 2026-12-13 13:11「S1：授权你这轮按此方案落实」→ S2–S5 一次落实",
-          "at": "2026-12-13 13:11"
-        },
-        {
-          "item": "S2：pinyin.cpp is_tone_marker + syllable_of 一行；recompute 末尾按 text 去重并同步音节计数",
-          "at": "2026-12-13 13:36"
-        },
-        {
-          "item": "lexeval 500：首选 65.20%（≥63%）、未出现 0（≤5）、含轻声 69.6%；probe jisuanji 唯一",
-          "at": "2026-12-13 13:38"
-        },
-        {
-          "item": "S3 审计 + S5 健康：ctest 33/33、check_m1 174/174、check_core 10/10、check_docs 7/7、win32-mingw 通过",
-          "at": "2026-12-13 13:42"
-        },
-        {
-          "item": "6082 实机：换 system32\\rospinyin.ime（1,183,205 B）→ 重启 → 三轻声词候选 1 命中、jisuanji 去重、P2 全角 6 键",
-          "at": "2026-12-13 13:24"
-        },
-        {
-          "item": "S7 提交清单：发布包 payload 未重打（唯一未收口交付项）",
-          "at": "2026-12-13 13:54"
-        },
-        {
-          "item": "发布包 payload 重打：pack_payload.py + GUI 重建，exe 内 IME/DAT/CLI/LEX 逐字节命中，ctest 33/33",
-          "at": "2026-12-13 13:40"
         }
       ]
     },

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08 16:20:40",
+  "generated_at": "2026-12-11 16:45:36",
   "docs_scanned": 36,
   "findings": [
     {
@@ -2230,13 +2230,6 @@
     },
     {
       "doc": "docs/handover/HANDOVER.md",
-      "line": 672,
-      "kind": "symbol",
-      "value": "ImmIsIME",
-      "problem": "文档提到的符号在代码中找不到"
-    },
-    {
-      "doc": "docs/handover/HANDOVER.md",
       "line": 675,
       "kind": "path",
       "value": "win32ss/user/imm32",
@@ -2525,13 +2518,6 @@
     {
       "doc": "docs/handover/HANDOVER.md",
       "line": 766,
-      "kind": "symbol",
-      "value": "ImmGetCompositionStringW",
-      "problem": "文档提到的符号在代码中找不到"
-    },
-    {
-      "doc": "docs/handover/HANDOVER.md",
-      "line": 766,
       "kind": "path",
       "value": "\\uXXXX",
       "problem": "文档引用的路径不存在"
@@ -2611,13 +2597,6 @@
       "line": 853,
       "kind": "symbol",
       "value": "ASCII-LEAK",
-      "problem": "文档提到的符号在代码中找不到"
-    },
-    {
-      "doc": "docs/handover/HANDOVER.md",
-      "line": 855,
-      "kind": "symbol",
-      "value": "VkKeyScanW",
       "problem": "文档提到的符号在代码中找不到"
     },
     {
@@ -2883,13 +2862,6 @@
       "doc": "docs/handover/HANDOVER.md",
       "line": 1042,
       "kind": "symbol",
-      "value": "EnumProcessModules",
-      "problem": "文档提到的符号在代码中找不到"
-    },
-    {
-      "doc": "docs/handover/HANDOVER.md",
-      "line": 1042,
-      "kind": "symbol",
       "value": "Module32First",
       "problem": "文档提到的符号在代码中找不到"
     },
@@ -3038,13 +3010,6 @@
       "line": 1207,
       "kind": "symbol",
       "value": "EnumFontFamiliesExW",
-      "problem": "文档提到的符号在代码中找不到"
-    },
-    {
-      "doc": "docs/handover/HANDOVER.md",
-      "line": 1208,
-      "kind": "symbol",
-      "value": "DEFAULT_GUI_FONT",
       "problem": "文档提到的符号在代码中找不到"
     },
     {
@@ -4292,13 +4257,6 @@
       "kind": "path",
       "value": "win32ss/user/user32/misc/logon.c",
       "problem": "文档引用的路径不存在"
-    },
-    {
-      "doc": "docs/milestones/M0-REDLINE-REVIEW.md",
-      "line": 402,
-      "kind": "symbol",
-      "value": "LANGID",
-      "problem": "文档提到的符号在代码中找不到"
     },
     {
       "doc": "docs/milestones/M0-REDLINE-REVIEW.md",
@@ -6402,13 +6360,6 @@
     },
     {
       "doc": "docs/plan/PLAN.md",
-      "line": 201,
-      "kind": "symbol",
-      "value": "GCS_RESULTSTR",
-      "problem": "文档提到的符号在代码中找不到"
-    },
-    {
-      "doc": "docs/plan/PLAN.md",
       "line": 236,
       "kind": "symbol",
       "value": "Win32Host::can_render",
@@ -8048,16 +7999,84 @@
   ],
   "docs_touching_changes": [
     {
-      "changed": "framework/platform/win32/imm32/key_translate.cpp",
+      "changed": ".devloop/S2-实现.md",
+      "doc": "docs/plan/CROSSCUTTING-SCHEDULE.md"
+    },
+    {
+      "changed": "CMakeLists.txt",
+      "doc": "CMakeLists.txt"
+    },
+    {
+      "changed": "CMakeLists.txt",
+      "doc": "docs/README.md"
+    },
+    {
+      "changed": "CMakeLists.txt",
+      "doc": "docs/font/FONT-BUNDLING-ASSESSMENT.md"
+    },
+    {
+      "changed": "CMakeLists.txt",
       "doc": "docs/handover/CHANGELOG.md"
     },
     {
-      "changed": "framework/platform/win32/imm32/key_translate.cpp",
+      "changed": "CMakeLists.txt",
       "doc": "docs/handover/HANDOVER.md"
     },
     {
-      "changed": "framework/platform/win32/imm32/key_translate.cpp",
+      "changed": "CMakeLists.txt",
+      "doc": "docs/icos/README.md"
+    },
+    {
+      "changed": "CMakeLists.txt",
+      "doc": "docs/milestones/M0-REPORT.md"
+    },
+    {
+      "changed": "CMakeLists.txt",
+      "doc": "docs/milestones/M1-REPORT.md"
+    },
+    {
+      "changed": "CMakeLists.txt",
+      "doc": "docs/milestones/m2/M2-DATA-PLAN.md"
+    },
+    {
+      "changed": "CMakeLists.txt",
       "doc": "docs/plan/PLAN-MODULARIZATION.md"
+    },
+    {
+      "changed": "CMakeLists.txt",
+      "doc": "docs/reviews/ARCH-AUDIT-VERIFICATION.md"
+    },
+    {
+      "changed": "CMakeLists.txt",
+      "doc": "docs/reviews/PORTABILITY-UPSTREAM-64BIT-ARM64.md"
+    },
+    {
+      "changed": "CMakePresets.json",
+      "doc": "docs/handover/CHANGELOG.md"
+    },
+    {
+      "changed": "CMakePresets.json",
+      "doc": "docs/handover/HANDOVER.md"
+    },
+    {
+      "changed": "CMakePresets.json",
+      "doc": "docs/plan/PLAN-MODULARIZATION.md"
+    },
+    {
+      "changed": "CMakePresets.json",
+      "doc": "docs/reviews/ARCH-AUDIT-VERIFICATION.md"
+    },
+    {
+      "changed": "libernt/DEVELOPMENT-PLAN.md",
+      "doc": "docs/README.md"
+    },
+    {
+      "changed": "libernt/DEVELOPMENT-PLAN.md",
+      "doc": "docs/handover/HANDOVER.md"
+    },
+    {
+      "changed": "libernt/DEVELOPMENT-PLAN.md",
+      "doc": "docs/plan/CROSSCUTTING-SCHEDULE.md"
     },
     {
       "changed": "tools/check_m1.py",
@@ -8148,108 +8167,84 @@
       "doc": "docs/reviews/WINDOWS-GUI-COMPATIBILITY-ASSESSMENT.md"
     },
     {
-      "changed": "CMakePresets.json",
-      "doc": "docs/handover/CHANGELOG.md"
-    },
-    {
-      "changed": "CMakePresets.json",
-      "doc": "docs/handover/HANDOVER.md"
-    },
-    {
-      "changed": "CMakePresets.json",
-      "doc": "docs/plan/PLAN-MODULARIZATION.md"
-    },
-    {
-      "changed": "CMakePresets.json",
-      "doc": "docs/reviews/ARCH-AUDIT-VERIFICATION.md"
-    },
-    {
-      "changed": "CMakeLists.txt",
+      "changed": "tools/tip-harness/CMakeLists.txt",
       "doc": "CMakeLists.txt"
     },
     {
-      "changed": "CMakeLists.txt",
+      "changed": "tools/tip-harness/CMakeLists.txt",
       "doc": "docs/README.md"
     },
     {
-      "changed": "CMakeLists.txt",
+      "changed": "tools/tip-harness/CMakeLists.txt",
       "doc": "docs/font/FONT-BUNDLING-ASSESSMENT.md"
     },
     {
-      "changed": "CMakeLists.txt",
+      "changed": "tools/tip-harness/CMakeLists.txt",
       "doc": "docs/handover/CHANGELOG.md"
     },
     {
-      "changed": "CMakeLists.txt",
+      "changed": "tools/tip-harness/CMakeLists.txt",
       "doc": "docs/handover/HANDOVER.md"
     },
     {
-      "changed": "CMakeLists.txt",
+      "changed": "tools/tip-harness/CMakeLists.txt",
       "doc": "docs/icos/README.md"
     },
     {
-      "changed": "CMakeLists.txt",
+      "changed": "tools/tip-harness/CMakeLists.txt",
       "doc": "docs/milestones/M0-REPORT.md"
     },
     {
-      "changed": "CMakeLists.txt",
+      "changed": "tools/tip-harness/CMakeLists.txt",
       "doc": "docs/milestones/M1-REPORT.md"
     },
     {
-      "changed": "CMakeLists.txt",
+      "changed": "tools/tip-harness/CMakeLists.txt",
       "doc": "docs/milestones/m2/M2-DATA-PLAN.md"
     },
     {
-      "changed": "CMakeLists.txt",
+      "changed": "tools/tip-harness/CMakeLists.txt",
       "doc": "docs/plan/PLAN-MODULARIZATION.md"
     },
     {
-      "changed": "CMakeLists.txt",
+      "changed": "tools/tip-harness/CMakeLists.txt",
       "doc": "docs/reviews/ARCH-AUDIT-VERIFICATION.md"
     },
     {
-      "changed": "CMakeLists.txt",
+      "changed": "tools/tip-harness/CMakeLists.txt",
       "doc": "docs/reviews/PORTABILITY-UPSTREAM-64BIT-ARM64.md"
     },
     {
-      "changed": "cmake/StaticRuntime.cmake",
-      "doc": "CMakeLists.txt"
-    },
-    {
-      "changed": "cmake/StaticRuntime.cmake",
+      "changed": "tools/tip-harness/main.cpp",
       "doc": "docs/handover/CHANGELOG.md"
     },
     {
-      "changed": "cmake/StaticRuntime.cmake",
+      "changed": "tools/tip-harness/main.cpp",
       "doc": "docs/handover/HANDOVER.md"
     },
     {
-      "changed": "cmake/StaticRuntime.cmake",
+      "changed": "tools/tip-harness/main.cpp",
+      "doc": "docs/milestones/M0-REDLINE-REVIEW.md"
+    },
+    {
+      "changed": "tools/tip-harness/main.cpp",
+      "doc": "docs/plan/CROSSCUTTING-SCHEDULE.md"
+    },
+    {
+      "changed": "tools/tip-harness/main.cpp",
       "doc": "docs/plan/PLAN-MODULARIZATION.md"
     },
     {
-      "changed": "m0/vm/libernt/evidence/tsf-t0/result.md",
-      "doc": "docs/README.md"
+      "changed": "tools/tip-harness/main.cpp",
+      "doc": "docs/plan/ROADMAP.md"
     },
     {
-      "changed": "m0/vm/libernt/evidence/tsf-t0/result.md",
-      "doc": "docs/font/FULL-GLYPH-COVERAGE-PLAN.md"
+      "changed": "tools/tip-harness/main.cpp",
+      "doc": "docs/projectoverall.md"
     },
     {
-      "changed": "m0/vm/libernt/evidence/tsf-t0/result.md",
-      "doc": "docs/font/GLYPH-PROBE-GUEST-STEPS.md"
-    },
-    {
-      "changed": "m0/vm/libernt/evidence/tsf-t0/result.md",
-      "doc": "docs/font/RARE-CHAR-AND-GLYPH-SOLUTION.md"
-    },
-    {
-      "changed": "m0/vm/libernt/evidence/tsf-t0/result.md",
-      "doc": "docs/milestones/m2/M2-ACCEPTANCE.md"
-    },
-    {
-      "changed": "m0/vm/libernt/evidence/tsf-t0/result.md",
-      "doc": "docs/milestones/m2/M2-EXIT-GAP.md"
+      "changed": "tools/tip-harness/main.cpp",
+      "doc": "docs/reviews/ARCH-AUDIT-VERIFICATION.md"
     }
   ]
 }

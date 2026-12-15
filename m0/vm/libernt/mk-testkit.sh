@@ -4,7 +4,10 @@
 set -euo pipefail
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)
-SHARE="$REPO/m0/share"
+# DEF-020 M5: the clone profile has its own HTTP root (m0/share-clone, port
+# 8001). 6084 is the owner's machine; agent runs must pass SHARE=.../share-clone
+# and never touch the default share. Default stays the historical one.
+SHARE="${SHARE:-$REPO/m0/share}"
 PKG="$SHARE/pkg"
 KIT="$SHARE/testbat"
 KIT_SRC="$REPO/m0/vm/libernt/testbat"
@@ -19,16 +22,25 @@ copy() { # copy <src> <dst-name>
         echo "[kit] MISSING $1" >&2
         return 1
     fi
+    if [ "$(readlink -f "$1")" = "$(readlink -f "$PKG/$2")" ]; then
+        return 0  # already the staged copy (clone keeps dat under pkg/)
+    fi
     cp -f "$1" "$PKG/$2"
     printf '[kit] %-24s %12s B\n' "$2" "$(stat -c%s "$1")"
+}
+
+copy_data() { # copy_data <name>: 6084 keeps data at share root, clone at pkg/
+    local src="$SHARE/$1"
+    [ -f "$src" ] || src="$PKG/$1"
+    copy "$src" "$1"
 }
 
 copy "$REPO/build-cross/tools/install-rospinyin/install-rospinyin.exe" INST32.EXE
 copy "$REPO/build-cross64/tools/install-rospinyin/install-rospinyin.exe" INST64.EXE
 copy "$REPO/build-cross/ime/rospinyin.ime" rospinyin.ime
 copy "$REPO/build-cross64/tip/rospinyin-tip.dll" rospinyin-tip.dll
-copy "$SHARE/rospinyin.dat" rospinyin.dat
-copy "$SHARE/rospinyin-lexicon.dat" rospinyin-lexicon.dat
+copy_data rospinyin.dat
+copy_data rospinyin-lexicon.dat
 
 # 字体：优先用已缓存的，其次从 tools.iso 解出的目录取。
 if [ ! -f "$PKG/DROID.TTF" ]; then
@@ -40,7 +52,7 @@ fi
 {
     echo "# RosPinyin LiberNT test kit manifest"
     echo "# name<TAB>size<TAB>sha256"
-    echo "# generated $(date -u +%FT%TZ) from $(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo unknown)"
+    echo "# generated $(date -u +%FT%TZ) from $(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo unknown) ($(basename "$SHARE"))"
     for f in "$PKG"/* "$KIT"/*; do
         base=$(basename "$f")
         case "$base" in
@@ -52,5 +64,7 @@ fi
 mv -f "$KIT/MANIFEST.TXT.tmp" "$KIT/MANIFEST.TXT"
 
 echo "[kit] manifest: $(grep -vc '^#' "$KIT/MANIFEST.TXT") entries"
-echo "[kit] guest bootstrap:"
-echo "      md C:\\TEST & wget http://10.0.2.2:8000/testbat/get.bat -O C:\\TEST\\GET.BAT & C:\\TEST\\GET.BAT"
+HTTP_PORT=8000
+[ "$(basename "$SHARE")" = share-clone ] && HTTP_PORT=8001
+echo "[kit] guest bootstrap (http $HTTP_PORT):"
+echo "      md C:\\TEST & wget http://10.0.2.2:$HTTP_PORT/testbat/get.bat -O C:\\TEST\\GET.BAT & C:\\TEST\\GET.BAT"

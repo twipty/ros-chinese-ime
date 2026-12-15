@@ -140,62 +140,130 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-of
   <div class="meta">
     <span>dev-loop 1.17.2</span>
     <span>阶段 S0</span>
-    <span>轮次 LiberNT 双轨启动：A1 x64 构建门禁 + T0 空 TIP + 6084 QMP 通道</span>
+    <span>轮次 LiberNT 最终解决：在 6084 上让 TIP 真正激活并上屏，收敛平台差异</span>
     
-    <span>生成于 2026-12-08 16:05:52</span>
+    <span>生成于 2026-12-11 16:16:35</span>
     
   </div>
 </header>
-<div class="gates"><div class="gate"><div class="st">S0<span class="rev">v1</span></div><div class="nm">需求澄清</div><span class="pill ok">已确认</span><div class="note" title="开始按 liberNT 平台分支的计划实施开发；双轨按计划推进、先提交为基线、授权注入（qmp.py）、T0 空 TIP 起步；验收和约束都确认">开始按 liberNT 平台分支的计划实施开发；双轨按计划推进、先提交为基线、授权注入（qmp.py）、T0 空 TIP 起步；验收和约束都确认</div></div></div>
-<div class="stats"><div class="stat"><b>1</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>0</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>0</b><span>未闭环项</span></div></div>
+<div class="gates"><div class="gate"><div class="st">S0<span class="rev">v2</span></div><div class="nm">需求澄清</div><span class="pill ok">已确认</span><div class="note" title="确认此版S0,进入下一阶段；约束 K1–K13 全部不变，按这份执行">确认此版S0,进入下一阶段；约束 K1–K13 全部不变，按这份执行</div></div></div>
+<div class="stats"><div class="stat"><b>2</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>6</b><span>P1 实现问题</span></div><div class="stat"><b>1</b><span>P2 建议</span></div><div class="stat"><b>11</b><span>未闭环项</span></div></div>
 <div class="nav"><a href="看板.html">← 看整本看板</a><span>本页只含 S0 阶段的报告</span></div>
 <section class="card" id="stage-S0"><h2>S0 · 需求澄清</h2><div class="src">.devloop/S0-需求澄清.md</div><h2>S0 需求澄清</h2>
 <ul>
-<li>生成时间：2026-12-08 16:05:09</li>
-<li>轮次：LiberNT 双轨启动：A1 x64 构建门禁 + T0 空 TIP + 6084 QMP 通道</li>
-<li>技术栈：C++(92)、JavaScript(74)、TypeScript(24)、Python(23)、C/C++(16)、C(14)</li>
-<li>测试命令：<code>python3 tools/check_m1.py --root .</code>；<code>python3 tools/check_docs.py .</code>；<code>g++ -std=c++17 -fsyntax-only -D_WIN32 -D_WIN64 ...</code></li>
+<li>生成时间：2026-12-11 16:10（v2，插入测试宿主；v1 为 15:45 纯注册表路线）</li>
+<li>轮次：LiberNT 最终解决：在 6084 上让 TIP 真正激活并上屏，收敛平台差异</li>
+<li>技术栈：C++（TIP DLL / 测试宿主）、CMake（win64-cross）、Python（门禁）、QMP/guestctl（6084 注入）</li>
+<li>基线：<code>HEAD=09f328e</code>（IID + commit 链已修复并提交，未推送），<code>tip/</code> <code>tools/</code> 工作区干净</li>
+<li>测试命令：<code>python3 tools/check_m1.py</code>（151 条）、<code>python3 tools/check_docs.py .</code>（7/7）、<code>python3 tools/verify_t0_iid.py</code>（34 条）</li>
 </ul>
+<h3>v1 → v2 变更点（为什么插入宿主）</h3>
+<p>v1 的验证手段是「记事本 + 截图 + 注入」。起草后经核实，记事本在这条链上是<strong>不可观测的黑盒</strong>：失败时无法区分「桥没加载」「TIP 没激活」「键吞了但没提交」三种情况，前两轮的误判（ENG 布局假象、<code>m_focus=0</code> 假阴性）都源于此。经 owner 提议，本轮把「专用测试宿主」列为一等交付物，记事本降为最终验收。</p>
 <h3>需求原话</h3>
-<blockquote>开始按 liberNT 平台分支的计划实施开发。</blockquote>
-<blockquote>开工前结构化裁决（owner 2026-12-08）：① 双轨按计划推进（推荐）；② 先提交为基线（推荐）；③ 授权注入（qmp.py）；④ T0 空 TIP 起步（推荐）。</blockquote>
+<blockquote>暂不push,再开一轮，在libernt平台最终解决这件事</blockquote>
+<blockquote>提议：先做一个专用的测试宿主程序，在这个宿主程序中记录输入法的行为，而非使用记事本是否更好</blockquote>
+<blockquote>具备真实的输入文本框，支持真实打字上屏</blockquote>
+<blockquote>源码入库，产物不入库</blockquote>
+<h3>架构事实（决定了宿主的形态）</h3>
+<p>逐层核对 <code>~/.workbuddy/tmp/libernt-src</code>（<code>4b393a48</code>，与 6084 构建同源）：</p>
+<div class="table-wrap"><table><thead><tr><th>事实</th><th>证据</th></tr></thead><tbody>
+<tr><td><code>msftedit</code> 只是 <code>riched20</code> 的转发壳</td><td><code>dll/win32/msftedit/msftedit_main.c</code>（94 行）<code>register_classes()</code> 直接 <code>GetClassInfoW(RICHEDIT_CLASS20W)</code> → 注册为 <code>MSFTEDIT_CLASS</code></td></tr>
+<tr><td><code>riched20</code> <strong>不接 TSF</strong>，纯 IMM32</td><td>全目录搜 <code>ITfThreadMgr</code>/<code>ITextStoreACP</code>/<code>ITfDocumentMgr</code>/<code>ITfContext</code> → <strong>0 命中</strong>；输入法集成仅 <code>ImmGetContext</code>（<code>caret.c:329</code>、<code>editor.c:3919</code>）与 <code>WM_IME_SETCONTEXT/STARTCOMPOSITION/COMPOSITION/ENDCOMPOSITION</code>（<code>editor.c:4454-4549</code>）</td></tr>
+<tr><td>TSF 唯一入口是 <code>msctfime.ime</code></td><td><code>base/ctf/msctfime/</code>：<code>bridge.cpp</code>、<code>composition.cpp</code>、<code>compwnd.cpp</code>、<code>inputcontext.cpp</code></td></tr>
+</tbody></table></div>
+<p><strong>推论（本轮立项根据）</strong>：6084 上所有应用与控件（记事本 EDIT、RichEdit、msftedit）都是 IMM32 客户端，不存在 TSF 客户端。TIP 只能经下面这条桥被触发：</p>
+<pre class="code"><code>应用 IMM32 消息 → ImmGetContext → msctfime.ime → bridge.cpp → ITfThreadMgr → 我们的 TIP</code></pre>
+<p>因此历史现象得到统一解释：从外部进程直接走 TSF 去 <code>ActivateLanguageProfile</code> 反复拿不到有效 ThreadMgr——因为 ThreadMgr 只有 <code>msctfime</code> 会创建。</p>
+<h3>本轮交付物（两个）</h3>
+<h4>交付物 A：测试宿主 <code>tools/tip-harness/</code>（新增）</h4>
+<p><strong>形态</strong>：普通 Win32 窗口 + <strong>真实 EDIT 控件</strong>（不是自实现 ACP 的假 store）。用 EDIT 而非 RichEdit 的理由：两者在 LiberNT 上同走 IMM32，EDIT 是 user32 内置、无 DLL 依赖、<code>ImmGetContext</code>/<code>WM_IME_COMPOSITION</code> 行为完整；RichEdit 留作 AC 备选。</p>
+<p><strong>输入路径</strong>：<code>SendInput</code> 打进自己的窗口 → EDIT → IMM32 → <code>msctfime</code> 桥 → TSF → TIP → 字符落回 EDIT。<strong>与记事本完全同路</strong>，所以结论对真实应用有代表性。</p>
+<p><strong>双视角观测</strong>（记事本做不到的部分）：</p>
+<div class="table-wrap"><table><thead><tr><th>观测面</th><th>记录内容</th></tr></thead><tbody>
+<tr><td>IMM32 侧</td><td><code>WM_IME_SETCONTEXT</code> / <code>STARTCOMPOSITION</code> / <code>COMPOSITION</code> / <code>ENDCOMPOSITION</code> 的消息序列与时刻；<code>ImmGetContext</code> 返回的 HIMC 是否非空、每次调用是否变化；<code>ImmGetCompositionStringW(GCS_COMPSTR/GCS_RESULTSTR)</code> 的内容</td></tr>
+<tr><td>TSF 侧</td><td><code>CoCreateInstance(CLSID_TF_ThreadMgr)</code> 的 hr；<code>ITfThreadMgr::GetActiveLanguageProfile</code> 结果；<code>ITfInputProcessorProfiles::EnumLanguageProfiles(0804)</code> 枚举到的 profile 列表</td></tr>
+<tr><td>模块侧</td><td>进程内已加载模块里是否有 <code>msctfime.ime</code>、<code>msctf.dll</code>、<code>rospinyin-tip.dll</code>（<code>EnumProcessModules</code> 或 PE 遍历）</td></tr>
+<tr><td>结果</td><td><code>GetWindowTextLengthW</code> 前后增量、<code>GetWindowTextW</code> 取到的字符、退出码</td></tr>
+</tbody></table></div>
+<p><strong>输出</strong>：<code>harness.log</code>（行式 <code>TAG|step|detail</code>，UTF-8）+ 机器可断言的 JSON 摘要 + 退出码（0 = 全部期望满足）。日志写 EXE 同目录或 <code>--log &lt;path&gt;</code>。</p>
+<p><strong>按键驱动</strong>：<code>--keys &quot;a&quot;</code> / <code>--keys &quot;a,x,b&quot;</code> / <code>--script &lt;file&gt;</code>，内部用 <code>SendInput</code>（真实路径，等同手打），不用 <code>PostMessage</code>（会跳过 IMM32 的线程队列）。</p>
+<p><strong>构建</strong>：<code>tools/tip-harness/CMakeLists.txt</code> + 新开关 <code>ROSPINYIN_BUILD_TIP_HARNESS</code>（默认 OFF，<code>win64-cross</code> / <code>win64-mingw</code> preset 里 ON），链 <code>msctf ole32 user32 psapi</code>，产物 <code>rospinyin-tip-harness.exe</code>。</p>
+<h4>交付物 B：6084 上屏（本轮的真正目标，不是宿主本身）</h4>
+<p>宿主通过后，仍要在<strong>记事本</strong>里完成一次真实应用验收（AC7）。宿主是定位工具，不是验收终点。</p>
+<h3>上一轮结束时的处境（本轮前提，非需求）</h3>
+<p>2026-12-11 已提交 <code>09f328e</code>：<code>kIidIClassFactory</code> 改 <code>0x1</code>（加 <code>static_assert</code>）、<code>InsertTextAtSelection</code> 改 <code>flags=0</code> + QI 认 <code>IID_ITfEditSession</code>。 <strong>Win11 x64 上 AC6 四项判据全过</strong>（记事本按 <code>a</code> 上屏小写 <code>a</code>、目标进程加载修复 DLL、无新崩溃）。</p>
+<p><strong>但 6084 LiberNT 上从未用修复版跑过完整上屏。</strong> 历史结论停在两处：</p>
+<ol>
+<li><code>mozc-path/result.md</code>：修 IID 后走探针自带 <code>ActivateEx(0)</code>，<code>TIP::Activate CALLED</code> + <code>AdviseKeyEventSink hr=0</code> + <code>TestKeyDown(&#x27;A&#x27;) eaten=1</code> —— 说明<strong>激活链本身可用</strong>。</li>
+<li><code>retest-20261210/result.md</code> §4：真实应用（记事本）里没有组件调 <code>ActivateEx</code>，所以键不吞；随后做的 <code>IME File=msctfime.ime</code> 实验<strong>证伪</strong>，于是判定「系统配置路线已排除」。</li>
+</ol>
+<h3>本轮的新证据：上一轮的 IME File 实验写错了注册表键</h3>
+<p>源码基线 <code>~/.workbuddy/tmp/libernt-src</code>（<code>4b393a48</code>，与 6084 构建同源）。逐层核对 <code>ImmLoadLayout</code> 的分支（<code>subsystems/win/win32k/user/imm32/imm.c:83-93</code>）：</p>
+<pre class="code"><code>if (IS_IME_HKL(hKL) || !IS_CICERO_MODE() || IS_16BIT_MODE())  /* 非 Cicero */
+    pszSubKey = L&quot;System\\CurrentControlSet\\Control\\Keyboard Layouts\\&lt;HKL&gt;&quot;;
+else                                                          /* Cicero */
+    pszSubKey = L&quot;Software\\Microsoft\\Windows NT\\CurrentVersion\\IMM&quot;;</code></pre>
+<p><code>IS_IME_HKL(0x04090409)</code> 为假（<code>0x04090409 &amp; 0xF0000000 == 0x0 ≠ IME_MASK 0xE0000000</code>，<code>imm32_undoc.h:17,21</code>）。而 <code>Imm32LoadCtfIme</code> 恰恰硬编码用 <code>0x04090409</code>（<code>ctf.c:613</code>），且此时 Cicero 已开启 → <strong>实际读的是 <code>HKLM\Software\Microsoft\Windows NT\CurrentVersion\IMM</code> 的 <code>IME File</code></strong>。</p>
+<p>上一轮实验写的是 <code>Keyboard Layouts\00000409</code> 与 <code>00000804</code> 的 <code>IME File</code>（<code>imfile-experiment/02-imefile-apply.txt</code> 有回读为证）——<strong>这两个键在 Cicero 模式下根本不参与加载</strong>。所以「配置路线证伪」的结论不成立：实验没有真正触发 <code>LoadLibraryW(msctfime.ime)</code>。</p>
+<h4>完整链路（每条都有行号）</h4>
+<div class="table-wrap"><table><thead><tr><th>步</th><th>位置</th><th>行为</th><th>前置条件</th></tr></thead><tbody>
+<tr><td>1</td><td><code>ntuser/metric.c:32-38</code> <code>UserIsCTFIMEEnabled</code></td><td><code>SRVINFO_CTFIME_ENABLED</code> ← <code>IMM\DontLoadCTFIME</code> 未设 且 <code>UserIsIMMEnabled()</code></td><td>系统默认代码页为 DBCS，或 <code>IMM\LoadIMM=1</code></td></tr>
+<tr><td>2</td><td><code>imm.c:1025</code> <code>co_IntLoadKeyboardLayoutEx</code></td><td>加载布局时 <code>piiex = co_UserImmLoadLayout(hNewKL)</code></td><td>—</td></tr>
+<tr><td>3</td><td><code>kbdlayout.c:948</code> → <code>imm.c:71-115</code></td><td><code>ImmLoadLayout</code> 按上表分支读 <code>IME File</code></td><td>Cicero 模式 → 读 <code>CurrentVersion\IMM</code></td></tr>
+<tr><td>4</td><td><code>imm.c:883-889</code> <code>ImmGetContext</code></td><td>当前线程且 Cicero → <code>CtfImmTIMActivate(hNewKL)</code></td><td>应用调 <code>ImmGetContext</code>（宿主与记事本都会）</td></tr>
+<tr><td>5</td><td><code>ctf.c:1078-1145</code> <code>CtfImmTIMActivate</code></td><td>判 <code>CUAS</code>、logon、AppCompat → <code>ImmLoadIME</code> → <code>CtfImmCoInitialize</code> → <code>CtfImeCreateThreadMgr</code></td><td><code>HKLM\Software\Microsoft\CTF\SystemShared\CUAS=1</code>（<code>ctf.c:71-90</code>）</td></tr>
+<tr><td>6</td><td><code>ctf.c:591-662</code> <code>Imm32LoadCtfIme</code></td><td><code>ImmLoadLayout(0x04090409)</code> → <code>LoadLibraryW(szImeFile)</code></td><td>第 3 步读到了文件名</td></tr>
+<tr><td>7</td><td><code>msctfime/bridge.cpp:398-402</code></td><td>桥 <code>TF_CreateThreadMgr</code> → <code>ActivateEx(0)</code></td><td>桥被加载</td></tr>
+<tr><td>8</td><td><code>threadmgr.cpp:1047-1081</code></td><td><code>activate_default_textservice</code> → <code>find_user_input_method(0804)</code> → 我们的 TIP</td><td>TIP 已在 User Profile 注册</td></tr>
+</tbody></table></div>
+<p><strong>结论：第 3 步的键写错，导致第 6-7 步从未发生。</strong> 宿主的作用是把这 8 步逐步打点，第一次就能看出断在哪一步。</p>
 <h3>问答表</h3>
 <div class="table-wrap"><table><thead><tr><th>类别</th><th>问题</th><th>用户答案</th><th>对方案的影响</th></tr></thead><tbody>
-<tr><td>目标范围</td><td>这次要解决的具体问题是什么？（谁、什么场景、现在怎么难受）</td><td>「开始按 liberNT 平台分支的计划实施开发」；按 <code>libernt/DEVELOPMENT-PLAN.md</code> 双轨推进</td><td>先把 A1 的 x64 工具链/CI 门禁与 T-prep/T0 空 TIP 落地，解除「LiberNT 只有评估、没有可编译产物」的状态</td></tr>
-<tr><td>目标范围</td><td>涉及哪些入口（接口/页面/定时任务/消息）？有没有明确不做的范围？</td><td>「双轨按计划推进」「T0 空 TIP 起步」；计划明确 T0 不接引擎</td><td>入口 = CMakePresets/CI job、tip/ TIP DLL、6084 QMP 取证；不做 B1–B12 安装器 64 位化、C8–C10 句柄抽象、T1 引擎接入、T2 双包、i386 TIP</td></tr>
-<tr><td>边界异常</td><td>空值、默认值、超大值、重复提交分别怎么处理？</td><td>按计划「T0 四项全过才接引擎」，未取到证据标「未取证」，不假定通过</td><td>T0 四项任一失败即停在 T0；CI/语法检查失败即不登记完成；证据缺失写未取证，不写「通过」</td></tr>
-<tr><td>边界异常</td><td>失败/超时/重试要不要幂等？事务边界卡在哪一层？</td><td>「先提交为基线」；<code>stash@{0}</code> 保留、不整包 pop</td><td>基线 <code>7813d8d</code> 已提交；旧 stash 逐文件挑拣，不与新轮次混在一起；安装/卸载注册走幂等 API，重复注册不产生第二份实体</td></tr>
-<tr><td>验收标准</td><td>怎么判断做完了？逐条给可测的标准（带数值或可观察结果）。</td><td>owner 选择「T0 空 TIP 起步」，验收按计划 T0.1–T0.4 与 A1/A6 门禁</td><td>见下表 AC1–AC4：编译检查零错误、presets/CI 断言齐备、TIP 四步链路上屏、卸载无残留</td></tr>
-<tr><td>验收标准</td><td>谁来验、在哪个环境验、用什么数据验？</td><td>「授权注入（qmp.py）」；6084 VM 由 QMP 注入取证</td><td>我跑宿主静态检查与门禁；6084 用 <code>qmp.py --port 6614 --inject</code> 操作，截图与注册表回读存 <code>m0/vm/libernt/evidence/tsf-t0/</code></td></tr>
-<tr><td>约束兼容</td><td>存量数据和老接口要不要兼容？能否加表、加字段、改签名？</td><td>「按 liberNT 平台分支的计划实施开发」= 遵守计划 §0.3 不变量</td><td>i686 ReactOS 路径、16 个 IMM 导出、<code>.dat</code> v2 格式与冻结资产不动；TIP 为新增独立 DLL，不改引擎/数据/键策略</td></tr>
-<tr><td>约束兼容</td><td>性能、权限、审计日志有硬要求吗？能不能引入新依赖？</td><td>owner 未额外加码；计划 M0 红线与白名单证据门禁保持</td><td>不写 Preload、不设默认输入法；白名单仍只认 <code>ReactOS</code>；新增 <code>ole32</code>/<code>msctf</code> 仅在 x64/LiberNT 导入白名单内放行</td></tr>
+<tr><td>目标范围</td><td>这轮要做到什么程度？</td><td>「在libernt平台最终解决这件事」</td><td>目标＝6084 里按 <code>a</code> 上屏小写 <code>a</code>（与 Win11 同判据），不接受「配置路线排除」这类中间结论收尾</td></tr>
+<tr><td>验证手段</td><td>用记事本还是专用宿主？</td><td>「先做一个专用的测试宿主程序…而非使用记事本是否更好」</td><td>新增交付物 A；记事本降为最终验收（AC7），宿主负责逐层断点（AC3–AC6）</td></tr>
+<tr><td>宿主形态</td><td>宿主做到什么程度？</td><td>「具备真实的输入文本框，支持真实打字上屏」</td><td>真实 EDIT 控件 + <code>SendInput</code> 真实按键，禁用假 store / 自实现 ACP 充当结果</td></tr>
+<tr><td>入库口径</td><td>源码与产物如何入库？</td><td>「源码入库，产物不入库」</td><td><code>tools/tip-harness/</code> 源码 + CMake 入库；<code>.exe</code> 与日志走 <code>m0/</code>（已被 exclude）</td></tr>
+<tr><td>目标范围</td><td>失败时的退路？</td><td>待确认（见 AC8）</td><td>若 8 步全绿仍不上屏，允许退到「平台侧缺触发者」并给上游 issue 材料</td></tr>
+<tr><td>边界异常</td><td>能否改产品源码？</td><td>待确认</td><td>首选不改；只有诊断需要时加日志，验证后还原</td></tr>
+<tr><td>约束兼容</td><td>版本 / tag / 安装包？</td><td>沿用 K4</td><td>不 bump、不打 tag、不出包</td></tr>
 </tbody></table></div>
 <h3>约束清单</h3>
 <div class="table-wrap"><table><thead><tr><th>编号</th><th>类型</th><th>内容</th><th>用户原话</th><th>锚点</th></tr></thead><tbody>
-<tr><td>K1</td><td>范围</td><td>本轮双轨并行且 TIP 只做 T0 四项，不接引擎、不做双包</td><td>「双轨按计划推进」「T0 空 TIP 起步」</td><td><code>tip/</code>、<code>libernt/DEVELOPMENT-PLAN.md:168-177</code></td></tr>
-<tr><td>K2</td><td>必须</td><td>先把 12-08 改动提交为基线，stash 保留不 pop</td><td>「先提交为基线（推荐）」</td><td><code>git log -1 7813d8d</code></td></tr>
-<tr><td>K3</td><td>必须</td><td>6084 注入用 qmp.py，结果计入验收证据</td><td>「授权注入（qmp.py）」</td><td><code>m0/vm/qmp.py</code>、<code>start-libernt.sh:QMP</code></td></tr>
-<tr><td>K4</td><td>禁止</td><td>不写默认输入法、不写 <code>HKCU\Keyboard Layout\Preload</code>、不改冻结资产</td><td>「按 liberNT 平台分支的计划实施开发」（计划 §0.3 不变量）</td><td><code>tools/check_m1.py:479-495</code>、<code>payload_base64.hpp</code></td></tr>
-<tr><td>K5</td><td>必须</td><td>i686 ReactOS CI job 与严格导入断言保持原样，x64 单独分档</td><td>「双轨按计划推进」</td><td><code>.github/workflows/ci.yml:windows-build</code></td></tr>
+<tr><td>K1</td><td>禁止</td><td>不改冻结的 TIP 身份（CLSID / Profile GUID），否则已注册 guest 会留孤儿 Profile</td><td>上轮报告 §判定</td><td>`kClsidRosPinyinTip\</td><td>kGuidRosPinyinTipProfile`</td></tr>
+<tr><td>K2</td><td>禁止</td><td>不动码表/冻结资产，不刷 <code>rospinyin.dat</code>、不跑 <code>tools/mkdat</code></td><td>项目长期纪律</td><td>`rospinyin\.dat\</td><td>mkdat`</td></tr>
+<tr><td>K3</td><td>必须</td><td>只改常量值，不放宽 <code>DllGetClassObject</code> / <code>ClassFactory::QueryInterface</code> 的语义</td><td>「改正值 + 断言钉死」</td><td>`DllGetClassObject\</td><td>ClassFactory`</td></tr>
+<tr><td>K4</td><td>禁止</td><td>不 bump 版本、不打 tag、不出安装包</td><td>「不 bump、不打 tag」</td><td>`ime/version\.h\</td><td>check_release_version`</td></tr>
+<tr><td>K5</td><td>必须</td><td>留下防回归断言，值被改回 <code>0x00000101</code> 时门禁要变红</td><td>「断言钉死」</td><td>`check_m1\.py\</td><td>kIidIClassFactory`</td></tr>
+<tr><td>K6</td><td>禁止</td><td>方向① 半成品（<code>tip/activate.cpp</code>、<code>tip/activate.hpp</code>、<code>tip/activate_main.cpp</code>、CMake 的 <code>rospinyin-tip-activate</code> target、<code>check_m1</code> 的 T0-A1..A5）不入本轮提交</td><td>「保持停放」</td><td>人工核对</td></tr>
+<tr><td>K7</td><td>必须</td><td>每次 guest 取证后恢复正式 DLL、清掉探针与日志，guest 不留残留</td><td>项目长期纪律</td><td>人工核对</td></tr>
+<tr><td>K8</td><td>必须</td><td>Win11 若证实旧结论不成立，以「更正 + 保留旧记录」方式落文档，不删除历史断言</td><td>「更正 + 保留旧记录」</td><td><code>m0/vm/win11/evidence</code></td></tr>
+<tr><td>K9</td><td>禁止</td><td>本轮的提交只留在本地，不 push 到远端</td><td>「暂不push」</td><td>人工核对</td></tr>
+<tr><td>K10</td><td>禁止</td><td>不改平台源码、不换 LiberNT 镜像、不重编 win32k/imm32；平台差异只如实记录，不绕过</td><td>「在libernt平台最终解决」（要求解决而非改平台）</td><td>人工核对</td></tr>
+<tr><td>K11</td><td>必须</td><td>结论要区分「平台缺陷」与「我方配置缺失」，不得把配置错误写成平台不支持；旧结论被推翻时按 K8 方式更正</td><td>承接 K8 + 本轮性质</td><td><code>retest-20261210</code></td></tr>
+<tr><td>K12</td><td>必须</td><td>宿主的源码与构建定义入库（<code>tools/tip-harness/</code>），可执行文件与运行日志不入库</td><td>「源码入库，产物不入库」</td><td><code>tools/tip-harness</code></td></tr>
+<tr><td>K13</td><td>禁止</td><td>宿主不得用自实现 <code>ITextStoreACP</code> 或任何假文档充当结果；字符必须落进真实 EDIT/RichEdit 控件</td><td>「具备真实的输入文本框」</td><td><code>tools/tip-harness</code></td></tr>
 </tbody></table></div>
 <h3>验收标准</h3>
 <div class="table-wrap"><table><thead><tr><th>编号</th><th>场景</th><th>期望（可观察）</th><th>反例（不满足时）</th></tr></thead><tbody>
-<tr><td>AC1</td><td>Linux 宿主语法检查加 <code>-D_WIN32 -D_WIN64</code>，编译 <code>key_translate.cpp</code> 等 Win32 TU</td><td>g++ <code>-fsyntax-only</code> 退出码 0，<code>check_m1.py</code> ≥137/137 通过</td><td>出现 <code>(8 == 4)</code> 静态断言失败，或门禁条目数下降</td></tr>
-<tr><td>AC2</td><td>检查 <code>CMakePresets.json</code> 与 <code>ci.yml</code></td><td>存在 <code>win64-mingw</code>/<code>win64-cross</code> configure+build preset；<code>ci.yml</code> 有独立 MINGW64 job；i686 两 job 严格导入断言原样保留</td><td>只有 i686 preset/job，或 x64 产物没有单独导入表断言</td></tr>
-<tr><td>AC3</td><td>6084 上注册最小 TIP 并输入固定触发键</td><td>记事本上屏一个固定字符 <code>A</code>；输入语言对话框可见并可勾选 TIP</td><td>TIP 不在对话框、激活失败或按键不上屏</td></tr>
-<tr><td>AC4</td><td>卸载 TIP 后复查注册表</td><td><code>CTF\TIP</code> 与 <code>CTF\SortOrder\AssemblyItem</code> 中目标 CLSID/GUID 无残留；Preload 值未变</td><td>仍有目标 GUID 条目，或 Preload 被写入</td></tr>
+<tr><td>AC1</td><td>前置开关</td><td>6084 上 <code>CUAS=1</code>（<code>HKLM\Software\Microsoft\CTF\SystemShared</code>）；<code>UserIsCTFIMEEnabled</code> 为真（DBCS 代码页或 <code>IMM\LoadIMM=1</code>）；<code>CtfImmIsCiceroEnabled()=1</code></td><td>任一为假 → 先补，否则后面必失败</td></tr>
+<tr><td>AC2</td><td>读对键（本轮核心假设）</td><td><code>HKLM\Software\Microsoft\Windows NT\CurrentVersion\IMM</code> 存在 <code>IME File=msctfime.ime</code>（REG_SZ），且<strong>探针实测</strong> <code>ImmLoadLayout(0x04090409)</code> 能返回该文件名</td><td>只写了 <code>Keyboard Layouts\&lt;HKL&gt;</code>（即上轮做法）</td></tr>
+<tr><td>AC3</td><td>宿主可构建可运行</td><td><code>cmake --build --preset win64-cross</code> 产出 <code>rospinyin-tip-harness.exe</code>；6084 上启动后窗口与 EDIT 创建成功，<code>ImmGetContext(hwnd)</code> 非空，<code>harness.log</code> 落盘，空跑退出码 0</td><td>构建失败；或宿主起不来；或 <code>ImmGetContext</code> 返回 NULL 且日志未记录原因</td></tr>
+<tr><td>AC4</td><td>宿主观测到桥加载</td><td>宿主日志 `MODULE</td><td>msctfime.ime</td><td>loaded=1<code>，且 </code>TSF</td><td>TF_CreateThreadMgr</td><td>hr=0x00000000`</td><td>两项任一缺失，且日志给出 <code>hr=</code> 实际值说明失败原因</td></tr>
+<tr><td>AC5</td><td>宿主内 TIP 被激活</td><td>宿主日志 `MODULE</td><td>rospinyin-tip.dll</td><td>loaded=1<code> 且 </code>TIP</td><td>Activate</td><td>...<code> 与 </code>TIP</td><td>AdviseKeyEventSink</td><td>hr=0` 两条记录存在（进程内自证，不依赖外部 tasklist）</td><td>TIP DLL 未进宿主进程；或 <code>AdviseKeyEventSink</code> 返回非 0</td></tr>
+<tr><td>AC6</td><td><strong>宿主内上屏</strong></td><td><code>--keys a</code> 后 <code>GetWindowTextLengthW</code> 由 0 变 1，<code>GetWindowTextW</code> == <code>L&quot;a&quot;</code>（U+0061）；<code>--keys &quot;a,Shift+a,x,b&quot;</code> 后依次得到 <code>a</code>,<code>a</code>,<code>x</code>,<code>b</code>（Shift+A 仍小写 <code>a</code>）；退出码 0</td><td>长度不变（键被吞无提交）；或得到 <code>A</code>（未吞键）；或 <code>x</code>/<code>b</code> 也不上屏（宿主注入路径有问题）</td></tr>
+<tr><td>AC7</td><td><strong>记事本最终验收</strong></td><td>记事本按 <code>a</code> 后字符数 <strong>86→87</strong>，新增字符 <code>&#x27;a&#x27;</code>；<code>Shift+A</code> 后 <strong>87→88</strong> 仍为 <code>&#x27;a&#x27;</code>；<code>x</code>、<code>b</code> 分别 <strong>88→89、89→90</strong></td><td>与 AC6 不一致（宿主绿而记事本红 → 宿主失真，需修宿主而非改判 AC7）</td></tr>
+<tr><td>AC8</td><td>平台结论收敛</td><td>报告出现<strong>逐条步号 1-8</strong> 表格，每行字段 <code>执行=是/否</code>、<code>实测值=&lt;实际回读&gt;</code>；若 AC7 通过则第 3 步字段值 = <code>Software\Microsoft\Windows NT\CurrentVersion\IMM</code>；若仍失败则第一个 <code>执行=否</code> 的步号字段值 = 实际断点步号</td><td>结论里出现「平台不支持」而无步号；或字段仍为「见上文」这类指代</td></tr>
 </tbody></table></div>
 <h3>待定与假设</h3>
-<ol>
-<li>x64 产物由 CI MINGW64 job 验证；本机无交叉编译器，CI 回传前不报「已验收」。</li>
-<li><code>msctf.h</code> 在 MinGW-w64 固定版本的接口覆盖未实测；T5 探针失败时按 T5 补自带头并登记许可证。</li>
-<li>T0 实机取证前 6084 差分盘需 <code>reset</code> 到干净基底；截图未取到一律标「未取证」。</li>
-<li><code>RemoveLanguageProfile=E_NOTIMPL</code> 为平台限制，卸载走 <code>UnregisterProfile</code> 直删表路径并记录。</li>
-<li>TIP CLSID / LanguageProfile GUID 固定在 <code>tip/guids.hpp</code>，后续发布不得更改。</li>
-</ol>
-<h3>弹窗记录</h3>
-<div class="table-wrap"><table><thead><tr><th>轮次</th><th>时间</th><th>问了什么</th><th>用户怎么回</th></tr></thead><tbody>
-<tr><td>1</td><td>2026-12-08 15:45</td><td>实施范围 / 工作区基线 / 6084 注入授权 / TIP 首轮深度（四项结构化选择）</td><td>双轨按计划推进；先提交为基线；授权注入（qmp.py）；T0 空 TIP 起步</td></tr>
-</tbody></table></div></section>
+<ul>
+<li><strong>A1</strong>：<code>IME File</code> 值应写 <code>msctfime.ime</code>（相对文件名，<code>Imm32GetSystemLibraryPath</code> 会拼到 <code>System32</code>），不写绝对路径。</li>
+<li><strong>A2</strong>：改注册表后需要<strong>重新加载键盘布局</strong>（<code>LoadKeyboardLayout</code> 或重启）才会走到 <code>co_UserImmLoadLayout</code>；<code>system_reset</code> 在 LiberNT 上不可靠（历史坑），优先用注销/重开进程 + 显式 <code>LoadKeyboardLayout</code>。</li>
+<li><strong>A3</strong>：<code>Imm32IsTIMDisabledInRegistry</code> 要求 <code>HKCU\Software\Microsoft\CTF\Disable Thread Input Manager</code> <strong>不存在或为 0</strong>——要顺手确认没被历史实验写脏。</li>
+<li><strong>A4</strong>：6084 当前 STOPPED；需要 <code>start-libernt.sh start</code> 起 VM，QMP 端口 6614。</li>
+<li><strong>A5</strong>：宿主源码入 <code>tools/tip-harness/</code>（按 K12 入库）；一次性诊断探针仍放 <code>m0/share</code>（gitignore），不进产品构建链。</li>
+<li><strong>A6</strong>：本轮不 push（K9），提交只提交产品侧与宿主源码。</li>
+<li><strong>A7</strong>：宿主用 EDIT 而非 RichEdit——<code>riched20</code> 同样纯 IMM32，两者路径等价，EDIT 无 DLL 依赖。若发现 EDIT 的 <code>WM_IME_*</code> 行为不足以承载（例如 <code>WM_IME_COMPOSITION</code> 不落字符），则切 RichEdit（<code>MSFTEDIT_CLASS</code>），仍满足 K14。</li>
+<li><strong>A8</strong>：宿主日志格式定为行式 <code>TAG|key|value</code>，便于 <code>grep</code> 断言；JSON 摘要用于门禁，二者同源生成。</li>
+</ul></section>
 <footer>由 dev-loop 生成 · 报告只读，改动请在 .devloop/ 下的 Markdown 里做</footer>
 </div></body></html>

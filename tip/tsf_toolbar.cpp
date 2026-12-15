@@ -22,10 +22,57 @@
 
 #include <windows.h>
 
+#include <cstddef>
+#include <vector>
+
 namespace rospinyin::tip {
 namespace {
 
 using imfw::tsf::Session;
+
+// Defined below; hoisted so the reconciliation helpers can use the same
+// thread-level UI handle as the toolbar bridge.
+rpimm::InputContext ui_handle(TextService* service);
+
+// DEF-020 A: one slot per active TextService in this process. The tray's
+// WM_TIMER walks these slots; a service that is not the foreground one keeps
+// its UI hidden instead of adding another notification icon.
+struct FocusSlot {
+    TextService* service;
+    bool shown;
+};
+std::vector<FocusSlot> g_focus_slots;
+
+FocusSlot* slot_for(TextService* service) {
+    for (FocusSlot& slot : g_focus_slots) {
+        if (slot.service == service) return &slot;
+    }
+    return nullptr;
+}
+
+void hide_ui(TextService* service) {
+    imfw::UiToolbarHide(ui_handle(service));
+    imfw::UiHide(ui_handle(service));  // composition + candidates, no new API
+    tray_hide(service);
+}
+
+// The single show/hide decision. A repeated call with the same answer is a
+// no-op, so the watchdog never repaints a toolbar that is already visible.
+void toolbar_reconcile(TextService* service) {
+    if (service == nullptr) return;
+    FocusSlot* slot = slot_for(service);
+    if (slot == nullptr) return;
+    const bool want = tip_has_foreground_focus(service);
+    if (want == slot->shown) return;
+    slot->shown = want;
+    if (want) {
+        service->adopt_focus_context();
+        toolbar_sync(service);
+        tray_show(service);
+    } else {
+        hide_ui(service);
+    }
+}
 
 // The UI store is keyed by an opaque handle. A TextService is one per thread
 // and alive for the whole activation, exactly like an IMM32 HIMC: it is the
@@ -125,38 +172,71 @@ void TextService::adopt_focus_context() {
     doc->Release();
 }
 
+bool TextService::has_focus_document() const {
+    if (m_thread_mgr == nullptr) return false;
+    ITfDocumentMgr* doc = nullptr;
+    if (FAILED(m_thread_mgr->GetFocus(&doc)) || doc == nullptr) return false;
+    ITfContext* top = nullptr;
+    const bool editable = SUCCEEDED(doc->GetTop(&top)) && top != nullptr;
+    if (top != nullptr) top->Release();
+    doc->Release();
+    return editable;
+}
+
 void toolbar_activate(TextService* service) {
     if (service == nullptr) return;
     const imfw::UiToolbarBridge bridge{service, &bridge_state, &bridge_action,
                                        &bridge_reload};
     imfw::UiToolbarSetBridge(ui_handle(service), bridge);
-    service->adopt_focus_context();
-    toolbar_sync(service);
-    tray_show(service);
+    if (slot_for(service) == nullptr)
+        g_focus_slots.push_back(FocusSlot{service, false});
+    // The watchdog must run even while every host is non-foreground: that is
+    // the only way a lost OnSetFocus(FALSE) can ever be recovered.
+    tray_watchdog_start();
+    toolbar_reconcile(service);
 }
 
 void toolbar_deactivate(TextService* service) {
     if (service == nullptr) return;
-    tray_hide(service);
-    imfw::UiToolbarHide(ui_handle(service));
+    hide_ui(service);
+    for (std::size_t i = 0; i < g_focus_slots.size(); ++i) {
+        if (g_focus_slots[i].service == service) {
+            g_focus_slots.erase(g_focus_slots.begin() + static_cast<std::ptrdiff_t>(i));
+            break;
+        }
+    }
+    if (g_focus_slots.empty()) tray_watchdog_stop();
     imfw::UiToolbarClearBridge(ui_handle(service));
     imfw::UiDestroy(ui_handle(service));  // frees the per-thread UI context
 }
 
 void toolbar_set_focus(TextService* service, bool foreground) {
     if (service == nullptr || service->client_id() == 0) return;
-    if (foreground) {
-        service->adopt_focus_context();
-        toolbar_sync(service);
-        tray_show(service);
-    } else {
-        imfw::UiToolbarHide(ui_handle(service));
-        tray_hide(service);
+    FocusSlot* slot = slot_for(service);
+    if (slot == nullptr) return;
+    if (!foreground) {
+        // TSF says this TIP lost focus: hide immediately instead of waiting
+        // for the next tick. The watchdog keeps polling in case TSF is wrong.
+        if (slot->shown) {
+            slot->shown = false;
+            hide_ui(service);
+        }
+        return;
     }
+    toolbar_reconcile(service);
+}
+
+void toolbar_watchdog_tick() {
+    for (std::size_t i = 0; i < g_focus_slots.size(); ++i)
+        toolbar_reconcile(g_focus_slots[i].service);
 }
 
 void toolbar_sync(TextService* service) {
     if (service == nullptr) return;
+    // A key may arrive while another host owns the foreground; never let a
+    // state repaint resurrect a toolbar/tray icon the watchman just hid.
+    FocusSlot* slot = slot_for(service);
+    if (slot != nullptr && !slot->shown) return;
     Session* session = active_session(service);
     if (session != nullptr) {
         imfw::UiToolbarShow(ui_handle(service), session->host.is_open(),

@@ -2,7 +2,7 @@
 rem RosPinyin LiberNT test kit -- bootstrap / refresh the scripts in C:\TEST
 rem Host injects one line only:
 rem   md C:\TEST & wget http://10.0.2.2:8000/testbat/get.bat -O C:\TEST\GET.BAT & C:\TEST\GET.BAT
-set SRV=http://10.0.2.2:8000/testbat
+if "%SRV%"=="" set SRV=http://10.0.2.2:8000/testbat
 set T=C:\TEST
 if not exist "%T%" md "%T%"
 echo [get] source %SRV%

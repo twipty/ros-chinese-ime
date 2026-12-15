@@ -2298,6 +2298,53 @@ def run(root: Path) -> int:
     c.check("P5: dat_format stays freeze (the binary-pinned contract)",
             pinned == "freeze", "found %r" % pinned)
 
+    # DEF-020 A (round 20): per-process foreground watchdog. These are the
+    # static half of AC1/AC2; the dynamic half is the clone/Win11 evidence in
+    # S6. Literal checks stay here so a "fix" that merely deletes the tray
+    # icon cannot turn the counter green.
+    tray_a = strip_cpp_comments(read(root, "tip/tsf_tray.cpp"))
+    bar_a = strip_cpp_comments(read(root, "tip/tsf_toolbar.cpp"))
+    tip_hdr_a = strip_cpp_comments(read(root, "tip/tip_internal.hpp"))
+    ui_hdr_a = strip_cpp_comments(read(root, "framework/platform/win32/imm32/ime_ui.h"))
+    c.check("DEF020-A1: one foreground predicate, TSF focus + Win32 cross-check",
+            "bool tip_has_foreground_focus" in tray_a
+            and "has_focus_document()" in tray_a
+            and "GetWindowThreadProcessId" in tray_a
+            and "tip_has_foreground_focus(TextService* service)" in tip_hdr_a,
+            "a single predicate must be shared by the tray and the toolbar; "
+            "Win32 foreground alone is not enough (S1 implementation constraint)")
+    c.check("DEF020-A2: watchdog timer survives hidden icons and reconciles all hosts",
+            "WM_TIMER" in tray_a and "kTrayWatchdogId" in tray_a
+            and "toolbar_watchdog_tick();" in tray_a
+            and "void toolbar_watchdog_tick()" in bar_a
+            and "tray_watchdog_start();" in bar_a
+            and "if (g_focus_slots.empty()) tray_watchdog_stop();" in bar_a,
+            "the timer must stay armed while every host is non-foreground, "
+            "otherwise a lost OnSetFocus(FALSE) can never recover")
+    c.check("DEF020-A3: losing focus cascades toolbar, candidates and tray",
+            "void hide_ui(TextService* service)" in bar_a
+            and "UiToolbarHide(ui_handle(service));" in bar_a
+            and "UiHide(ui_handle(service));" in bar_a
+            and "tray_hide(service);" in bar_a
+            and "slot->shown = false;" in bar_a,
+            "reuse the existing UiToolbarHide/UiHide instead of adding a "
+            "shared-layer entry; no toolbar/candidate orphan after focus loss")
+    c.check("DEF020-A4: TaskbarCreated re-adds only through reconciliation",
+            "g_taskbar_created" in tray_a
+            and "g_tray_added = false;" in tray_a
+            and "toolbar_watchdog_tick();" in tray_a
+            and not re.search(r"if \(g_tray_owner != nullptr\)\s*tray_add\(\)", tray_a),
+            "a stale host must not resurrect its rose when explorer restarts")
+    c.check("DEF020-A5: tray message semantics are not versioned",
+            "NIM_SETVERSION" not in tray_a and "NOTIFYICON_VERSION_4" not in tray_a,
+            "VERSION_4 changes lParam to event ids and breaks tray_proc's "
+            "WM_LBUTTONUP/WM_RBUTTONUP dispatch")
+    c.check("DEF020-A6: share-layer API surface unchanged by A",
+            "UiToolbarForeground" not in ui_hdr_a
+            and "UiToolbarWatchdog" not in ui_hdr_a
+            and "UiTrayHide" not in ui_hdr_a,
+            "A lives entirely in tip/; the IMM32 bridge header gains no entry")
+
     return c.summary()
 
 

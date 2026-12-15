@@ -2,7 +2,7 @@
 rem Fetch the current build payloads into C:\TEST\PKG (32-bit IMM32 set)
 rem and C:\TEST\PKG64 (64-bit TIP set). Payload file names are NOT cosmetic:
 rem the installer copies <name> from its own directory into System32.
-set SRV=http://10.0.2.2:8000/pkg
+if "%SRV%"=="" set SRV=http://10.0.2.2:8000/pkg
 set T=C:\TEST
 set P=%T%\PKG
 set Q=%T%\PKG64

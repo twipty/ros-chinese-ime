@@ -139,88 +139,83 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-of
   <h1>S7 · 提交</h1>
   <div class="meta">
     <span>dev-loop 1.17.2</span>
-    <span>阶段 S7</span>
-    <span>轮次 LiberNT 双轨启动：A1 x64 构建门禁 + T0 空 TIP + 6084 QMP 通道</span>
+    <span>阶段 S2</span>
+    <span>轮次 LiberNT 最终解决：在 6084 上让 TIP 真正激活并上屏，收敛平台差异</span>
     
-    <span>生成于 2026-12-08 16:31:15</span>
+    <span>生成于 2026-12-12 00:56:54</span>
     
   </div>
 </header>
-<div class="gates"><div class="gate"><div class="st">S7<span class="rev">v2</span></div><div class="nm">提交</div><span class="pill ok">已确认</span><div class="note" title="清单已核对，haiku 资产已排除；按 liberNT 计划本地提交，不推送不打 tag">清单已核对，haiku 资产已排除；按 liberNT 计划本地提交，不推送不打 tag</div></div></div>
-<div class="stats"><div class="stat"><b>8</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>0</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>0</b><span>未闭环项</span></div></div>
+<div class="gates"><div class="gate"><div class="st">S7<span class="rev">v4</span></div><div class="nm">提交</div><span class="pill ok">已确认</span><div class="note" title="先提交本地，然后小心地合并到远端">先提交本地，然后小心地合并到远端</div></div></div>
+<div class="stats"><div class="stat"><b>8</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>6</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>15</b><span>未闭环项</span></div></div>
 <div class="nav"><a href="看板.html">← 看整本看板</a><span>本页只含 S7 阶段的报告</span></div>
 <section class="card" id="stage-S7"><h2>S7 · 提交</h2><div class="src">.devloop/S7-提交清单.md</div><h2>提交清单（待确认）</h2>
 <ul>
-<li>生成时间：2026-12-08 16:31:07</li>
-<li>文件数：23（+10157 / -23491）</li>
+<li>生成时间：2026-12-12 00:56:41</li>
+<li>文件数：6（+182 / -39）</li>
 <li>分支：main</li>
-<li>当前 HEAD：7813d8d</li>
+<li>当前 HEAD：1f2cf1d</li>
 </ul>
 <h3>提交内容</h3>
 <div class="table-wrap"><table><thead><tr><th>状态</th><th>文件</th><th>增/删</th></tr></thead><tbody>
-<tr><td></td><td><strong>(根目录)</strong>（2）</td><td></td></tr>
-<tr><td>M</td><td><code>CMakeLists.txt</code></td><td>+10/-0</td></tr>
-<tr><td>M</td><td><code>CMakePresets.json</code></td><td>+38/-0</td></tr>
-<tr><td></td><td><strong>.github</strong>（1）</td><td></td></tr>
-<tr><td>M</td><td><code>.github/workflows/ci.yml</code></td><td>+73/-2</td></tr>
-<tr><td></td><td><strong>cmake</strong>（1）</td><td></td></tr>
-<tr><td>M</td><td><code>cmake/StaticRuntime.cmake</code></td><td>+4/-1</td></tr>
-<tr><td></td><td><strong>docs</strong>（2）</td><td></td></tr>
-<tr><td>M</td><td><code>docs/handover/HANDOVER.md</code></td><td>+1/-1</td></tr>
-<tr><td>M</td><td><code>docs/plan/CROSSCUTTING-SCHEDULE.md</code></td><td>+1/-1</td></tr>
-<tr><td></td><td><strong>framework</strong>（1）</td><td></td></tr>
-<tr><td>M</td><td><code>framework/platform/win32/imm32/key_translate.cpp</code></td><td>+11/-5</td></tr>
-<tr><td></td><td><strong>m0</strong>（3）</td><td></td></tr>
-<tr><td>A</td><td><code>m0/vm/libernt/README.md</code></td><td>+95/-0</td></tr>
-<tr><td>A</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md</code></td><td>+37/-0</td></tr>
-<tr><td>A</td><td><code>m0/vm/libernt/start-libernt.sh</code></td><td>+210/-0</td></tr>
-<tr><td></td><td><strong>presets</strong>（1）</td><td></td></tr>
-<tr><td>??</td><td><code>presets/x86_64-w64-mingw32.cmake</code></td><td>+31/-0</td></tr>
-<tr><td></td><td><strong>tip</strong>（11）</td><td></td></tr>
-<tr><td>??</td><td><code>tip/CMakeLists.txt</code></td><td>+40/-0</td></tr>
-<tr><td>??</td><td><code>tip/guids.hpp</code></td><td>+64/-0</td></tr>
-<tr><td>??</td><td><code>tip/rospinyin-tip.def</code></td><td>+13/-0</td></tr>
-<tr><td>??</td><td><code>tip/tip_internal.hpp</code></td><td>+95/-0</td></tr>
-<tr><td>??</td><td><code>tip/tip_res.rc</code></td><td>+41/-0</td></tr>
-<tr><td>??</td><td><code>tip/tsf_edit_session.cpp</code></td><td>+50/-0</td></tr>
-<tr><td>??</td><td><code>tip/tsf_key_sink.cpp</code></td><td>+70/-0</td></tr>
-<tr><td>??</td><td><code>tip/tsf_probe.cpp</code></td><td>+66/-0</td></tr>
-<tr><td>??</td><td><code>tip/tsf_register.cpp</code></td><td>+140/-0</td></tr>
-<tr><td>??</td><td><code>tip/tsf_server.cpp</code></td><td>+84/-0</td></tr>
-<tr><td>??</td><td><code>tip/tsf_text_service.cpp</code></td><td>+88/-0</td></tr>
-<tr><td></td><td><strong>tools</strong>（1）</td><td></td></tr>
-<tr><td>M</td><td><code>tools/check_m1.py</code></td><td>+16/-2</td></tr>
+<tr><td></td><td><strong>libernt</strong>（1）</td><td></td></tr>
+<tr><td>M</td><td><code>libernt/DEVELOPMENT-PLAN.md</code></td><td>+2/-0</td></tr>
+<tr><td></td><td><strong>m0</strong>（1）</td><td></td></tr>
+<tr><td>M</td><td><code>m0/vm/ftp_receive.py</code></td><td>+5/-0</td></tr>
+<tr><td></td><td><strong>tools</strong>（4）</td><td></td></tr>
+<tr><td>M</td><td><code>tools/check_m1.py</code></td><td>+41/-0</td></tr>
+<tr><td>M</td><td><code>tools/tip-harness/main.cpp</code></td><td>+70/-3</td></tr>
+<tr><td>M</td><td><code>tools/tip-harness/run-on-guest.sh</code></td><td>+29/-12</td></tr>
+<tr><td>M</td><td><code>tools/verify_t0_iid.py</code></td><td>+35/-24</td></tr>
 </tbody></table></div>
 <h3>敏感文件提醒</h3>
-<div class="table-wrap"><table><thead><tr><th>级别</th><th>类别</th><th>文件</th></tr></thead><tbody>
-<tr><td>高危</td><td>CI/CD</td><td><code>.github/workflows/ci.yml</code></td></tr>
-</tbody></table></div>
-<p>高危文件需逐个确认已获授权，见 <code>references/sensitive-files.md</code>。</p>
+<p>无。</p>
 <h3>验收结论</h3>
 <ul>
-<li>AC 4 条：通过 2 / 未通过 0 / 未验 2</li>
+<li>AC 8 条：通过 8 / 未通过 0 / 未验 0</li>
 </ul>
 <ul>
 <li>AC1：通过</li>
 <li>AC2：通过</li>
-<li>AC3：未验</li>
-<li>AC4：未验</li>
+<li>AC3：通过</li>
+<li>AC4：通过</li>
+<li>AC5：通过</li>
+<li>AC6：通过</li>
+<li>AC7：通过</li>
+<li>AC8：通过</li>
 </ul>
 <h3>S0 硬约束遵守结论</h3>
 <div class="table-wrap"><table><thead><tr><th>约束</th><th>类型</th><th>内容</th><th>核对方式</th></tr></thead><tbody>
-<tr><td>K1</td><td>范围</td><td>本轮双轨并行且 TIP 只做 T0 四项，不接引擎、不做</td><td>自动（锚点 `<code>tip/</code>、<code>libernt/DEVELOPMENT-PLAN.md:168-177</code>`）</td></tr>
-<tr><td>K2</td><td>必须</td><td>先把 12-08 改动提交为基线，stash 保留不 p</td><td>自动（锚点 `<code>git log -1 7813d8d</code>`）</td></tr>
-<tr><td>K3</td><td>必须</td><td>6084 注入用 qmp.py，结果计入验收证据</td><td>自动（锚点 `<code>m0/vm/qmp.py</code>、<code>start-libernt.sh:QMP</code>`）</td></tr>
-<tr><td>K4</td><td>禁止</td><td>不写默认输入法、不写 `HKCU\Keyboard La</td><td>自动（锚点 `<code>tools/check_m1.py:479-495</code>、<code>payload_base64.hpp</code>`）</td></tr>
-<tr><td>K5</td><td>必须</td><td>i686 ReactOS CI job 与严格导入断言保</td><td>自动（锚点 `<code>.github/workflows/ci.yml:windows-build</code>`）</td></tr>
+<tr><td>K1</td><td>禁止</td><td>不改冻结的 TIP 身份（CLSID / Profile</td><td>自动（锚点 `<code>kClsidRosPinyinTip\</code>）</td></tr>
+<tr><td>K2</td><td>禁止</td><td>不动码表/冻结资产，不刷 <code>rospinyin.dat</code></td><td>自动（锚点 `<code>rospinyin\.dat\</code>）</td></tr>
+<tr><td>K3</td><td>必须</td><td>只改常量值，不放宽 `DllGetClassObject</td><td>自动（锚点 `<code>DllGetClassObject\</code>）</td></tr>
+<tr><td>K4</td><td>禁止</td><td>不 bump 版本、不打 tag、不出安装包</td><td>自动（锚点 `<code>ime/version\.h\</code>）</td></tr>
+<tr><td>K5</td><td>必须</td><td>留下防回归断言，值被改回 <code>0x00000101</code> 时门</td><td>自动（锚点 `<code>check_m1\.py\</code>）</td></tr>
+<tr><td>K6</td><td>禁止</td><td>方向① 半成品（<code>tip/activate.cpp</code>、`</td><td>自动（锚点 <code>人工核对</code>）</td></tr>
+<tr><td>K7</td><td>必须</td><td>每次 guest 取证后恢复正式 DLL、清掉探针与日志</td><td>自动（锚点 <code>人工核对</code>）</td></tr>
+<tr><td>K8</td><td>必须</td><td>Win11 若证实旧结论不成立，以「更正 + 保留旧记录</td><td>自动（锚点 `<code>m0/vm/win11/evidence</code>`）</td></tr>
+<tr><td>K9</td><td>禁止</td><td>本轮的提交只留在本地，不 push 到远端</td><td>自动（锚点 <code>人工核对</code>）</td></tr>
+<tr><td>K10</td><td>禁止</td><td>不改平台源码、不换 LiberNT 镜像、不重编 win</td><td>自动（锚点 <code>人工核对</code>）</td></tr>
+<tr><td>K11</td><td>必须</td><td>结论要区分「平台缺陷」与「我方配置缺失」，不得把配置错误</td><td>自动（锚点 `<code>retest-20261210</code>`）</td></tr>
+<tr><td>K12</td><td>必须</td><td>宿主的源码与构建定义入库（`tools/tip-harn</td><td>自动（锚点 `<code>tools/tip-harness</code>`）</td></tr>
+<tr><td>K13</td><td>禁止</td><td>宿主不得用自实现 <code>ITextStoreACP</code> 或任何</td><td>自动（锚点 `<code>tools/tip-harness</code>`）</td></tr>
 </tbody></table></div>
 <h3>回滚方式</h3>
-<p>revert 本提交；若 6084 已注册 TIP，先执行 DllUnregisterServer 再回滚</p>
+<p>git revert 本提交即可：6 个文件全在 tools/ 与 m0/vm/ 工具链，产品源码（tip/、ime/、framework/、pinyin/）零改动；--layout 是宿主命令行开关，缺省不传时行为与之前一致；ftp_receive.py 只多一行 masquerade_address，回退后 guest 侧上传会退回不可用但其他功能不受影响</p>
 <h3>建议提交信息</h3>
-<pre class="code"><code>feat(libernt): 启动双轨开发：x64 构建门禁与 T0 空 TIP 探针</code></pre>
+<pre class="code"><code>fix(tools): 补齐 tip-harness 的 0804 布局切换与部署链，6084 上 TIP 首次上屏
+
+宿主从不切线程 HKL，而 LiberNT 按线程布局的语言查找 TIP：TIP 注册在 0804、
+线程停在 0409，键按多少次都到不了第 8 步。新增 --layout（建窗后须再切一次），
+并修掉部署链上五处「纸面正确、一跑就断」的地方：wget 补 -O、上传改 stdin 的
+ftp -n（6084 无 ftpput 且 ftp.exe 不认 -s:）、PASV 通告 10.0.2.2（SLIRP
+hostfwd 会让 guest 连自己）、注入串全小写（大写偶发丢 Shift）、去掉 set -e 下
+的 &amp;&amp; 链。
+
+门禁：check_m1 167/167（新增 H14/H15/H16），check_docs 7/7，
+verify_t0_iid 50/50（AC1–AC8 全过）。</code></pre>
 <h3>是否重大改动</h3>
-<p><strong>是</strong>：改动 23 个文件（≥10）；增减 33648 行（≥300）；涉及高危文件：.github/workflows/ci.yml</p>
-<p>建议打标签：<code>v0.1.0</code></p>
+<p>否。按普通提交处理即可。</p>
 <h3>确认项</h3>
 <ul>
 <li>[ ] 文件清单无误，没有遗漏或多带</li>
@@ -229,10 +224,9 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-of
 <li>[ ] 敏感文件已获授权</li>
 <li>[ ] 验收结论已告知（通过 / 未通过 / 未验，未验项怎么跟进）</li>
 <li>[ ] 回滚方式已告知</li>
-<li>[ ] 重大改动已打标签</li>
 </ul>
 <h3>清单指纹</h3>
-<p><code>f8c64b5930c1baa2</code></p>
+<p><code>0ac37b3852f11331</code></p>
 <p>用户看过这份清单之后，如果文件集合、提交信息或 HEAD 有任何变化，指纹就对不上，提交会被拒绝——需要重新生成清单再看一次。</p></section>
 <footer>由 dev-loop 生成 · 报告只读，改动请在 .devloop/ 下的 Markdown 里做</footer>
 </div></body></html>

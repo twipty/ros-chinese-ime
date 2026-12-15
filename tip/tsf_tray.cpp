@@ -9,8 +9,11 @@
 // TIP that waits for the language bar has no icon at all. Shell_NotifyIconW
 // does work through the explorer tray (verified on the Dec clone), so the
 // TIP owns one tray icon: left-click toggles Chinese/English and right-click
-// opens the small menu (toggle / settings). The icon is shown only while the
-// owning thread is foreground, the same lifetime as the floating toolbar.
+// opens the small menu (toggle / settings). DEF-020 A: every TIP process
+// reconciles its own icon against the single foreground window, so three
+// hosts (explorer + two cmd windows) can never leave three roses behind.
+// A low-frequency WM_TIMER on the hidden tray window is the watchdog for
+// hosts whose OnSetFocus(FALSE) never arrives (desktop/taskbar focus).
 
 #include "tip_internal.hpp"
 
@@ -29,6 +32,10 @@ namespace {
 const wchar_t kTrayClass[] = L"RosPinyinTipTrayWnd";
 constexpr UINT kTrayCallback = WM_APP + 0x51;
 constexpr UINT kTrayIconId = 1;
+constexpr UINT kTrayWatchdogId = 1;
+// A focus hand-over is a user gesture (hundreds of ms); 350 ms hides a stale
+// icon well inside one interaction without polling the shell at key speed.
+constexpr UINT kTrayWatchdogMs = 350;
 constexpr UINT kMenuToggle = 1;
 constexpr UINT kMenuSettings = 2;
 
@@ -36,6 +43,8 @@ HWND g_tray_wnd = nullptr;
 HICON g_tray_icon = nullptr;
 UINT g_taskbar_created = 0;
 bool g_tray_added = false;
+bool g_watchdog_running = false;
+bool g_context_menu_open = false;
 TextService* g_tray_owner = nullptr;
 
 imfw::tsf::Session* owner_session() {
@@ -73,11 +82,18 @@ void tray_context_menu() {
     AppendMenuW(menu, MF_STRING, kMenuSettings, L"设置…");
     POINT pt{};
     GetCursorPos(&pt);
+    // Keep the icon alive while the menu is modal: the watchdog keeps
+    // ticking inside TrackPopupMenu, and a shell may move foreground to the
+    // overflow panel while the menu is open (DEF-020 M3).
+    g_context_menu_open = true;
     SetForegroundWindow(g_tray_wnd);
     const UINT cmd = static_cast<UINT>(TrackPopupMenu(
         menu, TPM_RETURNCMD | TPM_RIGHTBUTTON, pt.x, pt.y, 0, g_tray_wnd,
         nullptr));
+    g_context_menu_open = false;
     DestroyMenu(menu);
+    // Official tray-menu pattern: a trailing WM_NULL releases the shell's
+    // foreground lock after the popup closes. S6 confirms it on both hosts.
     PostMessageW(g_tray_wnd, WM_NULL, 0, 0);
     if (cmd == kMenuToggle) {
         tray_toggle_open();
@@ -118,10 +134,18 @@ void tray_remove() {
 }
 
 LRESULT CALLBACK tray_proc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
+    if (msg == WM_TIMER && wParam == kTrayWatchdogId) {
+        // Only the tray window's own watchdog; the shared UI layer has its
+        // own WM_TIMER ids on the popup windows and never reaches here.
+        toolbar_watchdog_tick();
+        return 0;
+    }
     if (g_taskbar_created != 0 && msg == g_taskbar_created) {
-        // Explorer restarted: our icon vanished with its tray.
+        // Explorer restarted: the tray was rebuilt empty. Let reconciliation
+        // re-add only if this process is still the foreground TIP; a blind
+        // tray_add() here is exactly how a stale host resurrects a duplicate.
         g_tray_added = false;
-        if (g_tray_owner != nullptr) tray_add();
+        toolbar_watchdog_tick();
         return 0;
     }
     if (msg == kTrayCallback) {
@@ -174,6 +198,39 @@ void tray_hide(TextService* service) {
     if (service == nullptr || g_tray_owner != service) return;
     tray_remove();
     g_tray_owner = nullptr;
+}
+
+void tray_watchdog_start() {
+    if (!tray_ensure_window() || g_watchdog_running) return;
+    // The timer survives icon show/hide: a non-foreground host MUST keep
+    // polling, otherwise it can never notice that it became foreground again.
+    g_watchdog_running = SetTimer(g_tray_wnd, kTrayWatchdogId,
+                                  kTrayWatchdogMs, nullptr) != 0;
+}
+
+void tray_watchdog_stop() {
+    if (!g_watchdog_running) return;
+    if (g_tray_wnd != nullptr) KillTimer(g_tray_wnd, kTrayWatchdogId);
+    g_watchdog_running = false;
+}
+
+bool tip_has_foreground_focus(TextService* service) {
+    if (service == nullptr || service->client_id() == 0) return false;
+    // A modal tray menu keeps its own icon; the shell's overflow panel may
+    // briefly own the foreground while the menu is up.
+    if (g_context_menu_open && g_tray_owner == service) return true;
+    // TSF focus document is the primary signal when the host exposes one;
+    // Win32 foreground thread cross-checks it (two threads can briefly report
+    // a document during a hand-over). Console hosts such as cmd.exe keep the
+    // TIP active without publishing a TSF top document -- measured on the
+    // clone -- so they are accepted once the foreground thread is ours.
+    // Never accept a non-foreground thread: that is the DEF-020 duplicate.
+    const bool tsf_focus = service->has_focus_document();
+    HWND foreground = GetForegroundWindow();
+    if (foreground == nullptr) return tsf_focus;
+    const DWORD thread = GetWindowThreadProcessId(foreground, nullptr);
+    if (thread == 0) return tsf_focus;
+    return thread == GetCurrentThreadId();
 }
 
 }  // namespace rospinyin::tip

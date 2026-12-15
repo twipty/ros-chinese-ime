@@ -281,3 +281,27 @@ P0 完成后 R2（T1 前端接入）开工条件全部具备；R2 已于当日�
 - **残余（T4 后续）**：设置对话框子控件在 LiberNT 不绘制（标题/取消可见）；托盘溢出区 3 个玫瑰图标
   （每进程单窗，疑 explorer 同 `(hWnd,uID)` 重加不回收旧项）；explorer 激活后桌面常驻工具条；
   托盘右键菜单未取证；`INST64.EXE` 未重建（`pkg/rospinyin-tip.dll` 已更新，安装器哈希 T2 同步）。
+
+## 15. 第 20 轮 A 方案：前台唯一自画（2026-12-15）
+
+- **采纳**：S1 第 14 版（owner 确认「确认 S1，按此方案实施」）选 A 为第一阶段：
+  每进程自判前台、只删自己的通知图标；H/M0 为条件追加。owner 同时更正「真 Windows 只走 IMM32」
+  的错误说法——真 Windows 正是 TSF/TIP 与 ctfmon 输入指示器的原生来源，本 TIP 即按其语义实现。
+- **实现**：`tip/tsf_tray.cpp` 提供单一判据 `tip_has_foreground_focus()`（TSF top document 为主，
+  Win32 前台线程交叉验证；cmd 等控制台宿主没有 TSF top document 时按前台线程回退），
+  隐藏托盘窗挂 350 ms `WM_TIMER` 看门狗；`TaskbarCreated` 只经同一判据重建；
+  `tip/tsf_toolbar.cpp` 维护每进程 `TextService` 槽位，失焦调现成
+  `imfw::UiToolbarHide` + `imfw::UiHide` 级联收起工具条/候选窗/软键盘，非前台不再重绘。
+  共享层与 `ime/` 零改动，`shell32` 仍只在 `tip/CMakeLists.txt`。
+- **取证**：clone（快照 `libernt-amd64-4b393a4-font-tip.qcow2`，`m0/share-clone`，QMP 6615）
+  新 DLL `aabe3b0f…`（3,566,782 B）`/tsf` 幂等重装后，记事本 `nihao` 仍出「你好」候选；
+  工具条在记事本前台可见、cmd 前台隐藏。`check_m1` 201/201（DEF020-A1..A6）、ctest 33/33。
+  证据 `../m0/vm/libernt/evidence/def020-a/clone/README.md`。
+- **真 Win11 验证门（R1/K8，2026-12-15）**：同一 A 版 DLL（`aabe3b0f…`）部署到 VirtualBox
+  `win11` 26200.9974，`regsvr32`/`INSTALLTIP` 退出码均 0；输入法浮层列出 `RosPinyin TIP T0`，
+  `tasklist /m fixA.dll` 见 Notepad 加载。通知区有平台 `简体` 输入指示器但**无品牌图标**；
+  A 浮动手工具条与 `简体` 同屏，通知区未出现第二个输入图标 ⇒ 按 S1 判据**维持 A，不追加 H/M0**。
+  证据 `../m0/vm/win11/evidence/def020-a-win11/result.md`。
+- **未闭环**：通知区玫瑰图标总数 ≤1 的 10 次切换截图序列、右键菜单、设置框 21 子控件仍未取证，
+  不得写成通过。owner 12-15 另报 Win10「可切换输入法、有组合窗无候选窗」，截图证实两处但图片路径
+  尚未交回，已登记 DEF-022 独立于本轮。

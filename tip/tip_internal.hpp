@@ -77,6 +77,10 @@ public:
     // top context from the thread manager so the toolbar/tray already act on
     // the real session (Activate, OnSetFocus(TRUE), tray click).
     void adopt_focus_context();
+    // True when this thread's TSF document manager has a top (editable)
+    // context. This is the TSF-side half of "the TIP owns the foreground UI";
+    // tsf_tray.cpp cross-checks it against the Win32 foreground thread.
+    bool has_focus_document() const;
 
 private:
     TextService() = default;
@@ -98,11 +102,20 @@ void toolbar_activate(TextService* service);
 void toolbar_deactivate(TextService* service);
 void toolbar_set_focus(TextService* service, bool foreground);
 void toolbar_sync(TextService* service);
+// DEF-020 A: one reconciliation pass over every active TextService in this
+// process. Called by the tray window's low-frequency WM_TIMER watchdog.
+void toolbar_watchdog_tick();
+
+// DEF-020 A: the single foreground predicate. TSF focus document is primary;
+// Win32 foreground thread only cross-checks. No platform/version sniffing.
+bool tip_has_foreground_focus(TextService* service);
 
 // Notification-area icon (tsf_tray.cpp). show/hide are called from the
 // toolbar lifecycle above; the icon is owned by the foreground TIP only.
 void tray_show(TextService* service);
 void tray_hide(TextService* service);
+void tray_watchdog_start();
+void tray_watchdog_stop();
 
 // One edit session, one text to insert. T0 passed L"a"; T1 passes the engine's
 // UTF-16 commit. The class name stays stable because the T0 gate pins the

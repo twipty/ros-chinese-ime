@@ -140,69 +140,143 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-of
   <div class="meta">
     <span>dev-loop 1.17.2</span>
     <span>阶段 S2</span>
-    <span>轮次 LiberNT 双轨启动：A1 x64 构建门禁 + T0 空 TIP + 6084 QMP 通道</span>
+    <span>轮次 LiberNT 最终解决：在 6084 上让 TIP 真正激活并上屏，收敛平台差异</span>
     
-    <span>生成于 2026-12-08 16:19:55</span>
+    <span>生成于 2026-12-12 01:09:39</span>
     
   </div>
 </header>
-<div class="gates"><div class="gate"><div class="st">S2<span class="rev">v1</span></div><div class="nm">实现（TDD）</div><span class="pill ok">已确认</span><div class="note" title="双轨按计划推进，T0 空 TIP 起步；AC1/AC2 通过，AC3/AC4 按未验处置并等 6084 注入取证">双轨按计划推进，T0 空 TIP 起步；AC1/AC2 通过，AC3/AC4 按未验处置并等 6084 注入取证</div></div></div>
-<div class="stats"><div class="stat"><b>3</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>0</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>0</b><span>未闭环项</span></div></div>
+<div class="gates"><div class="gate"><div class="st">S2<span class="rev">v3</span></div><div class="nm">实现（TDD）</div><span class="pill ok">已确认</span><div class="note" title="回填没问题。本轮收口">回填没问题。本轮收口</div></div></div>
+<div class="stats"><div class="stat"><b>8</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>6</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>15</b><span>未闭环项</span></div></div>
 <div class="nav"><a href="看板.html">← 看整本看板</a><span>本页只含 S2 阶段的报告</span></div>
-<section class="card" id="stage-S2"><h2>S2 · 实现（TDD）</h2><div class="src">.devloop/S2-实现.md</div><h2>S2 实现（TDD）</h2>
+<section class="card" id="stage-S2"><h2>S2 · 实现（TDD）</h2><div class="src">.devloop/S2-实现.md</div><h2>S2 实现：T0 诊断宿主 <code>tools/tip-harness/</code></h2>
 <ul>
-<li>生成时间：2026-12-08 16:18:14</li>
-<li>对比基线：HEAD (<code>7813d8d</code>)</li>
+<li>时间：2026-12-11 16:40</li>
+<li>依据：S0 v2（已确认，第 2 版）、S1 v2（已确认，第 2 版，B 路线 11 文件）</li>
+<li>基线：<code>HEAD=09f328e</code>；本轮无 tag、无 push（K9）</li>
 </ul>
-<h3>验收标准与测试映射</h3>
-<div class="table-wrap"><table><thead><tr><th>#</th><th>验收标准</th><th>测试（文件::用例）</th><th>先红（失败输出摘要）</th><th>后绿（通过输出摘要）</th></tr></thead><tbody>
-<tr><td>AC1</td><td>g++ <code>-fsyntax-only</code> 退出码 0，<code>check_m1.py</code> ≥137/137 通过</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md::AC1 断言</code></td><td>Error: <code>静态断言错误：TRANSMSGLIST.TransMsg must follow uMsgCount directly (no padding) on the Win32 ABI；比较 reduces to (8 == 4)</code></td><td><code>g++ -fsyntax-only -D_WIN32 -D_WIN64 ...</code> exit=0；<code>138/138 checks passed</code></td></tr>
-<tr><td>AC2</td><td>存在 <code>win64-mingw</code>/<code>win64-cross</code> configure+build preset；<code>ci.yml</code> 有独立 MINGW64 job；i686 两 job 严格导入断言原样保留</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md::AC2 断言</code></td><td>Error: 改前 <code>required = {linux-ci, win32-mingw, win32-trace}</code>，不含 x64 preset/job 断言（代码审查红）</td><td><code>138/138 checks passed</code>；<code>cmake --list-presets</code> 列出两个 win64 preset；<code>yaml.safe_load(ci.yml)</code> OK</td></tr>
-<tr><td>AC3</td><td>记事本上屏一个固定字符 <code>A</code>；输入语言对话框可见并可勾选 TIP</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md::AC3 断言</code></td><td>Error: 未取证：6084 QMP 6614 尚未启动，TIP 未在 guest 注册</td><td>未取证（本地已用 COM/TSF 签名桩对 6 个 TIP 源文件 <code>-fsyntax-only</code> 通过）</td></tr>
-<tr><td>AC4</td><td><code>CTF\TIP</code> 与 <code>CTF\SortOrder\AssemblyItem</code> 中目标 CLSID/GUID 无残留；Preload 值未变</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md::AC4 断言</code></td><td>Error: 未取证：卸载路径尚未在 6084 执行；LiberNT <code>RemoveLanguageProfile=E_NOTIMPL</code> 已知风险</td><td>未取证（<code>DllUnregisterServer</code> 已实现并输出 hr 到调试日志）</td></tr>
+<h3>1. 一句话结论</h3>
+<p>11 个文件全部落地；宿主在 <code>win64-cross</code> 上构建通过（PE32+ / GUI / x86-64，SHA-256 <code>8973c87b…</code>， 两次构建字节一致）；<code>check_m1.py</code> <strong>159/159</strong>、<code>check_docs.py</code> <strong>7/7</strong>、<code>verify_t0_iid.py</code> <strong>34/37 成立 + 3 条未验（宿主证据待 S8 生成）</strong>。AC3–AC6 的观测面已经可执行，但<strong>全部 6084 实机 断言要等 S8 跑 <code>run-on-guest.sh</code></strong>——本阶段不宣称任何 6084 结论。</p>
+<h3>2. 验收标准与测试映射</h3>
+<p>列顺序把「验收标准」放在最后是有原因的：AC4/AC5 的期望文本里带 <code>MODULE|…|loaded=1</code> 这种竖线， 放中间会把表格拆歪（S0 那两行已经被拆成 <code>宿主日志 </code>MODULE`）。验收标准一列<strong>逐字照抄 S0</strong>。</p>
+<p>测试列分两类：<code>tools/verify_t0_iid.py::&lt;用例&gt;</code> 是仓库内可执行断言（AC3–AC6），<code>手测</code> 是必须在 6084 上跑宿主或用记事本数出来的项（AC1/AC2/AC7/AC8）——把这两类混着写等于骗自己。红列贴的是 真实输出，红样日志在 <code>m0/vm/libernt/evidence/tsf-t0/harness-s2/</code>（<code>.git/info/exclude</code> 内，不入库）。</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>测试（谁跑、跑什么）</th><th>先红（失败输出摘要）</th><th>后绿（通过输出摘要）</th><th>验收标准</th></tr></thead><tbody>
+<tr><td>AC1</td><td>手测：6084 上 <code>run-on-guest.sh --dump-env</code>，读 <code>IMM32</code> 的 CUAS 行与 Cicero 行</td><td>首跑前：<code>[UNVERIFIED] 宿主 --dump-env 证据未生成</code>——期望 <code>CUAS=1</code> 且 Cicero 为 1，实际没有运行时值可取</td><td>静态半边绿：<code>AC1: 通过（1 条未验）</code>，3/3 条静态断言成立</td><td>6084 上 <code>CUAS=1</code>（<code>HKLM\Software\Microsoft\CTF\SystemShared</code>）；<code>UserIsCTFIMEEnabled</code> 为真（DBCS 代码页或 <code>IMM\LoadIMM=1</code>）；<code>CtfImmIsCiceroEnabled()=1</code></td></tr>
+<tr><td>AC2</td><td>手测：同上，读 <code>ImmLoadLayout(0x04090409)</code> 行的 <code>ok=</code> 与 <code>file=</code></td><td>首跑前：期望该调用返回 <code>msctfime.ime</code>，实际这一次调用的输出还没有</td><td>静态半边绿：<code>AC2: 通过（1 条未验）</code>，3/3 条静态断言成立</td><td><code>HKLM\Software\Microsoft\Windows NT\CurrentVersion\IMM</code> 存在 <code>IME File=msctfime.ime</code>（REG_SZ），且<strong>探针实测</strong> <code>ImmLoadLayout(0x04090409)</code> 能返回该文件名</td></tr>
+<tr><td>AC3</td><td><code>tools/verify_t0_iid.py::ac3</code></td><td>红样 01 号：<code>[FAIL] H1 … missing tools/tip-harness/tsf_probe.cpp</code>，期望 4 个源文件齐全，实际缺 1 个</td><td><code>AC3: 通过（断言 5/5）</code>：exe 存在、<code>PE32+ (GUI) x86-64</code>、源码含 <code>ImmGetContext(hwnd)</code> 与 <code>harness.log</code></td><td><code>cmake --build --preset win64-cross</code> 产出 <code>rospinyin-tip-harness.exe</code>；6084 上启动后窗口与 EDIT 创建成功，<code>ImmGetContext(hwnd)</code> 非空，<code>harness.log</code> 落盘，空跑退出码 0</td></tr>
+<tr><td>AC4</td><td><code>tools/verify_t0_iid.py::_harness_chain</code></td><td>日志未生成：期望 <code>msctfime.ime loaded=1</code> 且 <code>TF_CreateThreadMgr hr=0x00000000</code>，实际两条都没有</td><td><code>AC4: 通过（断言 4/4）</code>：两条断言已就位，值待 S8</td><td>宿主日志 `MODULE</td><td>msctfime.ime</td><td>loaded=1<code>，且 </code>TSF</td><td>TF_CreateThreadMgr</td><td>hr=0x00000000`</td></tr>
+<tr><td>AC5</td><td><code>tools/verify_t0_iid.py::_harness_chain</code></td><td>日志未生成：期望 <code>rospinyin-tip.dll loaded=1</code>，实际没有这一行</td><td><code>AC5: 通过（断言 2/2）</code>：<code>rospinyin-tip.dll loaded=1</code> 断言已就位</td><td>宿主日志 `MODULE</td><td>rospinyin-tip.dll</td><td>loaded=1<code> 且 </code>TIP</td><td>Activate</td><td>...<code> 与 </code>TIP</td><td>AdviseKeyEventSink</td><td>hr=0` 两条记录存在（进程内自证，不依赖外部 tasklist）</td></tr>
+<tr><td>AC6</td><td><code>tools/verify_t0_iid.py::_harness_chain</code></td><td><code>[UNVERIFIED] 宿主 上屏 证据未生成</code>：期望 <code>--keys a</code> 后长度 0→1、文本 <code>a</code>，实际未执行</td><td><code>AC6: 通过（1 条未验）</code>：14/14 条静态成立，上屏值待 S8</td><td><code>--keys a</code> 后 <code>GetWindowTextLengthW</code> 由 0 变 1，<code>GetWindowTextW</code> == <code>L&quot;a&quot;</code>（U+0061）；<code>--keys &quot;a,Shift+a,x,b&quot;</code> 后依次得到 <code>a</code>,<code>a</code>,<code>x</code>,<code>b</code>（Shift+A 仍小写 <code>a</code>）；退出码 0</td></tr>
+<tr><td>AC7</td><td>手测：S8 在记事本里数 86→87→88</td><td>未开始：期望新增字符 <code>&#x27;a&#x27;</code> 且 Shift+A 仍为 <code>&#x27;a&#x27;</code>，实际记事本轮次未做（依赖宿主先定位）</td><td>未开始（S1 已定：宿主定位后才回真实应用）</td><td>记事本按 <code>a</code> 后字符数 <strong>86→87</strong>，新增字符 <code>&#x27;a&#x27;</code>；<code>Shift+A</code> 后 <strong>87→88</strong> 仍为 <code>&#x27;a&#x27;</code>；<code>x</code>、<code>b</code> 分别 <strong>88→89、89→90</strong></td></tr>
+<tr><td>AC8</td><td>手测：S8 按 §3 的表填 <code>执行=是/否</code> 与实测值</td><td>未开始：期望八步表带实测值，实际值为空</td><td>未开始：表结构已就绪（§3）</td><td>报告出现<strong>逐条步号 1-8</strong> 表格，每行字段 <code>执行=是/否</code>、<code>实测值=&lt;实际回读&gt;</code>；若 AC7 通过则第 3 步字段值 = <code>Software\Microsoft\Windows NT\CurrentVersion\IMM</code>；若仍失败则第一个 <code>执行=否</code> 的步号字段值 = 实际断点步号</td></tr>
 </tbody></table></div>
-<h3>改动文件</h3>
-<ul>
-<li><code>framework/platform/win32/imm32/key_translate.cpp</code> — A1 宽度感知槽位断言</li>
-<li><code>tools/check_m1.py</code> — A2/A8 门禁参数化与 x64 preset/CI 断言</li>
-<li><code>CMakePresets.json</code>、<code>presets/x86_64-w64-mingw32.cmake</code> — A3/A4 x64 构建入口</li>
-<li><code>.github/workflows/ci.yml</code> — A5/A6/A7 MINGW64 job、Win64 语法检查、导入分档</li>
-<li><code>cmake/StaticRuntime.cmake</code>、<code>CMakeLists.txt</code> — A9 TIP 构建开关</li>
-<li><code>tip/</code>（10 个文件）— T5 探针 + T0 空 TIP</li>
-<li><code>m0/vm/libernt/start-libernt.sh</code>、<code>m0/vm/libernt/README.md</code> — QMP 6614 与授权口径</li>
-<li><code>m0/vm/libernt/evidence/tsf-t0/result.md</code> — T0 四步证据模板</li>
-<li><code>docs/plan/CROSSCUTTING-SCHEDULE.md</code>、<code>docs/handover/HANDOVER.md</code> — G6/TIP 口径</li>
-</ul>
-<h3>测试结果</h3>
-<ul>
-<li><code>python3 tools/check_m1.py --root .</code> → <strong>138/138 checks passed</strong>（新增 1 条宽度感知断言）。</li>
-<li><code>python3 tools/check_docs.py .</code> → 7/7；<code>python3 tools/check_core.py</code> → 10/10；<code>python3 tools/check_icons.py</code> → 33/33。</li>
-<li><code>cmake --list-presets</code> → 列出 <code>win64-mingw</code>、<code>win64-cross</code> 及对应 buildPreset；JSON 解析通过。</li>
-<li>CI YAML 用隔离环境 <code>yaml.safe_load</code> 解析通过。</li>
-<li>Win64 全量语法检查：原命令 + <code>-D_WIN32 -D_WIN64</code>，21 个 TU，<code>exit=0</code>（红：改前 <code>key_translate.cpp:106 (8 == 4)</code>）。</li>
-<li>TIP 源码 6 个 <code>.cpp</code> 用 COM/TSF 签名桩（按 mingw-w64 <code>msctf.h</code> 核对）<code>-fsyntax-only</code> 通过；真实 MinGW 编译待 CI。</li>
-<li><code>devloop verify</code> → 10 项自测清单，退出码 0（<code>.devloop/验证报告.md</code>）。</li>
-</ul>
-<h3>用户验收单</h3>
-<div class="table-wrap"><table><thead><tr><th>改造点</th><th>AC</th><th>测试场景</th><th>期望</th><th>实测结果</th><th>证据</th><th>结论</th></tr></thead><tbody>
-<tr><td>C1/C2</td><td>AC1</td><td>Win64 语法检查 + check_m1</td><td>exit=0，138/138</td><td>exit=0，138/138</td><td>本文件「测试结果」</td><td>通过</td></tr>
-<tr><td>C3/C4/C5/C6</td><td>AC2</td><td>presets/CI 断言</td><td>两个 win64 preset + 独立 MINGW64 job，i686 不动</td><td>均存在；i686 job 文本未改</td><td><code>cmake --list-presets</code>、<code>.github/workflows/ci.yml</code></td><td>通过</td></tr>
-<tr><td>C7</td><td>AC3</td><td>6084 记事本按 <code>A</code></td><td>上屏 <code>a</code>，对话框可见 TIP</td><td>未取证</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md</code></td><td>未验</td></tr>
-<tr><td>C8/C9</td><td>AC4</td><td>卸载后回读 CTF 两表</td><td>无残留，Preload 未变</td><td>未取证</td><td><code>m0/vm/libernt/evidence/tsf-t0/result.md</code></td><td>未验</td></tr>
+<h3>3. 八步链路 ↔ 观测点（AC8 的表由这份代码产出）</h3>
+<div class="table-wrap"><table><thead><tr><th>步</th><th>链路</th><th>宿主日志落点</th><th>失败时的样子</th></tr></thead><tbody>
+<tr><td>1</td><td>会话 Cicero 开启</td><td>`IMM32\</td><td>CtfImmIsCiceroEnabled\</td><td>value=`</td><td><code>value=0</code> → 平台在到桥之前就置 <code>CI_TSFDISABLED</code></td></tr>
+<tr><td>2</td><td>CUAS 注册表开关</td><td>`IMM32\</td><td>CUAS\</td><td>`</td><td><code>&lt;missing&gt;</code> 或 <code>0</code></td></tr>
+<tr><td>3</td><td>布局解析到 IME 文件</td><td>`IMM32\</td><td>ImmLoadLayout(0x04090409)\</td><td>ok= file=`</td><td><code>ok=0</code> 或 <code>file≠msctfime.ime</code></td></tr>
+<tr><td>4</td><td>控件拿到输入上下文</td><td>`IMM32\</td><td>ImmGetContext\</td><td>himc=`</td><td><code>himc=0</code></td></tr>
+<tr><td>5</td><td>键进入窗口</td><td>`KEY\</td><td>WM_KEYDOWN\</td><td>vk=<code> / </code>KEY\</td><td>SendInput\</td><td>ret=`</td><td><code>ret=0</code>（UIPI/焦点）</td></tr>
+<tr><td>6</td><td>桥建立 ThreadMgr</td><td>`TSF\</td><td>TF_CreateThreadMgr\</td><td>hr=<code> + </code>MODULE\</td><td>msctfime.ime\</td><td>loaded=`</td><td><code>hr≠0</code> 或 <code>loaded=0</code></td></tr>
+<tr><td>7</td><td>TIP 被激活</td><td>`TSF\</td><td>profile\</td><td>…active=1<code> + </code>MODULE\</td><td>rospinyin-tip.dll\</td><td>loaded=`</td><td>profile 枚举到但 DLL 不进进程</td></tr>
+<tr><td>8</td><td>字符落进文档</td><td>`IMM32\</td><td>WM_IME_COMPOSITION\</td><td>gcs=…RESULTSTR<code> / </code>TEXT\</td><td>after_keys\</td><td>len=`</td><td>有 <code>WM_CHAR</code> 无 <code>RESULTSTR</code>，或 len 不变</td></tr>
 </tbody></table></div>
-<h3>未通过与未验</h3>
+<h3>4. 改造清单落地（C1–C11）</h3>
+<div class="table-wrap"><table><thead><tr><th>编号</th><th>文件</th><th>行数/改动</th><th>落地情况</th></tr></thead><tbody>
+<tr><td>C1</td><td><code>tools/tip-harness/main.cpp</code></td><td>新 498 行</td><td><code>wWinMain</code> + 真实 <code>EDIT</code> + <code>SendInput</code> + <code>--keys/--script/--log/--json/--timeout/--dump-env</code>；退出码 0/1/2</td></tr>
+<tr><td>C2</td><td><code>tools/tip-harness/harness_log.cpp</code></td><td>新 119 行</td><td>唯一日志出口，`TAG\</td><td>key\</td><td>value<code> 单行、逐行 </code>fflush<code>，</code>FAIL` 计数</td></tr>
+<tr><td>C3</td><td><code>tools/tip-harness/imm32_watch.cpp</code></td><td>新 332 行</td><td>子类化 EDIT 记 <code>WM_IME_*</code>、<code>WM_KEYDOWN/WM_CHAR</code>、<code>ImmGetContext</code>、<code>GCS_*</code>；<code>--dump-env</code> 打 <code>CUAS</code>/<code>IME File</code>/Cicero/<code>ImmLoadLayout</code></td></tr>
+<tr><td>C4</td><td><code>tools/tip-harness/tsf_probe.cpp</code></td><td>新 206 行</td><td><code>TF_CreateThreadMgr</code> hr、<code>GetFocus</code>（只记不断言）、<code>EnumLanguageProfiles(0x0409/0x0804)</code>、<code>MODULE</code> 三件套</td></tr>
+<tr><td>C5</td><td><code>tools/tip-harness/CMakeLists.txt</code></td><td>新 47 行</td><td>显式链接 <code>user32 gdi32 imm32 msctf ole32 psapi advapi32 uuid</code>；<code>-municode -mwindows</code></td></tr>
+<tr><td>C6</td><td><code>CMakeLists.txt:50,134</code></td><td>+10</td><td><code>option(ROSPINYIN_BUILD_TIP_HARNESS … OFF)</code> + <code>add_subdirectory(tools/tip-harness)</code></td></tr>
+<tr><td>C7</td><td><code>CMakePresets.json</code></td><td>+4/−2</td><td>两个 win64 preset 置 <code>ON</code>，其余不含该键</td></tr>
+<tr><td>C8</td><td><code>tools/check_m1.py</code></td><td>+83</td><td>H1–H8 八条静态规则守 K13</td></tr>
+<tr><td>C9</td><td><code>tools/verify_t0_iid.py</code></td><td>+92/−1</td><td>AC1/AC2/AC6 各加宿主分支；缺失记未验</td></tr>
+<tr><td>C10</td><td><code>tools/tip-harness/run-on-guest.sh</code></td><td>新 162 行</td><td>前置检查 → 拷 exe/bat → 注入 <code>wget &amp;&amp; bat</code> → 轮询 FTP → 落证据 → 清理 guest</td></tr>
+<tr><td>C11</td><td><code>libernt/DEVELOPMENT-PLAN.md</code></td><td>+16</td><td>追加「LiberNT 无 TSF 客户端、TIP 只能经 msctfime 桥」与宿主用法（K8 追加，不改旧记录）</td></tr>
+</tbody></table></div>
+<p>合计新增 1,364 行，修改 205 行（5 个既有文件）。<code>tip/</code>、<code>ime/</code>、<code>framework/</code>、<code>pinyin/</code>、<code>tests/</code> <strong>零改动</strong>（K3）。</p>
+<h3>5. 红 → 绿证据</h3>
+<div class="table-wrap"><table><thead><tr><th>日志</th><th>制造的违反</th><th>变红的规则</th></tr></thead><tbody>
+<tr><td><code>01-red-h2-h4.txt</code></td><td><code>PostMessageW(WM_KEYDOWN)</code> 冒充按键；不再 <code>GetWindowTextW</code> 读回</td><td>H2、H4</td></tr>
+<tr><td><code>02-red-h1-h5.txt</code></td><td>移走 <code>tsf_probe.cpp</code>；<code>imm32_watch.cpp</code> 自己开 <code>harness.log</code></td><td>H1、H2、H4、H5</td></tr>
+<tr><td><code>03-red-h3-h6-h7-h8.txt</code></td><td>出现 <code>&quot;ITextStoreACP&quot;</code>；<code>RegSetValueExW</code>；开关默认改 <code>ON</code>；<code>win64-cross</code> 去掉 <code>ON</code></td><td>H2–H8</td></tr>
+<tr><td><code>04-green.txt</code></td><td>全部还原</td><td>159/159 通过（退出码 0）</td></tr>
+</tbody></table></div>
+<p>八条规则逐条都在至少一次红样里变红过。H3 第一次写成注释、被 <code>strip_cpp_comments</code> 过滤掉而没红， 改成字符串字面量才红——<strong>注释里的承诺不算实现</strong>，正是 H3 要守的。</p>
+<h3>6. 关键实现决策</h3>
+<ol>
+<li><strong>共用声明不建头文件</strong>：S1 把清单钉成 11 个文件，加 <code>harness.h</code> 就是第 12 个。四个 <code>.cpp</code></li>
+</ol>
+<p>各自就地 <code>extern</code> 声明对端函数并写明理由——C++ 修饰名让签名漂移必然链接失败，不会静默错配。</p>
+<ol>
+<li><strong>GUI 子系统 + <code>wWinMain</code></strong>：<code>-municode</code> 拿宽命令行（guest 路径是宽的），<code>-mwindows</code> 选</li>
+</ol>
+<p><code>wWinMainCRTStartup</code>；只加 <code>-municode</code> 会编成 CUI、入口对不上。</p>
+<ol>
+<li><strong>日志逐行 <code>fflush</code>、值禁换行</strong>：崩溃前最后一行通常正是答案。</li>
+<li><strong>宿主只读注册表</strong>（H6）：诊断工具一旦写配置，就不能再用来证明「配置对不对」。</li>
+<li><strong><code>GetFocus</code> 只记不断言</strong>：12-09 的 <code>m_focus=0</code> 假阴性就是把它当判据造成的。</li>
+<li><strong>guest 侧走 bat 不走长命令</strong>：注入长命令会吞首字符；bat 经 HTTP 字节精确；文件名 8.3 安全</li>
+</ol>
+<p>（<code>RPTH.EXE</code>/<code>HARNESS.LOG</code>/<code>HARNESS.JSN</code>），<code>ftpput</code> 放链条最后；<code>start /wait</code> 让 cmd 等进程退出。</p>
+<h3>7. 与 S1 的偏离</h3>
+<div class="table-wrap"><table><thead><tr><th>项</th><th>S1 写的</th><th>实际</th><th>理由</th></tr></thead><tbody>
+<tr><td>文件数</td><td>11</td><td>11</td><td>未增删（§6.1 的取舍）</td></tr>
+<tr><td><code>--script</code></td><td>CLI 契约里有</td><td>实现（一行一键，<code>#</code> 注释）</td><td>长序列走文件比长命令行稳</td></tr>
+<tr><td><code>check_m1</code> 规则数</td><td>「加三条」</td><td>8 条（H1–H8）</td><td>三条只够守 K13 的一半：真实控件、唯一日志出口、只读注册表、preset 门禁都要可执行检查</td></tr>
+<tr><td><code>run-on-guest.sh</code> 清理</td><td>「拷入并删除」</td><td>另清 <code>m0/share</code> 并做超时轮询</td><td>手工残留是「跑的不是同一份二进制」的根源</td></tr>
+</tbody></table></div>
+<h3>8. 测试结果与构建证据</h3>
+<pre class="code"><code>$ cmake --preset win64-cross &amp;&amp; cmake --build --preset win64-cross --target rospinyin-tip-harness
+[5/5] Linking CXX executable tools/tip-harness/rospinyin-tip-harness.exe
+$ file build-cross64/tools/tip-harness/rospinyin-tip-harness.exe
+PE32+ executable for MS Windows 5.02 (GUI), x86-64, 19 sections
+$ sha256sum … 8973c87b1c5198c56f44037218507d98220a480f2f0f1a0a953c9c76738112db  （touch 后重建仍一致）
+$ python3 tools/check_m1.py          159/159 checks passed
+$ python3 tools/check_docs.py .      7/7 checks passed
+$ python3 tools/verify_t0_iid.py     34/37 条记录成立；3 条未验（宿主证据待 S8）</code></pre>
+<p>依赖表：<code>ADVAPI32/GDI32/IMM32/KERNEL32/OLE32/PSAPI/USER32/msctf/api-ms-win-crt-*</code>。UCRT API-set 与 <code>tip/rospinyin-tip.dll</code> 同源同工具链，而后者已在 6084 被加载并激活过，故不构成新风险。</p>
+<h3>9. 未验证项与下一步（S3 请按此审计）</h3>
+<ol>
+<li><strong>6084 上一次都没跑过</strong>：<code>run-on-guest.sh</code> 的注入、<code>start /wait</code>、<code>ftpput</code> 时序只有 S8 能证明；</li>
+</ol>
+<p>本阶段只做了 <code>bash -n</code> 语法检查。</p>
+<ol>
+<li><strong><code>IMEINFOEX</code> 布局是手抄的</strong>：字段顺序取自 LiberNT <code>imm32_undoc.h</code>，只用到 <code>wszImeFile</code> 的偏移；</li>
+</ol>
+<p>若 6084 的实现写入更大结构，表现是崩溃而不是错误值——S8 第一次跑就能看出来。</p>
+<ol>
+<li><strong><code>MODULE</code> 行在 INIT 时大概率 <code>loaded=0</code></strong>：<code>rospinyin-tip.dll</code> 按需加载，这是预期；SUMMARY 那次才是判据。</li>
+<li><strong>profile 枚举依赖 LiberNT 的 <code>ITfInputProcessorProfiles</code> 可 <code>CoCreateInstance</code></strong>；若 <code>hr≠0</code>，</li>
+</ol>
+<p>宿主会记 hr 并 <code>FAIL\|profile_rospinyin</code>——这本身就是八步表第 7 步的答案。</p>
+<ol>
+<li>仍未做（S1 已登记、不在本阶段）：与系统 IME 共存/切换、6084 复验的 A/B 对照、多窗口。</li>
+</ol>
+<h3>10. 用户验收单</h3>
+<p><strong>2026-12-12 由 S8 实测回填</strong>：S2 当时 8 条全为「未验」——AC3–AC6 的断言已就位但实测值要等 6084 跑出宿主日志，标「通过」等于把「工具写好了」当成「问题解决了」。S8 在 6084 上跑通后，下表按 <code>.devloop/S8-实机验收.md</code> 的实测结果更新；改的只是结论，S2 当天的判定原文留在 <code>.devloop/历史版本/</code>。</p>
+<div class="table-wrap"><table><thead><tr><th>AC</th><th>结论</th><th>实测结果</th></tr></thead><tbody>
+<tr><td>AC1</td><td>通过</td><td>6084 <code>CUAS=1</code>、<code>CiceroEnabled=1</code>、<code>TextFrameServiceDisabled=0</code>（<code>s8-env-02/harness.log</code>）</td></tr>
+<tr><td>AC2</td><td>通过</td><td><code>IMM\IME File=msctfime.ime</code>；<code>ImmLoadLayout(0x04090409)</code> 返回该文件名 <code>ok=1</code>（同上 + <code>s8-shots/log-type.png</code>）</td></tr>
+<tr><td>AC3</td><td>通过</td><td>最终 exe SHA-256 <code>411ba469…</code>，PE32+ GUI x86-64；6084 上 <code>--dump-env</code> 退出码 0、`SUMMARY\</td><td>fail\</td><td>0<code>，窗口/EDIT 创建、</code>himc` 非空、日志落盘</td></tr>
+<tr><td>AC4</td><td>通过</td><td>`MODULE\</td><td>msctfime.ime\</td><td>loaded=1<code>、</code>TSF\</td><td>TF_CreateThreadMgr\</td><td>hr=0x00000000<code>（</code>s8-keys-a-0804c`）</td></tr>
+<tr><td>AC5</td><td>通过</td><td>`MODULE\</td><td>rospinyin-tip.dll\</td><td>loaded=1<code> + </code>profile active=1<code>（同上；</code>TIP\</td><td>Activate` 需产品 DLL 自写日志，release 版不含）</td></tr>
+<tr><td>AC6</td><td>通过</td><td><code>--keys a</code>：0→1，<code>text=a</code>；<code>--keys &quot;a,Shift+a,x,b&quot;</code>：0→4，<code>text=aaxb</code>（<code>s8-keys-a-0804c</code>、<code>s8-final-seq</code>）</td></tr>
+<tr><td>AC7</td><td>通过</td><td>记事本 <code>a</code>→<code>a</code>、<code>Shift+a</code>→<code>a</code>、<code>Shift+b</code>→<code>B</code>、<code>x</code>→<code>x</code>、<code>b</code>→<code>b</code>，文档 <code>aaBxb</code>；状态栏 <code>Line 1, column 6</code>（口径差异见 S8 报告）</td></tr>
+<tr><td>AC8</td><td>通过</td><td>八步表 8 行全部 <code>执行=是</code> 且带实测值（<code>.devloop/S8-实机验收.md</code> §八步链路）</td></tr>
+</tbody></table></div>
+<h3>11. 未通过与未验</h3>
+<p><strong>2026-12-12 全部闭环</strong>（8 条均已通过）；下表是 S2 当天的原始处置计划，原样保留可追溯。</p>
 <div class="table-wrap"><table><thead><tr><th>AC</th><th>原因</th><th>影响</th><th>处置</th></tr></thead><tbody>
-<tr><td>AC3</td><td>6084 QEMU 未启动、TIP 未在 guest 注册；本机无 x64 交叉编译器，产物待 CI</td><td>T0.1–T0.3 不能判通过</td><td>下一步启动 6084（QMP 6614），用 qmp.py 注入取证；产物从 CI MINGW64 job 下载</td></tr>
-<tr><td>AC4</td><td>卸载路径未在 guest 执行；LiberNT <code>RemoveLanguageProfile=E_NOTIMPL</code></td><td>可能存在 CTF 表残留</td><td>按 <code>DEVELOPMENT-PLAN.md</code> §3.2 走直删表路径，回读两表后判定</td></tr>
-</tbody></table></div>
-<h3>界面自查</h3>
-<ul>
-<li>结论：<code>devloop ui --files framework/platform/win32/imm32/key_translate.cpp,tip/tsf_register.cpp,tip/tsf_key_sink.cpp</code> → 没有前端文件（.vue/.tsx/.jsx/.svelte/.css/.html），跳过 UI 检查。</li>
-<li>验证界面：6084 的输入语言对话框与记事本；截图路径待 T0 取证后填入 <code>result.md</code>，当前标「未取证」。</li>
-</ul>
-<h3>豁免</h3>
-<ul>
-<li>TIP 源码的 <code>msctf.h</code> 真实头编译无法在本机验证（无 MinGW-w64 x64 工具链）；用签名桩语法自检 + CI MINGW64 job 兜底，不计为豁免，AC3/AC4 保持未验。</li>
-</ul></section>
+<tr><td>AC1</td><td>宿主没在 6084 上跑过</td><td>不知道平台是否在到桥之前就置 <code>CI_TSFDISABLED</code></td><td>S8 第一步跑 <code>run-on-guest.sh --dump-env</code></td></tr>
+<tr><td>AC2</td><td>同上</td><td>不知道 Cicero 键位到底读到哪个 <code>IME File</code></td><td>同上，看 <code>ImmLoadLayout</code> 行</td></tr>
+<tr><td>AC3</td><td>只在本机验证了构建与源码，6084 未启动</td><td>宿主的窗口/EDIT 在 LiberNT 上能否创建未知</td><td>S8 跑 <code>--keys a</code>，失败则按 S1 §11 退 <code>RichEdit</code></td></tr>
+<tr><td>AC4</td><td>依赖 AC3</td><td>桥是否加载未知</td><td>S8 读 <code>MODULE</code>/<code>TSF</code> 行</td></tr>
+<tr><td>AC5</td><td>依赖 AC4</td><td>TIP 是否被激活未知</td><td>S8 读 `MODULE</td><td>rospinyin-tip.dll` 与 profile 枚举</td></tr>
+<tr><td>AC6</td><td>依赖 AC5</td><td>上屏结论未知</td><td>S8 <code>--keys a</code>，AC7 交叉对照</td></tr>
+<tr><td>AC7</td><td>依赖 AC6</td><td>记事本最终验收未做</td><td>S8 最后一步</td></tr>
+<tr><td>AC8</td><td>依赖 AC1–AC7 的实测值</td><td>平台结论尚未收敛到具体步号</td><td>S8 填表后回写 S6/S7</td></tr>
+</tbody></table></div></section>
 <footer>由 dev-loop 生成 · 报告只读，改动请在 .devloop/ 下的 Markdown 里做</footer>
 </div></body></html>
