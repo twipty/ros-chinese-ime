@@ -15,15 +15,22 @@ RosPinyin 是 ReactOS 平台的独立第三方中文输入法软件包。本文�
 
 | 文件 | 用途 |
 |---|---|
-| `install-rospinyin-gui.exe` | 首选：自包含 GUI 安装器，双击安装/卸载 |
-| `install-rospinyin.exe` | 诊断 CLI：`/step1..4`、`/status`、`/u`、`/fontinstall <DROID.TTF>` |
+| `install-rospinyin-gui.exe` | 首选：自包含 GUI 安装器，双击安装/卸载（ReactOS） |
+| `rospinyin-cli-bundle.zip` | 命令行安装包：`install-rospinyin.exe`（i686，ReactOS）、`install-rospinyin-x64.exe`（amd64，LiberNT）、`rospinyin-tip.dll`（LiberNT TIP 主体）、`LICENSE`、`NOTICE.txt` |
 | `rospinyin.ime` / `rospinyin.dat` | 输入法主体与 v2 单字码表，必须同源同版 |
 | `rospinyin-lexicon.dat` | CC-CEDICT 词组库，随安装器内嵌必装（单独提供仅作校验/离线用途） |
 | `rhash.exe` / `SHA256SUMS.txt` | 校验工具与本次 tag 的实际资产哈希 |
-| `LICENSE` | MIT 许可正文； NOTICE 第 1/5 条「见 LICENSE」所指文件，随包发布 |
 | `INFO.txt` | tag、source commit 与 workflow run |
 
 下载后先用 `SHA256SUMS.txt` 核对资产。GUI 安装器只在 ReactOS 上放行；Windows 真机请用 CLI `/step1..4`。
+
+### LiberNT（amd64）安装
+
+LiberNT 自研分支（4b393a4 Dec 构建）为 TSF/TIP 平台，与 ReactOS 的 IMM32 是**互斥的两个包**：
+
+1. 解 `rospinyin-cli-bundle.zip`，amd64 机器上运行 `install-rospinyin-x64.exe /tsf`（装 TIP + dat + 词库 + RoseSymbol 软键盘字体 + 用户 Locale），需要默认布局时再加 `/tsfdefault`；卸载用 `/tsfu`（对称还原）。
+2. ReactOS 机器用包内 i686 的 `install-rospinyin.exe /step1..4`，与 TIP 包互斥（同一 0804 布局只能有一个输入法）。
+3. LiberNT 的 TIP 不进 ReactOS 交付链；`/tsf` 装好后重启，用简体中文布局即可在记事本等 TSF 应用打字。安装与互斥细节见 `libernt/ROUTE.md`。
 
 **本 release 不包含字体**：文津三片字体、nightly Droid 字体包均按下方提示另行获取。
 
@@ -65,4 +72,9 @@ RosPinyin 是 ReactOS 平台的独立第三方中文输入法软件包。本文�
 
 ## 适用版本
 
-ReactOS 0.4.16 stable 与 0.4.17-dev nightly；tag 版本不超过当前测试机的最高 ReactOS 版本（门禁实测 guest_max=0.4.17）。
+ReactOS 0.4.16 stable 与 0.4.17-dev nightly；tag 版本不超过当前测试机的最高 ReactOS 版本（门禁实测 guest_max=0.4.17）。LiberNT amd64 构建随包提供（实验平台，ReactOS 之外）。
+
+## 发版口径（owner 2026-12-15）
+
+- 本 release 起，**pipa 与 rubus 的大版本 release（第二位数字变动的首个版本，如 0.2.1 → 0.3.0）一律包含 LiberNT 平台构建**（x64 TIP DLL + x64 CLI 安装器，随 CLI bundle 分发）；小版本与 alpha/beta 预发布默认不带，除非 LiberNT 侧本轮有修复需要提前交付。
+- arm64 / riscv 架构不做实机测试，发行时仅提供标注为实验性的构建，不进入支持矩阵。

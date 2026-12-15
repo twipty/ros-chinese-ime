@@ -2500,6 +2500,31 @@ def run(root: Path) -> int:
             and "kLocaleWrittenValue" in restore_locale_body
             and "kInternationalKey, L\"Locale\", backup" in restore_locale_body,
             "/tsf must remember and /tsfu must restore the user locale")
+    # T6: the dual-frontend mutex decision table is pure logic, host-pinned,
+    # and both installer gates must consume it (a hand-rolled gate would let
+    # the two directions drift apart again).
+    mutex_h = read(root, "tools/install-rospinyin/install_mutex.hpp")
+    c.check("T6-B1: mutex decision table is pure and both-direction",
+            "struct PackageState" in mutex_h
+            and "inline bool should_install_imm" in mutex_h
+            and "inline bool should_install_tip" in mutex_h
+            and "return !state.tip_installed" in mutex_h
+            and "return !state.imm_installed" in mutex_h,
+            "the refusal must live in one host-testable table, not two call sites")
+    code_iro2 = strip_cpp_comments(read(root, "tools/install-rospinyin/install.cpp"))
+    c.check("T6-B2: both installer gates consume the decision table",
+            "should_install_imm(tip_state)" in code_iro2
+            and "should_install_tip(imm_state)" in code_iro2
+            and '#include "install_mutex.hpp"' in read(root,
+                "tools/install-rospinyin/install.cpp"),
+            "/step1 and /tsf must ask the same table, not their own ifs")
+    tsf_h = read(root, "tests/tsf_host_test.cpp")
+    cmake_t = read(root, "tests/CMakeLists.txt")
+    c.check("T6-B3: host test exists and is registered",
+            "should_install_imm(PackageState{false, true})" in tsf_h
+            and "should_install_tip(PackageState{true, false})" in tsf_h
+            and "rospinyin-tsf-host" in cmake_t,
+            "the dual-frontend table must run on the host suite")
     c.check("TIPFONT-B4: /tsfu schedules a locked TIP file for reboot deletion",
             "MoveFileExW(dst, nullptr, MOVEFILE_DELAY_UNTIL_REBOOT)" in uninstall_tip_body,
             "a DLL still mapped by explorer cannot be deleted now; without "

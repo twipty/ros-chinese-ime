@@ -143,8 +143,8 @@
 | T3 | `framework/platform/win32/tsf/`（新建）：`tsf_host.cpp`、`tsf_session_store.cpp`、`tsf_key_map.cpp` | `TsfHost` 实现 C10；会话 key 用 `ITfContext*`；VK/修饰键翻译到 `imfw::KeyEvent`（Shift 临时英文、Ctrl+Shift+G、`[快]/[全]`、整句开关） | T1 输入序列对齐 | **P0 / L2** |
 | T4 | `framework/platform/win32/ui/`（改 C9 不透明句柄）+ 复用现有组合/候选/工具条窗 | TIP 候选 UI：T1 可先用 `GetCaretPos`，随后验 `ITfContextView::GetTextExt`；DWM 合成下定位实测 | T1 实测 | P1 / L2 |
 | T5 | `tools/syntax_stub/msctf.h`（或内置 `tip/ctffunc.h`） | MinGW CI 固定版本先做「接口可用性探针」；缺口再自带头（Weasel 先例），登记许可证 | T0 前置 | P1 / L2 |
-| T6 | `tests/tsf_host_test.cpp`（新建）+ 复用 `tests/host_key_test.cpp` 的 spy | 双 `Host` 实现统一测试；TIP 会话隔离、卸载无残留、与 IMM 互斥 | T1/T2 | P1 / L2 |
-| T7 | `docs/plan/CROSSCUTTING-SCHEDULE.md:61`、`docs/README.md`、`docs/plan/COMPATIBILITY-TEST-PLAN.md` | G6 状态、TIP 文档索引、TSF 验收序列；标注 LiberNT `RemoveLanguageProfile=E_NOTIMPL` / `SubstituteKeyboardLayout=E_NOTIMPL` 的风险 | T2 | P1 / L2 |
+| T6 | `tests/tsf_host_test.cpp`（已建，2026-12-15）+ `tools/install-rospinyin/install_mutex.hpp`（互斥决策表纯逻辑化） | 双 `Host` 统一测试落地：互斥决策表双向四态主机钉死（ctest 34/34）+ check_m1 T6-B1..B3；TIP 会话隔离/卸载无残留由 T2 实机证据覆盖（COM 对象无法在 Linux 主机实例化） | T1/T2 | **完成（2026-12-15）** |
+| T7 | `docs/plan/CROSSCUTTING-SCHEDULE.md:61`、`docs/README.md`、`docs/plan/COMPATIBILITY-TEST-PLAN.md` | G6 状态（已改为「专项已触发并推进」）、TIP 文档索引（`libernt/ROUTE.md` 已入 `docs/README.md`）、LiberNT 平台限制三注（`E_NOTIMPL`/Locale 约束/arm64·riscv 实验性）已写入 COMPATIBILITY-TEST-PLAN §2.3 | T2 | **完成（2026-12-15）** |
 | T8 | `m0/vm/libernt/evidence/tsf-t0..2/` | T0 空 TIP / T1 前端 / T2 双包证据目录，独立于 IMM 证据 | 各阶段出口 | P1 / L2 |
 
 ---

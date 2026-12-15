@@ -151,6 +151,7 @@ tag 前缀决定说明所在目录，由 `tools/check_release_version.py` 强制
 - `pinyin/README.md` — 引擎层说明
 - `libernt/PORTABILITY-ASSESSMENT.md` — libernt 自研分支的可移植性评估
 - `libernt/DEVELOPMENT-PLAN.md` — LiberNT 移植执行层开发计划（IMM32 + TSF/TIP 双轨）：逐行修改清单、阶段门禁与 owner 待决项
+- `libernt/ROUTE.md` — LiberNT 实测路线与各轮取证记录（T0→T2、逐轮修复与证据目录索引）
 - `m0/vm/NOVNC-GUIDE.md`、`m0/vm/PRELOAD-PROBE.md`、`m0/vm/evidence/m2-acceptance/result.md` — 虚拟机操作与实测证据
 
 ## 4. 归置规则（新文档该放哪）

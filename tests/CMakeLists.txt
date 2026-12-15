@@ -275,3 +275,13 @@ if(WIN32)
     target_link_libraries(rospinyin-ui-context PRIVATE imfw-win32-ui)
     add_test(NAME ui-context COMMAND rospinyin-ui-context)
 endif()
+
+# T6 (LiberNT): dual-frontend mutex decision table (IMM32 vs TSF/TIP on the
+# single 00000804 layout). Pure logic from tools/install-rospinyin/
+# install_mutex.hpp, so it runs on the Linux host suite too -- the COM-based
+# hosts themselves cannot be instantiated there, and their session isolation
+# and residue freedom are pinned live on LiberNT (T2 evidence).
+add_executable(rospinyin-tsf-host tsf_host_test.cpp)
+target_include_directories(rospinyin-tsf-host PRIVATE
+    "${PROJECT_SOURCE_DIR}/tools/install-rospinyin")
+add_test(NAME tsf-host COMMAND rospinyin-tsf-host)

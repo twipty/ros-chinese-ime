@@ -177,3 +177,11 @@
 2. E5 的 8 小时挂机是否纳入本轮（owner 时间成本较高，默认不做，标 P3）。
 3. `[全]` 模式字体（文津 P0/P2/P3）是否在本轮装齐；不装则 D3 记 C3。
 4. 本轮结论是否要回写 `docs/handover/HANDOVER.md` 与发版说明的「已知限制」段；本计划默认只入证据目录，**不改产品文档**。
+
+### 2.3 LiberNT 平台限制（TSF/TIP 轨，2026-12-15 T7 补记）
+
+LiberNT 自研分支的 TSF 实现与真 Windows 有三处平台级缺口，取证时按限制处理、不判产品缺陷：
+
+- `ITfInputProcessorProfileMgr::RemoveLanguageProfile` 与 `ITfInputProcessorProfileSubstituteLayout` 均为 `E_NOTIMPL`：profile 只能注册不能程序化删除，卸载走 `UnregisterProfile` 直删表路径；布局替换由 shell 负责，不作为验收项。
+- `ActivateLanguageProfile` 硬约束 `langid == GetUserDefaultLCID()`：安装器必须把用户 Locale 写成 `00000804`（`/tsf` 已自动处理并备份原值，`/tsfu` 还原），否则激活必 `0x80070057`（DEF-016）。
+- arm64 / riscv 架构**不做实机测试**：发行时仅提供标注为实验性（experimental）的构建，不纳入本计划的验收矩阵。

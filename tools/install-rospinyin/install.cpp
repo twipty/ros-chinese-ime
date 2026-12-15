@@ -66,6 +66,7 @@
 // in front of it to do that). Both headers stay header-only.
 #include "rose_symbol_cleanup.hpp"
 #include "rose_symbol_install.hpp"
+#include "install_mutex.hpp"
 #include <rospinyin/lexicon_guard.hpp>
 #include <algorithm>
 #include <cstdint>
@@ -271,7 +272,11 @@ int step1_copy_payload() {
     // R3: one 0804 cannot carry both an IMM layout and a TIP profile. This
     // check lives on the IMM side too, so a machine that already has the TIP
     // cannot be turned into the ambiguous state by /step1.
-    if (tip_registered() || tip_dll_present()) {
+    // R3 decision table (host-pinned by tests/tsf_host_test.cpp): the state
+    // is sampled here, the refusal lives in install_mutex.hpp.
+    const rospinyin::installer::PackageState tip_state{false,
+                                          tip_registered() || tip_dll_present()};
+    if (!rospinyin::installer::should_install_imm(tip_state)) {
         std::fwprintf(stderr,
                       L"[error] the LiberNT TIP (rospinyin-tip.dll) is "
                       L"installed.\n"
@@ -2172,7 +2177,9 @@ int restore_bridge_component() {
 }
 
 int install_tip(bool make_default) {
-    if (imm_package_present()) {
+    const rospinyin::installer::PackageState imm_state{imm_package_present(),
+                                          false};
+    if (!rospinyin::installer::should_install_tip(imm_state)) {
         std::fwprintf(stderr,
                       L"[error] the IMM package (rospinyin.ime) is installed.\n"
                       L"        A layout and a TIP on the same 0804 are "

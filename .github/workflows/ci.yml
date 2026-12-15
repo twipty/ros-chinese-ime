@@ -286,9 +286,14 @@ jobs:
           set -eu
           IME=$(find build-standalone64 -type f -name rospinyin.ime | head -n 1)
           TIP=$(find build-standalone64 -type f -name rospinyin-tip.dll | head -n 1)
+          INST=$(find build-standalone64 -type f -name install-rospinyin.exe | head -n 1)
+          test -n "$IME" && test -n "$TIP" && test -n "$INST"
           mkdir -p stage-x64
           cp "$IME" stage-x64/rospinyin.ime
           cp "$TIP" stage-x64/rospinyin-tip.dll
+          # The LiberNT CLI is a separate x64 binary: the shared source compiles
+          # both, but only this one carries the /tsf branch's 64-bit view.
+          cp "$INST" stage-x64/install-rospinyin-x64.exe
           ls -l stage-x64
       - name: Upload x64 assets
         uses: actions/upload-artifact@v4
@@ -392,6 +397,12 @@ jobs:
         with:
           name: rospinyin-m2-data
           path: m2-stage
+      # LiberNT (amd64) assets from the x64 job: the TIP DLL and the x64 CLI
+      # installer. ReactOS stays i686; the two packages never mix on one disk.
+      - uses: actions/download-artifact@v4
+        with:
+          name: rospinyin-x64-libernt
+          path: x64-stage
       - name: Verify IME tray icon resource
         # ReactOS kbswitch only paints a layout icon for IME layouts when the
         # .ime carries an RT_GROUP_ICON resource; otherwise the tray stays
@@ -476,6 +487,16 @@ jobs:
              m2-stage/rospinyin.dat out/
           # NOTICE 第 1/5 条写「见 LICENSE」：随包发布文本，不能只嵌在 EXE 里。
           cp LICENSE out/
+          # LiberNT CLI bundle: the two command-line installers (i686 for
+          # ReactOS, x64 for LiberNT) plus the TIP DLL and the license texts,
+          # zipped so the CLI path does not add five loose files to the asset
+          # list. NOTICE 第 1/5 条「见 LICENSE」所指正文一并入包。
+          mkdir -p cli-bundle
+          cp stage/install-rospinyin.exe cli-bundle/
+          cp x64-stage/install-rospinyin-x64.exe cli-bundle/
+          cp x64-stage/rospinyin-tip.dll cli-bundle/
+          cp LICENSE NOTICE.txt cli-bundle/
+          (cd cli-bundle && zip -q ../out/rospinyin-cli-bundle.zip .)
           # M4: the word list is mandatory and is not stored in git as a
           # binary. Restore it byte-for-byte from the checked-in generated
           # payload header; the script pins size + SHA-256 before writing.
@@ -491,8 +512,8 @@ jobs:
             > out/INFO.txt
           cd out
           sha256sum rospinyin.ime rospinyin.dat rospinyin-lexicon.dat \
-            install-rospinyin.exe install-rospinyin-gui.exe rhash.exe \
-            RoseSymbol.ttf OFL.txt LICENSE INFO.txt > SHA256SUMS.txt
+            install-rospinyin-gui.exe rhash.exe RoseSymbol.ttf \
+            rospinyin-cli-bundle.zip INFO.txt > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Publish
         # Re-runs are idempotent: an existing release gets its notes refreshed
