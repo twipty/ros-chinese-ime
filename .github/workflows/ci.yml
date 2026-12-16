@@ -496,6 +496,10 @@ jobs:
         with:
           name: rospinyin-m2-data
           path: m2-stage
+      - uses: actions/download-artifact@v4
+        with:
+          name: rospinyin-x64-libernt
+          path: x64-stage
       - name: Version gate (tag == version.h == FILEVERSION of the artifact)
         run: python3 tools/check_release_version.py "$TAG" --binary stage/rospinyin.ime
       - name: Assemble pipa assets
