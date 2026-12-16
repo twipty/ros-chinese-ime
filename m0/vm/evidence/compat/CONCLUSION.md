@@ -1,7 +1,7 @@
 # M7 兼容性测试 · 中期结论（2026-12-16，6082 stable 0.4.16）
 
-> 执行载体：`docs/plan/COMPATIBILITY-TEST-PLAN.md`。本轮完成 P0/P1/P3(部分)/P2(6082 侧)/P4(E1)；
-> 6081 nightly 对照、B3/B4、B6 Firefox 待补（窗口/通道受限，见下）。
+> 执行载体：`docs/plan/COMPATIBILITY-TEST-PLAN.md`。本轮完成 P0/P1/P3(B2,B3,B4,B5)/P2(6082 侧)/P4(E1)；
+> 6081 nightly 对照、B6 Firefox 待补（6081 GUI 通路受阻，见下）。
 
 ## 结果矩阵（已执行项）
 
@@ -17,13 +17,14 @@
 | C5 | 6082 stable | nihao→「你好」首选词组 | C0 | `p2-platform/C5-6082-nihao.png` | 是 |
 | C7 | 6082 stable | zhongguo+Enter 原文上屏 | C0 | `p2-platform/C7-6082-enter.png` | 是 |
 | E1 | 6082 stable | 50× Alt+Shift 切换后 nihao 仍正常出候选 | C0 | `p4-stability/E1-6082-stress.png` | 是 |
+| B3 | 6082 stable | 记事本 Ctrl+S 另存为对话框：文件名编辑框接受路径输入，「保存」落盘（cmd 回读 `C:\TEST\B3.TXT`） | C0 | `p3-apps/B3-6082-savedialog.png` | 是 |
+| B4 | 6082 stable | 写字板工具栏字体组合框点击后弹出完整字体下拉列表（OCR 读到成串字体项） | C0 | `p3-apps/B4-6082-combobox.png` | 是 |
 
 ## 待补项（诚实登记，不判 FAIL）
 
 | ID | 状态 | 原因 |
 |---|---|---|
-| A1（6081 nightly 安装对照） | ⏳ PENDING | 6081 桌面无 cmd 图标、开 cmd 的 GUI 通路（「 cmd」+ret / 开始菜单 Run）本轮反复受阻；QMP 基建已就位（6612），下一窗口用受控顺序（重启→开 cmd→立即执行）可补 |
-| B3 文件对话框 / B4 组合框 | ⏳ PENDING | 与 6081 同窗口补 |
+| A1（6081 nightly 安装对照） | ⏳ PENDING | 6081 桌面无 cmd 图标、「 cmd」+ret 不开 cmd、开始菜单无 Run 项；菜单方向键导航会误开 IE；QMP 基建已就位（6612），需 VNC 人工配合或另找通路 |
 | B6 旧版 Firefox | ⏳ PENDING | owner 已拍板允许下载；ReactOS i386 无可得旧版 Firefox 安装包时按 C3 BLOCKED 记；guest 自带 IE 可作 B7 浏览器替补 |
 | C2 翻页 / C6 [快][全] / C8 标点 / C9 中英 / C10 异常态 | ⏳ PENDING（6082 侧可随时补） | 本轮窗口时间用在上表高优先项 |
 | D3 [全] 字体 | C3（未装文津三件套，按计划口径） | D5 卸载残留并入 M8（P13） |
