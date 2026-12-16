@@ -13,6 +13,14 @@ HDD="${ROSPINYIN_HDD:-$VM_DIR/reactos.qcow2}"
 LOG_DIR="$VM_DIR/logs"
 mkdir -p "$LOG_DIR"
 
+# ---- QMP（可选）----
+# start-vm.sh 按 profile 注入 ROSPINYIN_QMP_PORT（6080→6610 / 6081→6612 / 6082→6611，
+# 6082 的 6611 与 k0/p17 历史脚本一致）。未注入时不加 -qmp，保持旧行为。
+QMP_ARG=()
+if [ -n "${ROSPINYIN_QMP_PORT:-}" ]; then
+    QMP_ARG=(-qmp tcp:127.0.0.1:"${ROSPINYIN_QMP_PORT}",server,nowait)
+fi
+
 # ---- 多实例参数（由 start-vm.sh 按 profile 注入；默认值保持 6080 兼容）----
 # VNC display N 对应 TCP 5900+N。6080/6081/6082 分别用 display 1/2/3。
 VNC_DISPLAY="${ROSPINYIN_VNC_DISPLAY:-1}"
@@ -40,6 +48,10 @@ COMMON_ARGS=(
     -vnc 127.0.0.1:"$VNC_DISPLAY"
     -name "$VM_NAME"
 )
+# QMP 追加到 COMMON_ARGS（未配置端口时为空数组，追加零元素）
+if [ ${#QMP_ARG[@]} -gt 0 ]; then
+    COMMON_ARGS+=("${QMP_ARG[@]}")
+fi
 
 # ---- 便捷函数 ----
 # 用法: hmp <monitor命令>   例: hmp "info status" / hmp "screendump shot.ppm"

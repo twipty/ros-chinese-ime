@@ -47,7 +47,7 @@ TSF/Cicero 支持在 **ReactOS 侧仍是非目标**；LiberNT 侧已按 owner �
 | M4 | 词组与词频 | ✅ **宿主实现 + 部署链路完成**（2026-11-26）：词库内嵌 GUI/CLI 安装器（第 4 RCDATA）、system32 固定 SHA-256 校验、四类失败拒绝加载；宿主 ctest 两配置 24/24、`check_m1` 120/120。**6080 开发机 + 6081 nightly 实机验收已闭环（owner 裁定），6082 stable 对照 2026-12-12 通过** |
 | M5 | 整句与自学习 | ✅ **宿主实现完成（2026-11-30，M5 S2）+ 实机验收通过（2026-12-12）**：整句 lattice+Viterbi 解码（`zhongwenshurufa`→「中文输入法」首候选）、用户词库自学习（阈值 3，三轮学习后置顶且跨重启保持）、Ctrl+Shift+S 最小开关、配置/词库独立文件持久化；两配置 ctest 27/27、check_m1 120/120、check_docs 7/7、交叉编译通过。实机证据 `m0/vm/evidence/m3m5/REPORT.md` |
 | M6 | 设置 UI | ✅ 宿主实现完成（双机 6081/6082 实机验收 2026-12-06，AI QMP 注入；报告 `m0/vm/evidence/m6-acceptance/REPORT.md`）；设置对话框/持久化/入口/状态工具条+25 页软键盘/全字符字体均通过；R11 与 R14 优先级冲突待 owner 裁决，6081 nightly 缺 CJK 字形致 UI 文字方框 |
-| M7 | 遗留场景修复（含上游往返） | ⏳ **开工前事项已收口（2026-12-16）**：依赖链 M0–M6 全绿、兼容性测试计划与三台 guest 就绪、CORE-18923 状态已核（Unresolved，cmd 项按计划记 C3 口径）；唯一待 owner 拍板项为 B6 三方应用名单（`COMPATIBILITY-TEST-PLAN.md` §7）。第 20 轮（DEF-020 残余）已 S0–S7 闭环入库，AC4/AC6 补证未果如实记未验 |
+| M7 | 遗留场景修复（含上游往返） | ⏳ **执行中（2026-12-16）**：6082 stable 侧退出判据三场景已明（记事本 C0 / cmd C0 / 写字板 C1，`m0/vm/evidence/compat/CONCLUSION.md`）；conime 控制台通路实测可用（CORE-18923 相关）；6081 对照 + B3/B4 + B6 Firefox 待补；三台 VM 已补 QMP（6610/6612/6611） |
 | M8 | 收尾与发布 | 未开始（v0.1 已作为独立软件包发布，不等于 M8） |
 | 横切与并行项（非 xingma） | 已统一排期：`docs/plan/CROSSCUTTING-SCHEDULE.md`，总计划入口 `PLAN.md` §13；dev-loop「M4 落地」S0 轮次不变 |
 

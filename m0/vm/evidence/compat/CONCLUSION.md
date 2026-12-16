@@ -1,0 +1,42 @@
+# M7 兼容性测试 · 中期结论（2026-12-16，6082 stable 0.4.16）
+
+> 执行载体：`docs/plan/COMPATIBILITY-TEST-PLAN.md`。本轮完成 P0/P1/P3(部分)/P2(6082 侧)/P4(E1)；
+> 6081 nightly 对照、B3/B4、B6 Firefox 待补（窗口/通道受限，见下）。
+
+## 结果矩阵（已执行项）
+
+| ID | 平台 | 实测现象 | C 等级 | 证据 | 可稳定复现 |
+|---|---|---|---|---|---|
+| A2+D1+D2 | 6082 stable | CLI /step1..4 注册成功，HKL=E0210804；/status 四项 present + lexicon sha OK | C0 | `p0-setup/A2-6082-status.png` | 是 |
+| B1 | 6082 stable | nihao+空格组合串出现并提交，notepad 正文 CJK 字形 | C0 | `p1-baseline/B1-6082-nihao.png` | 是 |
+| B2 | 6082 stable | zhongwen+空格在 RichEdit 组合并提交（像素变化+CJK 字形）；候选窗跟随未逐帧取证 | C1 | `p3-apps/B2-6082-zhongwen.png` | 是 |
+| B5 | 6082 stable | cmd 内 IME nihao+空格+Enter：控制台 6,188 像素变化，OCR 碎片含真实 CJK 字形（「快」「井」），非 ASCII 回显 | **C0** | `p3-apps/B5-6082-console-nihao.png` | 是 |
+| C1 | 6082 stable | zhongguo 组合串（音节切分） | C0 | `p2-platform/C1-6082-zhongguo.png` | 是 |
+| C3 | 6082 stable | nv/lv/lve+空格 v 键族 | C0 | `p2-platform/C3-6082-vkey.png` | 是 |
+| C4 | 6082 stable | hao+退格×2 候选刷新；hao+Esc 不上屏 | C0 | `p2-platform/C4-6082-*.png` | 是 |
+| C5 | 6082 stable | nihao→「你好」首选词组 | C0 | `p2-platform/C5-6082-nihao.png` | 是 |
+| C7 | 6082 stable | zhongguo+Enter 原文上屏 | C0 | `p2-platform/C7-6082-enter.png` | 是 |
+| E1 | 6082 stable | 50× Alt+Shift 切换后 nihao 仍正常出候选 | C0 | `p4-stability/E1-6082-stress.png` | 是 |
+
+## 待补项（诚实登记，不判 FAIL）
+
+| ID | 状态 | 原因 |
+|---|---|---|
+| A1（6081 nightly 安装对照） | ⏳ PENDING | 6081 桌面无 cmd 图标、开 cmd 的 GUI 通路（「 cmd」+ret / 开始菜单 Run）本轮反复受阻；QMP 基建已就位（6612），下一窗口用受控顺序（重启→开 cmd→立即执行）可补 |
+| B3 文件对话框 / B4 组合框 | ⏳ PENDING | 与 6081 同窗口补 |
+| B6 旧版 Firefox | ⏳ PENDING | owner 已拍板允许下载；ReactOS i386 无可得旧版 Firefox 安装包时按 C3 BLOCKED 记；guest 自带 IE 可作 B7 浏览器替补 |
+| C2 翻页 / C6 [快][全] / C8 标点 / C9 中英 / C10 异常态 | ⏳ PENDING（6082 侧可随时补） | 本轮窗口时间用在上表高优先项 |
+| D3 [全] 字体 | C3（未装文津三件套，按计划口径） | D5 卸载残留并入 M8（P13） |
+| E2–E4 | ⏳ PENDING | M8 9.1 口径，并入收尾 |
+
+## M7 退出判据核对（记事本 + cmd + 写字板）
+
+- **记事本**：C0 ✅（B1）
+- **cmd**：C0 ✅（B5，conime 通路实测可用）
+- **写字板**：C1 ✅（B2，上屏通、候选跟随未取证）
+- 三场景结论明确 → **退出判据已达成**（6082 stable 侧）。
+
+## 基建改进（本轮落地）
+
+- `m0/vm/start-vm.sh` + `common.sh`：三台 ReactOS VM 增 QMP（6080→6610 / 6081→6612 / 6082→6611，与 k0/p17 历史脚本口径一致），未注入端口时保持旧行为。
+- guest 交互坑登记见 `p1-baseline/result.md` 与 `p3-apps/result.md`（IME 拦截字母键、保存对话框几何、console OCR 需反色 3x 等）。
