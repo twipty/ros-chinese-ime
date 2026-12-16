@@ -25,7 +25,7 @@
 | ID | 状态 | 原因 |
 |---|---|---|
 | A1（6081 nightly 安装对照） | ⏳ PENDING | 6081 桌面无 cmd 图标、「 cmd」+ret 不开 cmd、开始菜单无 Run 项；菜单方向键导航会误开 IE；QMP 基建已就位（6612），需 VNC 人工配合或另找通路 |
-| B6 旧版 Firefox | ⏳ PENDING | owner 已拍板允许下载；ReactOS i386 无可得旧版 Firefox 安装包时按 C3 BLOCKED 记；guest 自带 IE 可作 B7 浏览器替补 |
+| B6 旧版 Firefox 52.9 ESR | 6082 stable | 安装成功（`C:\Program Files\Mozilla Firefox` 87 文件/78.5MB，`-ms` 静默装）；启动正常；测试页渲染含 CJK 标签（中文显示 OK）；地址栏导航可用；页内输入框输入事件可达（提交结果 span 变化）但自动化焦点争夺下未能字节级回读 | C1 | `p3-apps/B6-6082-pageinput.png` + 安装 dir 截图 | 部分（输入回读待 VNC 复核） |
 | C2 翻页 / C6 [快][全] / C8 标点 / C9 中英 / C10 异常态 | ⏳ PENDING（6082 侧可随时补） | 本轮窗口时间用在上表高优先项 |
 | D3 [全] 字体 | C3（未装文津三件套，按计划口径） | D5 卸载残留并入 M8（P13） |
 | E2–E4 | ⏳ PENDING | M8 9.1 口径，并入收尾 |
