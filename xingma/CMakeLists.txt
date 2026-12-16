@@ -215,6 +215,7 @@ if(WIN32)
 
     add_library(imfw-win32-ui-xm STATIC
         ../framework/platform/win32/ui/ime_ui.cpp
+        ../framework/platform/win32/ui/ui_instance.cpp
         ../framework/platform/win32/ui/ui_window.cpp
         ../framework/platform/win32/ui/composition_window.cpp
         ../framework/platform/win32/ui/candidate_window.cpp
