@@ -479,7 +479,7 @@ jobs:
     # in the commit you tag -- the gate refuses otherwise.
     name: Publish pipa release (tag)
     runs-on: ubuntu-latest
-    needs: [engine-smoke, windows-build]
+    needs: [engine-smoke, windows-build, windows-x64-build]
     if: startsWith(github.ref_name, 'pipa-')
     permissions:
       contents: write
