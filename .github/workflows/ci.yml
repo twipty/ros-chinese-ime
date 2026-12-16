@@ -229,7 +229,6 @@ jobs:
             mingw-w64-x86_64-gcc
             mingw-w64-x86_64-cmake
             mingw-w64-x86_64-ninja
-            mingw-w64-x86_64-pexports
       - name: Decode tray icon from base64
         shell: msys2 {0}
         run: tr -d '\r' < ime/rospinyin.ico.b64 | base64 -d > ime/rospinyin.ico
@@ -238,11 +237,20 @@ jobs:
         # -lmsctf (the ReactOS/LiberNT TSF stack). The local cross toolchain
         # carries a hand-built copy; CI rebuilds it from the runner's own
         # C:\Windows\System32\msctf.dll so the x64 job can link offline.
+        # pexports is not an msys2 package -- parse the export table with
+        # objdump (binutils, already installed) and feed dlltool directly.
         shell: msys2 {0}
         run: |
           set -eu
-          pexports /c/Windows/System32/msctf.dll > msctf.def
-          dlltool -m i386:x86-64 -d msctf.def -l /mingw64/lib/libmsctf.a
+          # nm on the DLL lists its export table as global text symbols --
+          # same extraction the local setup-cross-toolchain.sh uses on the
+          # i686 import library.
+          nm -g --defined-only /c/Windows/System32/msctf.dll 2>/dev/null \
+            | awk '$2=="T" {print $3}' | sed -E 's/^_//; s/@[0-9]+$//' \
+            | sort -u > msctf-syms.txt
+          { echo LIBRARY msctf.dll; echo EXPORTS; cat msctf-syms.txt; } > msctf.def
+          dlltool --dllname msctf.dll --def msctf.def \
+            --output-lib /mingw64/lib/libmsctf.a
           ls -l /mingw64/lib/libmsctf.a
       - name: Configure and build (win64-mingw preset)
         shell: msys2 {0}
