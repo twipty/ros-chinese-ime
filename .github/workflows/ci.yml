@@ -485,45 +485,48 @@ jobs:
         run: |
           set -eu
           mkdir -p out
-          cp stage/rospinyin.ime stage/install-rospinyin.exe \
-             stage/install-rospinyin-gui.exe stage/rhash.exe \
-             m2-stage/rospinyin.dat out/
-          # NOTICE 第 1/5 条写「见 LICENSE」：随包发布文本，不能只嵌在 EXE 里。
-          cp LICENSE out/
-          # LiberNT CLI bundle: the two command-line installers (i686 for
-          # ReactOS, x64 for LiberNT) plus the TIP DLL and the license texts,
-          # zipped so the CLI path does not add five loose files to the asset
-          # list. NOTICE 第 1/5 条「见 LICENSE」所指正文一并入包。
-          mkdir -p cli-bundle
-          cp stage/install-rospinyin.exe cli-bundle/
-          cp LICENSE NOTICE.txt cli-bundle/
-          # The x64 LiberNT job is a separate, historically flaky runner job; the
-          # release must still ship when it is red. Bundle the x64 binaries when
-          # the artifact exists, and say so loudly when it does not.
+          # Release layout (owner 2026-12-16): three platform builds, with the
+          # helper tools, checksums and license texts alongside them -- never
+          # inside the zips:
+          #   1. install-rospinyin-gui.exe        ReactOS GUI installer
+          #   2. rospinyin-reactos-cli-bundle.zip ReactOS CLI + ime + dat + lexicon
+          #   3. rospinyin-libernt-bundle.zip     LiberNT x64 CLI + tip.dll + dat + lexicon
+          # Future platforms (HaikuOS etc.) follow the same pattern: one GUI
+          # installer or one install zip, added as build 4+.
+          cp stage/install-rospinyin-gui.exe out/
+          # Build 2: ReactOS CLI bundle -- every file the CLI path needs.
+          mkdir -p ros-cli
+          cp stage/install-rospinyin.exe ros-cli/
+          cp stage/rospinyin.ime ros-cli/
+          cp m2-stage/rospinyin.dat ros-cli/
+          python3 tools/mklex/extract_payload.py --output ros-cli/rospinyin-lexicon.dat
+          (cd ros-cli && zip -q ../out/rospinyin-reactos-cli-bundle.zip .)
+          # Build 3: LiberNT bundle. The x64 job is a separate runner job that
+          # can be red while the release still ships; bundle it when the
+          # artifact exists and warn loudly when it does not.
           if [ -f x64-stage/install-rospinyin-x64.exe ] && [ -f x64-stage/rospinyin-tip.dll ]; then
-            cp x64-stage/install-rospinyin-x64.exe cli-bundle/
-            cp x64-stage/rospinyin-tip.dll cli-bundle/
+            mkdir -p libernt
+            cp x64-stage/install-rospinyin-x64.exe libernt/
+            cp x64-stage/rospinyin-tip.dll libernt/
+            cp m2-stage/rospinyin.dat libernt/
+            python3 tools/mklex/extract_payload.py --output libernt/rospinyin-lexicon.dat
+            (cd libernt && zip -q ../out/rospinyin-libernt-bundle.zip .)
           else
-            echo "WARNING: x64 LiberNT artifact missing (windows-x64-build red?); CLI bundle ships i686-only this run"
+            echo "WARNING: x64 LiberNT artifact missing (windows-x64-build red?); this release ships without build 3"
           fi
-          (cd cli-bundle && zip -q ../out/rospinyin-cli-bundle.zip .)
-          # M4: the word list is mandatory and is not stored in git as a
-          # binary. Restore it byte-for-byte from the checked-in generated
-          # payload header; the script pins size + SHA-256 before writing.
-          python3 tools/mklex/extract_payload.py --output out/rospinyin-lexicon.dat
-          # M6: the soft-keyboard symbol font is also committed as generated
-          # text, never as a binary. Reproduce the release asset from it and
-          # ship the OFL license alongside (NOTICE.txt section 6.2).
-          python3 tools/fonts/build_rose_symbol.py --emit-ttf out/RoseSymbol.ttf
-          cp OFL.txt out/
+          # Tools + checksums + licenses sit NEXT TO the three builds.
+          cp stage/rhash.exe out/
+          cp LICENSE NOTICE.txt OFL.txt out/
           printf 'tag: %s\nsource commit: %s\nworkflow run: %s\n' \
             "$TAG" "$GITHUB_SHA" \
             "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
             > out/INFO.txt
           cd out
-          sha256sum rospinyin.ime rospinyin.dat rospinyin-lexicon.dat \
-            install-rospinyin-gui.exe rhash.exe RoseSymbol.ttf \
-            rospinyin-cli-bundle.zip INFO.txt > SHA256SUMS.txt
+          SUMS="install-rospinyin-gui.exe rhash.exe LICENSE NOTICE.txt OFL.txt INFO.txt rospinyin-reactos-cli-bundle.zip"
+          if [ -f rospinyin-libernt-bundle.zip ]; then
+            SUMS="$SUMS rospinyin-libernt-bundle.zip"
+          fi
+          sha256sum $SUMS > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Publish
         # Re-runs are idempotent: an existing release gets its notes refreshed
