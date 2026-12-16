@@ -127,6 +127,7 @@ tag 前缀决定说明所在目录，由 `tools/check_release_version.py` 强制
 | [alpha0.1.2.md](releases/pipa/alpha0.1.2.md) | alpha0.1.2 发布说明（Enter 原文上屏；CI 用它作为 release notes） |
 | [pipa-v0.1.2.md](releases/pipa/pipa-v0.1.2.md) | v0.1.2 正式发布说明（M4 词组库内嵌必装 + M5 整句输入与自学习；6081/6082 双机实机验收通过） |
 | [pipa-v0.2.1.md](releases/pipa/pipa-v0.2.1.md) | v0.2.1 正式发布说明（M6 U6 软键盘重构与双机验收、RoseSymbol 全码点覆盖；DEF-010 反引号 VK 映射修复） |
+| [pipa-v0.2.2.md](releases/pipa/pipa-v0.2.2.md) | v0.2.2 正式发布说明（ArtCraft 工具栏矢量重绘双构建同步、GUI 安装器集成 RoseSymbol 软键盘字体、LiberNT TIP 线补齐、M7 兼容性矩阵 6082 侧退出判据达成） |
 
 #### rubus/ — 悬钩子（RosXingMa）
 

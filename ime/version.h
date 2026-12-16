@@ -16,7 +16,7 @@
 
 #define ROSPINYIN_VERSION_MAJOR 0
 #define ROSPINYIN_VERSION_MINOR 2
-#define ROSPINYIN_VERSION_PATCH 1
+#define ROSPINYIN_VERSION_PATCH 2
 #define ROSPINYIN_VERSION_BUILD 0
 
 // rc.exe / windres want the four numbers as a bare comma list.
@@ -26,6 +26,6 @@
 
 // Must equal the release tag exactly, e.g. "pipa-v0.1.2" (formal) or
 // "pipa-alpha0.1.2" (prerelease). The product prefix is part of the value.
-#define ROSPINYIN_VERSION_STRING "pipa-v0.2.1"
+#define ROSPINYIN_VERSION_STRING "pipa-v0.2.2"
 
 #endif  // ROSPINYIN_VERSION_H
