@@ -500,6 +500,15 @@ jobs:
           cp stage/rospinyin.ime ros-cli/
           cp m2-stage/rospinyin.dat ros-cli/
           python3 tools/mklex/extract_payload.py --output ros-cli/rospinyin-lexicon.dat
+          # rm -f first: a rerun of this job on the same runner workspace can
+          # otherwise hit zip's "Nothing to do!" (exit 12) when the stale
+          # archive from the previous attempt is already up to date.
+          rm -f ../out/pipa_v_${TAG#pipa-v}_reactos_cli_i686.zip
+          # Guard: an empty bundle would pass zip silently -- refuse to ship one.
+          test -s ros-cli/install-rospinyin.exe
+          test -s ros-cli/rospinyin.ime
+          test -s ros-cli/rospinyin.dat
+          test -s ros-cli/rospinyin-lexicon.dat
           (cd ros-cli && zip -q ../out/pipa_v_${TAG#pipa-v}_reactos_cli_i686.zip .)
           # Build 3: LiberNT bundle. The x64 job is a separate runner job that
           # can be red while the release still ships; bundle it when the
@@ -510,6 +519,7 @@ jobs:
             cp x64-stage/rospinyin-tip.dll libernt/
             cp m2-stage/rospinyin.dat libernt/
             python3 tools/mklex/extract_payload.py --output libernt/rospinyin-lexicon.dat
+            rm -f ../out/pipa_v_${TAG#pipa-v}_libernt_cli_x64.zip
             (cd libernt && zip -q ../out/pipa_v_${TAG#pipa-v}_libernt_cli_x64.zip .)
           else
             echo "WARNING: x64 LiberNT artifact missing (windows-x64-build red?); this release ships without build 3"
