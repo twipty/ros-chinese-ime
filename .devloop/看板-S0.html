@@ -140,130 +140,125 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-of
   <div class="meta">
     <span>dev-loop 1.17.2</span>
     <span>阶段 S0</span>
-    <span>轮次 LiberNT 最终解决：在 6084 上让 TIP 真正激活并上屏，收敛平台差异</span>
+    <span>轮次 第20轮 DEF-020 残余：托盘图标重复 + 工具条不消失</span>
     
-    <span>生成于 2026-12-11 16:16:35</span>
+    <span>生成于 2026-12-15 09:51:37</span>
     
   </div>
 </header>
-<div class="gates"><div class="gate"><div class="st">S0<span class="rev">v2</span></div><div class="nm">需求澄清</div><span class="pill ok">已确认</span><div class="note" title="确认此版S0,进入下一阶段；约束 K1–K13 全部不变，按这份执行">确认此版S0,进入下一阶段；约束 K1–K13 全部不变，按这份执行</div></div></div>
-<div class="stats"><div class="stat"><b>2</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>6</b><span>P1 实现问题</span></div><div class="stat"><b>1</b><span>P2 建议</span></div><div class="stat"><b>11</b><span>未闭环项</span></div></div>
+<div class="gates"><div class="gate"><div class="st">S0<span class="rev">v2</span></div><div class="nm">需求澄清</div><span class="pill ok">已确认</span><div class="note" title="作为独立 DEF-021/平台侧问题单；S0确认，进S1（S0 的验收标准与约束 K1–K7 一并确认）">作为独立 DEF-021/平台侧问题单；S0确认，进S1（S0 的验收标准与约束 K1–K7 一并确认）</div></div></div>
+<div class="stats"><div class="stat"><b>1</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>6</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>0</b><span>未闭环项</span></div></div>
 <div class="nav"><a href="看板.html">← 看整本看板</a><span>本页只含 S0 阶段的报告</span></div>
 <section class="card" id="stage-S0"><h2>S0 · 需求澄清</h2><div class="src">.devloop/S0-需求澄清.md</div><h2>S0 需求澄清</h2>
 <ul>
-<li>生成时间：2026-12-11 16:10（v2，插入测试宿主；v1 为 15:45 纯注册表路线）</li>
-<li>轮次：LiberNT 最终解决：在 6084 上让 TIP 真正激活并上屏，收敛平台差异</li>
-<li>技术栈：C++（TIP DLL / 测试宿主）、CMake（win64-cross）、Python（门禁）、QMP/guestctl（6084 注入）</li>
-<li>基线：<code>HEAD=09f328e</code>（IID + commit 链已修复并提交，未推送），<code>tip/</code> <code>tools/</code> 工作区干净</li>
-<li>测试命令：<code>python3 tools/check_m1.py</code>（151 条）、<code>python3 tools/check_docs.py .</code>（7/7）、<code>python3 tools/verify_t0_iid.py</code>（34 条）</li>
+<li>生成时间：2026-12-15 08:50（在 <code>devloop stage --stage S0</code> 初稿上手填）</li>
+<li>轮次：第20轮 DEF-020 残余：托盘图标重复 + 工具条不消失</li>
+<li>技术栈：C++（TIP / Win32 UI / TSF 桥）、CMake（win64-cross）、Python（门禁 / 测试包）</li>
+<li>基线：<code>HEAD=c3bacb4</code>（R3/T4 提交，未推送；工作区干净，<code>.devloop/</code> 除外）</li>
+<li>现状 clone：<code>libernt-clone</code> 运行于 QMP 6615，当前盘是新 TIP 脏态（<code>C:\old-tip4/5.dll</code> 残留）；</li>
 </ul>
-<h3>v1 → v2 变更点（为什么插入宿主）</h3>
-<p>v1 的验证手段是「记事本 + 截图 + 注入」。起草后经核实，记事本在这条链上是<strong>不可观测的黑盒</strong>：失败时无法区分「桥没加载」「TIP 没激活」「键吞了但没提交」三种情况，前两轮的误判（ENG 布局假象、<code>m_focus=0</code> 假阴性）都源于此。经 owner 提议，本轮把「专用测试宿主」列为一等交付物，记事本降为最终验收。</p>
+<p>验证前用 <code>start-clone.sh reset</code> 回到 <code>-font-tip</code> 基线再重装本轮产物</p>
+<ul>
+<li>测试命令：<code>python3 tools/check_m1.py --root .</code>（当前 195/195）、<code>python3 tools/check_docs.py .</code>（7/7）</li>
+</ul>
 <h3>需求原话</h3>
-<blockquote>暂不push,再开一轮，在libernt平台最终解决这件事</blockquote>
-<blockquote>提议：先做一个专用的测试宿主程序，在这个宿主程序中记录输入法的行为，而非使用记事本是否更好</blockquote>
-<blockquote>具备真实的输入文本框，支持真实打字上屏</blockquote>
-<blockquote>源码入库，产物不入库</blockquote>
-<h3>架构事实（决定了宿主的形态）</h3>
-<p>逐层核对 <code>~/.workbuddy/tmp/libernt-src</code>（<code>4b393a48</code>，与 6084 构建同源）：</p>
-<div class="table-wrap"><table><thead><tr><th>事实</th><th>证据</th></tr></thead><tbody>
-<tr><td><code>msftedit</code> 只是 <code>riched20</code> 的转发壳</td><td><code>dll/win32/msftedit/msftedit_main.c</code>（94 行）<code>register_classes()</code> 直接 <code>GetClassInfoW(RICHEDIT_CLASS20W)</code> → 注册为 <code>MSFTEDIT_CLASS</code></td></tr>
-<tr><td><code>riched20</code> <strong>不接 TSF</strong>，纯 IMM32</td><td>全目录搜 <code>ITfThreadMgr</code>/<code>ITextStoreACP</code>/<code>ITfDocumentMgr</code>/<code>ITfContext</code> → <strong>0 命中</strong>；输入法集成仅 <code>ImmGetContext</code>（<code>caret.c:329</code>、<code>editor.c:3919</code>）与 <code>WM_IME_SETCONTEXT/STARTCOMPOSITION/COMPOSITION/ENDCOMPOSITION</code>（<code>editor.c:4454-4549</code>）</td></tr>
-<tr><td>TSF 唯一入口是 <code>msctfime.ime</code></td><td><code>base/ctf/msctfime/</code>：<code>bridge.cpp</code>、<code>composition.cpp</code>、<code>compwnd.cpp</code>、<code>inputcontext.cpp</code></td></tr>
-</tbody></table></div>
-<p><strong>推论（本轮立项根据）</strong>：6084 上所有应用与控件（记事本 EDIT、RichEdit、msftedit）都是 IMM32 客户端，不存在 TSF 客户端。TIP 只能经下面这条桥被触发：</p>
-<pre class="code"><code>应用 IMM32 消息 → ImmGetContext → msctfime.ime → bridge.cpp → ITfThreadMgr → 我们的 TIP</code></pre>
-<p>因此历史现象得到统一解释：从外部进程直接走 TSF 去 <code>ActivateLanguageProfile</code> 反复拿不到有效 ThreadMgr——因为 ThreadMgr 只有 <code>msctfime</code> 会创建。</p>
-<h3>本轮交付物（两个）</h3>
-<h4>交付物 A：测试宿主 <code>tools/tip-harness/</code>（新增）</h4>
-<p><strong>形态</strong>：普通 Win32 窗口 + <strong>真实 EDIT 控件</strong>（不是自实现 ACP 的假 store）。用 EDIT 而非 RichEdit 的理由：两者在 LiberNT 上同走 IMM32，EDIT 是 user32 内置、无 DLL 依赖、<code>ImmGetContext</code>/<code>WM_IME_COMPOSITION</code> 行为完整；RichEdit 留作 AC 备选。</p>
-<p><strong>输入路径</strong>：<code>SendInput</code> 打进自己的窗口 → EDIT → IMM32 → <code>msctfime</code> 桥 → TSF → TIP → 字符落回 EDIT。<strong>与记事本完全同路</strong>，所以结论对真实应用有代表性。</p>
-<p><strong>双视角观测</strong>（记事本做不到的部分）：</p>
-<div class="table-wrap"><table><thead><tr><th>观测面</th><th>记录内容</th></tr></thead><tbody>
-<tr><td>IMM32 侧</td><td><code>WM_IME_SETCONTEXT</code> / <code>STARTCOMPOSITION</code> / <code>COMPOSITION</code> / <code>ENDCOMPOSITION</code> 的消息序列与时刻；<code>ImmGetContext</code> 返回的 HIMC 是否非空、每次调用是否变化；<code>ImmGetCompositionStringW(GCS_COMPSTR/GCS_RESULTSTR)</code> 的内容</td></tr>
-<tr><td>TSF 侧</td><td><code>CoCreateInstance(CLSID_TF_ThreadMgr)</code> 的 hr；<code>ITfThreadMgr::GetActiveLanguageProfile</code> 结果；<code>ITfInputProcessorProfiles::EnumLanguageProfiles(0804)</code> 枚举到的 profile 列表</td></tr>
-<tr><td>模块侧</td><td>进程内已加载模块里是否有 <code>msctfime.ime</code>、<code>msctf.dll</code>、<code>rospinyin-tip.dll</code>（<code>EnumProcessModules</code> 或 PE 遍历）</td></tr>
-<tr><td>结果</td><td><code>GetWindowTextLengthW</code> 前后增量、<code>GetWindowTextW</code> 取到的字符、退出码</td></tr>
-</tbody></table></div>
-<p><strong>输出</strong>：<code>harness.log</code>（行式 <code>TAG|step|detail</code>，UTF-8）+ 机器可断言的 JSON 摘要 + 退出码（0 = 全部期望满足）。日志写 EXE 同目录或 <code>--log &lt;path&gt;</code>。</p>
-<p><strong>按键驱动</strong>：<code>--keys &quot;a&quot;</code> / <code>--keys &quot;a,x,b&quot;</code> / <code>--script &lt;file&gt;</code>，内部用 <code>SendInput</code>（真实路径，等同手打），不用 <code>PostMessage</code>（会跳过 IMM32 的线程队列）。</p>
-<p><strong>构建</strong>：<code>tools/tip-harness/CMakeLists.txt</code> + 新开关 <code>ROSPINYIN_BUILD_TIP_HARNESS</code>（默认 OFF，<code>win64-cross</code> / <code>win64-mingw</code> preset 里 ON），链 <code>msctf ole32 user32 psapi</code>，产物 <code>rospinyin-tip-harness.exe</code>。</p>
-<h4>交付物 B：6084 上屏（本轮的真正目标，不是宿主本身）</h4>
-<p>宿主通过后，仍要在<strong>记事本</strong>里完成一次真实应用验收（AC7）。宿主是定位工具，不是验收终点。</p>
-<h3>上一轮结束时的处境（本轮前提，非需求）</h3>
-<p>2026-12-11 已提交 <code>09f328e</code>：<code>kIidIClassFactory</code> 改 <code>0x1</code>（加 <code>static_assert</code>）、<code>InsertTextAtSelection</code> 改 <code>flags=0</code> + QI 认 <code>IID_ITfEditSession</code>。 <strong>Win11 x64 上 AC6 四项判据全过</strong>（记事本按 <code>a</code> 上屏小写 <code>a</code>、目标进程加载修复 DLL、无新崩溃）。</p>
-<p><strong>但 6084 LiberNT 上从未用修复版跑过完整上屏。</strong> 历史结论停在两处：</p>
-<ol>
-<li><code>mozc-path/result.md</code>：修 IID 后走探针自带 <code>ActivateEx(0)</code>，<code>TIP::Activate CALLED</code> + <code>AdviseKeyEventSink hr=0</code> + <code>TestKeyDown(&#x27;A&#x27;) eaten=1</code> —— 说明<strong>激活链本身可用</strong>。</li>
-<li><code>retest-20261210/result.md</code> §4：真实应用（记事本）里没有组件调 <code>ActivateEx</code>，所以键不吞；随后做的 <code>IME File=msctfime.ime</code> 实验<strong>证伪</strong>，于是判定「系统配置路线已排除」。</li>
-</ol>
-<h3>本轮的新证据：上一轮的 IME File 实验写错了注册表键</h3>
-<p>源码基线 <code>~/.workbuddy/tmp/libernt-src</code>（<code>4b393a48</code>，与 6084 构建同源）。逐层核对 <code>ImmLoadLayout</code> 的分支（<code>subsystems/win/win32k/user/imm32/imm.c:83-93</code>）：</p>
-<pre class="code"><code>if (IS_IME_HKL(hKL) || !IS_CICERO_MODE() || IS_16BIT_MODE())  /* 非 Cicero */
-    pszSubKey = L&quot;System\\CurrentControlSet\\Control\\Keyboard Layouts\\&lt;HKL&gt;&quot;;
-else                                                          /* Cicero */
-    pszSubKey = L&quot;Software\\Microsoft\\Windows NT\\CurrentVersion\\IMM&quot;;</code></pre>
-<p><code>IS_IME_HKL(0x04090409)</code> 为假（<code>0x04090409 &amp; 0xF0000000 == 0x0 ≠ IME_MASK 0xE0000000</code>，<code>imm32_undoc.h:17,21</code>）。而 <code>Imm32LoadCtfIme</code> 恰恰硬编码用 <code>0x04090409</code>（<code>ctf.c:613</code>），且此时 Cicero 已开启 → <strong>实际读的是 <code>HKLM\Software\Microsoft\Windows NT\CurrentVersion\IMM</code> 的 <code>IME File</code></strong>。</p>
-<p>上一轮实验写的是 <code>Keyboard Layouts\00000409</code> 与 <code>00000804</code> 的 <code>IME File</code>（<code>imfile-experiment/02-imefile-apply.txt</code> 有回读为证）——<strong>这两个键在 Cicero 模式下根本不参与加载</strong>。所以「配置路线证伪」的结论不成立：实验没有真正触发 <code>LoadLibraryW(msctfime.ime)</code>。</p>
-<h4>完整链路（每条都有行号）</h4>
-<div class="table-wrap"><table><thead><tr><th>步</th><th>位置</th><th>行为</th><th>前置条件</th></tr></thead><tbody>
-<tr><td>1</td><td><code>ntuser/metric.c:32-38</code> <code>UserIsCTFIMEEnabled</code></td><td><code>SRVINFO_CTFIME_ENABLED</code> ← <code>IMM\DontLoadCTFIME</code> 未设 且 <code>UserIsIMMEnabled()</code></td><td>系统默认代码页为 DBCS，或 <code>IMM\LoadIMM=1</code></td></tr>
-<tr><td>2</td><td><code>imm.c:1025</code> <code>co_IntLoadKeyboardLayoutEx</code></td><td>加载布局时 <code>piiex = co_UserImmLoadLayout(hNewKL)</code></td><td>—</td></tr>
-<tr><td>3</td><td><code>kbdlayout.c:948</code> → <code>imm.c:71-115</code></td><td><code>ImmLoadLayout</code> 按上表分支读 <code>IME File</code></td><td>Cicero 模式 → 读 <code>CurrentVersion\IMM</code></td></tr>
-<tr><td>4</td><td><code>imm.c:883-889</code> <code>ImmGetContext</code></td><td>当前线程且 Cicero → <code>CtfImmTIMActivate(hNewKL)</code></td><td>应用调 <code>ImmGetContext</code>（宿主与记事本都会）</td></tr>
-<tr><td>5</td><td><code>ctf.c:1078-1145</code> <code>CtfImmTIMActivate</code></td><td>判 <code>CUAS</code>、logon、AppCompat → <code>ImmLoadIME</code> → <code>CtfImmCoInitialize</code> → <code>CtfImeCreateThreadMgr</code></td><td><code>HKLM\Software\Microsoft\CTF\SystemShared\CUAS=1</code>（<code>ctf.c:71-90</code>）</td></tr>
-<tr><td>6</td><td><code>ctf.c:591-662</code> <code>Imm32LoadCtfIme</code></td><td><code>ImmLoadLayout(0x04090409)</code> → <code>LoadLibraryW(szImeFile)</code></td><td>第 3 步读到了文件名</td></tr>
-<tr><td>7</td><td><code>msctfime/bridge.cpp:398-402</code></td><td>桥 <code>TF_CreateThreadMgr</code> → <code>ActivateEx(0)</code></td><td>桥被加载</td></tr>
-<tr><td>8</td><td><code>threadmgr.cpp:1047-1081</code></td><td><code>activate_default_textservice</code> → <code>find_user_input_method(0804)</code> → 我们的 TIP</td><td>TIP 已在 User Profile 注册</td></tr>
-</tbody></table></div>
-<p><strong>结论：第 3 步的键写错，导致第 6-7 步从未发生。</strong> 宿主的作用是把这 8 步逐步打点，第一次就能看出断在哪一步。</p>
+<blockquote>针对托盘图标重复出现和工具条不消失问题开一轮devloop,增加约束条件：不影响其他平台</blockquote>
 <h3>问答表</h3>
 <div class="table-wrap"><table><thead><tr><th>类别</th><th>问题</th><th>用户答案</th><th>对方案的影响</th></tr></thead><tbody>
-<tr><td>目标范围</td><td>这轮要做到什么程度？</td><td>「在libernt平台最终解决这件事」</td><td>目标＝6084 里按 <code>a</code> 上屏小写 <code>a</code>（与 Win11 同判据），不接受「配置路线排除」这类中间结论收尾</td></tr>
-<tr><td>验证手段</td><td>用记事本还是专用宿主？</td><td>「先做一个专用的测试宿主程序…而非使用记事本是否更好」</td><td>新增交付物 A；记事本降为最终验收（AC7），宿主负责逐层断点（AC3–AC6）</td></tr>
-<tr><td>宿主形态</td><td>宿主做到什么程度？</td><td>「具备真实的输入文本框，支持真实打字上屏」</td><td>真实 EDIT 控件 + <code>SendInput</code> 真实按键，禁用假 store / 自实现 ACP 充当结果</td></tr>
-<tr><td>入库口径</td><td>源码与产物如何入库？</td><td>「源码入库，产物不入库」</td><td><code>tools/tip-harness/</code> 源码 + CMake 入库；<code>.exe</code> 与日志走 <code>m0/</code>（已被 exclude）</td></tr>
-<tr><td>目标范围</td><td>失败时的退路？</td><td>待确认（见 AC8）</td><td>若 8 步全绿仍不上屏，允许退到「平台侧缺触发者」并给上游 issue 材料</td></tr>
-<tr><td>边界异常</td><td>能否改产品源码？</td><td>待确认</td><td>首选不改；只有诊断需要时加日志，验证后还原</td></tr>
-<tr><td>约束兼容</td><td>版本 / tag / 安装包？</td><td>沿用 K4</td><td>不 bump、不打 tag、不出包</td></tr>
+<tr><td>目标范围</td><td>本轮 dev-loop 要修哪些残余（托盘图标重复 / 工具条不消失 / 设置对话框子控件 / 托盘右键菜单 / 测试包清单）？</td><td>「DEF-020 全部残余」</td><td>范围含 5 项全部纳入 AC：托盘图标重复、工具条不消失、设置对话框子控件空白、托盘右键菜单、发布测试包/清单同步；不能只修前两项</td></tr>
+<tr><td>边界异常</td><td>失焦或切到 explorer 桌面/任务栏（同进程、无编辑上下文）时，图标与工具条怎么算？</td><td>「全局唯一，跟随前台（推荐）」——弹窗选项原文：切到 explorer 桌面/无 TIP 窗口则 0 个图标、0 个工具条</td><td>显隐按「前台窗口属于持有 TIP 的进程/线程且存在可编辑 TSF 上下文」判定；桌面/任务栏一律隐藏</td></tr>
+<tr><td>边界异常</td><td>失焦时已打开的候选窗/软键盘怎么处理？</td><td>「全局唯一，跟随前台（推荐）」——弹窗选项原文：失焦即隐藏，并同步收起候选窗/软键盘</td><td>失焦隐藏路径必须一并收起候选窗与软键盘，且回到应用时不自动复现</td></tr>
+<tr><td>验收标准</td><td>在哪个环境验、怎么判？</td><td>「clone 实机 + ReactOS 实机」</td><td>clone（QMP 6615）逐项实测并留截图；ReactOS 实机做 IMM32 零回归对照；不加 Win11 实机（见待定）</td></tr>
+<tr><td>约束兼容</td><td>「不影响其他平台」按哪个口径？</td><td>「IMM32 路径零回归（推荐）」——共享层在桥为空时对 IMM32/ReactOS 行为与现状完全等价；新逻辑只在 TIP 侧启用；不改 <code>ime/</code>；共享层不新增 shell32 等新链接依赖</td><td>拆成约束 K1–K4，S3 逐条核对；Win32 共享层只允许「桥空时等价」的增量改动</td></tr>
 </tbody></table></div>
 <h3>约束清单</h3>
 <div class="table-wrap"><table><thead><tr><th>编号</th><th>类型</th><th>内容</th><th>用户原话</th><th>锚点</th></tr></thead><tbody>
-<tr><td>K1</td><td>禁止</td><td>不改冻结的 TIP 身份（CLSID / Profile GUID），否则已注册 guest 会留孤儿 Profile</td><td>上轮报告 §判定</td><td>`kClsidRosPinyinTip\</td><td>kGuidRosPinyinTipProfile`</td></tr>
-<tr><td>K2</td><td>禁止</td><td>不动码表/冻结资产，不刷 <code>rospinyin.dat</code>、不跑 <code>tools/mkdat</code></td><td>项目长期纪律</td><td>`rospinyin\.dat\</td><td>mkdat`</td></tr>
-<tr><td>K3</td><td>必须</td><td>只改常量值，不放宽 <code>DllGetClassObject</code> / <code>ClassFactory::QueryInterface</code> 的语义</td><td>「改正值 + 断言钉死」</td><td>`DllGetClassObject\</td><td>ClassFactory`</td></tr>
-<tr><td>K4</td><td>禁止</td><td>不 bump 版本、不打 tag、不出安装包</td><td>「不 bump、不打 tag」</td><td>`ime/version\.h\</td><td>check_release_version`</td></tr>
-<tr><td>K5</td><td>必须</td><td>留下防回归断言，值被改回 <code>0x00000101</code> 时门禁要变红</td><td>「断言钉死」</td><td>`check_m1\.py\</td><td>kIidIClassFactory`</td></tr>
-<tr><td>K6</td><td>禁止</td><td>方向① 半成品（<code>tip/activate.cpp</code>、<code>tip/activate.hpp</code>、<code>tip/activate_main.cpp</code>、CMake 的 <code>rospinyin-tip-activate</code> target、<code>check_m1</code> 的 T0-A1..A5）不入本轮提交</td><td>「保持停放」</td><td>人工核对</td></tr>
-<tr><td>K7</td><td>必须</td><td>每次 guest 取证后恢复正式 DLL、清掉探针与日志，guest 不留残留</td><td>项目长期纪律</td><td>人工核对</td></tr>
-<tr><td>K8</td><td>必须</td><td>Win11 若证实旧结论不成立，以「更正 + 保留旧记录」方式落文档，不删除历史断言</td><td>「更正 + 保留旧记录」</td><td><code>m0/vm/win11/evidence</code></td></tr>
-<tr><td>K9</td><td>禁止</td><td>本轮的提交只留在本地，不 push 到远端</td><td>「暂不push」</td><td>人工核对</td></tr>
-<tr><td>K10</td><td>禁止</td><td>不改平台源码、不换 LiberNT 镜像、不重编 win32k/imm32；平台差异只如实记录，不绕过</td><td>「在libernt平台最终解决」（要求解决而非改平台）</td><td>人工核对</td></tr>
-<tr><td>K11</td><td>必须</td><td>结论要区分「平台缺陷」与「我方配置缺失」，不得把配置错误写成平台不支持；旧结论被推翻时按 K8 方式更正</td><td>承接 K8 + 本轮性质</td><td><code>retest-20261210</code></td></tr>
-<tr><td>K12</td><td>必须</td><td>宿主的源码与构建定义入库（<code>tools/tip-harness/</code>），可执行文件与运行日志不入库</td><td>「源码入库，产物不入库」</td><td><code>tools/tip-harness</code></td></tr>
-<tr><td>K13</td><td>禁止</td><td>宿主不得用自实现 <code>ITextStoreACP</code> 或任何假文档充当结果；字符必须落进真实 EDIT/RichEdit 控件</td><td>「具备真实的输入文本框」</td><td><code>tools/tip-harness</code></td></tr>
+<tr><td>K1</td><td>禁止</td><td>共享层（<code>framework/platform/win32/ui/</code>、<code>framework/platform/win32/imm32/</code>）在桥为空时对 IMM32/ReactOS 的行为与现状完全等价；新逻辑只允许在 TIP 侧（<code>tip/</code>）启用</td><td>「不影响其他平台」（弹窗：「IMM32 路径零回归（推荐）」）</td><td>人工核对（范围 <code>^framework/platform/win32/</code>）</td></tr>
+<tr><td>K2</td><td>禁止</td><td>不改 <code>ime/</code> 目录（IMM32 IME 实现）</td><td>「不影响其他平台」（弹窗：「IMM32 路径零回归（推荐）」）</td><td><code>^ime/</code></td></tr>
+<tr><td>K3</td><td>禁止</td><td>共享层不新增对 <code>shell32</code> 等平台库的链接依赖；<code>shell32</code> 只在 <code>tip/CMakeLists.txt</code> 链接</td><td>「不影响其他平台」（弹窗：「IMM32 路径零回归（推荐）」）</td><td><code>^framework/.*CMakeLists\.txt$</code></td></tr>
+<tr><td>K4</td><td>禁止</td><td>不改变其他平台（非 Win32 构建、非 LiberNT 的产物与行为）的构建与行为</td><td>「不影响其他平台」</td><td>人工核对</td></tr>
+<tr><td>K5</td><td>必须</td><td>托盘玫瑰图标全桌面会话任意时刻 ≤1（前台有 TIP 时 =1，前台无 TIP 时 =0）；工具条只在前台 TIP 所在线程可见，失焦即隐藏并收起候选窗/软键盘</td><td>「全局唯一，跟随前台（推荐）」</td><td><code>^tip/tsf_</code></td></tr>
+<tr><td>K6</td><td>范围</td><td>处理 DEF-020 全部残余：托盘图标重复、工具条不消失、设置对话框子控件空白、托盘右键菜单、发布测试包/清单同步</td><td>「DEF-020 全部残余」</td><td><code>^tip/</code></td></tr>
+<tr><td>K7</td><td>必须</td><td>在 clone（QMP 6615）实机 + ReactOS 实机验收；不得占用 6084</td><td>「clone 实机 + ReactOS 实机」</td><td>人工核对</td></tr>
 </tbody></table></div>
 <h3>验收标准</h3>
 <div class="table-wrap"><table><thead><tr><th>编号</th><th>场景</th><th>期望（可观察）</th><th>反例（不满足时）</th></tr></thead><tbody>
-<tr><td>AC1</td><td>前置开关</td><td>6084 上 <code>CUAS=1</code>（<code>HKLM\Software\Microsoft\CTF\SystemShared</code>）；<code>UserIsCTFIMEEnabled</code> 为真（DBCS 代码页或 <code>IMM\LoadIMM=1</code>）；<code>CtfImmIsCiceroEnabled()=1</code></td><td>任一为假 → 先补，否则后面必失败</td></tr>
-<tr><td>AC2</td><td>读对键（本轮核心假设）</td><td><code>HKLM\Software\Microsoft\Windows NT\CurrentVersion\IMM</code> 存在 <code>IME File=msctfime.ime</code>（REG_SZ），且<strong>探针实测</strong> <code>ImmLoadLayout(0x04090409)</code> 能返回该文件名</td><td>只写了 <code>Keyboard Layouts\&lt;HKL&gt;</code>（即上轮做法）</td></tr>
-<tr><td>AC3</td><td>宿主可构建可运行</td><td><code>cmake --build --preset win64-cross</code> 产出 <code>rospinyin-tip-harness.exe</code>；6084 上启动后窗口与 EDIT 创建成功，<code>ImmGetContext(hwnd)</code> 非空，<code>harness.log</code> 落盘，空跑退出码 0</td><td>构建失败；或宿主起不来；或 <code>ImmGetContext</code> 返回 NULL 且日志未记录原因</td></tr>
-<tr><td>AC4</td><td>宿主观测到桥加载</td><td>宿主日志 `MODULE</td><td>msctfime.ime</td><td>loaded=1<code>，且 </code>TSF</td><td>TF_CreateThreadMgr</td><td>hr=0x00000000`</td><td>两项任一缺失，且日志给出 <code>hr=</code> 实际值说明失败原因</td></tr>
-<tr><td>AC5</td><td>宿主内 TIP 被激活</td><td>宿主日志 `MODULE</td><td>rospinyin-tip.dll</td><td>loaded=1<code> 且 </code>TIP</td><td>Activate</td><td>...<code> 与 </code>TIP</td><td>AdviseKeyEventSink</td><td>hr=0` 两条记录存在（进程内自证，不依赖外部 tasklist）</td><td>TIP DLL 未进宿主进程；或 <code>AdviseKeyEventSink</code> 返回非 0</td></tr>
-<tr><td>AC6</td><td><strong>宿主内上屏</strong></td><td><code>--keys a</code> 后 <code>GetWindowTextLengthW</code> 由 0 变 1，<code>GetWindowTextW</code> == <code>L&quot;a&quot;</code>（U+0061）；<code>--keys &quot;a,Shift+a,x,b&quot;</code> 后依次得到 <code>a</code>,<code>a</code>,<code>x</code>,<code>b</code>（Shift+A 仍小写 <code>a</code>）；退出码 0</td><td>长度不变（键被吞无提交）；或得到 <code>A</code>（未吞键）；或 <code>x</code>/<code>b</code> 也不上屏（宿主注入路径有问题）</td></tr>
-<tr><td>AC7</td><td><strong>记事本最终验收</strong></td><td>记事本按 <code>a</code> 后字符数 <strong>86→87</strong>，新增字符 <code>&#x27;a&#x27;</code>；<code>Shift+A</code> 后 <strong>87→88</strong> 仍为 <code>&#x27;a&#x27;</code>；<code>x</code>、<code>b</code> 分别 <strong>88→89、89→90</strong></td><td>与 AC6 不一致（宿主绿而记事本红 → 宿主失真，需修宿主而非改判 AC7）</td></tr>
-<tr><td>AC8</td><td>平台结论收敛</td><td>报告出现<strong>逐条步号 1-8</strong> 表格，每行字段 <code>执行=是/否</code>、<code>实测值=&lt;实际回读&gt;</code>；若 AC7 通过则第 3 步字段值 = <code>Software\Microsoft\Windows NT\CurrentVersion\IMM</code>；若仍失败则第一个 <code>执行=否</code> 的步号字段值 = 实际断点步号</td><td>结论里出现「平台不支持」而无步号；或字段仍为「见上文」这类指代</td></tr>
+<tr><td>AC1</td><td>clone：先后激活 3 个 TIP 宿主（cmd#1、cmd#2、explorer 地址栏或搜索框），展开托盘溢出面板并在中/英切换与焦点切换间轮询 10 次</td><td>玫瑰图标计数始终 ≤1：前台有 TIP 时 =1，前台无 TIP 时 =0；任意时刻不出现 ≥2 个</td><td>溢出面板出现 2 个及以上玫瑰图标（当前为 3 个）</td></tr>
+<tr><td>AC2</td><td>clone：cmd#1 前台 → 切到 cmd#2 → 点桌面空白（explorer 桌面前台）→ 切回 cmd#1</td><td><code>RosPinyinToolbar</code> 可见窗口数：cmd#1 前台 =1、cmd#2 前台 =1（仅新前台那个）、桌面空白 =0、切回 =1 且 7 图标齐全；关闭全部 cmd 后桌面可见工具条窗口 =0</td><td>点桌面空白后仍可见任意 <code>RosPinyinToolbar</code>；explorer 工具条常驻桌面；关闭全部 cmd 后工具条仍可见</td></tr>
+<tr><td>AC3</td><td>clone：中文态在 cmd 输入 <code>nihao</code> 出现候选窗（并打开软键盘）后点桌面空白/切到 explorer 窗口，再切回 cmd</td><td>失焦后候选窗与软键盘可见窗口数 =0（截图无残留）；切回 cmd 后工具条可见窗口数 =1、候选窗不自动复现（再次输入才出现）</td><td>候选窗或软键盘残留在桌面；切回后候选窗自动复现</td></tr>
+<tr><td>AC4</td><td>clone：悬停并左键点击托盘溢出面板里唯一玫瑰图标；右键点击同一图标，再点「设置…」与「中/英文切换」</td><td>tooltip 文本 = 「RosPinyin 拼音输入法」；左键点击后工具条首图标在玫瑰↔A 间切换 1 次；右键弹出含「中/英文切换」「设置…」两项的可读菜单；点「设置…」打开标题「RosPinyin 设置」窗口；点「中/英文切换」切换当前会话</td><td>右键无菜单 / 菜单缺项 / 菜单点击无反应 / 左键无切换 / 图标仍只有溢出面板响应</td></tr>
+<tr><td>AC5</td><td>clone：点工具条齿轮打开「RosPinyin 设置」，观察控件并点「取消」；再打开改一项后点「确定」</td><td>子窗口枚举与截图：可见子控件数 = 21（6 个 Static 标签（含「以下功能待排期（本轮不可用）:」）=6、3 个 ComboBox=3、2 个 Edit=2、2 个 Button（确定/取消）=2 + 8 个禁用复选（双拼、u 模式笔画、v 模式符号、自定义短语、简繁字符集、导入/导出词库、拼音纠错、模糊音）=8）；点「取消」窗口关闭且设置文件 sha256 不变；点「确定」窗口关闭且设置文件 sha256 改变、重开会话后该项生效（如每行候选数改 3 时候选窗一页最多 3 个）</td><td>对话框仍只有标题与「取消」、其余空白（当前）；控件存在但不可见；确定/取消无响应</td></tr>
+<tr><td>AC6</td><td>宿主：核对 <code>m0/share-clone/pkg/</code>、<code>m0/share-clone/testbat/MANIFEST.TXT</code> 与 <code>build-cross64</code> 当前产物；guest：用 <code>/tsf</code> 重装后核对 System32</td><td><code>rospinyin-tip.dll</code> 的 size/sha256 在 <code>build-cross64/tip</code>、<code>m0/share-clone/pkg</code>、<code>m0/share-clone/testbat/MANIFEST.TXT</code>、guest <code>C:\Windows\System32\rospinyin-tip.dll</code> 四处一致（= 本轮最终构建）；<code>INST64.EXE</code> 的 size/sha256 在 <code>build-cross64/tools/install-rospinyin</code>、<code>pkg</code>、<code>MANIFEST.TXT</code> 三处一致；<code>MANIFEST.TXT</code> 每行与磁盘文件一致且 <code># generated</code> 标记为本轮</td><td>MANIFEST 仍列 <code>732aca94…</code> / 3,550,116 B（当前过期）；INST64 与 build 不一致；guest 系统盘 DLL 哈希 ≠ 新产物</td></tr>
+<tr><td>AC7</td><td>ReactOS 实机（IMM32 包）+ 宿主门禁</td><td>ReactOS：中文态 <code>nihao</code>+空格上屏「你好」；工具条随焦点显示、失焦（点桌面/另一窗口）后可见 <code>RosPinyinToolbar</code> 窗口数 =0、焦点回记事本恢复 =1；多窗口切换不出现玫瑰托盘图标；中/英、宽度、符号点击仍生效。宿主：<code>python3 tools/check_m1.py --root .</code> 全过（≥195/195 且含本次新增断言）、<code>python3 tools/check_docs.py .</code> 7/7</td><td>ReactOS 上工具条失焦不隐藏或不恢复、出现 TIP 托盘图标、上屏失败；或任一检查项失败</td></tr>
 </tbody></table></div>
 <h3>待定与假设</h3>
 <ul>
-<li><strong>A1</strong>：<code>IME File</code> 值应写 <code>msctfime.ime</code>（相对文件名，<code>Imm32GetSystemLibraryPath</code> 会拼到 <code>System32</code>），不写绝对路径。</li>
-<li><strong>A2</strong>：改注册表后需要<strong>重新加载键盘布局</strong>（<code>LoadKeyboardLayout</code> 或重启）才会走到 <code>co_UserImmLoadLayout</code>；<code>system_reset</code> 在 LiberNT 上不可靠（历史坑），优先用注销/重开进程 + 显式 <code>LoadKeyboardLayout</code>。</li>
-<li><strong>A3</strong>：<code>Imm32IsTIMDisabledInRegistry</code> 要求 <code>HKCU\Software\Microsoft\CTF\Disable Thread Input Manager</code> <strong>不存在或为 0</strong>——要顺手确认没被历史实验写脏。</li>
-<li><strong>A4</strong>：6084 当前 STOPPED；需要 <code>start-libernt.sh start</code> 起 VM，QMP 端口 6614。</li>
-<li><strong>A5</strong>：宿主源码入 <code>tools/tip-harness/</code>（按 K12 入库）；一次性诊断探针仍放 <code>m0/share</code>（gitignore），不进产品构建链。</li>
-<li><strong>A6</strong>：本轮不 push（K9），提交只提交产品侧与宿主源码。</li>
-<li><strong>A7</strong>：宿主用 EDIT 而非 RichEdit——<code>riched20</code> 同样纯 IMM32，两者路径等价，EDIT 无 DLL 依赖。若发现 EDIT 的 <code>WM_IME_*</code> 行为不足以承载（例如 <code>WM_IME_COMPOSITION</code> 不落字符），则切 RichEdit（<code>MSFTEDIT_CLASS</code>），仍满足 K14。</li>
-<li><strong>A8</strong>：宿主日志格式定为行式 <code>TAG|key|value</code>，便于 <code>grep</code> 断言；JSON 摘要用于门禁，二者同源生成。</li>
+<li><strong>ASSUMED（焦点判据）</strong>：以「前台窗口属于持有 TIP 的进程/线程，且该线程有可编辑 TSF 上下文」判定显隐；explorer 桌面/任务栏窗口即使同进程也视为无输入焦点（→ 0 图标、0 工具条）。</li>
+<li><strong>ASSUMED（跨进程唯一托盘实现）</strong>：具体机制（命名对象 / 窗口查找 / 前台 owner 转交 / 托盘重启重建）留 S1 选型；若 LiberNT 不支持所选 Win32 机制，S1 给替代方案并回 S0 升版。</li>
+<li><strong>ASSUMED（验收平台）</strong>：本轮不加 Win11 真机验收（用户选 clone + ReactOS）；IMM32 的 Win11 路径由共享层桥空等价与门禁覆盖。</li>
+<li><strong>ASSUMED（根因未定项）</strong>：设置对话框子控件空白、托盘右键菜单被溢出面板抢先关闭的具体根因与取证工具留 S1/S6 定位；不影响 AC4/AC5 的判定口径。</li>
+<li><strong>ASSUMED（测试包目录）</strong>：<code>m0/share</code> 与 <code>m0/share-clone</code> 两套分发目录均须与 <code>build-cross64</code> 当前产物一致；本轮以 clone 使用的 <code>m0/share-clone</code> 为必验，<code>m0/share</code> 同步刷新（其当前 <code>rospinyin-tip.dll</code> 仍是旧 <code>732aca94…</code>）。</li>
+<li><strong>既有项目约定（非本轮用户约束）</strong>：<code>.devloop/</code> 不入提交；不占用 6084；<code>m0/</code> 产物不入库；提交用 <code>git commit -F &lt;file&gt;</code> 且走 dev-loop S7 清单。</li>
+</ul>
+<h3>弹窗记录</h3>
+<div class="table-wrap"><table><thead><tr><th>轮次</th><th>时间</th><th>问了什么</th><th>用户怎么回</th></tr></thead><tbody>
+<tr><td>1</td><td>2026-12-15 08:43</td><td>目标范围：只修两个问题 / +设置对话框 / DEF-020 全部残余</td><td>DEF-020 全部残余</td></tr>
+<tr><td>1</td><td>2026-12-15 08:43</td><td>失焦/切换时期望行为口径：全局唯一跟随前台 / 每进程一个仅前台显示 / 只隐藏工具条</td><td>全局唯一，跟随前台（推荐）</td></tr>
+<tr><td>1</td><td>2026-12-15 08:43</td><td>验收环境与判定：clone 实机 + 门禁 / 仅门禁 / clone + ReactOS 实机</td><td>clone 实机 + ReactOS 实机</td></tr>
+<tr><td>1</td><td>2026-12-15 08:43</td><td>约束「不影响其他平台」口径：IMM32 路径零回归 / 只许改 tip/ / 所有非 Win32 平台不得改</td><td>IMM32 路径零回归（推荐）</td></tr>
+</tbody></table></div>
+<h3>S0 准确性复核（2026-12-15 09:40；S0 仍为 pending，未 gate）</h3>
+<p>复核方法：对照 clone（QMP 6615 / HTTP 8001 / <code>m0/share-clone</code>）实机截图与现有证据， 并现场重跑门禁、核对产物哈希与 git 工作区。</p>
+<h4>与 S0 描述一致（已复核）</h4>
+<ul>
+<li>工具条不消失：<code>ovw1.png</code> 同时可见两个 <code>RosPinyinToolbar</code>（上方悬浮 + 贴任务栏），</li>
+</ul>
+<p>桌面/无编辑上下文时仍驻留；AC2/AC3 口径成立。</p>
+<ul>
+<li>玫瑰图标重复：<code>11-tray-overflow-three-icons.png</code> 与 <code>ovw1.png</code> 溢出面板中 3 个玫瑰图标</li>
+</ul>
+<p>（另有 1 个系统 USB 图标）；AC1 的「当前为 3 个」成立。</p>
+<ul>
+<li>右键菜单未取证；左键 tooltip 已见「RosPinyin 拼音输入法」（<code>03-tray-before-click.png</code>）；AC4 成立。</li>
+<li>设置对话框仅标题+「取消」可见（<code>08-settings-dialog-children-blank.png</code>）；AC5 成立。</li>
+<li><code>MANIFEST.TXT</code> 仍列 <code>rospinyin-tip.dll 3550116 B / 732aca94…</code>；</li>
+</ul>
+<p>实际 <code>build-cross64/tip</code> 与 <code>m0/share-clone/pkg</code> 均为 <code>3563533 B / e9668d01…</code>；AC6 成立。</p>
+<ul>
+<li>现场复核：<code>check_m1.py --root .</code> 195/195、<code>check_docs.py .</code> 7/7；</li>
+</ul>
+<p>源码树相对 <code>c3bacb4</code> 干净（仅 <code>.devloop/</code> 有登记改动）；S0 基线与门禁数字成立。</p>
+<h4>S0 遗漏或需修正</h4>
+<ul>
+<li><strong>O1（最重要）漏登记「语言图标全白」</strong>：用户 09:1x 补充「托盘有两套图标，语言图标和输入法图标，</li>
+</ul>
+<p>语言图标全白、输入法图标重复」；S0 问答表/K5/AC1 只覆盖玫瑰图标，未覆盖语言图标。 实机：白块 tooltip 为「Chinese (Simplified, China)」，与玫瑰 TIP 图标不是同一套； <code>SYSCOL.TXT</code> 显示 <code>HIGHLIGHT=D77800 / HIGHLIGHTTEXT=FFFFFF / WINDOW=FFFFFF</code>（系统色正常）。 源码层面 kbswitch <code>CreateTrayIcon</code>（<code>4b393a4-kbswitch.c:688-780</code>）在存在 <code>IME File</code> 时优先 <code>FakeExtractIcon</code> 取 IME 首图标组；仓库内 <code>rpmsctf.ime</code> 首组为 32×32 1bpp「UNICODE」图标， 按 <code>SM_CXSMICON</code> 缩到 16×16 后近乎无特征，是「白块」的高置信来源（<strong>尚未实机证实分支</strong>）。 该项属于 kbswitch/平台侧或 TSF 输入指示器，与 K4「不影响其他平台」存在张力： 需用户决定「纳入本轮（新增 AC8/K8）」还是「独立 DEF-021 / 平台侧问题单」。</p>
+<ul>
+<li><strong>O2 重复机制需修正</strong>：<code>enumw.exe</code> 早前取证显示每个进程只有一个 <code>RosPinyinTipTrayWnd</code>；</li>
+</ul>
+<p>3 个玫瑰更可能来自 3 个 TIP 宿主（explorer + 2×cmd）各自注册，而非 S0 ASSUMED 的 「同 (hWnd,uID) 删后重加不回收」。S1 应以跨进程单例/前台 owner 转交为主方案。</p>
+<ul>
+<li><strong>O3 clone 现状描述不完整</strong>：除 <code>old-tip4/5.dll</code> 外，克隆盘还残留</li>
+</ul>
+<p><code>TRAYDIAG*.EXE / SYSCOL.EXE / T2.EXE / ENUMW.EXE / GINJECT.EXE</code> 等诊断件， 且托盘溢出面板当前处于展开态；复现前需按 S0 计划 <code>start-clone.sh reset</code> 回 <code>-font-tip</code> 基线。</p>
+<ul>
+<li><strong>O4 取证工具失败留痕</strong>：<code>r20probe.exe</code> 试图复现 <code>CreateTrayIcon</code> 并导出图标位图，</li>
+</ul>
+<p>在 clone 上未产生日志/回传（先因缺 <code>libstdc++-6.dll</code>、<code>libgcc_s_seh-1.dll</code>， 静态链接并改用 <code>_wfopen</code> 后仍未落盘），未据此下结论；宿主监听已停、共享目录探针已删。</p>
+<h4>结论</h4>
+<p>S0 对「DEF-020 五项残余」的描述与验收口径基本准确，但<strong>不是最新需求的完整澄清</strong>： 未纳入「语言图标全白」，且对图标重复机制有一处推断偏差。S0 保持 pending， 请先就 O1 的归属/范围与 O2 的方案口径给出决定，再 <code>gate --revise</code> 升版进入 S1。</p>
+<h4>owner 裁决记录（2026-12-15 09:49）</h4>
+<ul>
+<li>用户原话：「作为独立 DEF-021/平台侧问题单；S0确认，进S」。</li>
+<li><strong>O1 裁决</strong>：语言图标全白独立为 <code>DEF-021</code>（平台侧问题单，见 <code>docs/DEFECTS.md</code>），</li>
+</ul>
+<p><strong>不纳入第 20 轮</strong>；本轮 K1–K7、AC1–AC7 保持不变，不为该项新增范围或验收。</p>
+<ul>
+<li><strong>O2 裁决</strong>：S0 已确认，按现有 K5「全局唯一，跟随前台」口径进入 S1；</li>
+</ul>
+<p>跨进程单例/前台 owner 转交的具体机制在 S1 方案中给出，不改 K5 的含义。</p>
+<ul>
+<li>本轮仅处理 DEF-020 五项残余：玫瑰图标全局唯一、工具条跟随前台、设置对话框、托盘右键菜单、测试包/清单同步。</li>
 </ul></section>
 <footer>由 dev-loop 生成 · 报告只读，改动请在 .devloop/ 下的 Markdown 里做</footer>
 </div></body></html>

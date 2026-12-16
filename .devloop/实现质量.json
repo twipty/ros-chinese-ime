@@ -1,65 +1,45 @@
 {
   "files": 9,
-  "added_lines": 1430,
+  "added_lines": 264,
   "P0": 0,
-  "P1": 6,
+  "P1": 4,
   "P2": 0,
   "hits": [
     {
       "id": "TST-01",
       "severity": "P1",
       "category": "测试缺口",
+      "file": "tip/tip_internal.hpp",
+      "line": 0,
+      "code": "本次改动未触及任何测试文件",
+      "why": "改完没补测试，回归只能靠手工，下次改动就是碰运气",
+      "fix": "补对应用例；确实无需补，在 S3 报告里写明理由"
+    },
+    {
+      "id": "TST-01",
+      "severity": "P1",
+      "category": "测试缺口",
+      "file": "tip/tsf_toolbar.cpp",
+      "line": 0,
+      "code": "本次改动未触及任何测试文件",
+      "why": "改完没补测试，回归只能靠手工，下次改动就是碰运气",
+      "fix": "补对应用例；确实无需补，在 S3 报告里写明理由"
+    },
+    {
+      "id": "TST-01",
+      "severity": "P1",
+      "category": "测试缺口",
+      "file": "tip/tsf_tray.cpp",
+      "line": 0,
+      "code": "本次改动未触及任何测试文件",
+      "why": "改完没补测试，回归只能靠手工，下次改动就是碰运气",
+      "fix": "补对应用例；确实无需补，在 S3 报告里写明理由"
+    },
+    {
+      "id": "TST-01",
+      "severity": "P1",
+      "category": "测试缺口",
       "file": "tools/check_m1.py",
-      "line": 0,
-      "code": "本次改动未触及任何测试文件",
-      "why": "改完没补测试，回归只能靠手工，下次改动就是碰运气",
-      "fix": "补对应用例；确实无需补，在 S3 报告里写明理由"
-    },
-    {
-      "id": "TST-01",
-      "severity": "P1",
-      "category": "测试缺口",
-      "file": "tools/tip-harness/harness_log.cpp",
-      "line": 0,
-      "code": "本次改动未触及任何测试文件",
-      "why": "改完没补测试，回归只能靠手工，下次改动就是碰运气",
-      "fix": "补对应用例；确实无需补，在 S3 报告里写明理由"
-    },
-    {
-      "id": "TST-01",
-      "severity": "P1",
-      "category": "测试缺口",
-      "file": "tools/tip-harness/imm32_watch.cpp",
-      "line": 0,
-      "code": "本次改动未触及任何测试文件",
-      "why": "改完没补测试，回归只能靠手工，下次改动就是碰运气",
-      "fix": "补对应用例；确实无需补，在 S3 报告里写明理由"
-    },
-    {
-      "id": "TST-01",
-      "severity": "P1",
-      "category": "测试缺口",
-      "file": "tools/tip-harness/main.cpp",
-      "line": 0,
-      "code": "本次改动未触及任何测试文件",
-      "why": "改完没补测试，回归只能靠手工，下次改动就是碰运气",
-      "fix": "补对应用例；确实无需补，在 S3 报告里写明理由"
-    },
-    {
-      "id": "TST-01",
-      "severity": "P1",
-      "category": "测试缺口",
-      "file": "tools/tip-harness/tsf_probe.cpp",
-      "line": 0,
-      "code": "本次改动未触及任何测试文件",
-      "why": "改完没补测试，回归只能靠手工，下次改动就是碰运气",
-      "fix": "补对应用例；确实无需补，在 S3 报告里写明理由"
-    },
-    {
-      "id": "TST-01",
-      "severity": "P1",
-      "category": "测试缺口",
-      "file": "tools/verify_t0_iid.py",
       "line": 0,
       "code": "本次改动未触及任何测试文件",
       "why": "改完没补测试，回归只能靠手工，下次改动就是碰运气",

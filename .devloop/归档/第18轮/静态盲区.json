@@ -1,0 +1,14 @@
+{
+  "files": [
+    "tip/CMakeLists.txt",
+    "tip/guids.hpp",
+    "tip/activate.cpp",
+    "tip/activate_main.cpp",
+    "tools/check_m1.py",
+    "libernt/DEVELOPMENT-PLAN.md",
+    "presets/x86_64-w64-mingw32.cmake"
+  ],
+  "count": 0,
+  "by_category": {},
+  "spots": []
+}

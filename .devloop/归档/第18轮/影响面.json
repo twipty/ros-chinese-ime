@@ -1,0 +1,1322 @@
+{
+  "generated_at": "2026-12-10 09:21:55",
+  "base": "HEAD",
+  "staged": false,
+  "level": "中",
+  "max_risk": 46,
+  "files": [
+    {
+      "file": "tip/activate.cpp",
+      "status": "M",
+      "symbols": [
+        "activate"
+      ],
+      "refs": {
+        "code": [
+          {
+            "file": "xingma/tools/table-config/main_cli.cpp",
+            "symbols": [
+              "activate"
+            ],
+            "count": 4,
+            "line": 220
+          },
+          {
+            "file": "tools/check_m1.py",
+            "symbols": [
+              "activate"
+            ],
+            "count": 1,
+            "line": 1086
+          },
+          {
+            "file": "xingma/tools/table-config/main_gui.cpp",
+            "symbols": [
+              "activate"
+            ],
+            "count": 1,
+            "line": 350
+          },
+          {
+            "file": "framework/platform/win32/imm32/imm_entry.cpp",
+            "symbols": [
+              "activate"
+            ],
+            "count": 1,
+            "line": 121
+          },
+          {
+            "file": "framework/platform/win32/ui/ui_window.h",
+            "symbols": [
+              "activate"
+            ],
+            "count": 1,
+            "line": 57
+          },
+          {
+            "file": "tip/tsf_server.cpp",
+            "symbols": [
+              "activate"
+            ],
+            "count": 1,
+            "line": 6
+          },
+          {
+            "file": "tip/tsf_text_service.cpp",
+            "symbols": [
+              "activate"
+            ],
+            "count": 1,
+            "line": 5
+          }
+        ],
+        "tests": [],
+        "docs": [
+          {
+            "file": "xingma/archive/XINGMA-PLAN-v2.3-DRAFT.md",
+            "symbols": [
+              "activate"
+            ],
+            "count": 4,
+            "line": 337
+          },
+          {
+            "file": "xingma/XINGMA-PLAN.md",
+            "symbols": [
+              "activate"
+            ],
+            "count": 3,
+            "line": 409
+          },
+          {
+            "file": "xingma/docs/TABLE-LICENSE-RESEARCH.md",
+            "symbols": [
+              "activate"
+            ],
+            "count": 2,
+            "line": 311
+          },
+          {
+            "file": "xingma/docs/DEFECTS.md",
+            "symbols": [
+              "activate"
+            ],
+            "count": 1,
+            "line": 25
+          },
+          {
+            "file": "docs/plan/PLAN-MODULARIZATION.md",
+            "symbols": [
+              "activate"
+            ],
+            "count": 1,
+            "line": 354
+          },
+          {
+            "file": "docs/handover/HANDOVER.md",
+            "symbols": [
+              "activate"
+            ],
+            "count": 1,
+            "line": 2011
+          }
+        ]
+      },
+      "risk": 46,
+      "reasons": [
+        "被 7 个文件引用 (+21)",
+        "无测试引用 (+15)",
+        "被 6 个文档描述 (+10)"
+      ],
+      "churn": {
+        "added": 0,
+        "removed": 0,
+        "hunks": 0
+      }
+    },
+    {
+      "file": "tip/CMakeLists.txt",
+      "status": "M",
+      "symbols": [
+        "CMakeLists"
+      ],
+      "refs": {
+        "code": [
+          {
+            "file": "tools/check_m1.py",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 31,
+            "line": 198
+          },
+          {
+            "file": "tools/check_icons.py",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 2,
+            "line": 186
+          },
+          {
+            "file": "tools/install-rospinyin/install.cpp",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 1,
+            "line": 841
+          },
+          {
+            "file": "framework/platform/win32/imm32/dllmain.cpp",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 1,
+            "line": 30
+          },
+          {
+            "file": "pinyin/src/dat_source.cpp",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 1,
+            "line": 8
+          },
+          {
+            "file": "pinyin/host/dat_source_win.cpp",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 1,
+            "line": 6
+          }
+        ],
+        "tests": [],
+        "docs": [
+          {
+            "file": "build-tdd/CMakeFiles/CMakeConfigureLog.yaml",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 46,
+            "line": 8
+          },
+          {
+            "file": "build-haiku/CMakeFiles/CMakeConfigureLog.yaml",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 36,
+            "line": 8
+          },
+          {
+            "file": "docs/handover/HANDOVER.md",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 33,
+            "line": 232
+          },
+          {
+            "file": "build-host-off/CMakeFiles/CMakeConfigureLog.yaml",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 33,
+            "line": 8
+          },
+          {
+            "file": "build-standalone/CMakeFiles/CMakeConfigureLog.yaml",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 32,
+            "line": 8
+          },
+          {
+            "file": "build-cross64/CMakeFiles/CMakeConfigureLog.yaml",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 32,
+            "line": 8
+          },
+          {
+            "file": "build-cross/CMakeFiles/CMakeConfigureLog.yaml",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 28,
+            "line": 8
+          },
+          {
+            "file": "docs/plan/PLAN-MODULARIZATION.md",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 17,
+            "line": 82
+          },
+          {
+            "file": "xingma/XINGMA-PLAN.md",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 11,
+            "line": 110
+          },
+          {
+            "file": "docs/reviews/ARCH-AUDIT-VERIFICATION.md",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 11,
+            "line": 30
+          },
+          {
+            "file": "docs/plan/RUBUS-UI-SYNC-PLAN.md",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 10,
+            "line": 13
+          },
+          {
+            "file": "docs/handover/CHANGELOG.md",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 10,
+            "line": 296
+          },
+          {
+            "file": "xingma/archive/XINGMA-PLAN-v2.3-DRAFT.md",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 9,
+            "line": 118
+          },
+          {
+            "file": "docs/plan/PLATFORM-ABSTRACTION-PLAN.md",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 8,
+            "line": 58
+          },
+          {
+            "file": "xingma/docs/phase0/PHASE0-PLAN.md",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 6,
+            "line": 26
+          },
+          {
+            "file": "libernt/PORTABILITY-ASSESSMENT.md",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 6,
+            "line": 52
+          },
+          {
+            "file": "docs/plan/HAIKU-IME-PLAN.md",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 5,
+            "line": 9
+          },
+          {
+            "file": "docs/reviews/PORTABILITY-UPSTREAM-64BIT-ARM64.md",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 4,
+            "line": 96
+          },
+          {
+            "file": "ime/CMakeLists.txt",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 3,
+            "line": 57
+          },
+          {
+            "file": "libernt/DEVELOPMENT-PLAN.md",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 3,
+            "line": 82
+          },
+          {
+            "file": "docs/milestones/M1-REPORT.md",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 3,
+            "line": 69
+          },
+          {
+            "file": "docs/font/FONT-BUNDLING-ASSESSMENT.md",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 3,
+            "line": 146
+          },
+          {
+            "file": "build-standalone/CMakeCache.txt",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 3,
+            "line": 355
+          },
+          {
+            "file": "build-tdd/CMakeCache.txt",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 3,
+            "line": 353
+          },
+          {
+            "file": "build-cross/CMakeCache.txt",
+            "symbols": [
+              "CMakeLists"
+            ],
+            "count": 3,
+            "line": 374
+          }
+        ]
+      },
+      "risk": 43,
+      "reasons": [
+        "被 6 个文件引用 (+18)",
+        "无测试引用 (+15)",
+        "被 25 个文档描述 (+10)"
+      ],
+      "churn": {
+        "added": 0,
+        "removed": 0,
+        "hunks": 0
+      }
+    },
+    {
+      "file": "tools/check_m1.py",
+      "status": "M",
+      "symbols": [
+        "strip_cpp_comments",
+        "def_symbols",
+        "function_body",
+        "strip_trace_blocks",
+        "calls_in",
+        "call_arguments",
+        "split_top_level",
+        "reg_key_writes",
+        "Checker",
+        "check",
+        "summary",
+        "strip_cmake_comments",
+        "bare_subkey",
+        "check_m1"
+      ],
+      "refs": {
+        "code": [
+          {
+            "file": "tools/check_core.py",
+            "symbols": [
+              "Checker",
+              "check",
+              "check_m1",
+              "summary"
+            ],
+            "count": 19,
+            "line": 7
+          },
+          {
+            "file": "tools/check_icons.py",
+            "symbols": [
+              "Checker",
+              "check",
+              "summary"
+            ],
+            "count": 18,
+            "line": 53
+          },
+          {
+            "file": "tools/check_docs.py",
+            "symbols": [
+              "Checker",
+              "check",
+              "summary"
+            ],
+            "count": 12,
+            "line": 66
+          },
+          {
+            "file": "tools/check_release_version.py",
+            "symbols": [
+              "check",
+              "check_m1"
+            ],
+            "count": 10,
+            "line": 35
+          },
+          {
+            "file": "tools/install-rospinyin/install.cpp",
+            "symbols": [
+              "check",
+              "check_m1"
+            ],
+            "count": 6,
+            "line": 11
+          },
+          {
+            "file": "xingma/tools/check_shape_dat.py",
+            "symbols": [
+              "check",
+              "summary"
+            ],
+            "count": 6,
+            "line": 12
+          },
+          {
+            "file": "m0/vm/haiku/start-haiku.sh",
+            "symbols": [
+              "check"
+            ],
+            "count": 5,
+            "line": 9
+          },
+          {
+            "file": "tools/ime_chain_diff.py",
+            "symbols": [
+              "summary"
+            ],
+            "count": 5,
+            "line": 158
+          },
+          {
+            "file": "tools/artifact_hashes.py",
+            "symbols": [
+              "check"
+            ],
+            "count": 5,
+            "line": 13
+          },
+          {
+            "file": "tools/syntax_stub/windows.h",
+            "symbols": [
+              "check"
+            ],
+            "count": 3,
+            "line": 7
+          },
+          {
+            "file": "tools/rhash/rhash.c",
+            "symbols": [
+              "check"
+            ],
+            "count": 3,
+            "line": 8
+          },
+          {
+            "file": "docs/icos/ui-icons/_build/draw_ui_icons.py",
+            "symbols": [
+              "check"
+            ],
+            "count": 2,
+            "line": 113
+          },
+          {
+            "file": "m0/vm/noVNC-1.5.0/app/ui.js",
+            "symbols": [
+              "check"
+            ],
+            "count": 1,
+            "line": 1549
+          },
+          {
+            "file": "m0/vm/noVNC-1.5.0/core/rfb.js",
+            "symbols": [
+              "check"
+            ],
+            "count": 1,
+            "line": 1032
+          },
+          {
+            "file": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
+            "symbols": [
+              "check"
+            ],
+            "count": 1,
+            "line": 174
+          },
+          {
+            "file": "m0/vm/noVNC-1.5.0/snap/local/svc_wrapper.sh",
+            "symbols": [
+              "check"
+            ],
+            "count": 1,
+            "line": 19
+          },
+          {
+            "file": "ime/rospinyin.h",
+            "symbols": [
+              "check_m1"
+            ],
+            "count": 1,
+            "line": 14
+          },
+          {
+            "file": "tools/push_via_api.py",
+            "symbols": [
+              "check"
+            ],
+            "count": 1,
+            "line": 42
+          },
+          {
+            "file": "tools/seams.py",
+            "symbols": [
+              "check_m1"
+            ],
+            "count": 1,
+            "line": 17
+          },
+          {
+            "file": "tools/syntax_stub/imm.h",
+            "symbols": [
+              "check"
+            ],
+            "count": 1,
+            "line": 5
+          },
+          {
+            "file": "tools/install-rospinyin/gui_logic.hpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 1,
+            "line": 54
+          },
+          {
+            "file": "tools/httpdl/http_dl.c",
+            "symbols": [
+              "check"
+            ],
+            "count": 1,
+            "line": 305
+          },
+          {
+            "file": "tools/mkdat/fetch_data.py",
+            "symbols": [
+              "check"
+            ],
+            "count": 1,
+            "line": 25
+          },
+          {
+            "file": "xingma/include/roxingma/install_gui_logic.hpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 1,
+            "line": 17
+          },
+          {
+            "file": "xingma/include/roxingma/table_io.hpp",
+            "symbols": [
+              "summary"
+            ],
+            "count": 1,
+            "line": 53
+          }
+        ],
+        "tests": [
+          {
+            "file": "tests/host_key_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 152,
+            "line": 37
+          },
+          {
+            "file": "tests/soft_keyboard_data_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 112,
+            "line": 21
+          },
+          {
+            "file": "tests/installer_logic_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 88,
+            "line": 38
+          },
+          {
+            "file": "tests/code_table_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 75,
+            "line": 13
+          },
+          {
+            "file": "tests/pinyin_session_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 70,
+            "line": 20
+          },
+          {
+            "file": "xingma/tests/install_gui_logic_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 67,
+            "line": 13
+          },
+          {
+            "file": "xingma/tests/scheme_store_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 53,
+            "line": 29
+          },
+          {
+            "file": "tests/candidate_pager_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 51,
+            "line": 15
+          },
+          {
+            "file": "tests/settings_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 51,
+            "line": 23
+          },
+          {
+            "file": "xingma/tests/shape_session_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 44,
+            "line": 25
+          },
+          {
+            "file": "tests/scheme_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 41,
+            "line": 24
+          },
+          {
+            "file": "xingma/tests/table_io_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 30,
+            "line": 25
+          },
+          {
+            "file": "xingma/tests/shape_table_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 26,
+            "line": 23
+          },
+          {
+            "file": "xingma/tests/installer_steps_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 24,
+            "line": 19
+          },
+          {
+            "file": "xingma/tests/table_registry_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 24,
+            "line": 15
+          },
+          {
+            "file": "tests/host_smoke_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 23,
+            "line": 38
+          },
+          {
+            "file": "tests/utf8_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 22,
+            "line": 19
+          },
+          {
+            "file": "tests/sentence_decode_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 22,
+            "line": 22
+          },
+          {
+            "file": "tests/emit_text_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 21,
+            "line": 21
+          },
+          {
+            "file": "tests/toolbar_state_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 21,
+            "line": 19
+          },
+          {
+            "file": "tests/toy_scheme_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 20,
+            "line": 28
+          },
+          {
+            "file": "xingma/tests/scheme_contract_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 19,
+            "line": 23
+          },
+          {
+            "file": "tests/user_data_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 18,
+            "line": 18
+          },
+          {
+            "file": "xingma/tests/data_pack_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 17,
+            "line": 14
+          },
+          {
+            "file": "tests/scheme_registry_test.cpp",
+            "symbols": [
+              "check"
+            ],
+            "count": 15,
+            "line": 28
+          }
+        ],
+        "docs": [
+          {
+            "file": "docs/handover/HANDOVER.md",
+            "symbols": [
+              "check",
+              "check_m1",
+              "strip_trace_blocks"
+            ],
+            "count": 61,
+            "line": 48
+          },
+          {
+            "file": "docs/plan/PLAN-MODULARIZATION.md",
+            "symbols": [
+              "check",
+              "check_m1"
+            ],
+            "count": 40,
+            "line": 28
+          },
+          {
+            "file": "docs/handover/CHANGELOG.md",
+            "symbols": [
+              "check",
+              "check_m1"
+            ],
+            "count": 35,
+            "line": 15
+          },
+          {
+            "file": "xingma/docs/phase0/PHASE0-PLAN.md",
+            "symbols": [
+              "check_m1"
+            ],
+            "count": 14,
+            "line": 11
+          },
+          {
+            "file": "docs/DEFECTS.md",
+            "symbols": [
+              "check_m1"
+            ],
+            "count": 13,
+            "line": 19
+          },
+          {
+            "file": "docs/milestones/M0-REDLINE-REVIEW.md",
+            "symbols": [
+              "check_m1"
+            ],
+            "count": 11,
+            "line": 4
+          },
+          {
+            "file": "xingma/archive/XINGMA-PLAN-v2.3-DRAFT.md",
+            "symbols": [
+              "check",
+              "check_m1"
+            ],
+            "count": 10,
+            "line": 83
+          },
+          {
+            "file": "libernt/DEVELOPMENT-PLAN.md",
+            "symbols": [
+              "check_m1"
+            ],
+            "count": 10,
+            "line": 20
+          },
+          {
+            "file": "xingma/docs/glyph-tier/FRAMEWORK-REQ.md",
+            "symbols": [
+              "check_m1"
+            ],
+            "count": 9,
+            "line": 4
+          },
+          {
+            "file": "docs/plan/PLATFORM-ABSTRACTION-PLAN.md",
+            "symbols": [
+              "check_m1"
+            ],
+            "count": 9,
+            "line": 5
+          },
+          {
+            "file": "docs/plan/RUBUS-UI-SYNC-PLAN.md",
+            "symbols": [
+              "check_m1"
+            ],
+            "count": 9,
+            "line": 31
+          },
+          {
+            "file": "docs/plan/PLAN.md",
+            "symbols": [
+              "check",
+              "check_m1"
+            ],
+            "count": 8,
+            "line": 37
+          },
+          {
+            "file": "xingma/XINGMA-PLAN.md",
+            "symbols": [
+              "check",
+              "check_m1"
+            ],
+            "count": 7,
+            "line": 7
+          },
+          {
+            "file": "xingma/docs/FRAMEWORK-AUDIT-2026-11-17.md",
+            "symbols": [
+              "check_m1"
+            ],
+            "count": 7,
+            "line": 10
+          },
+          {
+            "file": "docs/plan/HAIKU-IME-PLAN.md",
+            "symbols": [
+              "check_m1"
+            ],
+            "count": 7,
+            "line": 59
+          },
+          {
+            "file": "docs/milestones/M1-REPORT.md",
+            "symbols": [
+              "check_m1"
+            ],
+            "count": 6,
+            "line": 75
+          },
+          {
+            "file": "docs/projectoverall.md",
+            "symbols": [
+              "check_m1"
+            ],
+            "count": 5,
+            "line": 5
+          },
+          {
+            "file": "docs/reviews/ARCH-AUDIT-VERIFICATION.md",
+            "symbols": [
+              "check_m1"
+            ],
+            "count": 5,
+            "line": 51
+          },
+          {
+            "file": "docs/plan/CROSSCUTTING-SCHEDULE.md",
+            "symbols": [
+              "check",
+              "check_m1"
+            ],
+            "count": 4,
+            "line": 19
+          },
+          {
+            "file": "docs/font/FONT-BUNDLING-ASSESSMENT.md",
+            "symbols": [
+              "check_m1"
+            ],
+            "count": 4,
+            "line": 146
+          },
+          {
+            "file": "build-haiku/CMakeFiles/CMakeConfigureLog.yaml",
+            "symbols": [
+              "check"
+            ],
+            "count": 4,
+            "line": 1654
+          },
+          {
+            "file": "m0/vm/PRELOAD-PROBE.md",
+            "symbols": [
+              "check_m1"
+            ],
+            "count": 3,
+            "line": 21
+          },
+          {
+            "file": "m0/vm/snapshots/SNAPSHOTS.md",
+            "symbols": [
+              "check"
+            ],
+            "count": 3,
+            "line": 4
+          },
+          {
+            "file": "xingma/docs/glyph-tier/GLYPH-TIER-PLAN.md",
+            "symbols": [
+              "check",
+              "check_m1"
+            ],
+            "count": 3,
+            "line": 54
+          },
+          {
+            "file": "framework/README.md",
+            "symbols": [
+              "check_m1"
+            ],
+            "count": 3,
+            "line": 7
+          }
+        ]
+      },
+      "risk": 40,
+      "reasons": [
+        "被 50 个文件引用 (+30)",
+        "被 25 个文档描述 (+10)"
+      ],
+      "churn": {
+        "added": 0,
+        "removed": 0,
+        "hunks": 0
+      }
+    },
+    {
+      "file": "tip/guids.hpp",
+      "status": "M",
+      "symbols": [
+        "guids"
+      ],
+      "refs": {
+        "code": [
+          {
+            "file": "tip/tip_internal.hpp",
+            "symbols": [
+              "guids"
+            ],
+            "count": 1,
+            "line": 16
+          },
+          {
+            "file": "tip/tsf_register.cpp",
+            "symbols": [
+              "guids"
+            ],
+            "count": 1,
+            "line": 24
+          },
+          {
+            "file": "tip/tsf_probe.cpp",
+            "symbols": [
+              "guids"
+            ],
+            "count": 1,
+            "line": 14
+          }
+        ],
+        "tests": [],
+        "docs": [
+          {
+            "file": "libernt/DEVELOPMENT-PLAN.md",
+            "symbols": [
+              "guids"
+            ],
+            "count": 1,
+            "line": 136
+          }
+        ]
+      },
+      "risk": 34,
+      "reasons": [
+        "被 3 个文件引用 (+9)",
+        "无测试引用 (+15)",
+        "被 1 个文档描述 (+10)"
+      ],
+      "churn": {
+        "added": 0,
+        "removed": 0,
+        "hunks": 0
+      }
+    },
+    {
+      "file": "presets/x86_64-w64-mingw32.cmake",
+      "status": "M",
+      "symbols": [
+        "x86_64-w64-mingw32"
+      ],
+      "refs": {
+        "code": [
+          {
+            "file": "libernt/setup-cross-toolchain.sh",
+            "symbols": [
+              "x86_64-w64-mingw32"
+            ],
+            "count": 6,
+            "line": 16
+          }
+        ],
+        "tests": [],
+        "docs": [
+          {
+            "file": "build-cross64/CMakeFiles/CMakeConfigureLog.yaml",
+            "symbols": [
+              "x86_64-w64-mingw32"
+            ],
+            "count": 592,
+            "line": 180
+          },
+          {
+            "file": "build-cross64/CMakeCache.txt",
+            "symbols": [
+              "x86_64-w64-mingw32"
+            ],
+            "count": 15,
+            "line": 18
+          },
+          {
+            "file": "CMakePresets.json",
+            "symbols": [
+              "x86_64-w64-mingw32"
+            ],
+            "count": 2,
+            "line": 104
+          },
+          {
+            "file": "libernt/PORTABILITY-ASSESSMENT.md",
+            "symbols": [
+              "x86_64-w64-mingw32"
+            ],
+            "count": 2,
+            "line": 139
+          },
+          {
+            "file": "libernt/DEVELOPMENT-PLAN.md",
+            "symbols": [
+              "x86_64-w64-mingw32"
+            ],
+            "count": 2,
+            "line": 32
+          },
+          {
+            "file": "m0/vm/libernt/README.md",
+            "symbols": [
+              "x86_64-w64-mingw32"
+            ],
+            "count": 1,
+            "line": 71
+          },
+          {
+            "file": "m0/vm/libernt/evidence/tsf-t0/result.md",
+            "symbols": [
+              "x86_64-w64-mingw32"
+            ],
+            "count": 1,
+            "line": 36
+          },
+          {
+            "file": "docs/reviews/PORTABILITY-UPSTREAM-64BIT-ARM64.md",
+            "symbols": [
+              "x86_64-w64-mingw32"
+            ],
+            "count": 1,
+            "line": 155
+          }
+        ]
+      },
+      "risk": 28,
+      "reasons": [
+        "被 1 个文件引用 (+3)",
+        "无测试引用 (+15)",
+        "被 8 个文档描述 (+10)"
+      ],
+      "churn": {
+        "added": 0,
+        "removed": 0,
+        "hunks": 0
+      }
+    },
+    {
+      "file": "libernt/DEVELOPMENT-PLAN.md",
+      "status": "M",
+      "symbols": [
+        "DEVELOPMENT-PLAN"
+      ],
+      "refs": {
+        "code": [],
+        "tests": [],
+        "docs": [
+          {
+            "file": "docs/plan/CROSSCUTTING-SCHEDULE.md",
+            "symbols": [
+              "DEVELOPMENT-PLAN"
+            ],
+            "count": 2,
+            "line": 61
+          },
+          {
+            "file": "m0/vm/libernt/evidence/tsf-t0/result.md",
+            "symbols": [
+              "DEVELOPMENT-PLAN"
+            ],
+            "count": 1,
+            "line": 7
+          },
+          {
+            "file": "m0/vm/libernt/evidence/tsf-t0/repair-result.md",
+            "symbols": [
+              "DEVELOPMENT-PLAN"
+            ],
+            "count": 1,
+            "line": 53
+          },
+          {
+            "file": "m0/vm/libernt/evidence/tsf-t0/source-analysis.md",
+            "symbols": [
+              "DEVELOPMENT-PLAN"
+            ],
+            "count": 1,
+            "line": 99
+          },
+          {
+            "file": "m0/vm/libernt/evidence/tsf-t0/win11-retry/result.md",
+            "symbols": [
+              "DEVELOPMENT-PLAN"
+            ],
+            "count": 1,
+            "line": 31
+          },
+          {
+            "file": "docs/README.md",
+            "symbols": [
+              "DEVELOPMENT-PLAN"
+            ],
+            "count": 1,
+            "line": 144
+          },
+          {
+            "file": "docs/handover/HANDOVER.md",
+            "symbols": [
+              "DEVELOPMENT-PLAN"
+            ],
+            "count": 1,
+            "line": 38
+          }
+        ]
+      },
+      "risk": 25,
+      "reasons": [
+        "无测试引用 (+15)",
+        "被 7 个文档描述 (+10)"
+      ],
+      "churn": {
+        "added": 8,
+        "removed": 0,
+        "hunks": 1
+      }
+    },
+    {
+      "file": "tip/activate_main.cpp",
+      "status": "M",
+      "symbols": [
+        "activate_main"
+      ],
+      "refs": {
+        "code": [],
+        "tests": [],
+        "docs": []
+      },
+      "risk": 15,
+      "reasons": [
+        "无测试引用 (+15)"
+      ],
+      "churn": {
+        "added": 0,
+        "removed": 0,
+        "hunks": 0
+      }
+    }
+  ]
+}

@@ -1,78 +1,111 @@
 flowchart LR
-  n0[".devloop/S0-确认单.md"]
-  n1[".devloop/S0-需求澄清.md"]
-  n2[".devloop/S1-影响面与方案.md"]
-  n3[".devloop/S1-架构图.svg"]
-  n4[".devloop/S1-确认单.md"]
-  n5[".devloop/S1-素材.md"]
-  n6[".devloop/S2-实现.md"]
-  n7[".devloop/S2-确认单.md"]
-  n8[".devloop/S3-变更审计.md"]
-  n9[".devloop/S3-确认单.md"]
-  n10[".devloop/S4-文档同步.md"]
-  n11[".devloop/S4-确认单.md"]
-  n12[".devloop/S5-健康检查.md"]
-  n13[".devloop/S5-确认单.md"]
-  n14[".devloop/S7-提交清单.json"]
-  n15[".devloop/S7-提交清单.md"]
-  n16[".devloop/S7-确认单.md"]
-  n17[".devloop/代码对账.md"]
-  n18[".devloop/依赖图.json"]
-  n19[".devloop/依赖图.md"]
-  n20[".devloop/依赖图.mmd"]
-  n21[".devloop/历史版本/S0-v1.md"]
-  n22[".devloop/历史版本/S0-v2.md"]
-  n23[".devloop/历史版本/S1-v1.md"]
-  n24[".devloop/历史版本/S2-v1.md"]
-  n25[".devloop/历史版本/S2-v2.md"]
-  n26[".devloop/历史版本/S2-v3.md"]
-  n27[".devloop/历史版本/S3-v1.md"]
-  n28[".devloop/历史版本/S3-v2.md"]
-  n29[".devloop/历史版本/S3-v3.md"]
-  n30[".devloop/历史版本/S4-v1.md"]
-  n31[".devloop/历史版本/S5-v1.md"]
-  n32[".devloop/历史版本/S6-v1.md"]
-  n33[".devloop/历史版本/S7-v1.md"]
-  n34[".devloop/历史版本/S7-v2.md"]
-  n35[".devloop/实现质量.json"]
-  n36[".devloop/实现质量.md"]
-  n37[".devloop/影响面.json"]
-  n38[".devloop/影响面.md"]
-  n39[".devloop/敏感文件预检.md"]
-  n27 -->|"S0-确认单"| n0
-  n27 -->|"S0-需求澄清"| n1
-  n27 -->|"S1-影响面与方案"| n2
-  n27 -->|"S1-架构图"| n3
-  n27 -->|"S1-确认单"| n4
-  n27 -->|"S1-素材"| n5
-  n27 -->|"S2-实现"| n6
-  n27 -->|"S2-确认单"| n7
-  n27 -->|"S3-变更审计"| n8
-  n27 -->|"S3-确认单"| n9
-  n27 -->|"S4-文档同步"| n10
-  n27 -->|"S4-确认单"| n11
-  n27 -->|"实现质量"| n35
-  n27 -->|"实现质量"| n36
-  n28 -->|"S2-实现"| n6
-  n28 -->|"实现质量"| n35
-  n28 -->|"实现质量"| n36
-  n29 -->|"S0-确认单"| n0
-  n29 -->|"S0-需求澄清"| n1
-  n29 -->|"S1-影响面与方案"| n2
-  n29 -->|"S1-架构图"| n3
-  n29 -->|"S1-确认单"| n4
-  n29 -->|"S1-素材"| n5
-  n29 -->|"S2-实现"| n6
-  n29 -->|"S2-确认单"| n7
-  n29 -->|"S3-变更审计"| n8
-  n29 -->|"S3-确认单"| n9
-  n29 -->|"S4-文档同步"| n10
-  n29 -->|"S4-确认单"| n11
-  n29 -->|"实现质量"| n35
-  n29 -->|"实现质量"| n36
-  n36 -->|"实现质量"| n35
+  n0["docs/DEFECTS.md"]
+  n1["…rk/platform/win32/imm32/ime_ui.h"]
+  n2["…ork/platform/win32/ui/ime_ui.cpp"]
+  n3["m0/vm/libernt/mk-testkit.sh"]
+  n4["tip/tip_internal.hpp"]
+  n5["tip/tsf_key_sink.cpp"]
+  n6["tip/tsf_text_service.cpp"]
+  n7["tip/tsf_toolbar.cpp"]
+  n8["tip/tsf_tray.cpp"]
+  n9["framework/include/imfw/scheme.hpp"]
+  n10["…atform/win32/imm32/imm_entry.cpp"]
+  n11["…tform/win32/imm32/win32_host.cpp"]
+  n12["…atform/win32/tsf/tsf_session.cpp"]
+  n13["…/win32/ui/composition_window.cpp"]
+  n14["…/win32/ui/ui_session_context.hpp"]
+  n15["…-pilot/docprobe/tsf_key_sink.cpp"]
+  n16["…ot/docprobe/tsf_text_service.cpp"]
+  n17["…-win11/probe/instrument_probe.py"]
+  n18["tests/ui_context_test.cpp"]
+  n19["tip/tsf_edit_session.cpp"]
+  n20["tip/tsf_register.cpp"]
+  n21["tip/tsf_server.cpp"]
+  n22["tools/check_core.py"]
+  n23["tools/check_m1.py"]
+  n24["tools/syntax_stub/windows.h"]
+  n25["…1/CompilerIdC/CMakeCCompilerId.c"]
+  n26["…ilerIdCXX/CMakeCXXCompilerId.cpp"]
+  n27["…1/CompilerIdC/CMakeCCompilerId.c"]
+  n28["…ilerIdCXX/CMakeCXXCompilerId.cpp"]
+  n29["…1/CompilerIdC/CMakeCCompilerId.c"]
+  n30["…ilerIdCXX/CMakeCXXCompilerId.cpp"]
+  n31["…1/CompilerIdC/CMakeCCompilerId.c"]
+  n32["…ilerIdCXX/CMakeCXXCompilerId.cpp"]
+  n33["…-registry.dir/compiler_depend.ts"]
+  n34["…in-scheme.dir/compiler_depend.ts"]
+  n35["…oy-scheme.dir/compiler_depend.ts"]
+  n36["…1/CompilerIdC/CMakeCCompilerId.c"]
+  n37["…ilerIdCXX/CMakeCXXCompilerId.cpp"]
+  n38["…0/CompilerIdC/CMakeCCompilerId.c"]
+  n39["…ilerIdCXX/CMakeCXXCompilerId.cpp"]
+  n25 -->|"Store"| n12
+  n25 -->|"windows"| n24
+  n26 -->|"Store"| n12
+  n26 -->|"windows"| n24
+  n27 -->|"Store"| n12
+  n27 -->|"windows"| n24
+  n28 -->|"Store"| n12
+  n28 -->|"windows"| n24
+  n29 -->|"Store"| n12
+  n29 -->|"windows"| n24
+  n30 -->|"Store"| n12
+  n30 -->|"windows"| n24
+  n31 -->|"Store"| n12
+  n31 -->|"windows"| n24
+  n32 -->|"Store"| n12
+  n32 -->|"windows"| n24
+  n33 -->|"scheme"| n9
+  n34 -->|"scheme"| n9
+  n35 -->|"scheme"| n9
+  n36 -->|"Store"| n12
+  n36 -->|"windows"| n24
+  n37 -->|"Store"| n12
+  n37 -->|"windows"| n24
+  n38 -->|"Store"| n12
+  n38 -->|"windows"| n24
+  n39 -->|"Store"| n12
+  n39 -->|"windows"| n24
+  n0 -->|"UiToolbarBridge, ime_ui"| n1
+  n0 -->|"ime_ui"| n2
+  n0 -->|"TextService, tip_internal"| n4
+  n0 -->|"tsf_key_sink"| n5
+  n0 -->|"tsf_text_service"| n6
+  n0 -->|"tsf_toolbar"| n7
+  n0 -->|"tsf_tray"| n8
+  n9 -->|"ime_ui"| n2
+  n10 -->|"ime_ui"| n2
+  n11 -->|"UiCounters, UiGeometry"| n1
+  n11 -->|"ime_ui"| n2
+  n12 -->|"ime_ui"| n2
+  n13 -->|"ime_ui"| n2
+  n2 -->|"UiCounters, UiGeometry"| n1
+  n14 -->|"UiGeometry, UiToolbarBridge"| n1
+  n14 -->|"ime_ui"| n2
+  n15 -->|"FixedCharEditSession, TextService"| n4
+  n16 -->|"TextService, tip_internal"| n4
+  n17 -->|"ClassFactory, FixedCharEditSession"| n4
+  n17 -->|"tsf_key_sink"| n5
+  n17 -->|"tsf_text_service"| n6
+  n18 -->|"UiGeometry"| n1
+  n4 -->|"tsf_toolbar"| n7
+  n4 -->|"tsf_tray"| n8
+  n19 -->|"FixedCharEditSession, tip_internal"| n4
+  n5 -->|"FixedCharEditSession, TextService"| n4
+  n20 -->|"tip_internal"| n4
+  n21 -->|"ClassFactory, TextService"| n4
+  n6 -->|"TextService, tip_internal"| n4
+  n7 -->|"UiToolbarBridge, ime_ui"| n1
+  n7 -->|"ime_ui"| n2
+  n7 -->|"TextService, tip_internal"| n4
+  n8 -->|"TextService, tip_internal"| n4
+  n22 -->|"UiGeometry"| n1
+  n22 -->|"ime_ui"| n2
+  n23 -->|"ime_ui"| n2
+  n23 -->|"TextService, tip_internal"| n4
+  n24 -->|"ime_ui"| n2
   classDef target fill:#DBEAFE,stroke:#2563EB,stroke-width:2px,color:#1E3A8A
   classDef dep fill:#F8FAFC,stroke:#CBD5E1,color:#334155
   classDef newone fill:#FFFBEB,stroke:#F59E0B,stroke-dasharray:5 3,color:#92400E
-  class n0,n4,n6,n7,n8,n9,n10,n11,n12,n13,n14,n15,n16,n17 newone
-  class n0,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,n11,n12,n13,n14,n15,n16,n17,n18,n19,n20,n21,n22,n23,n24,n25,n26,n27,n28,n29,n30,n31,n32,n33,n34,n35,n36,n37,n38,n39 target
+  class n8,n7,n4,n6,n5,n2,n1,n3,n0 target
+  class n9,n10,n11,n12,n13,n14,n15,n16,n17,n18,n19,n20,n21,n22,n23,n24,n25,n26,n27,n28,n29,n30,n31,n32,n33,n34,n35,n36,n37,n38,n39 dep

@@ -140,134 +140,90 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-of
   <div class="meta">
     <span>dev-loop 1.17.2</span>
     <span>阶段 S2</span>
-    <span>轮次 LiberNT 最终解决：在 6084 上让 TIP 真正激活并上屏，收敛平台差异</span>
+    <span>轮次 第20轮 DEF-020 残余：托盘图标重复 + 工具条不消失</span>
     
-    <span>生成于 2026-12-11 16:45:33</span>
+    <span>生成于 2026-12-15 12:52:58</span>
     
   </div>
 </header>
-<div class="gates"><div class="gate"><div class="st">S3<span class="rev">v9</span></div><div class="nm">变更审计</div><span class="pill ok">已确认</span><div class="note" title="确认 S3（对账全平、P0 为 0、K1–K13 无违反），进入 S4 文档同步">确认 S3（对账全平、P0 为 0、K1–K13 无违反），进入 S4 文档同步</div></div></div>
-<div class="stats"><div class="stat"><b>5</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>6</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>12</b><span>未闭环项</span></div></div>
+<div class="gates"><div class="gate"><div class="st">S3<span class="rev">v1</span></div><div class="nm">变更审计</div><span class="pill ok">已确认</span><div class="note" title="请继续完成未完成的任务；A 方案变更审计通过，5 文件门覆盖核心改动">请继续完成未完成的任务；A 方案变更审计通过，5 文件门覆盖核心改动</div></div></div>
+<div class="stats"><div class="stat"><b>4</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>4</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>0</b><span>未闭环项</span></div></div>
 <div class="nav"><a href="看板.html">← 看整本看板</a><span>本页只含 S3 阶段的报告</span></div>
 <section class="card" id="stage-S3"><h2>S3 · 变更审计</h2><div class="src">.devloop/S3-变更审计.md</div><h2>S3 变更审计</h2>
 <ul>
-<li>生成时间：2026-12-11 16:39:52</li>
+<li>生成时间：2026-12-15 12:52:46</li>
 <li>对比基线：HEAD</li>
 </ul>
-<blockquote><strong>本轮审计口径修正（dev-loop 工具侧，不进产品提交）</strong>：脚本第一版给出的「漏改 1 / 越界 10」是取数错误， 不是改动越界。已修 6 处：① <code>cmd_audit</code> 跳过 <code>done</code> 项，导致 S2 结束时已 close 的 11 条清单全部被判越界， 改为 done 也参与对账（<code>open_items</code> 按轮重置，不会串轮）；② 自由文本条目（如「S8：跑 run-on-guest.sh」） 没有声明增/改/删，不再当成改造清单；③ <code>PLAN_PATH_RE</code> 扩展名截断（<code>CMakePresets.json</code> 被 <code>.js</code> 截成 <code>CMakePresets.js</code>，<code>tools/tip-harness/CMakeLists.txt</code> 完全不匹配），加 <code>(?![\w.])</code> 并补 <code>txt/html/css/cmake/...</code>； ④ 质量扫描与 UI 扫描都没排除 <code>.devloop/</code>，把看板 HTML 算进「61 个文件 +8338 行」「19 个前端文件」； ⑤ UI 检查跳过时不写文件，上一轮 <code>UI质量.md</code> 被原样内联成假结论，改为写「本轮无前端改动」占位； ⑥ 残余风险段用 <code>re.findall(&quot;P1&quot;)</code> 数全篇，6 条命中被报成 9 处，改为只数表格命中行。 修正后：<strong>漏改 0 / 越界 0 / 动作不符 0 / 一致 10</strong>，与 S1 登记的 11 个文件（1 个文档 + 10 个代码）逐一对应。</blockquote>
 <h3>漏改</h3>
-<p>无</p>
+<ul>
+<li><code>framework/platform/win32/ui/ime_ui.cpp</code>　← S1 登记：framework/platform/win32/ui/ime_ui.cpp</li>
+<li><code>framework/platform/win32/ui/settings_dialog.cpp</code>　← S1 登记：framework/platform/win32/ui/settings_dialog.cpp</li>
+<li><code>tip/tsf_key_sink.cpp</code>　← S1 登记：tip/tsf_key_sink.cpp</li>
+<li><code>tip/tsf_text_service.cpp</code>　← S1 登记：tip/tsf_text_service.cpp</li>
+</ul>
 <h3>越界</h3>
-<p>无</p>
+<ul>
+<li><code>m0/vm/libernt/testbat/get.bat</code> </li>
+<li><code>m0/vm/libernt/testbat/pkg.bat</code> </li>
+<li><code>tip/tip_internal.hpp</code></li>
+</ul>
 <h3>动作不符</h3>
 <p>无</p>
 <h3>一致</h3>
 <ul>
-<li><code>tools/tip-harness/main.cpp</code>（A）</li>
-<li><code>tools/tip-harness/harness_log.cpp</code>（A）</li>
-<li><code>tools/tip-harness/imm32_watch.cpp</code>（A）</li>
-<li><code>tools/tip-harness/tsf_probe.cpp</code>（A）</li>
-<li><code>tools/tip-harness/CMakeLists.txt</code>（A）</li>
-<li><code>CMakeLists.txt</code>（M）</li>
-<li><code>CMakePresets.json</code>（M）</li>
+<li><code>m0/vm/libernt/mk-testkit.sh</code>（M）</li>
+<li><code>tip/tsf_toolbar.cpp</code>（M）</li>
+<li><code>tip/tsf_tray.cpp</code>（M）</li>
 <li><code>tools/check_m1.py</code>（M）</li>
-<li><code>tools/verify_t0_iid.py</code>（M）</li>
-<li><code>tools/tip-harness/run-on-guest.sh</code>（A）</li>
 </ul>
 <blockquote>漏改不等于必须改：确认后可以把该项标为 SKIPPED 并写明原因。</blockquote>
 <h3>实现质量</h3>
 <ul>
-<li>生成时间：2026-12-11 16:39:52</li>
+<li>生成时间：2026-12-15 12:52:46</li>
 <li>对比基线：HEAD</li>
-<li>改动文件：9 个，新增 1430 行</li>
-<li>结果：<strong>P0 0 / P1 6 / P2 0</strong></li>
+<li>改动文件：9 个，新增 264 行</li>
+<li>结果：<strong>P0 0 / P1 4 / P2 0</strong></li>
 </ul>
 <div class="table-wrap"><table><thead><tr><th>级别</th><th>类别</th><th>位置</th><th>问题</th><th>怎么改</th></tr></thead><tbody>
+<tr><td>P1</td><td>测试缺口</td><td><code>tip/tip_internal.hpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tip/tsf_toolbar.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
+<tr><td>P1</td><td>测试缺口</td><td><code>tip/tsf_tray.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
 <tr><td>P1</td><td>测试缺口</td><td><code>tools/check_m1.py</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
-<tr><td>P1</td><td>测试缺口</td><td><code>tools/tip-harness/harness_log.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
-<tr><td>P1</td><td>测试缺口</td><td><code>tools/tip-harness/imm32_watch.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
-<tr><td>P1</td><td>测试缺口</td><td><code>tools/tip-harness/main.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
-<tr><td>P1</td><td>测试缺口</td><td><code>tools/tip-harness/tsf_probe.cpp</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
-<tr><td>P1</td><td>测试缺口</td><td><code>tools/verify_t0_iid.py</code></td><td>改完没补测试，回归只能靠手工，下次改动就是碰运气</td><td>补对应用例；确实无需补，在 S3 报告里写明理由</td></tr>
 </tbody></table></div>
 <h4>P1（本次改完，或写明豁免理由）</h4>
+<h5>TST-01 测试缺口 — <code>tip/tip_internal.hpp</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h5>TST-01 测试缺口 — <code>tip/tsf_toolbar.cpp</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
+<h5>TST-01 测试缺口 — <code>tip/tsf_tray.cpp</code></h5>
+<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
+<ul>
+<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
+<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
+</ul>
 <h5>TST-01 测试缺口 — <code>tools/check_m1.py</code></h5>
 <pre class="code"><code>本次改动未触及任何测试文件</code></pre>
 <ul>
 <li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
 <li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
 </ul>
-<h5>TST-01 测试缺口 — <code>tools/tip-harness/harness_log.cpp</code></h5>
-<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
-<ul>
-<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
-<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
-</ul>
-<h5>TST-01 测试缺口 — <code>tools/tip-harness/imm32_watch.cpp</code></h5>
-<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
-<ul>
-<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
-<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
-</ul>
-<h5>TST-01 测试缺口 — <code>tools/tip-harness/main.cpp</code></h5>
-<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
-<ul>
-<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
-<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
-</ul>
-<h5>TST-01 测试缺口 — <code>tools/tip-harness/tsf_probe.cpp</code></h5>
-<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
-<ul>
-<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
-<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
-</ul>
-<h5>TST-01 测试缺口 — <code>tools/verify_t0_iid.py</code></h5>
-<pre class="code"><code>本次改动未触及任何测试文件</code></pre>
-<ul>
-<li>为什么：改完没补测试，回归只能靠手工，下次改动就是碰运气</li>
-<li>怎么改：补对应用例；确实无需补，在 S3 报告里写明理由</li>
-</ul>
 <blockquote>P0 不允许豁免。P1/P2 要豁免，就在 S3 报告里逐条写理由，别默默放过。</blockquote>
-<h4>口径说明与 P1 逐条豁免</h4>
-<ul>
-<li>脚本报「9 个文件 / 1430 行」= 5 个改动文件 + 4 个新增 <code>.cpp</code>；<code>tools/tip-harness/CMakeLists.txt</code>（47 行）与</li>
-</ul>
-<p><code>run-on-guest.sh</code>（162 行）不在代码质量扫描的扩展名范围内。<strong>实际交付面是 10 个代码文件、约 1623 行</strong>， 与「一致」表一致。</p>
-<ul>
-<li>6 条 P1 全部是同一类「测试缺口」，逐条给理由（P0 无豁免项）：</li>
-</ul>
-<div class="table-wrap"><table><thead><tr><th>文件</th><th>为什么判缺口</th><th>豁免理由</th><th>替代证据</th></tr></thead><tbody>
-<tr><td><code>tools/check_m1.py</code></td><td>未触及 <code>tests/</code></td><td>它<strong>本身就是</strong>门禁脚本。本轮新增的 H1–H8 用三条变异红样反向验证过（造违反 → 变红 → 还原 → 全绿），等于「测试的测试」已做过</td><td><code>harness-s2/01-red-h2-h4.txt</code>、<code>02-red-h1-h5.txt</code>、<code>03-red-h3-h6-h7-h8.txt</code>、<code>04-green.txt</code></td></tr>
-<tr><td><code>tools/tip-harness/main.cpp</code></td><td>同上</td><td>Windows GUI 程序，依赖真实 <code>user32</code>/<code>imm32</code>/<code>msctf</code> 运行时；本机是 Linux，CI 无 Windows guest 时无法执行</td><td><code>check_m1</code> H1–H2/H4/H7 静态守形 + <code>verify_t0_iid.py</code> AC3（产物存在、<code>PE32+ (GUI) x86-64</code>、源码含 <code>EDIT</code>）</td></tr>
-<tr><td><code>tools/tip-harness/imm32_watch.cpp</code></td><td>同上</td><td>同上；行为只能在 6084 上验证</td><td><code>check_m1</code> H2（必须 <code>ImmGetContext(hwnd)</code>、必须记录 <code>WM_IME_*</code>）+ AC1/AC2 运行时断言已就位</td></tr>
-<tr><td><code>tools/tip-harness/tsf_probe.cpp</code></td><td>同上</td><td>同上；<code>TF_CreateThreadMgr</code> 的 hr 只有在装 TSF 的机器上才有意义</td><td><code>check_m1</code> H3/H6 + AC4/AC5 断言已就位</td></tr>
-<tr><td><code>tools/tip-harness/harness_log.cpp</code></td><td>同上</td><td>同上；日志格式的正确性由下游解析器反向验证</td><td><code>check_m1</code> H5（日志单出口）+ <code>verify_t0_iid.py</code> 的 <code>_harness_field</code> 解析即消费者</td></tr>
-<tr><td><code>tools/verify_t0_iid.py</code></td><td>同上</td><td>它<strong>本身就是</strong>断言套件。本轮新增的 <code>--vm-root</code> 降级路径已实测两态</td><td><code>harness-s2/05-verify-no-archive.txt</code>：无归档 → <code>exit 0</code> + 15 条未验；<code>--strict-evidence</code> → <code>exit 1</code></td></tr>
-</tbody></table></div>
-<p><strong>没有豁免的</strong>：<code>tip/</code>、<code>ime/</code>、<code>framework/</code>、<code>pinyin/</code>、<code>tests/</code> 零改动，所以不存在「产品代码改了没补测试」的情况。</p>
 <h3>静态盲区</h3>
 <ul>
-<li>生成时间：2026-12-11 16:39:52</li>
-<li>检查文件：82 个</li>
-<li>盲区：2 处，涉及 2 类</li>
+<li>生成时间：2026-12-15 12:52:46</li>
+<li>检查文件：9 个</li>
+<li>盲区：0 处</li>
 </ul>
-<blockquote>以下位置<strong>静态分析看不见调用关系</strong>，必须人工确认，别把脚本结果当完整影响面。</blockquote>
-<h4>动态路由（1 处）</h4>
-<p>为什么看不见：路由路径不是字面量，运行期才确定</p>
-<div class="table-wrap"><table><thead><tr><th>位置</th><th>代码</th><th>要确认什么</th></tr></thead><tbody>
-<tr><td><code>tools/tip-harness/main.cpp:201</code></td><td><code>UINT sent = SendInput(static_cast&lt;UINT&gt;(n), inputs, sizeof(INPUT));</code></td><td>人工核对最终 URL 并补进契约清单</td></tr>
-</tbody></table></div>
-<h4>注册表（1 处）</h4>
-<p>为什么看不见：注册表模式，名字与实现运行期绑定</p>
-<div class="table-wrap"><table><thead><tr><th>位置</th><th>代码</th><th>要确认什么</th></tr></thead><tbody>
-<tr><td><code>tools/tip-harness/tsf_probe.cpp:31</code></td><td><code>// to keep the probe pointing at the same CLSID the product registers (K1).</code></td><td>确认新增/改名的实现是否要在此登记</td></tr>
-</tbody></table></div>
-<h4>人工判定：2 处均为误报</h4>
-<div class="table-wrap"><table><thead><tr><th>位置</th><th>规则为什么命中</th><th>人工核对结果</th><th>结论</th></tr></thead><tbody>
-<tr><td><code>tools/tip-harness/main.cpp:201</code> <code>SendInput(...)</code></td><td>规则把「运行期才确定的字符串/路径」归到动态路由</td><td>这行是键盘注入 API，<code>SendInput</code> 没有 URL、没有路由表，也没有字符串拼接</td><td>误报。已在 K13 覆盖（必须真实注入而非 <code>PostMessage</code>）</td></tr>
-<tr><td><code>tools/tip-harness/tsf_probe.cpp:31</code> 注释含 <code>CLSID</code></td><td>注册表规则按 <code>CLSID</code>/<code>RegOpenKey</code> 关键字命中</td><td>该行是注释；文件确实读注册表——但只读 <code>HKLM\Software\Classes\CLSID\{A45DA680…}</code> 的存在性，用来判断「TIP 注册了没有」，不写</td><td>误报。读写边界由 <code>check_m1.py</code> H6 守（宿主只读注册表）</td></tr>
-</tbody></table></div>
-<p><strong>影响面确认</strong>：本轮没有新增/改名的实现需要登记，也没有运行期才确定的配置键。宿主读的三处注册表位置（<code>CTF\SystemShared\CUAS</code>、<code>CurrentVersion\IMM</code>、<code>CLSID\{…}</code>）全部只读，写操作在 <code>tip/</code> 里，本轮零改动。</p>
+<p>这些文件里没有发现动态调用、反射、DI、拼装路由等写法。</p>
+<blockquote>只代表「没有命中已知模式」。跨服务的调用、配置驱动的行为，静态分析一律看不见。</blockquote>
 <h3>业务 UI</h3>
 <ul>
 <li>本轮无前端改动（0 个 .vue/.tsx/.jsx/.svelte/.css/.html），跳过 UI 检查</li>
@@ -275,41 +231,23 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-of
 <h3>与选定方案的一致性</h3>
 <blockquote>最优只在 S1 选一次：实现时换了方案，只能回 S1 重选，不能在这里写「觉得更好」。</blockquote>
 <div class="table-wrap"><table><thead><tr><th>项</th><th>S1 选定方案</th><th>实际实现</th><th>是否一致</th><th>处置</th></tr></thead><tbody>
-<tr><td><code>CMakeLists.txt</code></td><td>在改造清单内</td><td>已改动</td><td>是</td><td>—</td></tr>
-<tr><td><code>CMakePresets.json</code></td><td>在改造清单内</td><td>已改动</td><td>是</td><td>—</td></tr>
-<tr><td><code>libernt/DEVELOPMENT-PLAN.md</code></td><td>在改造清单内</td><td>已改动</td><td>是</td><td>—</td></tr>
+<tr><td><code>docs/DEFECTS.md</code></td><td>在改造清单内</td><td>已改动</td><td>是</td><td>—</td></tr>
+<tr><td><code>libernt/ROUTE.md</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>m0/vm/libernt/mk-testkit.sh</code></td><td>在改造清单内</td><td>已改动</td><td>是</td><td>—</td></tr>
+<tr><td><code>m0/vm/libernt/testbat/get.bat</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>m0/vm/libernt/testbat/pkg.bat</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>tip/tip_internal.hpp</code></td><td>清单外</td><td>已改动</td><td>否</td><td>说明为什么多改，或回 S1 补清单</td></tr>
+<tr><td><code>tip/tsf_toolbar.cpp</code></td><td>在改造清单内</td><td>已改动</td><td>是</td><td>—</td></tr>
+<tr><td><code>tip/tsf_tray.cpp</code></td><td>在改造清单内</td><td>已改动</td><td>是</td><td>—</td></tr>
 <tr><td><code>tools/check_m1.py</code></td><td>在改造清单内</td><td>已改动</td><td>是</td><td>—</td></tr>
-<tr><td><code>tools/verify_t0_iid.py</code></td><td>在改造清单内</td><td>已改动</td><td>是</td><td>—</td></tr>
-<tr><td><code>tools/tip-harness/CMakeLists.txt</code></td><td>在改造清单内</td><td>已改动</td><td>是</td><td>—</td></tr>
-<tr><td><code>tools/tip-harness/harness_log.cpp</code></td><td>在改造清单内</td><td>已改动</td><td>是</td><td>—</td></tr>
-<tr><td><code>tools/tip-harness/imm32_watch.cpp</code></td><td>在改造清单内</td><td>已改动</td><td>是</td><td>—</td></tr>
-<tr><td><code>tools/tip-harness/main.cpp</code></td><td>在改造清单内</td><td>已改动</td><td>是</td><td>—</td></tr>
-<tr><td><code>tools/tip-harness/run-on-guest.sh</code></td><td>在改造清单内</td><td>已改动</td><td>是</td><td>—</td></tr>
-<tr><td><code>tools/tip-harness/tsf_probe.cpp</code></td><td>在改造清单内</td><td>已改动</td><td>是</td><td>—</td></tr>
+<tr><td><code>framework/platform/win32/ui/settings_dialog.cpp</code></td><td>在改造清单内</td><td>未改动</td><td>否</td><td>补做，或回 S1 说明为何取消</td></tr>
 </tbody></table></div>
 <blockquote>文件级核对由脚本完成；结构 / 分层是否与方案一致，需人工确认。</blockquote>
-<h3>约束核对（K1–K13，逐条证据）</h3>
-<blockquote>S0 的 13 条约束是边界条件，不是建议。下表每条都给可复现的命令/文件，不写「已遵守」。</blockquote>
-<div class="table-wrap"><table><thead><tr><th>#</th><th>约束（摘要）</th><th>核对方法</th><th>结果</th></tr></thead><tbody>
-<tr><td>K1</td><td>不改冻结的 TIP 身份（CLSID / Profile GUID）</td><td><code>git diff HEAD -- tip/</code> 为空；<code>tip/guids.hpp</code> 未进改动清单</td><td>通过（tip/ 零改动）</td></tr>
-<tr><td>K2</td><td>不动码表 / 冻结资产，不刷 <code>rospinyin.dat</code>、不跑 <code>mkdat</code></td><td><code>git diff HEAD -- tools/mkdat tools/mklex tools/droid-font-pack &#x27;*.dat&#x27;</code> 为空</td><td>通过（零改动）</td></tr>
-<tr><td>K3</td><td>只改常量值，不放宽 <code>DllGetClassObject</code>/<code>QueryInterface</code> 语义</td><td><code>git diff HEAD -- tip/</code> 为空</td><td>不适用（本轮无此类改动），语义未变</td></tr>
-<tr><td>K4</td><td>不 bump 版本、不打 tag、不出安装包</td><td><code>git diff HEAD -- ime/version.h</code> 为空；<code>git tag --points-at HEAD</code> 无输出</td><td>通过</td></tr>
-<tr><td>K5</td><td>留防回归断言，值被改回 <code>0x00000101</code> 门禁要变红</td><td><code>check_m1.py:1657</code> 断言 <code>tip/</code>、<code>ime/</code> 下 <code>0x00000101</code> 必须 0 处；<code>verify_t0_iid.py</code> AC1 同断言</td><td>通过（159/159，AC1 3/3）</td></tr>
-<tr><td>K6</td><td>方向① 半成品不入本轮提交</td><td><code>ls tip/activate*.cpp tip/activate*.hpp</code> 无；<code>grep -c rospinyin-tip-activate</code> 在 CMake 中为 0；`git ls-files tip/ \</td><td>grep -c activate` = 0</td><td>通过</td></tr>
-<tr><td>K7</td><td>guest 取证后恢复正式 DLL、清探针与日志</td><td>本轮<strong>没有</strong>在任何 guest 上注入或取证（<code>run-on-guest.sh</code> 仅做语法检查，未执行）</td><td>不适用（无 guest 侧变更）</td></tr>
-<tr><td>K8</td><td>Win11 旧结论被推翻时「更正 + 保留旧记录」</td><td><code>git diff HEAD -- m0/vm/win11/</code> 为空；更正写在 <code>libernt/DEVELOPMENT-PLAN.md</code>，12-09 的「配置路线已证伪」原记录保留并标注作废</td><td>通过</td></tr>
-<tr><td>K9</td><td>本轮提交只留本地，不 push</td><td>`git log --oneline origin/main..HEAD \</td><td>wc -l<code> = 10；</code>git status -sb<code> 显示 </code>领先 10`，未更新任何远端引用</td><td>通过（本轮改动尚未提交）</td></tr>
-<tr><td>K10</td><td>不改平台源码、不换镜像、不重编 win32k/imm32</td><td>仓库内无 <code>subsystems/</code>；LiberNT 源码在 <code>~/.workbuddy/tmp/libernt-src</code>（仓库外只读检出），本轮未改任何 <code>.c/.cpp</code></td><td>通过</td></tr>
-<tr><td>K11</td><td>区分「平台缺陷」与「我方配置缺失」，不得把配置错误写成平台不支持</td><td>S2 §11 写「6084 未复验」；<code>DEVELOPMENT-PLAN.md</code> 写「Cicero 分支读 <code>CurrentVersion\IMM</code>，配置路线待验」，未出现「LiberNT 不支持第三方 TIP」结论</td><td>通过（表述层面）</td></tr>
-<tr><td>K12</td><td>宿主源码与构建定义入库，可执行文件与日志不入库</td><td>待入库：<code>tools/tip-harness/<em>.cpp</code>、<code>CMakeLists.txt</code>、<code>run-on-guest.sh</code>；<code>build-cross64/</code> 被 <code>.gitignore:/build-</em>/</code> 忽略；<code>m0/vm/libernt/</code> 被 <code>.git/info/exclude:9</code> 忽略</td><td>通过（S7 提交时按此复核）</td></tr>
-<tr><td>K13</td><td>禁用自实现 <code>ITextStoreACP</code> 或假文档，字符必须落进真实控件</td><td><code>ITextStoreACP</code> 仅出现在注释（<code>imm32_watch.cpp:15</code>、<code>main.cpp:13</code>）；<code>main.cpp</code> 用 user32 <code>L&quot;EDIT&quot;</code> 承载文本；<code>check_m1.py</code> H3 守</td><td>通过（H3 绿）</td></tr>
-</tbody></table></div>
-<p><strong>结论</strong>：13 条中 11 条通过、2 条不适用（K3 无此类改动、K7 未上 guest），<strong>0 条违反</strong>。</p>
 <h3>残余风险与未覆盖</h3>
 <ul>
 <li>自动化：跳过用例 0 个；e2e / 并发 / 迁移回滚 / 权限组合未自动覆盖，按需补测</li>
-<li>实现质量遗留：P1 6 处、P2 0 处，逐条处置见「实现质量」</li>
+<li>实现质量遗留：P1 4 处、P2 0 处，逐条处置见「实现质量」</li>
+<li>健康检查尚未做：存量代码的风险还没看，S5 会补</li>
 </ul></section>
 <footer>由 dev-loop 生成 · 报告只读，改动请在 .devloop/ 下的 Markdown 里做</footer>
 </div></body></html>

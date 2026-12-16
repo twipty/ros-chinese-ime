@@ -1,0 +1,61 @@
+{
+  "hash": "5a7af1240697111e",
+  "items": [
+    {
+      "id": "K1",
+      "type": "范围",
+      "text": "本轮只做 T0 激活链路，不接引擎、不做 T1/T2、不做双包；TIP 仍空 TIP（A→a 固定上屏由现有 TIP 逻辑提供，不新增拼音转换）",
+      "quote": "「严守现有红线（推荐）」；方向①定义",
+      "anchor": "`tip/`、`libernt/DEVELOPMENT-PLAN.md`"
+    },
+    {
+      "id": "K2",
+      "type": "禁止",
+      "text": "不改 TIP CLSID/Profile GUID 冻结常量；不写 HKCU `Keyboard Layout\\Preload`；不写默认输入法；不改 IMM32 16 导出与 i686 ReactOS CI；不改 `.dat` v2 与冻结资产",
+      "quote": "「严守现有红线（推荐）」",
+      "anchor": "`tip/guids.hpp`、`tools/check_m1.py:479-495`、`.github/workflows/ci.yml`"
+    },
+    {
+      "id": "K3",
+      "type": "必须",
+      "text": "交付形态为独立 x64 工具（tip-activate.exe），与 TIP DLL 解耦，可单独运行取证；不在 DllRegisterServer 联动激活、不做 DLL 导出函数形态",
+      "quote": "「独立 x64 小工具（推荐）」",
+      "anchor": "`tip/` 新模块"
+    },
+    {
+      "id": "K4",
+      "type": "必须",
+      "text": "激活策略：工具内先 `ChangeCurrentLanguage(0804)` 再 `ActivateProfile`，语言切换只在进程内，不写注册表默认项",
+      "quote": "「工具内切 0804 再激活（推荐）」",
+      "anchor": "工具源码"
+    },
+    {
+      "id": "K5",
+      "type": "必须",
+      "text": "重启保持靠工具写 `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run` 自启，不靠 Preload 持久化",
+      "quote": "「HKCU Run 自启激活工具（推荐）」",
+      "anchor": "工具源码"
+    },
+    {
+      "id": "K6",
+      "type": "必须",
+      "text": "6084 注入用 qmp.py，结果计入验收证据；owner 注入与手打等效；未取证不写通过",
+      "quote": "owner 长期口径 + 本轮验收环境",
+      "anchor": "`m0/vm/qmp.py`、`start-libernt.sh`"
+    },
+    {
+      "id": "K7",
+      "type": "必须",
+      "text": "x64 产物单独分档（`win64-cross` preset），i686 严格导入断言不动；静态门禁数不得下降",
+      "quote": "「严守现有红线（推荐）」",
+      "anchor": "`presets/x86_64-w64-mingw32.cmake`、`tools/check_m1.py`"
+    },
+    {
+      "id": "K8",
+      "type": "必须",
+      "text": "启动让位判据用「结果判据」：先 `GetActiveLanguageProfile(ourCLSID,&langid,&guid)`，若返回 S_OK 且 `langid==0804` 且 `guid==冻结 Profile GUID`，判定本 TIP 已激活 → 工具直接返回让位码、不重复激活；S_FALSE/不匹配 → 继续接管。**不检测 ctfmon 进程、不调用 `TF_InitSystem`/`TF_PostAllThreadMsg` 等 msctf 私有导出**（LiberNT 上 ctfmon 进程活但功能死，进程级判据会误判让位）",
+      "quote": "「是否有必要检测 ctfmon 是否正常、正常则让位」→ owner 选「结果判据（推荐）」",
+      "anchor": "工具源码；`ci-inputprocessor.cpp:533`（GetActiveLanguageProfile，实测真实实现）"
+    }
+  ]
+}

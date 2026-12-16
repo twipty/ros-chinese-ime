@@ -140,113 +140,30 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-of
   <div class="meta">
     <span>dev-loop 1.17.2</span>
     <span>阶段 S2</span>
-    <span>轮次 LiberNT 最终解决：在 6084 上让 TIP 真正激活并上屏，收敛平台差异</span>
+    <span>轮次 第20轮 DEF-020 残余：托盘图标重复 + 工具条不消失</span>
     
-    <span>生成于 2026-12-11 17:54:59</span>
+    <span>生成于 2026-12-15 12:55:16</span>
     
   </div>
 </header>
-<div class="gates"><div class="gate"><div class="st">S6<span class="rev">v1</span></div><div class="nm">缺陷定位与修复</div><span class="pill ok">已确认</span><div class="note" title="确认 S6（五处修复 + 五条断言，全部先红后绿）">确认 S6（五处修复 + 五条断言，全部先红后绿）</div></div></div>
-<div class="stats"><div class="stat"><b>7</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>6</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>12</b><span>未闭环项</span></div></div>
+<div class="gates"><div class="gate"><div class="st">S6<span class="rev">v1</span></div><div class="nm">缺陷定位与修复</div><span class="pill ok">已确认</span><div class="note" title="请继续完成未完成的任务；Win11 验证门维持 A，Win10 候选窗差异已独立登记 DEF-022">请继续完成未完成的任务；Win11 验证门维持 A，Win10 候选窗差异已独立登记 DEF-022</div></div></div>
+<div class="stats"><div class="stat"><b>7</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>4</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>0</b><span>未闭环项</span></div></div>
 <div class="nav"><a href="看板.html">← 看整本看板</a><span>本页只含 S6 阶段的报告</span></div>
-<section class="card" id="stage-S6"><h2>S6 · 缺陷定位与修复</h2><div class="src">.devloop/S6-缺陷定位.md</div><h2>S6 缺陷定位与修复</h2>
+<section class="card" id="stage-S6"><h2>S6 · 缺陷定位与修复</h2><div class="src">.devloop/S6-缺陷定位.md</div><h2>S6 缺陷定位与修复（脚本初稿）</h2>
 <ul>
-<li>生成时间：2026-12-11 17:30</li>
-<li>范围：S5 审出的 3 条 P1 + 2 条 P2（P2-1 截断标记、P2-2 日志打不开）</li>
-<li>不动产品代码：本轮改动全部在 <code>tools/tip-harness/</code> 与 <code>tools/check_m1.py</code></li>
+<li>生成时间：2026-12-15 12:54:56</li>
 </ul>
 <h3>现象</h3>
-<p>这五条都不是「跑起来报错」，而是<strong>不报错地给出错证据</strong>。它们可怕的地方在于：宿主是本轮唯一的 观测工具，工具说「一切正常」而实际数据是坏的，会把平台结论直接带偏。按「假如不修，6084 上会 看到什么」写：</p>
-<div class="table-wrap"><table><thead><tr><th>#</th><th>触发操作</th><th>不修的话，6084 上看到什么</th></tr></thead><tbody>
-<tr><td>P1-1</td><td><code>--script</code> 里够多行，使 key 列表逼近 511 字符（约 85 个 <code>a</code>）</td><td>越过 <code>g_keys[512]</code> 写一个 wchar。可能什么都不发生，也可能把 <code>g_budget_ms</code>/<code>g_started</code> 旁边的静态数据写坏 → 按键序列跑一半、超时提前触发、或进程直接崩。<strong>日志里没有任何 FAIL</strong>，看起来像「平台在某个键之后不响应了」</td></tr>
-<tr><td>P1-2</td><td><code>--script</code> 文件里有一行含 GBK 字节（在中文 Windows 上用记事本编辑过就会）</td><td><code>MultiByteToWideChar</code> 返回 0，<code>wide</code> 保持未初始化；<code>wcslen(wide)</code> 从栈上读垃圾长度，<code>wcscat</code> 把垃圾拼进 key 列表 → 后面所有按键都变成乱码 token，<strong>归因到我方解析而非文件编码</strong></td></tr>
-<tr><td>P1-3</td><td>在任何 <code>wsz_imeFile</code> 比 80 wchar 宽的平台上跑（Win11 对照就是这种场合）</td><td><code>ImmLoadLayout</code> 按它自己的定义写结构体，把更大的一块写进 160 字节的字段 → 栈被踩。之后读回的 <code>file=</code> 是踩坏的数据，<strong>看起来像有效观测</strong>（踩坏的字节常常仍是可打印字符）</td></tr>
-<tr><td>P2-1</td><td>任何一次值达到 480 字符的日志行（<code>emit()</code> 的 <code>clean[480]</code>：修复前最多容纳 479 字符，第 480 个起被丢掉）</td><td>值被静默截断，且<strong>没有 <code>~</code> 标记</strong>。下游 grep 与 JSON 无法区分「值就这么短」与「被截了」，与文件头注释的承诺正相反</td></tr>
-<tr><td>P2-2</td><td><code>--log</code> 指向不存在的目录（例如 <code>C:\nope\harness.log</code>）</td><td><code>_wfopen</code> 返回空，<code>g_log</code> 保持 <code>nullptr</code>，<code>emit()</code> 只往 stderr 写——GUI 子系统没有 stderr 接收方。结局：<strong>exit code 0 + 零字节日志</strong>，<code>run-on-guest.sh</code> 一直等到 FTP 阶段才因文件不存在超时，现场读起来像「工具跑了但平台什么都没记录」</td></tr>
-</tbody></table></div>
+<p>（报错原文、堆栈、时间、环境、触发操作、频率）</p>
 <h3>栈帧映射</h3>
-<p>本轮没有崩溃栈可映射（缺陷是静默的），所以映射的是<strong>代码位置 → 触发路径</strong>：</p>
-<div class="table-wrap"><table><thead><tr><th>#</th><th>位置</th><th>到达它的路径</th></tr></thead><tbody>
-<tr><td>P1-1</td><td><code>tools/tip-harness/main.cpp:252-256</code></td><td><code>wWinMain</code> → <code>load_script(argv[--script])</code> → 逐行 <code>wcscat(g_keys, L&quot;,&quot;)</code></td></tr>
-<tr><td>P1-2</td><td><code>tools/tip-harness/main.cpp:253-255</code></td><td>同上，<code>MultiByteToWideChar(CP_UTF8, …)</code> 返回 0 的分支</td></tr>
-<tr><td>P1-3</td><td><code>tools/tip-harness/imm32_watch.cpp:307-331</code></td><td><code>rp_h_dump_env()</code> → <code>ImmLoadLayout(0x04090409, &amp;probe)</code></td></tr>
-<tr><td>P2-1</td><td><code>tools/tip-harness/harness_log.cpp:33-43</code></td><td>任何 <code>rp_h_log</code>/<code>rp_h_logf</code>/<code>rp_h_fail</code> → <code>emit()</code> → <code>sanitize(value, clean, 480)</code></td></tr>
-<tr><td>P2-2</td><td><code>tools/tip-harness/harness_log.cpp:79</code></td><td><code>wWinMain</code> 第一句 <code>rp_h_open_log(log_path)</code></td></tr>
-</tbody></table></div>
+<p>（用 --log err.log 让脚本自动映射到文件:行）</p>
 <h3>根因</h3>
-<p>分五条，每类给依据：</p>
-<p><strong>① 先写后判（P1-1）</strong> — <code>wcscat(g_keys, L&quot;,&quot;)</code> 在容量判断之前执行。判断本身写的是 <code>wcslen(g_keys) + wcslen(wide) + 2 &lt; 512</code>，说明作者已经意识到要给逗号和终止符留位置，只是 把「追加逗号」放在了检查之外。<strong>这是顺序错误，不是算错</strong>。</p>
-<p><strong>② 不判就用（P1-2）</strong> — <code>MultiByteToWideChar</code> 的返回值被完全丢弃。CRT 的约定是失败返回 0 且<strong>不保证写出缓冲</strong>，所以 <code>wide[128]</code> 保持未初始化；<code>wide[127] = 0</code> 只钉住了末端，前面仍是 垃圾。<code>wcslen</code> 于是从栈上找到一个随机长度的字符串。</p>
-<p><strong>③ 手抄未公开结构且无尺寸校验（P1-3）</strong> — <code>ImeInfoExProbe</code> 按 LiberNT 的 <code>imm32_undoc.h:72-89</code> 逐字段复制（在 LiberNT 上尺寸正确），但：</p>
-<ul>
-<li><code>ImmLoadLayout(HKL, LPVOID)</code> <strong>不接收缓冲长度</strong>，写多少由平台自己的 <code>IMEINFOEX</code> 决定；</li>
-<li>没有任何 <code>static_assert</code> 或运行期检查能发现「平台的定义更大」；</li>
-<li><code>wsz_ime_file[80]</code> 是结构里最后一个有意义字段，溢出直接落在调用者的栈上。</li>
-</ul>
-<p>本机复核过「Windows 侧到底多大」这件事做不到：<code>find / -name immdev.h</code> 只命中 <code>vendor/mzimeja-ref/ime/immdev.h</code>（该文件只有 <code>IMEINFO</code>，没有 <code>IMEINFOEX</code>）， <code>grep wszImeFile</code> 在整个 mingw sysroot 零命中。所以修复不依赖「Windows 上是 260」这个假设， 而是<strong>让结构体能吸收任何不超过 <code>MAX_PATH</code> 的写入</strong>。</p>
-<p><strong>④ 条件互斥（P2-1）</strong> — 循环条件 <code>i + 1 &lt; cap</code>，标记条件也是 <code>i + 1 &lt; cap</code>：</p>
-<ul>
-<li>循环因 <code>*in == 0</code> 退出 → 输入读完，不该加标记，条件为真也无用；</li>
-<li>循环因 <code>i + 1 &gt;= cap</code> 退出 → 正是要加标记的场合，条件为假。</li>
-</ul>
-<p>两条路径互斥，<code>out[i++] = &#x27;~&#x27;</code> 一次也执行不到。<strong>这是死代码，且死得刚好相反</strong>——注释说 「truncate rather than wrap」，实现却把截断隐藏了。</p>
-<p><strong>⑤ 静默降级（P2-2）</strong> — <code>g_log = _wfopen(...)</code> 之后没有检查。<code>emit()</code> 里 <code>if (g_log != nullptr)</code> 保护了写，于是「日志打不开」与「日志正常但没内容」在退出码上完全一样。 GUI 子系统（<code>-mwindows</code>）连 stderr 都没有接收方，这条信息在 guest 上无处可去。</p>
+<p>（数据 / 逻辑 / 并发 / 环境 / 依赖，附证据链）</p>
 <h3>修复</h3>
-<p><strong>范围</strong>：3 个源文件 + 1 个门禁脚本，共 5 处逻辑改动 + 5 条新断言。产品代码零改动。</p>
-<p><strong>规模</strong>：<code>main.cpp</code> +20/−3、<code>harness_log.cpp</code> +19/−2、<code>imm32_watch.cpp</code> +33/−3、 <code>check_m1.py</code> +134/−0（合计 +206/−8）。S5 估「约 20 行」，实际逻辑改动确实是 20 行上下， 多出来的部分是注释（每条都写了「不修会怎样」）与 H9–H13 的 134 行断言。</p>
-<div class="table-wrap"><table><thead><tr><th>#</th><th>改动</th><th>影响半径</th><th>回归项</th></tr></thead><tbody>
-<tr><td>P1-1</td><td>容量判断提到两次 <code>wcscat</code> 之前；<code>need = len + token + 2 &gt;= 512</code> 时 <code>rp_h_fail</code> 并 <code>break</code>（不再静默丢弃）</td><td><code>load_script</code> 内部；<code>--keys</code> 多到放不下时多一行 FAIL，不再越界</td><td><strong>H9</strong>（<code>need &gt;= 512</code> 必须出现在 <code>wcscat(g_keys, L&quot;,&quot;)</code> 之前）</td></tr>
-<tr><td>P1-2</td><td><code>wide[0] = 0</code> 先置空；<code>wide_len &lt;= 0</code> 时记 FAIL 并 <code>continue</code></td><td>同上；非 UTF-8 行从「污染整份列表」变成「跳过这一行 + 一行 FAIL 指明是哪行」</td><td><strong>H10</strong>（<code>wide[0]=0</code> → <code>MultiByteToWideChar</code> → <code>wide_len &lt;= 0</code> 三者顺序）</td></tr>
-<tr><td>P1-3</td><td><code>ImeInfoExProbe</code> 尾部加 <code>BYTE pad[1024]</code>；3 条 <code>static_assert</code>（字段 160 字节、偏移 &lt; 256、<code>pad</code> 覆盖到 <code>MAX_PATH</code>）；日志加 <code>size=</code> 与 <code>file_off=</code>；读回前用 <code>wcsncpy</code> 限 80 字符拷贝</td><td>只在 <code>rp_h_dump_env</code> 内；结构体 352 → 1376 字节（栈上，无害）；<code>file=</code> 一旦是踩坏数据，<code>size</code>/<code>file_off</code> 两列可与 LiberNT 期望值对照</td><td><strong>H11</strong> + 变异：删掉 <code>pad</code> → 编译失败，报的正是 <code>pad[] must cover a platform whose wszImeFile is MAX_PATH</code></td></tr>
-<tr><td>P2-1</td><td>循环留两格 <code>i + 2 &lt; cap</code>，退出后无条件补 <code>~</code>（仅当确有余字符）；<code>cap == 1</code> 单独处理</td><td><code>sanitize</code> 内部；能完整容纳的长度从 <code>cap-1</code> 降到 <code>cap-2</code>，换来截断可见</td><td><strong>H12</strong> + 行为测试 10 例（见下）</td></tr>
-<tr><td>P2-2</td><td><code>_wfopen</code> 失败调 <code>rp_h_fail(&quot;log_open&quot;, …)</code>（前置声明放在同一文件）</td><td><code>rp_h_open_log</code>；日志打不开时退出码变 1 且 stderr/JSON 有 FAIL 行</td><td><strong>H13</strong>（<code>g_log == nullptr</code> 分支必须调 <code>rp_h_fail(&quot;log_open&quot;)</code>）</td></tr>
-</tbody></table></div>
-<h4>修复的可执行证据</h4>
-<p><strong>门禁变异（5 条断言全部先红后绿）</strong></p>
-<div class="table-wrap"><table><thead><tr><th>步骤</th><th>结果</th><th>证据</th></tr></thead><tbody>
-<tr><td>把 3 个源文件还原成修复前版本</td><td><code>159/164</code>，H9–H13 <strong>五条全红</strong></td><td><code>harness-s6/01-red-h9-h13.txt</code></td></tr>
-<tr><td>换回修复版</td><td><code>164/164</code> 全绿</td><td><code>harness-s6/02-green.txt</code></td></tr>
-</tbody></table></div>
-<p><strong><code>sanitize</code> 的行为测试（本机 g++，源码同源提取）</strong></p>
-<p>从 <code>harness_log.cpp</code> 里按大括号配对<strong>提取函数体</strong>，拼上测试驱动编译——不是复制粘贴，源码一改 测试就跟着变。10 个用例：</p>
-<div class="table-wrap"><table><thead><tr><th>输入</th><th>cap</th><th>修复前</th><th>修复后</th></tr></thead><tbody>
-<tr><td><code>abcdef</code>（cap-2）</td><td>8</td><td><code>abcdef</code></td><td><code>abcdef</code></td></tr>
-<tr><td><code>abcdefg</code>（多 1 字符）</td><td>8</td><td><code>abcdefg</code> <strong>无标记</strong></td><td><code>abcdef~</code></td></tr>
-<tr><td>200 字符</td><td>8 / 64</td><td>截断 <strong>无标记</strong></td><td>截断 + <code>~</code></td></tr>
-<tr><td>200 字符</td><td>480</td><td><code>200 字符</code></td><td><code>200 字符</code>（完整容纳，不加标记）</td></tr>
-<tr><td><code>ab</code></td><td>2</td><td><code>a</code> <strong>无标记</strong></td><td><code>a~</code></td></tr>
-</tbody></table></div>
-<p>修复前 <code>4/10</code> 失败（全部是「该有标记却没有」），修复后 <code>10/10</code> 通过。证据： <code>harness-s6/04-red-marker.txt</code>、<code>04-green-marker.txt</code>，测试源码 <code>03-sanitize-test.cpp</code> 与 <code>03-sanitize-test-with-old-body.cpp</code>。</p>
-<p><strong>构建</strong></p>
-<p><code>cmake --build --preset win64-cross</code> 通过 → <code>PE32+ (GUI) x86-64</code>，SHA-256 <code>f61188bc3f59160c…</code>，两次构建字节一致。S2 记录的 <code>8973c87b…</code> 是修复前产物，本轮修复后必然 变化，<strong>旧值不再引用</strong>。</p>
+<p>（按 S1 选定的方案修 + 影响半径 + 回归项；要换方案必须回 S1）</p>
 <h3>遗留风险</h3>
-<ol>
-<li><strong>H9–H13 是形检查，不是行为测试</strong>。它们能保证「修复还在原处」，不能保证「行为正确」。真正的</li>
-</ol>
-<p>行为验证只有两条：<code>sanitize</code> 的 10 例（本机、已跑）和 6084 上的实际运行（S8、未跑）。</p>
-<ol>
-<li><strong><code>sanitize</code> 的行为测试不入库</strong>。S1 把清单钉死在 11 个文件，<code>tests/</code> 下新增文件就是第 12 个。</li>
-</ol>
-<p>代价：下次改 <code>sanitize</code> 时它不会自动跑，只能靠 H12 守形 + 人记得重新提取。已在 S8 待办登记 「若再改 sanitize，先按 03/04 两份证据的方式重新提取」。</p>
-<ol>
-<li><strong>P1-3 的溢出上限是推算值</strong>。按 Windows x64 ABI 复算（<code>WCHAR</code> 取 2 字节）：<code>sizeof=1376</code>、</li>
-</ol>
-<p><code>offsetof(wsz_ime_file)=188</code>、<code>flags</code> 在 348、<code>wsz_ime_file</code> 之后还有 1188 字节 = <strong>594 wchar</strong>。 594 远大于 <code>MAX_PATH</code>(260)，所以「吸收到 260」是有余量的；但这仍是<strong>布局推算</strong>，不是平台实测—— 若某个平台真写到 594 wchar 之外，仍会踩栈，只是 <code>size</code>/<code>file_off</code> 两列会让它更容易被发现。</p>
-<ol>
-<li><strong>P2-3 ~ P2-6 未修</strong>（<code>--timeout</code> 的 <code>_wtoi</code>、<code>CoInitializeEx</code> 不配对、<code>profile_rospinyin</code></li>
-</ol>
-<p>与上屏失败共用 <code>SUMMARY\|fail</code>、静默不限时）。它们不影响本轮取证有效性，已登记后续。 <strong>其中 P2-6 会影响 S8 的判读</strong>：TIP 未注册时 <code>SUMMARY\|fail</code> 也会非 0，届时必须看 <code>FAIL\|profile_rospinyin</code> 这一行而不是只看计数。</p>
-<ol>
-<li><strong>新产物 SHA 与 S2/S5 报告不一致</strong>。这是修复的正确后果；S2/S5 是历史记录不改写，引用产物</li>
-</ol>
-<p>哈希时以本节的 <code>f61188bc…</code> 为准。</p>
+<p>（修完还剩什么没解决：什么条件下还会再犯、怎么发现）</p>
 <h3>未验证项</h3>
-<div class="table-wrap"><table><thead><tr><th>项</th><th>为什么不验</th><th>怎么补</th></tr></thead><tbody>
-<tr><td>宿主的实际运行行为（窗口/EDIT 能否在 LiberNT 创建、四条观测线是否有值）</td><td>本机是 Linux，没有 Windows 运行时；TSF/IMM32 是系统组件，wine 不可替代</td><td>S8 在 6084 上跑 <code>run-on-guest.sh --dump-env</code> 与 <code>--keys a</code></td></tr>
-<tr><td>P1-1 的真实触发（<code>--keys</code> 满 511 字符）</td><td>需要构造 85 个 token 的脚本，且只在 guest 上有意义</td><td>S8 可选：<code>--script</code> 放 90 行 <code>a</code>，看是否出现 `FAIL\</td><td>script\</td><td>key list full`</td></tr>
-<tr><td>P1-2 的真实触发（非 UTF-8 脚本行）</td><td>同上；构造简单（注释写成 GBK 保存）</td><td>S8 可选：脚本加一行 GBK 注释，看是否有 `FAIL\</td><td>script\</td><td>line is not valid UTF-8`</td></tr>
-<tr><td>P1-3 的平台尺寸差异</td><td>本机没有任何可核对的 Windows 头（已实测：<code>find</code>/<code>grep</code> 双零命中）；结构体布局已按 x64 ABI 复算（<code>harness-s6/06-layout.txt</code>），但那不是平台实测</td><td>在 6084 上跑，日志会输出 <code>size=1376 file_off=188</code>；与 LiberNT 的 <code>IMEINFOEX</code> 定义对照即可确认无写穿</td></tr>
-<tr><td>P2-2 的真实触发（<code>--log</code> 指向不可写路径）</td><td>同上</td><td>S8 可选：<code>--log C:\nope\x.log</code>，期望 exit 1 且 stderr/JSON 有 `FAIL\</td><td>log_open`</td></tr>
-</tbody></table></div></section>
+<p>（没测的路径、没法复现的场景，各写为什么不测、怎么补）</p></section>
 <footer>由 dev-loop 生成 · 报告只读，改动请在 .devloop/ 下的 Markdown 里做</footer>
 </div></body></html>

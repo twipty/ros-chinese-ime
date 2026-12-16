@@ -140,80 +140,68 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-of
   <div class="meta">
     <span>dev-loop 1.17.2</span>
     <span>阶段 S2</span>
-    <span>轮次 LiberNT 最终解决：在 6084 上让 TIP 真正激活并上屏，收敛平台差异</span>
+    <span>轮次 第20轮 DEF-020 残余：托盘图标重复 + 工具条不消失</span>
     
-    <span>生成于 2026-12-12 00:56:54</span>
+    <span>生成于 2026-12-15 12:56:09</span>
     
   </div>
 </header>
-<div class="gates"><div class="gate"><div class="st">S7<span class="rev">v4</span></div><div class="nm">提交</div><span class="pill ok">已确认</span><div class="note" title="先提交本地，然后小心地合并到远端">先提交本地，然后小心地合并到远端</div></div></div>
-<div class="stats"><div class="stat"><b>8</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>6</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>15</b><span>未闭环项</span></div></div>
+<div class="gates"><div class="gate"><div class="st">S7<span class="rev">v1</span></div><div class="nm">提交</div><span class="pill ok">已确认</span><div class="note" title="请继续完成未完成的任务；9 文件清单无误，AC4-AC6 未验项按 S2 处置继续跟进">请继续完成未完成的任务；9 文件清单无误，AC4-AC6 未验项按 S2 处置继续跟进</div></div></div>
+<div class="stats"><div class="stat"><b>8</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>4</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>0</b><span>未闭环项</span></div></div>
 <div class="nav"><a href="看板.html">← 看整本看板</a><span>本页只含 S7 阶段的报告</span></div>
 <section class="card" id="stage-S7"><h2>S7 · 提交</h2><div class="src">.devloop/S7-提交清单.md</div><h2>提交清单（待确认）</h2>
 <ul>
-<li>生成时间：2026-12-12 00:56:41</li>
-<li>文件数：6（+182 / -39）</li>
+<li>生成时间：2026-12-15 12:55:30</li>
+<li>文件数：9（+264 / -25）</li>
 <li>分支：main</li>
-<li>当前 HEAD：1f2cf1d</li>
+<li>当前 HEAD：c3bacb4</li>
 </ul>
 <h3>提交内容</h3>
 <div class="table-wrap"><table><thead><tr><th>状态</th><th>文件</th><th>增/删</th></tr></thead><tbody>
+<tr><td></td><td><strong>docs</strong>（1）</td><td></td></tr>
+<tr><td>M</td><td><code>docs/DEFECTS.md</code></td><td>+4/-0</td></tr>
 <tr><td></td><td><strong>libernt</strong>（1）</td><td></td></tr>
-<tr><td>M</td><td><code>libernt/DEVELOPMENT-PLAN.md</code></td><td>+2/-0</td></tr>
-<tr><td></td><td><strong>m0</strong>（1）</td><td></td></tr>
-<tr><td>M</td><td><code>m0/vm/ftp_receive.py</code></td><td>+5/-0</td></tr>
-<tr><td></td><td><strong>tools</strong>（4）</td><td></td></tr>
-<tr><td>M</td><td><code>tools/check_m1.py</code></td><td>+41/-0</td></tr>
-<tr><td>M</td><td><code>tools/tip-harness/main.cpp</code></td><td>+70/-3</td></tr>
-<tr><td>M</td><td><code>tools/tip-harness/run-on-guest.sh</code></td><td>+29/-12</td></tr>
-<tr><td>M</td><td><code>tools/verify_t0_iid.py</code></td><td>+35/-24</td></tr>
+<tr><td>M</td><td><code>libernt/ROUTE.md</code></td><td>+24/-0</td></tr>
+<tr><td></td><td><strong>m0</strong>（3）</td><td></td></tr>
+<tr><td>M</td><td><code>m0/vm/libernt/mk-testkit.sh</code></td><td>+20/-6</td></tr>
+<tr><td>M</td><td><code>m0/vm/libernt/testbat/get.bat</code></td><td>+1/-1</td></tr>
+<tr><td>M</td><td><code>m0/vm/libernt/testbat/pkg.bat</code></td><td>+2/-2</td></tr>
+<tr><td></td><td><strong>tip</strong>（3）</td><td></td></tr>
+<tr><td>M</td><td><code>tip/tip_internal.hpp</code></td><td>+13/-0</td></tr>
+<tr><td>M</td><td><code>tip/tsf_toolbar.cpp</code></td><td>+92/-12</td></tr>
+<tr><td>M</td><td><code>tip/tsf_tray.cpp</code></td><td>+61/-4</td></tr>
+<tr><td></td><td><strong>tools</strong>（1）</td><td></td></tr>
+<tr><td>M</td><td><code>tools/check_m1.py</code></td><td>+47/-0</td></tr>
 </tbody></table></div>
 <h3>敏感文件提醒</h3>
 <p>无。</p>
 <h3>验收结论</h3>
 <ul>
-<li>AC 8 条：通过 8 / 未通过 0 / 未验 0</li>
+<li>AC 7 条：通过 4 / 未通过 0 / 未验 3</li>
 </ul>
 <ul>
 <li>AC1：通过</li>
 <li>AC2：通过</li>
 <li>AC3：通过</li>
-<li>AC4：通过</li>
-<li>AC5：通过</li>
-<li>AC6：通过</li>
+<li>AC4：未验</li>
+<li>AC5：未验</li>
+<li>AC6：未验</li>
 <li>AC7：通过</li>
-<li>AC8：通过</li>
 </ul>
 <h3>S0 硬约束遵守结论</h3>
 <div class="table-wrap"><table><thead><tr><th>约束</th><th>类型</th><th>内容</th><th>核对方式</th></tr></thead><tbody>
-<tr><td>K1</td><td>禁止</td><td>不改冻结的 TIP 身份（CLSID / Profile</td><td>自动（锚点 `<code>kClsidRosPinyinTip\</code>）</td></tr>
-<tr><td>K2</td><td>禁止</td><td>不动码表/冻结资产，不刷 <code>rospinyin.dat</code></td><td>自动（锚点 `<code>rospinyin\.dat\</code>）</td></tr>
-<tr><td>K3</td><td>必须</td><td>只改常量值，不放宽 `DllGetClassObject</td><td>自动（锚点 `<code>DllGetClassObject\</code>）</td></tr>
-<tr><td>K4</td><td>禁止</td><td>不 bump 版本、不打 tag、不出安装包</td><td>自动（锚点 `<code>ime/version\.h\</code>）</td></tr>
-<tr><td>K5</td><td>必须</td><td>留下防回归断言，值被改回 <code>0x00000101</code> 时门</td><td>自动（锚点 `<code>check_m1\.py\</code>）</td></tr>
-<tr><td>K6</td><td>禁止</td><td>方向① 半成品（<code>tip/activate.cpp</code>、`</td><td>自动（锚点 <code>人工核对</code>）</td></tr>
-<tr><td>K7</td><td>必须</td><td>每次 guest 取证后恢复正式 DLL、清掉探针与日志</td><td>自动（锚点 <code>人工核对</code>）</td></tr>
-<tr><td>K8</td><td>必须</td><td>Win11 若证实旧结论不成立，以「更正 + 保留旧记录</td><td>自动（锚点 `<code>m0/vm/win11/evidence</code>`）</td></tr>
-<tr><td>K9</td><td>禁止</td><td>本轮的提交只留在本地，不 push 到远端</td><td>自动（锚点 <code>人工核对</code>）</td></tr>
-<tr><td>K10</td><td>禁止</td><td>不改平台源码、不换 LiberNT 镜像、不重编 win</td><td>自动（锚点 <code>人工核对</code>）</td></tr>
-<tr><td>K11</td><td>必须</td><td>结论要区分「平台缺陷」与「我方配置缺失」，不得把配置错误</td><td>自动（锚点 `<code>retest-20261210</code>`）</td></tr>
-<tr><td>K12</td><td>必须</td><td>宿主的源码与构建定义入库（`tools/tip-harn</td><td>自动（锚点 `<code>tools/tip-harness</code>`）</td></tr>
-<tr><td>K13</td><td>禁止</td><td>宿主不得用自实现 <code>ITextStoreACP</code> 或任何</td><td>自动（锚点 `<code>tools/tip-harness</code>`）</td></tr>
+<tr><td>K1</td><td>禁止</td><td>共享层（`framework/platform/win3</td><td>自动（锚点 <code>人工核对（范围 </code>^framework/platform/win32/<code>）</code>）</td></tr>
+<tr><td>K2</td><td>禁止</td><td>不改 <code>ime/</code> 目录（IMM32 IME 实现）</td><td>自动（锚点 `<code>^ime/</code>`）</td></tr>
+<tr><td>K3</td><td>禁止</td><td>共享层不新增对 <code>shell32</code> 等平台库的链接依赖；</td><td>自动（锚点 `<code>^framework/.*CMakeLists\.txt$</code>`）</td></tr>
+<tr><td>K4</td><td>禁止</td><td>不改变其他平台（非 Win32 构建、非 LiberNT</td><td>自动（锚点 <code>人工核对</code>）</td></tr>
+<tr><td>K5</td><td>必须</td><td>托盘玫瑰图标全桌面会话任意时刻 ≤1（前台有 TIP 时</td><td>自动（锚点 `<code>^tip/tsf_</code>`）</td></tr>
+<tr><td>K6</td><td>范围</td><td>处理 DEF-020 全部残余：托盘图标重复、工具条不消</td><td>自动（锚点 `<code>^tip/</code>`）</td></tr>
+<tr><td>K7</td><td>必须</td><td>在 clone（QMP 6615）实机 + ReactO</td><td>自动（锚点 <code>人工核对</code>）</td></tr>
 </tbody></table></div>
 <h3>回滚方式</h3>
-<p>git revert 本提交即可：6 个文件全在 tools/ 与 m0/vm/ 工具链，产品源码（tip/、ime/、framework/、pinyin/）零改动；--layout 是宿主命令行开关，缺省不传时行为与之前一致；ftp_receive.py 只多一行 masquerade_address，回退后 guest 侧上传会退回不可用但其他功能不受影响</p>
+<p>git reset --soft HEAD~1（保留工作树，逐文件复核）</p>
 <h3>建议提交信息</h3>
-<pre class="code"><code>fix(tools): 补齐 tip-harness 的 0804 布局切换与部署链，6084 上 TIP 首次上屏
-
-宿主从不切线程 HKL，而 LiberNT 按线程布局的语言查找 TIP：TIP 注册在 0804、
-线程停在 0409，键按多少次都到不了第 8 步。新增 --layout（建窗后须再切一次），
-并修掉部署链上五处「纸面正确、一跑就断」的地方：wget 补 -O、上传改 stdin 的
-ftp -n（6084 无 ftpput 且 ftp.exe 不认 -s:）、PASV 通告 10.0.2.2（SLIRP
-hostfwd 会让 guest 连自己）、注入串全小写（大写偶发丢 Shift）、去掉 set -e 下
-的 &amp;&amp; 链。
-
-门禁：check_m1 167/167（新增 H14/H15/H16），check_docs 7/7，
-verify_t0_iid 50/50（AC1–AC8 全过）。</code></pre>
+<pre class="code"><code>fix(tip): 第20轮 A 方案前台唯一自画与 Win11 验证门</code></pre>
 <h3>是否重大改动</h3>
 <p>否。按普通提交处理即可。</p>
 <h3>确认项</h3>
@@ -226,7 +214,7 @@ verify_t0_iid 50/50（AC1–AC8 全过）。</code></pre>
 <li>[ ] 回滚方式已告知</li>
 </ul>
 <h3>清单指纹</h3>
-<p><code>0ac37b3852f11331</code></p>
+<p><code>0c5c08cc548fdb11</code></p>
 <p>用户看过这份清单之后，如果文件集合、提交信息或 HEAD 有任何变化，指纹就对不上，提交会被拒绝——需要重新生成清单再看一次。</p></section>
 <footer>由 dev-loop 生成 · 报告只读，改动请在 .devloop/ 下的 Markdown 里做</footer>
 </div></body></html>

@@ -47,7 +47,7 @@ TSF/Cicero 支持在 **ReactOS 侧仍是非目标**；LiberNT 侧已按 owner �
 | M4 | 词组与词频 | ✅ **宿主实现 + 部署链路完成**（2026-11-26）：词库内嵌 GUI/CLI 安装器（第 4 RCDATA）、system32 固定 SHA-256 校验、四类失败拒绝加载；宿主 ctest 两配置 24/24、`check_m1` 120/120。**6080 开发机 + 6081 nightly 实机验收已闭环（owner 裁定），6082 stable 对照 2026-12-12 通过** |
 | M5 | 整句与自学习 | ✅ **宿主实现完成（2026-11-30，M5 S2）+ 实机验收通过（2026-12-12）**：整句 lattice+Viterbi 解码（`zhongwenshurufa`→「中文输入法」首候选）、用户词库自学习（阈值 3，三轮学习后置顶且跨重启保持）、Ctrl+Shift+S 最小开关、配置/词库独立文件持久化；两配置 ctest 27/27、check_m1 120/120、check_docs 7/7、交叉编译通过。实机证据 `m0/vm/evidence/m3m5/REPORT.md` |
 | M6 | 设置 UI | ✅ 宿主实现完成（双机 6081/6082 实机验收 2026-12-06，AI QMP 注入；报告 `m0/vm/evidence/m6-acceptance/REPORT.md`）；设置对话框/持久化/入口/状态工具条+25 页软键盘/全字符字体均通过；R11 与 R14 优先级冲突待 owner 裁决，6081 nightly 缺 CJK 字形致 UI 文字方框 |
-| M7 | 遗留场景修复（含上游往返） | 未开始 |
+| M7 | 遗留场景修复（含上游往返） | ⏳ **开工前事项已收口（2026-12-16）**：依赖链 M0–M6 全绿、兼容性测试计划与三台 guest 就绪、CORE-18923 状态已核（Unresolved，cmd 项按计划记 C3 口径）；唯一待 owner 拍板项为 B6 三方应用名单（`COMPATIBILITY-TEST-PLAN.md` §7）。第 20 轮（DEF-020 残余）已 S0–S7 闭环入库，AC4/AC6 补证未果如实记未验 |
 | M8 | 收尾与发布 | 未开始（v0.1 已作为独立软件包发布，不等于 M8） |
 | 横切与并行项（非 xingma） | 已统一排期：`docs/plan/CROSSCUTTING-SCHEDULE.md`，总计划入口 `PLAN.md` §13；dev-loop「M4 落地」S0 轮次不变 |
 
@@ -203,7 +203,7 @@ Commit：emit_text() 逐 UTF-16 码单元生成 TRANSMSG，写入 list->TransMsg
 | 词库排序质量（新发现） | ⏳ 待立项 | `feichang` 首候选「肥肠」而「非常」仅第 3。根因：`tools/mklex/data/weights.txt` 仅 6 词有显式权重，其余 CC-CEDICT 词条按首次出现行序赋权（`build_lexicon_dat.py:119`）。影响 M4 词带与 M5 路径打分；建议单独立项、不与已验收的 M4 排序混改。详见 `m3m5/REPORT.md` §5 |
 | DEF-012 软键盘按下态缺失 | ⏳ 待修（低优先，排下一里程碑） | 按住物理键时软键盘键面无灰底反馈。`pressed_slot_` + 60 ms 轮询 + `GRAY_BRUSH` 三件套齐备，断点在 `GetAsyncKeyState` 于非焦点线程读不到按下态（根因假设待插桩确认）。纯视觉，不影响上屏；DEF-010 的「灰底高亮」子项因此不可观测，回归以直出为准。详见 `docs/DEFECTS.md` DEF-012 |
 | DEF-013 候选窗重复词条 | ⏳ 待修（低优先） | 输入 `jisuanji` 时第 1、2 候选都是「计算机」。M5 整句段（≥3 音节且 word-backed）与 M4 词带段各 push 一条同文本候选，两段都未去重；2 音节词不受影响。仅重复占位，上屏正确性不受影响。详见 `docs/DEFECTS.md` DEF-013 |
-| M7 遗留场景 / M8 收尾发布 | 未开始 | 见 `docs/plan/ROADMAP.md`；M7 含控制台 IME（CORE-18923）、RichEdit、三方应用；M8 含双语文档、RAPPS 收录、CORE-19268 汇报 |
+| M7 遗留场景 / M8 收尾发布 | ⏳ M7 开工前已收口（2026-12-16），待 B6 名单拍板后立轮次 | 见 `docs/plan/ROADMAP.md`；M7 含控制台 IME（CORE-18923，JIRA 核实仍 Unresolved，cmd 项按 C3 口径处理）、RichEdit、三方应用；M8 含双语文档、RAPPS 收录、CORE-19268 汇报。执行载体 `docs/plan/COMPATIBILITY-TEST-PLAN.md` B 轴 |
 | `xingma/` 形码产品线 | M6 UI 栈已同步；W1 编码相关仍开放 | `434a74d` 已把 pipa M6 UI 栈搬进形码线并双机验收；详见 `docs/releases/rubus/` |
 
 ### 3.4 当前风险
@@ -217,7 +217,7 @@ Commit：emit_text() 逐 UTF-16 码单元生成 TRANSMSG，写入 list->TransMsg
 ### 3.5 后续计划
 
 1. **实机验收欠账**：~~干净 guest 的 RoseSymbol 自动安装复验~~ ✅ 已完成（2026-12-12，安装闭环、卸载发现 DEF-011，报告 `m0/vm/evidence/font-install/REPORT.md`）；~~DEF-011 字体卸载残留~~ ✅ 已修复并实机复验通过（2026-12-12，`m0/vm/evidence/font-def011/REPORT.md`）；~~DEF-007 第二排页签、DEF-010 反引号键复验~~ ✅ 2026-12-12 实机通过；~~M3 100 字段落~~ ✅ 2026-12-12 通过（104 字无异常）；~~M5 整句 + 用户词典~~ ✅ 2026-12-12 通过（`m3m5/REPORT.md`）；~~M4 的 6082 stable 词组对照~~ ✅ 2026-12-12 通过（`m4-6082/REPORT.md`）——**实机验收欠账至此清零**。
-2. **M7 遗留场景**：控制台 IME（联动 CORE-18923）、RichEdit 控件、OPENDIALOG/组合框、三方应用实测与 JIRA 最小复现；退出判据为记事本 + cmd + 写字板三场景明确结论。
+2. **M7 遗留场景（开工前事项已于 2026-12-16 收口）**：依赖链 M0–M6 全绿；`COMPATIBILITY-TEST-PLAN.md` B 轴即执行载体（B2 写字板 → B5 cmd → B3/B4 → B6/B7）；CORE-18923 已核（Unresolved，cmd 无通路按 C3「不支持」记结论）；唯一待 owner 拍板项为 B6 三方应用名单。退出判据：记事本 + cmd + 写字板三场景明确结论。
 3. **横切 P 项**：P1 X3-b 隔离、P2 全角/半角独立开关、P5 接口状态标记、P10 F-T4 字体包、P11 500 句测试集、P12 M2 记录缺口；P13–P14 并入 M8；G1–G7 只登记门控，不擅自启动。逐条见 `docs/plan/CROSSCUTTING-SCHEDULE.md`。
 4. **发版**：代码已就位但字体交付链两笔尚未打 tag；CI 已具备产出 `RoseSymbol.ttf` + `OFL.txt` 的能力。若出 `v0.2.2`，须先写 release notes + bump `ime/version.h`，再打 tag，资产下载后逐个 `sha256sum -c`。
 5. **冷僻字评估线**（2026-12-11，静态数据评估）尚未定稿，产物在 `docs/reviews/NAME-*.md` 与 `m0/analysis/`，不在本轮文档债范围；定稿后再决定是否立改进轮次。

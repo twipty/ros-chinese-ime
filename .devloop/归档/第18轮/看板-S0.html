@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S0 · 需求澄清</title><style>
+:root{
+  --bg:#f5f6f8; --surface:#fff; --surface-2:#fafbfc;
+  --ink:#15181d; --ink-2:#3b424e; --ink-3:#5b6371;
+  --line:#e2e5ea; --line-2:#c9cfd9;
+  --accent:#1d4ed8; --accent-soft:#e9effc; --accent-line:#c4d3f7;
+  --ok:#05603a; --ok-soft:#e6f6ee; --ok-line:#b3e2c7;
+  --warn:#92400e; --warn-soft:#fdf4e3; --warn-line:#f0d5a8;
+  --bad:#9f1b12; --bad-soft:#fdecea; --bad-line:#f3c2bc;
+  --code-bg:#11151b; --code-ink:#e6e9ee;
+  --code-inline-bg:#eef1f5; --code-inline-ink:#2b3240; --row-alt:#fbfcfd;
+  --fs-h1:27px; --fs-h2:19px; --fs-h3:14px; --fs-body:14.5px;
+  --fs-sm:12.5px; --fs-xs:11.5px;
+  --sp-1:6px; --sp-2:10px; --sp-3:14px; --sp-4:20px; --sp-5:28px; --sp-6:40px;
+  --r-1:6px; --r-2:9px; --r-3:12px; --r-pill:999px; --max:1060px;
+  --font:-apple-system,"Segoe UI Variable Text","Segoe UI","Microsoft YaHei",
+    "PingFang SC","Hiragino Sans GB",sans-serif;
+  --mono:"Cascadia Mono",Consolas,"SF Mono","Microsoft YaHei",monospace
+}
+html,body{overflow-x:clip}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink-2);
+  font:var(--fs-body)/1.75 var(--font);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,th,.gate .nm{color:var(--ink);overflow-wrap:break-word}
+.wrap{max-width:var(--max);margin:0 auto;padding:var(--sp-6) var(--sp-5) 64px}
+
+header.top{position:relative;padding:0 0 var(--sp-4);margin:0 0 var(--sp-4);
+  border-bottom:1px solid var(--line-2)}
+header.top::before{content:"";position:absolute;left:0;right:0;top:calc(-1 * var(--sp-6));
+  height:3px;background:var(--accent)}
+h1{font-size:var(--fs-h1);line-height:1.25;font-weight:650;letter-spacing:-.015em;
+  margin:0 0 var(--sp-1)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--ink-3);font-size:var(--fs-sm);
+  font-variant-numeric:tabular-nums}
+
+.pill{display:inline-block;padding:2px 9px;border-radius:var(--r-pill);
+  font-size:var(--fs-xs);font-weight:600;line-height:1.6;white-space:nowrap;
+  background:var(--surface-2);color:var(--ink-3);border:1px solid var(--line)}
+.pill.ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok-line)}
+.pill.warn{background:var(--warn-soft);color:var(--warn);border-color:var(--warn-line)}
+.pill.bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad-line)}
+.pill.gray{background:var(--surface-2);color:var(--ink-3);border-color:var(--line)}
+
+/* 阶段条：一整块面板 + 1px 分隔线，不做 8 张等高等宽的卡片 */
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:1px;
+  margin:0 0 var(--sp-5);background:var(--line);border:1px solid var(--line);
+  border-radius:var(--r-2);overflow:hidden}
+.gate{background:var(--surface);padding:var(--sp-3);min-width:0}
+.gate .st{font-family:var(--mono);font-size:var(--fs-xs);color:var(--ink-3);
+  letter-spacing:.02em;display:flex;gap:6px;align-items:baseline}
+.gate .st .rev{color:var(--line-2)}
+.gate .nm{font-size:13.5px;font-weight:600;line-height:1.45;margin:3px 0 var(--sp-2)}
+.gate .note{margin-top:var(--sp-1);font-size:var(--fs-xs);color:var(--ink-3);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 统计：一行数字，不套卡片 */
+.stats{display:flex;flex-wrap:wrap;gap:var(--sp-2) var(--sp-5);margin:0 0 var(--sp-4);
+  padding:0 0 var(--sp-3);border-bottom:1px solid var(--line)}
+.stat{display:flex;align-items:baseline;gap:7px}
+.stat b{font-size:19px;line-height:1.2;color:var(--ink);font-weight:650;
+  font-variant-numeric:tabular-nums}
+.stat span{font-size:var(--fs-sm);color:var(--ink-3)}
+
+/* 报告块 */
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-3);
+  padding:var(--sp-5);margin-bottom:var(--sp-4)}
+section.card>h2{margin:0 0 3px;font-size:var(--fs-h2);line-height:1.35;font-weight:650;
+  letter-spacing:-.01em}
+section.card>.src{font-family:var(--mono);font-size:var(--fs-xs);color:var(--ink-3);
+  margin-bottom:var(--sp-4)}
+h3{font-size:var(--fs-h3);font-weight:650;margin:var(--sp-5) 0 var(--sp-1);
+  padding-left:9px;border-left:3px solid var(--accent-line)}
+h4,h5,h6{font-size:var(--fs-body);font-weight:600;margin:var(--sp-3) 0 var(--sp-1)}
+p{margin:var(--sp-1) 0}
+code{background:var(--code-inline-bg);padding:1px 5px;border-radius:4px;font-size:12.5px;
+  font-family:var(--mono);color:var(--code-inline-ink)}
+pre.code{background:var(--code-bg);color:var(--code-ink);padding:var(--sp-3) var(--sp-4);
+  border-radius:var(--r-1);overflow:auto;font-size:12.5px;line-height:1.65;
+  font-family:var(--mono)}
+pre.code code{background:none;color:inherit;padding:0;font-size:inherit}
+
+.nav{display:flex;flex-wrap:wrap;gap:var(--sp-1);align-items:center;margin:0 0 var(--sp-4);
+  font-size:var(--fs-sm);color:var(--ink-3)}
+.nav a{color:var(--ink-2);text-decoration:none;padding:3px 10px;border-radius:var(--r-pill);
+  background:var(--surface);border:1px solid var(--line)}
+.nav a:hover{border-color:var(--line-2);color:var(--ink);background:var(--surface-2)}
+
+figure.diagram{margin:var(--sp-3) 0;padding:var(--sp-3);background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r-2);overflow:auto}
+figure.diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}
+figure.diagram details{margin-top:var(--sp-1)}
+figure.diagram summary{cursor:pointer;color:var(--ink-3);font-size:var(--fs-xs)}
+figure.diagram pre.code{margin-top:var(--sp-2)}
+
+.table-wrap{overflow-x:auto;margin:var(--sp-3) 0;border:1px solid var(--line);
+  border-radius:var(--r-1)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.6}
+th,td{padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface-2);font-weight:600;white-space:nowrap;
+  border-bottom:1px solid var(--line-2)}
+td{border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:var(--row-alt)}
+
+blockquote{margin:var(--sp-3) 0;padding:var(--sp-2) var(--sp-4);background:var(--surface-2);
+  border-left:3px solid var(--accent-line);color:var(--ink-2);border-radius:0 var(--r-1) var(--r-1) 0}
+hr{border:0;border-top:1px solid var(--line);margin:var(--sp-4) 0}
+ul,ol{margin:var(--sp-1) 0;padding-left:22px}
+li{margin:3px 0}
+a{color:var(--accent)}
+.empty{color:var(--ink-3);font-style:italic}
+footer{color:var(--ink-3);font-size:var(--fs-xs);text-align:center;
+  margin-top:var(--sp-6);padding-top:var(--sp-4);border-top:1px solid var(--line)}
+
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;
+  border-radius:4px}
+.nav a,.pill{transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+
+@media (max-width:820px){
+  .wrap{padding:var(--sp-4) var(--sp-3) var(--sp-5)}
+  header.top::before{top:calc(-1 * var(--sp-4))}
+  h1{font-size:22px}
+  section.card{padding:var(--sp-4)}
+  .gates{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:520px){
+  .gates{grid-template-columns:1fr}
+  .stats{gap:var(--sp-1) var(--sp-4)}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style></head>
+<body><div class="wrap">
+<header class="top">
+  <h1>S0 · 需求澄清</h1>
+  <div class="meta">
+    <span>dev-loop 1.17.2</span>
+    <span>阶段 S0</span>
+    <span>轮次 方向①：x64 自写激活调用方，ChangeCurrentLanguage(0804)+ActivateProfile 激活 TIP 接管键盘</span>
+    
+    <span>生成于 2026-12-10 09:21:09</span>
+    
+  </div>
+</header>
+<div class="gates"><div class="gate"><div class="st">S0<span class="rev">v2</span></div><div class="nm">需求澄清</div><span class="pill ok">已确认</span><div class="note" title="验收标准 AC1–AC7 与约束 K1–K8（含新增让位判据 K8）都确认，按这个进入 S1">验收标准 AC1–AC7 与约束 K1–K8（含新增让位判据 K8）都确认，按这个进入 S1</div></div></div>
+<div class="stats"><div class="stat"><b>1</b><span>阶段已确认</span></div><div class="stat"><b>0</b><span>P0 实现问题</span></div><div class="stat"><b>0</b><span>P1 实现问题</span></div><div class="stat"><b>0</b><span>P2 建议</span></div><div class="stat"><b>0</b><span>未闭环项</span></div></div>
+<div class="nav"><a href="看板.html">← 看整本看板</a><span>本页只含 S0 阶段的报告</span></div>
+<section class="card" id="stage-S0"><h2>S0 · 需求澄清</h2><div class="src">.devloop/S0-需求澄清.md</div><h2>S0 需求澄清</h2>
+<ul>
+<li>生成时间：2026-12-10 08:55:00</li>
+<li>轮次：方向①：x64 自写激活调用方，ChangeCurrentLanguage(0804)+ActivateProfile 激活 TIP 接管键盘</li>
+<li>技术栈：C++、CMake、Win32/TSF COM 接口、x64 MinGW-w64 交叉编译、QMP 实机取证</li>
+<li>测试命令：<code>python3 tools/check_m1.py</code>；<code>python3 tools/check_docs.py .</code>；<code>python3 tools/check_core.py</code>；<code>python3 tools/check_icons.py</code>；x64 CMake 构建；6084 <code>qmp.py --port 6614 --inject</code></li>
+</ul>
+<h3>需求原话</h3>
+<blockquote>按方向1启动devloop</blockquote>
+<p>（方向①定义，来自上一轮结论：「自写 x64 激活调用方，<code>ChangeCurrentLanguage(0804)</code> + <code>ActivateProfile</code>，绕开空壳的 <code>TF_PostAllThreadMsg</code>，属 L2，需完整 dev-loop」；owner 本轮弹窗逐项确认了形态、语言策略、验收与约束。）</p>
+<h3>问答表</h3>
+<div class="table-wrap"><table><thead><tr><th>类别</th><th>问题</th><th>用户答案</th><th>对方案的影响</th></tr></thead><tbody>
+<tr><td>目标范围</td><td>这次要解决的具体问题是什么？（谁、什么场景、现在怎么难受）</td><td>方向①：自写 x64 激活调用方，让 TIP 真正接管键盘；源于 LiberNT 6084 平台 TSF 栈缺激活链路（ctfmon 的 TF_InitSystem/TF_PostAllThreadMsg 是空壳、ActivateProfile 无调用方），注册完整但记事本 Shift+A 仍上屏 A</td><td>新增独立激活工具，调用真实实现的 <code>ChangeCurrentLanguage(0804)</code> + <code>ActivateProfile</code>，走到 <code>add_active_textservice()</code> 让 TIP 进 AtsList；不修 LiberNT 平台本身</td></tr>
+<tr><td>目标范围</td><td>涉及哪些入口？有没有明确不做的范围？</td><td>交付形态选「独立 x64 小工具（推荐）」：tip/ 下新增独立 exe（tip-activate.exe），与 TIP DLL 解耦，可单独在 6084 手动运行取证</td><td>新模块 = L2，走完整 dev-loop；入口是工具 exe + 其注册/自启逻辑；不做 TIP DLL 导出函数、不在 DllRegisterServer 里联动激活</td></tr>
+<tr><td>边界异常</td><td>空值/默认值/重复提交怎么处理？</td><td>触发策略选「工具内切 0804 再激活（推荐）」：先 <code>ChangeCurrentLanguage(0804)</code> 再 <code>ActivateProfile(0804, CLSID, GUID)</code>，不写注册表默认项、不动 Preload 持久化值</td><td>语言切换只在进程内；重复运行要幂等（已激活则 S_OK 直接返回，源码 <code>ActivateProfile</code> 有 <code>get_active_textservice</code> 幂等判断）</td></tr>
+<tr><td>边界异常</td><td>失败/超时/重试要不要幂等？事务边界卡在哪一层？</td><td>严守红线 + 独立工具：激活失败不影响现有注册链路；TIP 未安装/未启用时返回明确错误码，不吞错</td><td>工具独立退出码区分成功/失败原因；不改 TIP 注册退出码语义；激活链任一步失败即停并回报</td></tr>
+<tr><td>验收标准</td><td>怎么判断做完了？逐条可测的标准</td><td>选「上屏 + 重启保持」：核心 AC 为 6084 上运行工具后记事本 Shift+A 上屏小写 a，且 guest 重启后 TIP 仍是活动输入法（靠 HKCU Run 自启工具，而非 Preload）</td><td>AC1–AC6：上屏小写 a、重启保持、API 返回码、静态门禁全过、x64 PE32+、证据归档</td></tr>
+<tr><td>验收标准</td><td>谁来验、在哪个环境验、用什么数据验？</td><td>6084 新构建（<code>master-4b393a4</code>，QMP 6614 已授权注入，owner 口径「注入与手打等效」）；owner 已实测该机构建号与上屏 A 基线</td><td>宿主跑静态/构建门禁；6084 用 QMP 注入运行工具 + 记事本 Shift+A 取证 + 重启回读；证据写入 <code>m0/vm/libernt/evidence/tsf-t0/</code> 新目录</td></tr>
+<tr><td>约束兼容</td><td>存量数据和老接口要不要兼容？</td><td>「严守现有红线（推荐）」：不改 TIP CLSID/Profile GUID 冻结常量、不写 HKCU Preload、不写默认输入法、不动 IMM32 的 16 导出与 i686 CI、不接引擎（T0 仍空 TIP）</td><td>冻结资产不动；新增工具独立分档；check_m1.py 加断言；T0 空 TIP 口径保持</td></tr>
+<tr><td>约束兼容</td><td>性能、权限、审计日志有硬要求吗？能不能引入新依赖？</td><td>重启保持方式选「HKCU Run 自启激活工具（推荐）」：工具自启写 <code>HKCU\...\Run</code> 指向自身，不碰 Preload、不写默认输入法、不改冻结项</td><td>工具注册时写 HKCU Run（新增键，非既有红线项）；只依赖 msctf 既有 COM 接口，不新增 DLL 依赖；重启保持靠工具自启</td></tr>
+</tbody></table></div>
+<h3>约束清单</h3>
+<div class="table-wrap"><table><thead><tr><th>编号</th><th>类型</th><th>内容</th><th>用户原话</th><th>锚点</th></tr></thead><tbody>
+<tr><td>K1</td><td>范围</td><td>本轮只做 T0 激活链路，不接引擎、不做 T1/T2、不做双包；TIP 仍空 TIP（A→a 固定上屏由现有 TIP 逻辑提供，不新增拼音转换）</td><td>「严守现有红线（推荐）」；方向①定义</td><td><code>tip/</code>、<code>libernt/DEVELOPMENT-PLAN.md</code></td></tr>
+<tr><td>K2</td><td>禁止</td><td>不改 TIP CLSID/Profile GUID 冻结常量；不写 HKCU <code>Keyboard Layout\Preload</code>；不写默认输入法；不改 IMM32 16 导出与 i686 ReactOS CI；不改 <code>.dat</code> v2 与冻结资产</td><td>「严守现有红线（推荐）」</td><td><code>tip/guids.hpp</code>、<code>tools/check_m1.py:479-495</code>、<code>.github/workflows/ci.yml</code></td></tr>
+<tr><td>K3</td><td>必须</td><td>交付形态为独立 x64 工具（tip-activate.exe），与 TIP DLL 解耦，可单独运行取证；不在 DllRegisterServer 联动激活、不做 DLL 导出函数形态</td><td>「独立 x64 小工具（推荐）」</td><td><code>tip/</code> 新模块</td></tr>
+<tr><td>K4</td><td>必须</td><td>激活策略：工具内先 <code>ChangeCurrentLanguage(0804)</code> 再 <code>ActivateProfile</code>，语言切换只在进程内，不写注册表默认项</td><td>「工具内切 0804 再激活（推荐）」</td><td>工具源码</td></tr>
+<tr><td>K5</td><td>必须</td><td>重启保持靠工具写 <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</code> 自启，不靠 Preload 持久化</td><td>「HKCU Run 自启激活工具（推荐）」</td><td>工具源码</td></tr>
+<tr><td>K6</td><td>必须</td><td>6084 注入用 qmp.py，结果计入验收证据；owner 注入与手打等效；未取证不写通过</td><td>owner 长期口径 + 本轮验收环境</td><td><code>m0/vm/qmp.py</code>、<code>start-libernt.sh</code></td></tr>
+<tr><td>K7</td><td>必须</td><td>x64 产物单独分档（<code>win64-cross</code> preset），i686 严格导入断言不动；静态门禁数不得下降</td><td>「严守现有红线（推荐）」</td><td><code>presets/x86_64-w64-mingw32.cmake</code>、<code>tools/check_m1.py</code></td></tr>
+<tr><td>K8</td><td>必须</td><td>启动让位判据用「结果判据」：先 <code>GetActiveLanguageProfile(ourCLSID,&amp;langid,&amp;guid)</code>，若返回 S_OK 且 <code>langid==0804</code> 且 <code>guid==冻结 Profile GUID</code>，判定本 TIP 已激活 → 工具直接返回让位码、不重复激活；S_FALSE/不匹配 → 继续接管。<strong>不检测 ctfmon 进程、不调用 <code>TF_InitSystem</code>/<code>TF_PostAllThreadMsg</code> 等 msctf 私有导出</strong>（LiberNT 上 ctfmon 进程活但功能死，进程级判据会误判让位）</td><td>「是否有必要检测 ctfmon 是否正常、正常则让位」→ owner 选「结果判据（推荐）」</td><td>工具源码；<code>ci-inputprocessor.cpp:533</code>（GetActiveLanguageProfile，实测真实实现）</td></tr>
+</tbody></table></div>
+<h3>验收标准</h3>
+<div class="table-wrap"><table><thead><tr><th>编号</th><th>场景</th><th>期望（可观察）</th><th>反例（不满足时）</th></tr></thead><tbody>
+<tr><td>AC1</td><td>6084 新构建运行激活工具后，记事本按键</td><td><code>Shift+A</code> 上屏小写 <code>a</code>（TIP 接管键盘）；工具退出码 0、API 链 <code>ChangeCurrentLanguage</code>/<code>ActivateProfile</code> 均返回 S_OK</td><td>仍上屏大写 <code>A</code>/<code>AA</code>；工具报错或 API 返回 HRESULT 失败码</td></tr>
+<tr><td>AC2</td><td>guest 重启后 TIP 是否仍活动</td><td>重启进桌面后（HKCU Run 自启工具已运行）记事本 <code>Shift+A</code> 仍上屏小写 <code>a</code></td><td>重启后回到上屏 <code>A</code>；Run 键未写入或工具未自启</td></tr>
+<tr><td>AC3</td><td>重复运行工具的幂等性</td><td>连续运行工具 2 次均退出码 0；第二次 <code>ActivateProfile</code> 走 <code>get_active_textservice</code> 已激活分支，不产生重复 AtsList 条目</td><td>第二次返回失败、重复激活、崩溃</td></tr>
+<tr><td>AC4</td><td>静态与构建门禁</td><td><code>check_m1.py</code> 新增工具契约断言且全过（数量上升不下降）；<code>check_docs.py</code> 7/7、<code>check_core.py</code> 10/10、<code>check_icons.py</code> 33/33；x64 IME/TIP/新工具均 PE32+</td><td>门禁数下降、任一失败、x64 产物缺失或非 PE32+</td></tr>
+<tr><td>AC5</td><td>6084 实机寄存器与自启回读</td><td>运行工具前注册表六项完整（CLSID/HKLM TIP/User Profile/Preload 0804/SortOrder/LangBar）；工具运行后 HKCU Run 出现工具自启项；不动 Preload 持久化值</td><td>依赖项缺失、工具未写 Run、Preload 被工具改写</td></tr>
+<tr><td>AC6</td><td>证据归档</td><td>6084 截图（运行前后 Shift+A、重启后 Shift+A）、API 返回码文本、注册表回读、脚本全部归档到 <code>m0/vm/libernt/evidence/tsf-t0/activate-tool/</code>；计划文档 §6 同步</td><td>复用旧截图、未取证写通过、证据散落未归档</td></tr>
+<tr><td>AC7</td><td>让位判据（K8）</td><td>本 TIP 已被激活时运行工具：<code>GetActiveLanguageProfile</code> 返回 S_OK 且 langid/guid 匹配 → 工具返回专用「已激活-让位」退出码，不调用 <code>ActivateProfile</code>、不改写 AtsList；未激活时工具才接管</td><td>已激活仍重复激活/报错；用 ctfmon 进程或私有导出做判据；让位分支误伤未激活场景</td></tr>
+</tbody></table></div>
+<h3>待定与假设</h3>
+<ol>
+<li>源码依据来自 LiberNT <code>4b393a4</code>（CI 构建 2026-12-09）：<code>ChangeCurrentLanguage</code>(inputprocessor.cpp:613)、<code>ActivateProfile</code>(:942)、<code>ActivateLanguageProfile</code>(:499) 均为真实实现，<code>activate_default_textservice</code>(:1816) 走 <code>add_active_textservice()</code>；与上一轮分析（旧构建 <code>8e478a2</code>）是同一断点结论，本构建激活 API 已补齐但缺调用方。</li>
+<li><code>ActivateLanguageProfile</code> 硬约束 <code>langid == m_currentLanguage</code>；guest 当前 <code>GetUserDefaultLCID()=0409</code>，TIP 注册在 0804 → 工具必须先 <code>ChangeCurrentLanguage(0804)</code> 把 <code>m_currentLanguage</code> 切过去，否则撞 <code>E_INVALIDARG</code>。</li>
+<li><code>ChangeCurrentLanguage</code> 内部会检查 <code>LOWORD(GetKeyboardLayout(0)) != langid</code>，若当前键盘布局不是 0804，会从 <code>GetKeyboardLayoutList</code> 找 0804 HKL 并 <code>ActivateKeyboardLayout</code>——runtime 需要 guest 已装 0804 布局（Preload 0804 已在注册脚本里设过）。</li>
+<li><code>get_language_profile_enabled</code> / <code>find_user_input_method</code> 的具体注册表读取路径待 S1 精读确认（决定 User Profile 条目写法是否足够）。</li>
+<li>HKCU Run 自启工具的登录时机：需确认 ctfmon/TSF 框架在 Run 项执行时是否就绪；若 Run 太早导致 <code>ActivateProfile</code> 失败，S1 需给出延迟/重试方案。T0 空 TIP 下不做复杂后台服务。</li>
+<li>TIP CLSID/Profile GUID 为冻结常量（<code>tip/guids.hpp</code>），本轮不改。</li>
+<li>6084 当前为已注册 TIP 状态（CLSID/HKLM TIP/User Profile/Preload 0804/SortOrder/LangBar 全部落盘），本轮工具以此为前提；若 guest 状态不干净先 reset 再取证。</li>
+<li>让位判据源码依据（K8/AC7）：<code>GetActiveLanguageProfile</code>(ci-inputprocessor.cpp:533) 实测真实实现——<code>get_active_textservice</code> 命中返回 S_OK 并回填 langid/guidProfile，未命中返回 S_FALSE。<code>GetActiveProfile</code>(:1159) 也能检测任意键盘 TIP（含回退键盘布局），本轮按 owner 选择的「结果判据」只检测<strong>本 TIP</strong>，不引入「尊重用户已选其他输入法」分支。不检测 ctfmon：LiberNT 上 ctfmon 进程可活但 <code>TF_InitSystem</code>/<code>TF_PostAllThreadMsg</code> 是空壳（实测手动 start ctfmon 后仍上屏 A），进程级判据会误判让位。</li>
+</ol>
+<h3>弹窗记录</h3>
+<div class="table-wrap"><table><thead><tr><th>轮次</th><th>时间</th><th>问了什么</th><th>用户怎么回</th></tr></thead><tbody>
+<tr><td>1</td><td>2026-12-10 08:49</td><td>方向①交付形态 / 触发语言策略 / 验收判据 / 约束边界（四类）</td><td>独立 x64 小工具；工具内切 0804 再激活；上屏+重启保持；严守现有红线</td></tr>
+<tr><td>2</td><td>2026-12-10 08:52</td><td>「上屏+重启保持」与「严守红线不写 Preload」冲突，重启保持怎么实现</td><td>HKCU Run 自启激活工具（推荐）</td></tr>
+<tr><td>3</td><td>2026-12-10 09:09</td><td>是否有必要在启动工具时检测 ctfmon 是否正常、正常则让位，否则接管？</td><td>有必要，但改用结果判据：GetActiveLanguageProfile 检测本 TIP 是否已激活（已激活让位、未激活接管），不检测 ctfmon 进程、不碰私有导出 → 新增 K8、AC7</td></tr>
+</tbody></table></div></section>
+<footer>由 dev-loop 生成 · 报告只读，改动请在 .devloop/ 下的 Markdown 里做</footer>
+</div></body></html>

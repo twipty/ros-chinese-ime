@@ -1,0 +1,17 @@
+{
+  "generated_at": "2026-12-09 10:52:21",
+  "token": "3e5ad004bfcc6591",
+  "message": "fix(libernt): 修复 TIP COM 自注册与用户侧 Enable，补 SortOrder 兜底",
+  "files": [
+    "libernt/DEVELOPMENT-PLAN.md",
+    "m0/vm/libernt/evidence/tsf-t0/repair-result.md",
+    "tip/tip_internal.hpp",
+    "tip/tsf_register.cpp",
+    "tip/tsf_server.cpp",
+    "tools/check_m1.py"
+  ],
+  "major": true,
+  "suggested_tag": "v0.0.1",
+  "head": "4157d216b0272ba7e4044e00eb4edc1e0f014d8c",
+  "worktree": "04ea5e1ad80a3a3c"
+}

@@ -1,47 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1414 318" width="100%" style="max-width:1414px;height:auto" role="img" aria-label="架构图">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1116 328" width="100%" style="max-width:1116px;height:auto" role="img" aria-label="架构图">
 <defs><marker id="dl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748B"/></marker></defs>
-<path d="M134,68 L712,94" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
-<path d="M134,68 L427,94" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
-<path d="M427,146 L562,172" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
-<path d="M562,224 L420,250" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
-<path d="M562,224 L708,250" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
-<path d="M562,224 L995,250" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
-<path d="M425,68 L992,94" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
-<path d="M992,129 L850,172" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
-<rect x="446" y="172" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
-<text x="562" y="194" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">main.cpp&lt;br/&gt;WinMain + EDIT +</text>
-<text x="562" y="211" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155"> SendInput</text>
-<rect x="303" y="250" width="234" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
-<text x="420" y="272" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">imm32_watch.cpp&lt;br/&gt;子类化 WM_</text>
-<text x="420" y="289" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">IME_*</text>
-<rect x="593" y="250" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
-<text x="708" y="272" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">tsf_probe.cpp&lt;br/&gt;ThreadMgr h</text>
-<text x="708" y="289" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">r + profile</text>
-<rect x="880" y="250" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
-<text x="995" y="272" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">harness_log.cpp&lt;br/&gt;TAG|key|v</text>
-<text x="995" y="289" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">alue</text>
-<rect x="314" y="94" width="227" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
-<text x="427" y="116" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">CMakeLists.txt&lt;br/&gt;exe 目标与</text>
-<text x="427" y="133" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">链接库</text>
-<rect x="16" y="16" width="235" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
-<text x="134" y="38" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">顶层 CMakeLists.txt&lt;br/&gt;ROSPIN</text>
-<text x="134" y="55" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">YIN_BUILD_TIP_HARNESS</text>
-<rect x="596" y="94" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
-<text x="712" y="116" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">CMakePresets.json&lt;br/&gt;win64 p</text>
-<text x="712" y="133" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">reset 置 ON</text>
-<rect x="307" y="16" width="237" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
-<text x="425" y="38" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">msctfime.ime&lt;br/&gt;IMM32 到 TSF </text>
-<text x="425" y="55" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">的桥</text>
-<rect x="883" y="94" width="217" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
-<text x="992" y="116" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">msctf.dll&lt;br/&gt;TSF ThreadMgr</text>
-<rect x="733" y="172" width="235" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
-<text x="850" y="194" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">rospinyin-tip.dll&lt;br/&gt;TIP 实现</text>
-<rect x="600" y="16" width="215" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
-<text x="707" y="38" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">check_m1.py&lt;br/&gt;源码静态规则</text>
-<rect x="870" y="16" width="237" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
-<text x="989" y="38" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">verify_t0_iid.py&lt;br/&gt;读 harnes</text>
-<text x="989" y="55" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">s.log 断言</text>
-<rect x="1163" y="16" width="235" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
-<text x="1280" y="38" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">run-on-guest.sh&lt;br/&gt;拷入 6084 </text>
-<text x="1280" y="55" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">并拉回日志</text>
+<path d="M121,34 L298,64" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M530,64 L586,56" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="536" y="51" width="46" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="558" y="64" text-anchor="middle" font-size="11" fill="#475569">是前台</text>
+<path d="M530,64 L586,125" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="536" y="86" width="46" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="558" y="98" text-anchor="middle" font-size="11" fill="#475569">非前台</text>
+<path d="M121,94 L298,142" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M530,142 L586,194" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="536" y="159" width="46" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="558" y="172" text-anchor="middle" font-size="11" fill="#475569">是前台</text>
+<path d="M530,142 L586,264" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="536" y="194" width="46" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="558" y="207" text-anchor="middle" font-size="11" fill="#475569">非前台</text>
+<path d="M119,156 L298,64" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M119,156 L298,142" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M243,225 L298,64" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M243,225 L298,142" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M729,56 L874,164" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M729,194 L874,164" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<path d="M114,294 L298,212" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="158" y="244" width="96" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="206" y="257" text-anchor="middle" font-size="11" fill="#475569">双图标不可接受</text>
+<path d="M114,294 L298,272" fill="none" stroke="#64748B" stroke-width="1.4" marker-end="url(#dl-arrow)"/>
+<rect x="136" y="274" width="140" height="17" rx="3" fill="#FFFFFF" opacity="0.92"/>
+<text x="206" y="288" text-anchor="middle" font-size="11" fill="#475569">无品牌图可托管/可接受</text>
+<rect x="16" y="16" width="105" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="68" y="38" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">TextService</text>
+<rect x="298" y="38" width="232" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="414" y="60" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">前台判据:GetForegroundWindow+G</text>
+<text x="414" y="77" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">etFocus</text>
+<rect x="586" y="38" width="142" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="658" y="60" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">tray_add + 工具条</text>
+<rect x="586" y="99" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="702" y="121" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">tray_remove + UiToolbarHide +</text>
+<text x="702" y="138" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155"> UiHide</text>
+<rect x="16" y="77" width="105" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="68" y="99" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">TextService</text>
+<rect x="298" y="116" width="232" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="414" y="138" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">前台判据:GetForegroundWindow+G</text>
+<text x="414" y="155" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">etFocus</text>
+<rect x="586" y="177" width="142" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="658" y="199" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">tray_add + 工具条</text>
+<rect x="586" y="238" width="231" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="702" y="260" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">tray_remove + UiToolbarHide +</text>
+<text x="702" y="277" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155"> UiHide</text>
+<rect x="16" y="138" width="103" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="68" y="160" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">前台窗口唯一</text>
+<rect x="16" y="199" width="227" height="52" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="129" y="221" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">OnSetFocus 即时 + WM_TIMER 低</text>
+<text x="129" y="238" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">频兜底</text>
+<rect x="874" y="146" width="226" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="986" y="168" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">explorer 通知区: 至多 1 个玫瑰</text>
+<rect x="16" y="277" width="98" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="65" y="299" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">G</text>
+<rect x="298" y="194" width="145" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="371" y="216" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">增量加 M0 退让层=H</text>
+<rect x="298" y="255" width="136" height="35" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+<text x="367" y="277" text-anchor="middle" font-size="12.5" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Malgun Gothic,Microsoft YaHei,Hiragino Sans GB,sans-serif" fill="#334155">维持 A,不加退让层</text>
 </svg>

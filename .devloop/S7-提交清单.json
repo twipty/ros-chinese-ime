@@ -1,17 +1,20 @@
 {
-  "generated_at": "2026-12-12 00:56:41",
-  "token": "0ac37b3852f11331",
-  "message": "fix(tools): 补齐 tip-harness 的 0804 布局切换与部署链，6084 上 TIP 首次上屏\n\n宿主从不切线程 HKL，而 LiberNT 按线程布局的语言查找 TIP：TIP 注册在 0804、\n线程停在 0409，键按多少次都到不了第 8 步。新增 --layout（建窗后须再切一次），\n并修掉部署链上五处「纸面正确、一跑就断」的地方：wget 补 -O、上传改 stdin 的\nftp -n（6084 无 ftpput 且 ftp.exe 不认 -s:）、PASV 通告 10.0.2.2（SLIRP\nhostfwd 会让 guest 连自己）、注入串全小写（大写偶发丢 Shift）、去掉 set -e 下\n的 && 链。\n\n门禁：check_m1 167/167（新增 H14/H15/H16），check_docs 7/7，\nverify_t0_iid 50/50（AC1–AC8 全过）。",
+  "generated_at": "2026-12-15 12:55:30",
+  "token": "0c5c08cc548fdb11",
+  "message": "fix(tip): 第20轮 A 方案前台唯一自画与 Win11 验证门",
   "files": [
-    "libernt/DEVELOPMENT-PLAN.md",
-    "m0/vm/ftp_receive.py",
-    "tools/check_m1.py",
-    "tools/tip-harness/main.cpp",
-    "tools/tip-harness/run-on-guest.sh",
-    "tools/verify_t0_iid.py"
+    "docs/DEFECTS.md",
+    "libernt/ROUTE.md",
+    "m0/vm/libernt/mk-testkit.sh",
+    "m0/vm/libernt/testbat/get.bat",
+    "m0/vm/libernt/testbat/pkg.bat",
+    "tip/tip_internal.hpp",
+    "tip/tsf_toolbar.cpp",
+    "tip/tsf_tray.cpp",
+    "tools/check_m1.py"
   ],
   "major": false,
-  "suggested_tag": "",
-  "head": "1f2cf1df8786b60e69c2e8794d46e3d097d2ba2a",
-  "worktree": "7684abe9c93f4e6a"
+  "suggested_tag": "v0.0.1",
+  "head": "c3bacb47560df69be1d3f19a2333727716b7a17e",
+  "worktree": "6f9e9be66fd9e9eb"
 }

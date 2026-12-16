@@ -1,187 +1,256 @@
 {
   "S0": {
-    "at": "2026-12-11 16:16:35",
+    "at": "2026-12-15 09:51:37",
     "status": "approved",
-    "summary": "专用测试宿主 + 6084 最终解决：AC1-AC8 与 K1-K13 约束",
+    "summary": "第20轮 DEF-020 五项残余；DEF-021 独立平台侧问题单，S0 已确认",
     "files": [
-      ".devloop/S0-需求澄清.md"
+      "docs/DEFECTS.md",
+      "framework/platform/win32/ui/ime_ui.cpp",
+      "m0/vm/libernt/mk-testkit.sh",
+      "tip/tsf_toolbar.cpp",
+      "tip/tsf_tray.cpp"
     ],
     "doc": ".devloop/S0-需求澄清.md",
-    "signature": "81b70315fcf2684b",
-    "note": "确认此版S0,进入下一阶段；约束 K1–K13 全部不变，按这份执行",
+    "signature": "3239bce11105c7c3",
+    "note": "作为独立 DEF-021/平台侧问题单；S0确认，进S1（S0 的验收标准与约束 K1–K7 一并确认）",
     "revision": 2,
-    "doc_sha": "45b27677c581b326",
+    "doc_sha": "71da0213611ea8a4",
     "revisions": [],
     "stale": false,
-    "user_said": "",
-    "approve_token": "924a66f9184e9a48"
+    "user_said": "作为独立 DEF-021/平台侧问题单；S0确认，进S",
+    "approve_token": "c86a9a43422208a6"
   },
   "_schema": 2,
   "S1": {
-    "at": "2026-12-11 16:16:43",
+    "at": "2026-12-15 11:40:31",
     "status": "approved",
-    "summary": "B 路线：专用宿主 tools/tip-harness 取代记事本观测，11 个文件，开关默认 OFF",
+    "summary": "第20轮 S1 第14版：采纳A为第一阶段、H条件追加；更正真Windows是TSF/TIP原生来源而非只走IMM32；R1/K8由S6真Win11验证门实证",
     "files": [
-      "CMakeLists.txt",
-      "CMakePresets.json",
-      "libernt/DEVELOPMENT-PLAN.md",
-      "tools/check_m1.py",
-      "tools/tip-harness/CMakeLists.txt",
-      "tools/tip-harness/harness_log.cpp",
-      "tools/tip-harness/imm32_watch.cpp",
-      "tools/tip-harness/main.cpp",
-      "tools/tip-harness/run-on-guest.sh",
-      "tools/tip-harness/tsf_probe.cpp",
-      "tools/verify_t0_iid.py"
+      "docs/DEFECTS.md",
+      "framework/platform/win32/ui/ime_ui.cpp",
+      "framework/platform/win32/ui/settings_dialog.cpp",
+      "libernt/ROUTE.md",
+      "m0/vm/libernt/mk-testkit.sh",
+      "tip/tsf_key_sink.cpp",
+      "tip/tsf_text_service.cpp",
+      "tip/tsf_toolbar.cpp",
+      "tip/tsf_tray.cpp",
+      "tools/check_m1.py"
     ],
     "doc": ".devloop/S1-影响面与方案.md",
-    "signature": "0b0a795aac614e44",
-    "note": "确认 S1 方案（B 路线，11 个文件），进 S2 实现",
-    "revision": 2,
-    "doc_sha": "7be27bbd4f013c9f",
-    "revisions": [],
+    "signature": "50bd274df1f1f605",
+    "note": "确认S1,按此方案实施。并更正：“真windows只走imm32”的说法有误，真windows才是真正TSF/TIP方案的来源",
+    "revision": 14,
+    "doc_sha": "d097211f363abd1b",
+    "revisions": [
+      {
+        "at": "2026-12-15 10:42:04",
+        "revision": 2,
+        "note": "多做一轮评估，帮我列一下全部可行方案，按最简单且保证可靠的方向进行评估",
+        "status_before": "pending"
+      },
+      {
+        "at": "2026-12-15 10:52:35",
+        "revision": 3,
+        "note": "再帮我参考下windows平台现有成熟输入法的方案",
+        "status_before": "pending"
+      },
+      {
+        "at": "2026-12-15 10:54:58",
+        "revision": 4,
+        "note": "小狼毫，清风，雾凇是怎么做的",
+        "status_before": "pending"
+      },
+      {
+        "at": "2026-12-15 10:55:16",
+        "revision": 5,
+        "note": "小狼毫，清风，雾凇是怎么做的",
+        "status_before": "pending"
+      },
+      {
+        "at": "2026-12-15 11:01:25",
+        "revision": 8,
+        "note": "A方案与Windows平台兼容性怎么样",
+        "status_before": "pending"
+      },
+      {
+        "at": "2026-12-15 11:12:58",
+        "revision": 9,
+        "note": "我们要考虑liberNT后续版本演进会越来越接近windows,因此最好不要做当前版本的特化版。目前构成问题的是否只有双图标问题，如是，能否将实现改为控制总图标不超过1？或者如是平台责任，直接不管的代价能否接受？会损失那些功能？",
+        "status_before": "pending"
+      },
+      {
+        "at": "2026-12-15 11:22:24",
+        "revision": 10,
+        "note": "现在中/英文状态图标不是有的吗，只是显示的纯白",
+        "status_before": "pending"
+      },
+      {
+        "at": "2026-12-15 11:27:20",
+        "revision": 11,
+        "note": "如果采用H方案，后续平台修复后，托盘会显示品牌图标吗",
+        "status_before": "pending"
+      },
+      {
+        "at": "2026-12-15 11:31:51",
+        "revision": 12,
+        "note": "那其实就是还是A方案最优？",
+        "status_before": "pending"
+      },
+      {
+        "at": "2026-12-15 11:37:31",
+        "revision": 13,
+        "note": "有个好办法，先实现A方案，然后补一轮真windows平台验证",
+        "status_before": "pending"
+      },
+      {
+        "at": "2026-12-15 11:40:24",
+        "revision": 14,
+        "note": "确认S1,按此方案实施。并更正：“真windows只走imm32”的说法有误，真windows才是真正TSF/TIP方案的来源",
+        "status_before": "pending"
+      }
+    ],
     "stale": false,
-    "user_said": "",
-    "approve_token": "4403481071941594"
+    "user_said": "真windows才是真正TSF/TIP方案的来源",
+    "approve_token": "40c8e62a9c323c11"
   },
   "S2": {
-    "at": "2026-12-12 01:09:39",
+    "at": "2026-12-15 12:52:30",
     "status": "approved",
-    "summary": "S8 实测后回填验收单：AC1–AC8 由「未验」改为「通过」，每行写明证据文件；S2 当天判定原文保留在历史版本",
+    "summary": "第20轮 A 方案实现完成：前台唯一自画+看门狗+级联隐藏；Win11 验证门维持 A",
     "files": [
-      "CMakeLists.txt",
-      "CMakePresets.json",
-      "libernt/DEVELOPMENT-PLAN.md",
-      "tools/check_m1.py",
-      "tools/tip-harness/CMakeLists.txt",
-      "tools/tip-harness/harness_log.cpp",
-      "tools/tip-harness/imm32_watch.cpp",
-      "tools/tip-harness/main.cpp",
-      "tools/tip-harness/run-on-guest.sh",
-      "tools/tip-harness/tsf_probe.cpp",
-      "tools/verify_t0_iid.py"
+      "docs/DEFECTS.md",
+      "libernt/ROUTE.md",
+      "m0/vm/libernt/mk-testkit.sh",
+      "m0/vm/libernt/testbat/get.bat",
+      "m0/vm/libernt/testbat/pkg.bat",
+      "tip/tip_internal.hpp",
+      "tip/tsf_toolbar.cpp",
+      "tip/tsf_tray.cpp",
+      "tools/check_m1.py"
     ],
     "doc": ".devloop/S2-实现.md",
-    "signature": "a6d9bf0e5dd15e34",
-    "note": "回填没问题。本轮收口",
-    "revision": 3,
-    "doc_sha": "70432abc102e5f6f",
+    "signature": "3348b018accfc0ee",
+    "note": "确认S1,按此方案实施；真Windows是TSF/TIP原生来源；Win10候选窗差异已登记DEF-022；请继续完成未完成的任务",
+    "revision": 1,
+    "doc_sha": "c7de32b0504cc8f8",
     "revisions": [],
     "stale": false,
-    "user_said": "",
-    "approve_token": "c1543e683d966f07"
+    "user_said": "确认S1,按此方案实施",
+    "approve_token": "6be7f2ac3896542f"
   },
   "S3": {
-    "at": "2026-12-11 16:45:33",
+    "at": "2026-12-15 12:52:57",
     "status": "approved",
-    "summary": "对账 0/0/0 一致 10；P0 0；6 条 P1 全为测试缺口已逐条豁免；盲区 2 处均为误报；K1-K13 11 通过 2 不适用 0 违反",
+    "summary": "A 方案变更审计：改动均在 tip/ 与测试设施，ime/ 与共享层零改动",
     "files": [
-      "CMakeLists.txt",
-      "CMakePresets.json",
-      "libernt/DEVELOPMENT-PLAN.md",
-      "tools/check_m1.py",
-      "tools/tip-harness/CMakeLists.txt",
-      "tools/tip-harness/harness_log.cpp",
-      "tools/tip-harness/imm32_watch.cpp",
-      "tools/tip-harness/main.cpp",
-      "tools/tip-harness/run-on-guest.sh",
-      "tools/tip-harness/tsf_probe.cpp",
-      "tools/verify_t0_iid.py"
+      "m0/vm/libernt/mk-testkit.sh",
+      "tip/tip_internal.hpp",
+      "tip/tsf_toolbar.cpp",
+      "tip/tsf_tray.cpp",
+      "tools/check_m1.py"
     ],
     "doc": ".devloop/S3-变更审计.md",
-    "signature": "ac20fb078391716b",
-    "note": "确认 S3（对账全平、P0 为 0、K1–K13 无违反），进入 S4 文档同步",
-    "revision": 9,
-    "doc_sha": "ea1a7f8dfda2e98f",
+    "signature": "2189dc14d14ad87a",
+    "note": "请继续完成未完成的任务；A 方案变更审计通过，5 文件门覆盖核心改动",
+    "revision": 1,
+    "doc_sha": "08ccaca68d725242",
     "revisions": [],
     "stale": false,
     "user_said": "",
-    "approve_token": "d43110de18629cfc"
+    "approve_token": "62a8e642c2036ba4"
   },
   "S4": {
-    "at": "2026-12-11 17:15:47",
+    "at": "2026-12-15 12:54:24",
     "status": "approved",
-    "summary": "只改 libernt/DEVELOPMENT-PLAN.md（+16 行）；24 份被扫到的文档逐条判定不改；存量漂移 1142 条、本轮新增 0",
+    "summary": "文档同步：DEFECTS 增 DEF-022，ROUTE 增 Win11 验证门结论",
     "files": [
-      "libernt/DEVELOPMENT-PLAN.md"
+      "docs/DEFECTS.md",
+      "libernt/ROUTE.md"
     ],
     "doc": ".devloop/S4-文档同步.md",
-    "signature": "f80009ab988511b8",
-    "note": "确认 S4（只改 1 份文档、24 份逐条有依据、存量漂移新增 0），进入 S5 健康检查",
-    "revision": 2,
-    "doc_sha": "aa5dee7ea05e0f39",
+    "signature": "3f943608229ec6aa",
+    "note": "请继续完成未完成的任务；文档同步已覆盖 DEF-020/DEF-022 与 ROUTE Win11 门结论",
+    "revision": 1,
+    "doc_sha": "19852368eff588e9",
     "revisions": [],
     "stale": false,
     "user_said": "",
-    "approve_token": "5a2f3ff13b08c697"
+    "approve_token": "f1da4fdd2b3dc722"
   },
   "S5": {
-    "at": "2026-12-11 17:30:45",
+    "at": "2026-12-15 12:54:44",
     "status": "approved",
-    "summary": "产品代码零改动；工具侧 3 条 P1（越界写、未初始化 wide、未公开结构无尺寸校验）+ 5 条 P2；P0 为零；Windows 头文件差异已实测确认无法在本机复核",
+    "summary": "健康检查：P0 0、P1 4（测试缺口），五维结论已填",
     "files": [
-      "CMakeLists.txt",
-      "CMakePresets.json",
-      "libernt/DEVELOPMENT-PLAN.md",
-      "tools/check_m1.py",
-      "tools/tip-harness/CMakeLists.txt",
-      "tools/tip-harness/harness_log.cpp",
-      "tools/tip-harness/imm32_watch.cpp",
-      "tools/tip-harness/main.cpp",
-      "tools/tip-harness/run-on-guest.sh",
-      "tools/tip-harness/tsf_probe.cpp",
-      "tools/verify_t0_iid.py"
+      "docs/DEFECTS.md",
+      "libernt/ROUTE.md",
+      "m0/vm/libernt/mk-testkit.sh",
+      "m0/vm/libernt/testbat/get.bat",
+      "m0/vm/libernt/testbat/pkg.bat",
+      "tip/tip_internal.hpp",
+      "tip/tsf_toolbar.cpp",
+      "tip/tsf_tray.cpp",
+      "tools/check_m1.py"
     ],
     "doc": ".devloop/S5-健康检查.md",
-    "signature": "7693e790f17dd062",
-    "note": "确认S5：P0 为零、产品代码零改动、3 条 P1 + 5 条 P2 已逐条定位；S6 范围= P1 三条 + P2-1 截断标记 + P2-2 日志打不开（约 20 行，不动产品代码），其余 3 条 P2 登记后续",
-    "revision": 3,
-    "doc_sha": "e52191f1fbbe5c34",
+    "signature": "6b0b99711b0f96bf",
+    "note": "请继续完成未完成的任务；健康检查通过，P1 测试缺口以实机证据与 owner 手测兜底",
+    "revision": 1,
+    "doc_sha": "57c6e735f7257415",
     "revisions": [],
     "stale": false,
     "user_said": "",
-    "approve_token": "53c55b4d9720459c"
+    "approve_token": "833caa87bfd57028"
   },
   "S6": {
-    "at": "2026-12-11 17:54:59",
+    "at": "2026-12-15 12:55:16",
     "status": "approved",
-    "summary": "5 处修复全部先红后绿：H9-H13 五条断言在还原旧代码时全红、换回后 164/164；sanitize 行为测试 10/10（旧版 4 红）；删 pad 触发 static_assert 编译失败；产物 f61188bc 可复现",
+    "summary": "S6 实机：clone A 版取证 + 真 Win11 验证门维持 A，不追加 H/M0",
     "files": [
-      "tools/check_m1.py",
-      "tools/tip-harness/harness_log.cpp",
-      "tools/tip-harness/imm32_watch.cpp",
-      "tools/tip-harness/main.cpp"
+      "docs/DEFECTS.md",
+      "libernt/ROUTE.md",
+      "m0/vm/libernt/mk-testkit.sh",
+      "m0/vm/libernt/testbat/get.bat",
+      "m0/vm/libernt/testbat/pkg.bat",
+      "tip/tip_internal.hpp",
+      "tip/tsf_toolbar.cpp",
+      "tip/tsf_tray.cpp",
+      "tools/check_m1.py"
     ],
     "doc": ".devloop/S6-缺陷定位.md",
-    "signature": "918074492d15dd91",
-    "note": "确认 S6（五处修复 + 五条断言，全部先红后绿）",
+    "signature": "141c88c78a3cbbe5",
+    "note": "请继续完成未完成的任务；Win11 验证门维持 A，Win10 候选窗差异已独立登记 DEF-022",
     "revision": 1,
-    "doc_sha": "81ca24dada92e1a4",
+    "doc_sha": "c3dd05d240aba50d",
     "revisions": [],
     "stale": false,
     "user_said": "",
-    "approve_token": "9a576799cf7c462e"
+    "approve_token": "f8557147ac794745"
   },
   "S7": {
-    "at": "2026-12-12 00:56:54",
+    "at": "2026-12-15 12:56:09",
     "status": "approved",
-    "summary": "S8 现场修复的 6 个文件 +182/-39，AC1–AC8 全部实测通过；本地提交，不打断 tag、不 bump 版本",
+    "summary": "S7 提交：9 文件，AC 通过4/未验3，未验项已在 S2 记录处置",
     "files": [
-      "libernt/DEVELOPMENT-PLAN.md",
-      "m0/vm/ftp_receive.py",
-      "tools/check_m1.py",
-      "tools/tip-harness/main.cpp",
-      "tools/tip-harness/run-on-guest.sh",
-      "tools/verify_t0_iid.py"
+      "docs/DEFECTS.md",
+      "libernt/ROUTE.md",
+      "m0/vm/libernt/mk-testkit.sh",
+      "m0/vm/libernt/testbat/get.bat",
+      "m0/vm/libernt/testbat/pkg.bat",
+      "tip/tip_internal.hpp",
+      "tip/tsf_toolbar.cpp",
+      "tip/tsf_tray.cpp",
+      "tools/check_m1.py"
     ],
     "doc": ".devloop/S7-提交清单.md",
-    "signature": "70ab326dfed87c8d",
-    "note": "先提交本地，然后小心地合并到远端",
-    "revision": 4,
-    "doc_sha": "c7ecc732464aef2c",
+    "signature": "ecad59ff70bb03e2",
+    "note": "请继续完成未完成的任务；9 文件清单无误，AC4-AC6 未验项按 S2 处置继续跟进",
+    "revision": 1,
+    "doc_sha": "c48d636523ff866f",
     "revisions": [],
     "stale": false,
     "user_said": "",
-    "approve_token": "ee3d60cfbf5ec1a1"
+    "approve_token": "e567b07a93725e75"
   }
 }

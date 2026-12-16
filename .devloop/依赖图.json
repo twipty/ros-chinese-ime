@@ -1,960 +1,3290 @@
 {
-  "generated_at": "2026-12-11 16:15:50",
+  "generated_at": "2026-12-15 09:52:40",
   "targets": [
-    ".devloop/S0-确认单.md",
-    ".devloop/S0-需求澄清.md",
-    ".devloop/S1-影响面与方案.md",
-    ".devloop/S1-架构图.svg",
-    ".devloop/S1-确认单.md",
-    ".devloop/S1-素材.md",
-    ".devloop/S2-实现.md",
-    ".devloop/S2-确认单.md",
-    ".devloop/S3-变更审计.md",
-    ".devloop/S3-确认单.md",
-    ".devloop/S4-文档同步.md",
-    ".devloop/S4-确认单.md",
-    ".devloop/S5-健康检查.md",
-    ".devloop/S5-确认单.md",
-    ".devloop/S7-提交清单.json",
-    ".devloop/S7-提交清单.md",
-    ".devloop/S7-确认单.md",
-    ".devloop/代码对账.md",
-    ".devloop/依赖图.json",
-    ".devloop/依赖图.md",
-    ".devloop/依赖图.mmd",
-    ".devloop/历史版本/S0-v1.md",
-    ".devloop/历史版本/S0-v2.md",
-    ".devloop/历史版本/S1-v1.md",
-    ".devloop/历史版本/S2-v1.md",
-    ".devloop/历史版本/S2-v2.md",
-    ".devloop/历史版本/S2-v3.md",
-    ".devloop/历史版本/S3-v1.md",
-    ".devloop/历史版本/S3-v2.md",
-    ".devloop/历史版本/S3-v3.md",
-    ".devloop/历史版本/S4-v1.md",
-    ".devloop/历史版本/S5-v1.md",
-    ".devloop/历史版本/S6-v1.md",
-    ".devloop/历史版本/S7-v1.md",
-    ".devloop/历史版本/S7-v2.md",
-    ".devloop/实现质量.json",
-    ".devloop/实现质量.md",
-    ".devloop/影响面.json",
-    ".devloop/影响面.md",
-    ".devloop/敏感文件预检.md",
-    ".devloop/文档基线.md",
-    ".devloop/文档对账.md",
-    ".devloop/文档漂移.json",
-    ".devloop/文档漂移.md",
-    ".devloop/状态.json",
-    ".devloop/看板-S0.html",
-    ".devloop/看板-S1.html",
-    ".devloop/看板-S2.html",
-    ".devloop/看板-S3.html",
-    ".devloop/看板-S4.html",
-    ".devloop/看板-S5.html",
-    ".devloop/看板-S6.html",
-    ".devloop/看板-S7.html",
-    ".devloop/看板.html",
-    ".devloop/看板历史/看板-20261208-162116-355.html",
-    ".devloop/看板历史/看板-20261208-162139-356.html",
-    ".devloop/看板历史/看板-20261208-162140-357.html",
-    ".devloop/看板历史/看板-20261208-162140-358.html",
-    ".devloop/看板历史/看板-20261208-162155-359.html",
-    ".devloop/看板历史/看板-20261208-162156-360.html",
-    ".devloop/看板历史/看板-20261208-162247-361.html",
-    ".devloop/看板历史/看板-20261208-162247-362.html",
-    ".devloop/看板历史/看板-20261208-163114-363.html",
-    ".devloop/看板历史/看板-20261208-163115-364.html",
-    ".devloop/确认记录.json",
-    ".devloop/约束基线.json",
-    ".devloop/静态盲区.json",
-    ".devloop/静态盲区.md",
-    ".devloop/验证报告.md"
+    "tip/tsf_tray.cpp",
+    "tip/tsf_toolbar.cpp",
+    "tip/tip_internal.hpp",
+    "tip/tsf_text_service.cpp",
+    "tip/tsf_key_sink.cpp",
+    "framework/platform/win32/ui/ime_ui.cpp",
+    "framework/platform/win32/imm32/ime_ui.h",
+    "m0/vm/libernt/mk-testkit.sh",
+    "docs/DEFECTS.md"
   ],
   "nodes": [
     {
-      "file": ".devloop/S0-确认单.md",
+      "file": "docs/DEFECTS.md",
       "level": 0
     },
     {
-      "file": ".devloop/S0-需求澄清.md",
+      "file": "framework/platform/win32/imm32/ime_ui.h",
       "level": 0
     },
     {
-      "file": ".devloop/S1-影响面与方案.md",
+      "file": "framework/platform/win32/ui/ime_ui.cpp",
       "level": 0
     },
     {
-      "file": ".devloop/S1-架构图.svg",
+      "file": "m0/vm/libernt/mk-testkit.sh",
       "level": 0
     },
     {
-      "file": ".devloop/S1-确认单.md",
+      "file": "tip/tip_internal.hpp",
       "level": 0
     },
     {
-      "file": ".devloop/S1-素材.md",
+      "file": "tip/tsf_key_sink.cpp",
       "level": 0
     },
     {
-      "file": ".devloop/S2-实现.md",
+      "file": "tip/tsf_text_service.cpp",
       "level": 0
     },
     {
-      "file": ".devloop/S2-确认单.md",
+      "file": "tip/tsf_toolbar.cpp",
       "level": 0
     },
     {
-      "file": ".devloop/S3-变更审计.md",
+      "file": "tip/tsf_tray.cpp",
       "level": 0
     },
     {
-      "file": ".devloop/S3-确认单.md",
-      "level": 0
+      "file": "framework/include/imfw/scheme.hpp",
+      "level": 1
     },
     {
-      "file": ".devloop/S4-文档同步.md",
-      "level": 0
+      "file": "framework/platform/win32/imm32/imm_entry.cpp",
+      "level": 1
     },
     {
-      "file": ".devloop/S4-确认单.md",
-      "level": 0
+      "file": "framework/platform/win32/imm32/win32_host.cpp",
+      "level": 1
     },
     {
-      "file": ".devloop/S5-健康检查.md",
-      "level": 0
+      "file": "framework/platform/win32/tsf/tsf_session.cpp",
+      "level": 1
     },
     {
-      "file": ".devloop/S5-确认单.md",
-      "level": 0
+      "file": "framework/platform/win32/ui/composition_window.cpp",
+      "level": 1
     },
     {
-      "file": ".devloop/S7-提交清单.json",
-      "level": 0
+      "file": "framework/platform/win32/ui/ui_session_context.hpp",
+      "level": 1
     },
     {
-      "file": ".devloop/S7-提交清单.md",
-      "level": 0
+      "file": "m0/vm/libernt/evidence/tsf-t0/weasel-pilot/docprobe/tsf_key_sink.cpp",
+      "level": 1
     },
     {
-      "file": ".devloop/S7-确认单.md",
-      "level": 0
+      "file": "m0/vm/libernt/evidence/tsf-t0/weasel-pilot/docprobe/tsf_text_service.cpp",
+      "level": 1
     },
     {
-      "file": ".devloop/代码对账.md",
-      "level": 0
+      "file": "m0/vm/win11/evidence/tsf-tip-win11/probe/instrument_probe.py",
+      "level": 1
     },
     {
-      "file": ".devloop/依赖图.json",
-      "level": 0
+      "file": "tests/ui_context_test.cpp",
+      "level": 1
     },
     {
-      "file": ".devloop/依赖图.md",
-      "level": 0
+      "file": "tip/tsf_edit_session.cpp",
+      "level": 1
     },
     {
-      "file": ".devloop/依赖图.mmd",
-      "level": 0
+      "file": "tip/tsf_register.cpp",
+      "level": 1
     },
     {
-      "file": ".devloop/历史版本/S0-v1.md",
-      "level": 0
+      "file": "tip/tsf_server.cpp",
+      "level": 1
     },
     {
-      "file": ".devloop/历史版本/S0-v2.md",
-      "level": 0
+      "file": "tools/check_core.py",
+      "level": 1
     },
     {
-      "file": ".devloop/历史版本/S1-v1.md",
-      "level": 0
+      "file": "tools/check_m1.py",
+      "level": 1
     },
     {
-      "file": ".devloop/历史版本/S2-v1.md",
-      "level": 0
+      "file": "tools/syntax_stub/windows.h",
+      "level": 1
     },
     {
-      "file": ".devloop/历史版本/S2-v2.md",
-      "level": 0
+      "file": "build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "level": 2
     },
     {
-      "file": ".devloop/历史版本/S2-v3.md",
-      "level": 0
+      "file": "build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "level": 2
     },
     {
-      "file": ".devloop/历史版本/S3-v1.md",
-      "level": 0
+      "file": "build-cross64/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "level": 2
     },
     {
-      "file": ".devloop/历史版本/S3-v2.md",
-      "level": 0
+      "file": "build-cross64/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "level": 2
     },
     {
-      "file": ".devloop/历史版本/S3-v3.md",
-      "level": 0
+      "file": "build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "level": 2
     },
     {
-      "file": ".devloop/历史版本/S4-v1.md",
-      "level": 0
+      "file": "build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "level": 2
     },
     {
-      "file": ".devloop/历史版本/S5-v1.md",
-      "level": 0
+      "file": "build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "level": 2
     },
     {
-      "file": ".devloop/历史版本/S6-v1.md",
-      "level": 0
+      "file": "build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "level": 2
     },
     {
-      "file": ".devloop/历史版本/S7-v1.md",
-      "level": 0
+      "file": "build-host-off/tests/CMakeFiles/rospinyin-scheme-registry.dir/compiler_depend.ts",
+      "level": 2
     },
     {
-      "file": ".devloop/历史版本/S7-v2.md",
-      "level": 0
+      "file": "build-host-off/tests/CMakeFiles/rospinyin-scheme.dir/compiler_depend.ts",
+      "level": 2
     },
     {
-      "file": ".devloop/实现质量.json",
-      "level": 0
+      "file": "build-host-off/tests/CMakeFiles/rospinyin-toy-scheme.dir/compiler_depend.ts",
+      "level": 2
     },
     {
-      "file": ".devloop/实现质量.md",
-      "level": 0
+      "file": "build-standalone/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "level": 2
     },
     {
-      "file": ".devloop/影响面.json",
-      "level": 0
+      "file": "build-standalone/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "level": 2
     },
     {
-      "file": ".devloop/影响面.md",
-      "level": 0
+      "file": "build-tdd/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c",
+      "level": 2
     },
     {
-      "file": ".devloop/敏感文件预检.md",
-      "level": 0
+      "file": "build-tdd/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "level": 2
     }
   ],
   "edges": [
     {
-      "from": ".devloop/S1-影响面与方案.md",
-      "to": ".devloop/静态盲区.json",
+      "from": "tip/tsf_tray.cpp",
+      "to": "tip/tip_internal.hpp",
       "symbols": [
-        "静态盲区"
+        "TextService",
+        "tip_internal"
       ]
     },
     {
-      "from": ".devloop/S1-影响面与方案.md",
-      "to": ".devloop/静态盲区.md",
+      "from": "tip/tsf_toolbar.cpp",
+      "to": "tip/tip_internal.hpp",
       "symbols": [
-        "静态盲区"
+        "TextService",
+        "tip_internal"
       ]
     },
     {
-      "from": ".devloop/S1-素材.md",
-      "to": ".devloop/静态盲区.json",
+      "from": "tip/tsf_toolbar.cpp",
+      "to": "framework/platform/win32/ui/ime_ui.cpp",
       "symbols": [
-        "静态盲区"
+        "ime_ui"
       ]
     },
     {
-      "from": ".devloop/S1-素材.md",
-      "to": ".devloop/静态盲区.md",
+      "from": "tip/tsf_toolbar.cpp",
+      "to": "framework/platform/win32/imm32/ime_ui.h",
       "symbols": [
-        "静态盲区"
+        "UiToolbarBridge",
+        "ime_ui"
       ]
     },
     {
-      "from": ".devloop/历史版本/S1-v1.md",
-      "to": ".devloop/静态盲区.json",
+      "from": "tip/tip_internal.hpp",
+      "to": "tip/tsf_tray.cpp",
       "symbols": [
-        "静态盲区"
+        "tsf_tray"
       ]
     },
     {
-      "from": ".devloop/历史版本/S1-v1.md",
-      "to": ".devloop/静态盲区.md",
+      "from": "tip/tip_internal.hpp",
+      "to": "tip/tsf_toolbar.cpp",
       "symbols": [
-        "静态盲区"
+        "tsf_toolbar"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/S0-确认单.md",
+      "from": "tip/tsf_text_service.cpp",
+      "to": "tip/tip_internal.hpp",
       "symbols": [
-        "S0-确认单"
+        "TextService",
+        "tip_internal"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/S0-需求澄清.md",
+      "from": "tip/tsf_key_sink.cpp",
+      "to": "tip/tip_internal.hpp",
       "symbols": [
-        "S0-需求澄清"
+        "FixedCharEditSession",
+        "TextService",
+        "tip_internal"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/S1-影响面与方案.md",
+      "from": "framework/platform/win32/ui/ime_ui.cpp",
+      "to": "framework/platform/win32/imm32/ime_ui.h",
       "symbols": [
-        "S1-影响面与方案"
+        "UiCounters",
+        "UiGeometry",
+        "UiToolbarBridge",
+        "ime_ui"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/S1-架构图.svg",
+      "from": "docs/DEFECTS.md",
+      "to": "tip/tsf_tray.cpp",
       "symbols": [
-        "S1-架构图"
+        "tsf_tray"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/S1-确认单.md",
+      "from": "docs/DEFECTS.md",
+      "to": "tip/tsf_toolbar.cpp",
       "symbols": [
-        "S1-确认单"
+        "tsf_toolbar"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/S1-素材.md",
+      "from": "docs/DEFECTS.md",
+      "to": "tip/tip_internal.hpp",
       "symbols": [
-        "S1-素材"
+        "TextService",
+        "tip_internal"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/S2-实现.md",
+      "from": "docs/DEFECTS.md",
+      "to": "tip/tsf_text_service.cpp",
       "symbols": [
-        "S2-实现"
+        "tsf_text_service"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/S2-确认单.md",
+      "from": "docs/DEFECTS.md",
+      "to": "tip/tsf_key_sink.cpp",
       "symbols": [
-        "S2-确认单"
+        "tsf_key_sink"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/S3-变更审计.md",
+      "from": "docs/DEFECTS.md",
+      "to": "framework/platform/win32/ui/ime_ui.cpp",
       "symbols": [
-        "S3-变更审计"
+        "ime_ui"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/S3-确认单.md",
+      "from": "docs/DEFECTS.md",
+      "to": "framework/platform/win32/imm32/ime_ui.h",
       "symbols": [
-        "S3-确认单"
+        "UiToolbarBridge",
+        "ime_ui"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/S4-文档同步.md",
+      "from": "m0/vm/libernt/evidence/tsf-t0/weasel-pilot/docprobe/tsf_text_service.cpp",
+      "to": "tip/tip_internal.hpp",
       "symbols": [
-        "S4-文档同步"
+        "TextService",
+        "tip_internal"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/S4-确认单.md",
+      "from": "m0/vm/libernt/evidence/tsf-t0/weasel-pilot/docprobe/tsf_key_sink.cpp",
+      "to": "tip/tip_internal.hpp",
       "symbols": [
-        "S4-确认单"
+        "FixedCharEditSession",
+        "TextService",
+        "tip_internal"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/实现质量.json",
+      "from": "m0/vm/win11/evidence/tsf-tip-win11/probe/instrument_probe.py",
+      "to": "tip/tip_internal.hpp",
       "symbols": [
-        "实现质量"
+        "ClassFactory",
+        "FixedCharEditSession",
+        "tip_internal"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/实现质量.md",
+      "from": "m0/vm/win11/evidence/tsf-tip-win11/probe/instrument_probe.py",
+      "to": "tip/tsf_text_service.cpp",
       "symbols": [
-        "实现质量"
+        "tsf_text_service"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/看板-S0.html",
+      "from": "m0/vm/win11/evidence/tsf-tip-win11/probe/instrument_probe.py",
+      "to": "tip/tsf_key_sink.cpp",
       "symbols": [
-        "看板-S0"
+        "tsf_key_sink"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/看板-S1.html",
+      "from": "tools/check_core.py",
+      "to": "framework/platform/win32/ui/ime_ui.cpp",
       "symbols": [
-        "看板-S1"
+        "ime_ui"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/看板-S2.html",
+      "from": "tools/check_core.py",
+      "to": "framework/platform/win32/imm32/ime_ui.h",
       "symbols": [
-        "看板-S2"
+        "UiGeometry"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/看板-S3.html",
+      "from": "tools/check_m1.py",
+      "to": "tip/tip_internal.hpp",
       "symbols": [
-        "看板-S3"
+        "TextService",
+        "tip_internal"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/看板-S4.html",
+      "from": "tools/check_m1.py",
+      "to": "framework/platform/win32/ui/ime_ui.cpp",
       "symbols": [
-        "看板-S4"
+        "ime_ui"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/看板-S5.html",
+      "from": "tools/syntax_stub/windows.h",
+      "to": "framework/platform/win32/ui/ime_ui.cpp",
       "symbols": [
-        "看板-S5"
+        "ime_ui"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/看板-S6.html",
+      "from": "tests/ui_context_test.cpp",
+      "to": "framework/platform/win32/imm32/ime_ui.h",
       "symbols": [
-        "看板-S6"
+        "UiGeometry"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/静态盲区.json",
+      "from": "framework/include/imfw/scheme.hpp",
+      "to": "framework/platform/win32/ui/ime_ui.cpp",
       "symbols": [
-        "静态盲区"
+        "ime_ui"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v1.md",
-      "to": ".devloop/静态盲区.md",
+      "from": "framework/platform/win32/imm32/win32_host.cpp",
+      "to": "framework/platform/win32/ui/ime_ui.cpp",
       "symbols": [
-        "静态盲区"
+        "ime_ui"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v2.md",
-      "to": ".devloop/S2-实现.md",
+      "from": "framework/platform/win32/imm32/win32_host.cpp",
+      "to": "framework/platform/win32/imm32/ime_ui.h",
       "symbols": [
-        "S2-实现"
+        "UiCounters",
+        "UiGeometry"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v2.md",
-      "to": ".devloop/实现质量.json",
+      "from": "framework/platform/win32/imm32/imm_entry.cpp",
+      "to": "framework/platform/win32/ui/ime_ui.cpp",
       "symbols": [
-        "实现质量"
+        "ime_ui"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v2.md",
-      "to": ".devloop/实现质量.md",
+      "from": "framework/platform/win32/ui/composition_window.cpp",
+      "to": "framework/platform/win32/ui/ime_ui.cpp",
       "symbols": [
-        "实现质量"
+        "ime_ui"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v2.md",
-      "to": ".devloop/看板-S0.html",
+      "from": "framework/platform/win32/ui/ui_session_context.hpp",
+      "to": "framework/platform/win32/ui/ime_ui.cpp",
       "symbols": [
-        "看板-S0"
+        "ime_ui"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v2.md",
-      "to": ".devloop/看板-S1.html",
+      "from": "framework/platform/win32/ui/ui_session_context.hpp",
+      "to": "framework/platform/win32/imm32/ime_ui.h",
       "symbols": [
-        "看板-S1"
+        "UiGeometry",
+        "UiToolbarBridge"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v2.md",
-      "to": ".devloop/看板-S2.html",
+      "from": "framework/platform/win32/tsf/tsf_session.cpp",
+      "to": "framework/platform/win32/ui/ime_ui.cpp",
       "symbols": [
-        "看板-S2"
+        "ime_ui"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v2.md",
-      "to": ".devloop/看板-S3.html",
+      "from": "tip/tsf_server.cpp",
+      "to": "tip/tip_internal.hpp",
       "symbols": [
-        "看板-S3"
+        "ClassFactory",
+        "TextService",
+        "tip_internal"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v2.md",
-      "to": ".devloop/看板-S4.html",
+      "from": "tip/tsf_edit_session.cpp",
+      "to": "tip/tip_internal.hpp",
       "symbols": [
-        "看板-S4"
+        "FixedCharEditSession",
+        "tip_internal"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v2.md",
-      "to": ".devloop/看板-S5.html",
+      "from": "tip/tsf_register.cpp",
+      "to": "tip/tip_internal.hpp",
       "symbols": [
-        "看板-S5"
+        "tip_internal"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v2.md",
-      "to": ".devloop/看板-S6.html",
+      "from": "m0/vm/qmp.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "看板-S6"
+        "read"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v2.md",
-      "to": ".devloop/静态盲区.json",
+      "from": "m0/vm/guestctl_e2e_test.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "静态盲区"
+        "check",
+        "read"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v2.md",
-      "to": ".devloop/静态盲区.md",
+      "from": "m0/vm/ftp_receive.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "静态盲区"
+        "read"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/S0-确认单.md",
+      "from": "m0/vm/k0_step.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "S0-确认单"
+        "check"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/S0-需求澄清.md",
+      "from": "m0/vm/m3_paragraph.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "S0-需求澄清"
+        "read"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/S1-影响面与方案.md",
+      "from": "m0/vm/make_tools_iso.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "S1-影响面与方案"
+        "read"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/S1-架构图.svg",
+      "from": "m0/vm/p19_step.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "S1-架构图"
+        "read"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/S1-确认单.md",
+      "from": "m0/vm/switchlayout.c",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "S1-确认单"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/S1-素材.md",
+      "from": "m0/vm/ginject.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "S1-素材"
+        "check",
+        "read"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/S2-实现.md",
+      "from": "m0/vm/noVNC-1.5.0/app/ui.js",
+      "to": "tools/check_core.py",
       "symbols": [
-        "S2-实现"
+        "check",
+        "read"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/S2-确认单.md",
+      "from": "m0/vm/noVNC-1.5.0/app/webutil.js",
+      "to": "tools/check_core.py",
       "symbols": [
-        "S2-确认单"
+        "read"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/S3-变更审计.md",
+      "from": "m0/vm/noVNC-1.5.0/core/rfb.js",
+      "to": "framework/include/imfw/scheme.hpp",
       "symbols": [
-        "S3-变更审计"
+        "scheme"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/S3-确认单.md",
+      "from": "m0/vm/noVNC-1.5.0/core/rfb.js",
+      "to": "tools/check_core.py",
       "symbols": [
-        "S3-确认单"
+        "check",
+        "read"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/S4-文档同步.md",
+      "from": "m0/vm/noVNC-1.5.0/core/websock.js",
+      "to": "tools/check_core.py",
       "symbols": [
-        "S4-文档同步"
+        "read"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/S4-确认单.md",
+      "from": "m0/vm/noVNC-1.5.0/core/util/browser.js",
+      "to": "framework/include/imfw/scheme.hpp",
       "symbols": [
-        "S4-确认单"
+        "scheme"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/实现质量.json",
+      "from": "m0/vm/noVNC-1.5.0/core/util/cursor.js",
+      "to": "tools/check_core.py",
       "symbols": [
-        "实现质量"
+        "check"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/实现质量.md",
+      "from": "m0/vm/noVNC-1.5.0/snap/local/svc_wrapper.sh",
+      "to": "tools/check_core.py",
       "symbols": [
-        "实现质量"
+        "check",
+        "read"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/看板-S0.html",
+      "from": "m0/vm/noVNC-1.5.0/tests/test.browser.js",
+      "to": "tools/check_core.py",
       "symbols": [
-        "看板-S0"
+        "read"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/看板-S1.html",
+      "from": "m0/vm/noVNC-1.5.0/tests/test.helper.js",
+      "to": "tools/check_core.py",
       "symbols": [
-        "看板-S1"
+        "read"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/看板-S2.html",
+      "from": "m0/vm/noVNC-1.5.0/tests/test.keyboard.js",
+      "to": "tools/check_core.py",
       "symbols": [
-        "看板-S2"
+        "read"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/看板-S3.html",
+      "from": "m0/vm/noVNC-1.5.0/tests/test.localization.js",
+      "to": "tools/check_core.py",
       "symbols": [
-        "看板-S3"
+        "read"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/看板-S4.html",
+      "from": "m0/vm/noVNC-1.5.0/tests/test.rfb.js",
+      "to": "framework/include/imfw/scheme.hpp",
       "symbols": [
-        "看板-S4"
+        "scheme"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/看板-S5.html",
+      "from": "m0/vm/noVNC-1.5.0/tests/test.rfb.js",
+      "to": "tools/check_core.py",
       "symbols": [
-        "看板-S5"
+        "read"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/看板-S6.html",
+      "from": "m0/vm/noVNC-1.5.0/tests/test.websock.js",
+      "to": "tools/check_core.py",
       "symbols": [
-        "看板-S6"
+        "read"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/静态盲区.json",
+      "from": "m0/vm/noVNC-1.5.0/tests/test.webutil.js",
+      "to": "tools/check_core.py",
       "symbols": [
-        "静态盲区"
+        "read"
       ]
     },
     {
-      "from": ".devloop/历史版本/S3-v3.md",
-      "to": ".devloop/静态盲区.md",
+      "from": "m0/vm/haiku/start-haiku.sh",
+      "to": "tools/check_core.py",
       "symbols": [
-        "静态盲区"
+        "check"
       ]
     },
     {
-      "from": ".devloop/历史版本/S4-v1.md",
-      "to": ".devloop/文档基线.md",
+      "from": "m0/vm/libernt/evidence/tsf-t0/retest-20261210/probe-state-src.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "文档基线"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/历史版本/S7-v1.md",
-      "to": ".devloop/验证报告.md",
+      "from": "m0/vm/libernt/evidence/tsf-t0/retest-20261210/probe-activate-src.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "验证报告"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/历史版本/S7-v2.md",
-      "to": ".devloop/验证报告.md",
+      "from": "m0/vm/libernt/evidence/tsf-t0/retest-20261210/imfile-experiment/cicero-probe-src.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "验证报告"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/实现质量.md",
-      "to": ".devloop/实现质量.json",
+      "from": "m0/vm/libernt/evidence/tsf-t0/weasel-pilot/src/wphook.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "实现质量"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/文档漂移.json",
-      "to": ".devloop/S2-实现.md",
+      "from": "m0/vm/libernt/evidence/tsf-t0/weasel-pilot/src/wpload.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "S2-实现"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板-S0.html",
-      "to": ".devloop/S0-需求澄清.md",
+      "from": "m0/vm/libernt/evidence/tsf-t0/weasel-pilot/src/wptest.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "S0-需求澄清"
+        "MSG",
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板-S1.html",
-      "to": ".devloop/S1-影响面与方案.md",
+      "from": "m0/vm/libernt/evidence/tsf-t0/weasel-pilot/src/wpact.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "S1-影响面与方案"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板-S1.html",
-      "to": ".devloop/静态盲区.json",
+      "from": "m0/vm/libernt/evidence/tsf-t0/weasel-pilot/src/wpfront.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "静态盲区"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板-S1.html",
-      "to": ".devloop/静态盲区.md",
+      "from": "m0/vm/libernt/evidence/tsf-t0/weasel-pilot/src/docprobe.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "静态盲区"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板-S2.html",
-      "to": ".devloop/S2-实现.md",
+      "from": "m0/vm/libernt/evidence/tsf-t0/weasel-pilot/src/docprobe.cpp",
+      "to": "tools/check_core.py",
       "symbols": [
-        "S2-实现"
+        "read"
       ]
     },
     {
-      "from": ".devloop/看板-S3.html",
-      "to": ".devloop/S3-变更审计.md",
+      "from": "m0/vm/libernt/evidence/tsf-t0/weasel-pilot/src/sinkprobe.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "S3-变更审计"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板-S3.html",
-      "to": ".devloop/实现质量.json",
+      "from": "m0/vm/libernt/evidence/tsf-t0/mozc-path/src/mozcpath.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "实现质量"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板-S3.html",
-      "to": ".devloop/实现质量.md",
+      "from": "m0/vm/libernt/evidence/tsf-t0/mozc-path/src/mozcpath.cpp",
+      "to": "tools/check_core.py",
       "symbols": [
-        "实现质量"
+        "check"
       ]
     },
     {
-      "from": ".devloop/看板-S3.html",
-      "to": ".devloop/看板-S0.html",
+      "from": "m0/vm/libernt/evidence/tsf-t0/mozc-path/src/directact.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "看板-S0"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板-S3.html",
-      "to": ".devloop/看板-S1.html",
+      "from": "m0/vm/libernt/evidence/tsf-t0/mozc-path/src/manualcoc.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "看板-S1"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板-S3.html",
-      "to": ".devloop/看板-S2.html",
+      "from": "m0/vm/libernt/evidence/tsf-t0/mozc-path/src/manualcoc_fixed.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "看板-S2"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板-S3.html",
-      "to": ".devloop/看板-S4.html",
+      "from": "m0/vm/libernt/evidence/tsf-t0/iid-fix/src/regprobe.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "看板-S4"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板-S3.html",
-      "to": ".devloop/看板-S5.html",
+      "from": "m0/vm/libernt/evidence/tsf-t0/iid-fix/src/iidprobe.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "看板-S5"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板-S3.html",
-      "to": ".devloop/看板-S6.html",
+      "from": "m0/vm/libernt/evidence/tsf-t0/harness-s6/06-layout.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "看板-S6"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板-S3.html",
-      "to": ".devloop/静态盲区.json",
+      "from": "m0/vm/win11/keys.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "静态盲区"
+        "check"
       ]
     },
     {
-      "from": ".devloop/看板-S3.html",
-      "to": ".devloop/静态盲区.md",
+      "from": "m0/vm/win11/evidence/tsf-tip-win11/src/installtip.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "静态盲区"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板-S4.html",
-      "to": ".devloop/S4-文档同步.md",
+      "from": "m0/vm/win11/evidence/tsf-tip-win11/src/activatetip.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "S4-文档同步"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板-S4.html",
-      "to": ".devloop/文档基线.md",
+      "from": "m0/vm/win11/evidence/tsf-tip-win11/src/comprobe.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "文档基线"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板-S5.html",
-      "to": ".devloop/S5-健康检查.md",
+      "from": "m0/vm/win11/evidence/tsf-tip-win11/src/profiles.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "S5-健康检查"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板-S7.html",
-      "to": ".devloop/S7-提交清单.json",
+      "from": "m0/vm/win11/evidence/tsf-tip-win11/coexist-20261214/activatetip.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "S7-提交清单"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板-S7.html",
-      "to": ".devloop/S7-提交清单.md",
+      "from": "m0/vm/win11/evidence/tsf-tip-win11/coexist-20261214/profiles.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "S7-提交清单"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板-S7.html",
-      "to": ".devloop/验证报告.md",
+      "from": "m0/share/wpfront.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "验证报告"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板.html",
-      "to": ".devloop/实现质量.json",
+      "from": "m0/share/wpact.cpp",
+      "to": "tools/syntax_stub/windows.h",
       "symbols": [
-        "实现质量"
+        "windows"
       ]
     },
     {
-      "from": ".devloop/看板.html",
-      "to": ".devloop/实现质量.md",
+      "from": "m0/analysis/lexicon-order/preview_ranks.py",
+      "to": "framework/include/imfw/scheme.hpp",
       "symbols": [
-        "实现质量"
+        "scheme"
       ]
     },
     {
-      "from": ".devloop/看板.html",
-      "to": ".devloop/文档基线.md",
+      "from": "m0/analysis/name-coverage/build_fill_chars.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "文档基线"
+        "check"
       ]
     },
     {
-      "from": ".devloop/看板.html",
-      "to": ".devloop/看板-S0.html",
+      "from": "m0/analysis/name-coverage/evaluate.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "看板-S0"
+        "summary"
       ]
     },
     {
-      "from": ".devloop/看板.html",
-      "to": ".devloop/看板-S1.html",
+      "from": "m0/analysis/name-coverage/evaluate_alipay_gb18030.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "看板-S1"
+        "summary"
       ]
     },
     {
-      "from": ".devloop/看板.html",
-      "to": ".devloop/看板-S2.html",
+      "from": "m0/analysis/name-coverage/evaluate_vurls.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "看板-S2"
+        "summary"
       ]
     },
     {
-      "from": ".devloop/看板.html",
-      "to": ".devloop/看板-S3.html",
+      "from": "m0/analysis/name-coverage/fetch_zdic_pinyin.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "看板-S3"
+        "read"
       ]
     },
     {
-      "from": ".devloop/看板.html",
-      "to": ".devloop/看板-S4.html",
+      "from": "m0/analysis/name-coverage/fetch_zdic_resume.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "看板-S4"
+        "read"
       ]
     },
     {
-      "from": ".devloop/看板.html",
-      "to": ".devloop/看板-S5.html",
+      "from": "m0/analysis/name-coverage/probe_dicts.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "看板-S5"
+        "read"
       ]
     },
     {
-      "from": ".devloop/看板.html",
-      "to": ".devloop/看板-S6.html",
+      "from": "m0/analysis/name-coverage/probe_trad_source.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "看板-S6"
+        "summary"
       ]
     },
     {
-      "from": ".devloop/看板.html",
-      "to": ".devloop/静态盲区.json",
+      "from": "m0/analysis/name-coverage/probe_unihan_variants.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "静态盲区"
+        "read"
       ]
     },
     {
-      "from": ".devloop/看板.html",
-      "to": ".devloop/静态盲区.md",
+      "from": "m0/analysis/name-coverage/probe_zdic.py",
+      "to": "tools/check_core.py",
       "symbols": [
-        "静态盲区"
+        "read"
+      ]
+    },
+    {
+      "from": "m0/analysis/name-coverage/probe_zdic_sample.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "m0/analysis/name-coverage/resolve_two_hop.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "ime/rospinyin.h",
+      "to": "tools/check_m1.py",
+      "symbols": [
+        "check_m1"
+      ]
+    },
+    {
+      "from": "ime/scheme_reg.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "ime/scheme_reg_toy.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "tools/ime_chain_diff.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "summary"
+      ]
+    },
+    {
+      "from": "tools/compare_ime.py",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "SIZE"
+      ]
+    },
+    {
+      "from": "tools/compare_ime.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "tools/artifact_hashes.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "tools/check_docs.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "Checker",
+        "check",
+        "read",
+        "summary"
+      ]
+    },
+    {
+      "from": "tools/check_release_version.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "tools/check_release_version.py",
+      "to": "tools/check_m1.py",
+      "symbols": [
+        "check_m1"
+      ]
+    },
+    {
+      "from": "tools/make_release.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "tools/check_icons.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "Checker",
+        "check",
+        "read",
+        "summary"
+      ]
+    },
+    {
+      "from": "tools/verify_t0_iid.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tools/verify_t0_iid.py",
+      "to": "tools/check_m1.py",
+      "symbols": [
+        "check_m1"
+      ]
+    },
+    {
+      "from": "tools/push_via_api.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "tools/seams.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "strip_comments"
+      ]
+    },
+    {
+      "from": "tools/seams.py",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "tools/seams.py",
+      "to": "tools/check_m1.py",
+      "symbols": [
+        "check_m1"
+      ]
+    },
+    {
+      "from": "tools/seams.py",
+      "to": "framework/platform/win32/imm32/win32_host.cpp",
+      "symbols": [
+        "win32_host"
+      ]
+    },
+    {
+      "from": "tools/seams.py",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
+      "symbols": [
+        "imm_entry"
+      ]
+    },
+    {
+      "from": "tools/syntax_stub/imm.h",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/syntax_stub/imm.h",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tools/install-rospinyin/gui_logic.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "tools/install-rospinyin/gui.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "MSG",
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/install-rospinyin/gui.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "tools/install-rospinyin/install.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "WIN32_FILE_ATTRIBUTE_DATA",
+        "WNDCLASSEXW",
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/install-rospinyin/install.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "tools/install-rospinyin/install.cpp",
+      "to": "tools/check_m1.py",
+      "symbols": [
+        "check_m1"
+      ]
+    },
+    {
+      "from": "tools/install-rospinyin/tip_guids.hpp",
+      "to": "tools/check_m1.py",
+      "symbols": [
+        "check_m1"
+      ]
+    },
+    {
+      "from": "tools/httpdl/http_dl.c",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tools/mkdat/fetch_data.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "tools/mkdat/export_cmap.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "tools/rhash/rhash.c",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/rhash/rhash.c",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "tools/workarea_probe/workarea_probe.c",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "RECT",
+        "SIZE",
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/workarea_probe/wintree_probe.c",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "RECT",
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/workarea_probe/wintree_probe.c",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "tools/workarea_probe/hit_probe.c",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "POINT",
+        "RECT",
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/workarea_probe/dat_probe.c",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/workarea_probe/dat_probe.c",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "tools/workarea_probe/ime_reg_probe.c",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/workarea_probe/ime_reg_probe.c",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "tools/workarea_probe/toggle_probe.c",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/fonts/build_rose_symbol.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "tools/fonts/fetch_wenjin.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "tools/glyph-probe/glyph_probe_logic.hpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/glyph-probe/glyph_probe.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "MSG",
+        "PAINTSTRUCT",
+        "RECT",
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/glyph-probe/ftpput.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/glyph-probe/ftpput.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "tools/shared/rose_symbol_cleanup.hpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/shared/rose_symbol_cleanup.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "tools/shared/rose_symbol_install.hpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/shared/rose_symbol_install.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "check_core"
+      ]
+    },
+    {
+      "from": "tools/tip-harness/harness_log.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/tip-harness/harness_log.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "summary"
+      ]
+    },
+    {
+      "from": "tools/tip-harness/imm32_watch.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/tip-harness/imm32_watch.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "tools/tip-harness/tsf_probe.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/tip-harness/tsf_probe.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "tools/tip-harness/main.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "MSG",
+        "WNDCLASSEXW",
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/tip-harness/main.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "tools/tip-harness/run-on-guest.sh",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "summary"
+      ]
+    },
+    {
+      "from": "tools/lexeval/lexeval.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "tools/ginject/ginject.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "tools/ginject/ginject.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "GUITHREADINFO",
+        "windows"
+      ]
+    },
+    {
+      "from": "tools/ginject/deploy-on-guest.sh",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "tests/check_mkdat.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/candidate_pager_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "tests/code_table_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "tests/scheme_registry_test.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "tests/scheme_registry_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/toy_scheme_test.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "tests/toy_scheme_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/host_smoke_test.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "tests/host_smoke_test.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tests/host_smoke_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/key_route_test.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "tests/key_route_test.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tests/key_route_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/toolbar_text_test.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "tests/toolbar_text_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/builtin_gate_test.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tests/builtin_gate_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/scheme_test.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "tests/scheme_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/scheme_test.cpp",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
+      "symbols": [
+        "imm_entry"
+      ]
+    },
+    {
+      "from": "tests/punctuation_test.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tests/punctuation_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/glyph_probe_logic_test.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tests/glyph_probe_logic_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "tests/glyph_plane_test.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tests/glyph_plane_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/lexicon_guard_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/emit_text_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/emit_text_test.cpp",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
+      "symbols": [
+        "imm_entry"
+      ]
+    },
+    {
+      "from": "tests/key_char_test.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tests/key_char_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/utf8_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/sentence_decode_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/session_m5_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/user_data_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/settings_test.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "tests/settings_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "tests/ui_backend_test.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tests/ui_backend_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/toolbar_state_test.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "tests/toolbar_state_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/character_width_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/soft_keyboard_data_test.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tests/soft_keyboard_data_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/host_key_test.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "tests/host_key_test.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tests/host_key_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/installer_logic_test.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tests/installer_logic_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/pinyin_session_test.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "tests/pinyin_session_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/pinyin_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "tests/soft_key_press_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/tools/check_shape_dat.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "summary"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/fetch_tables.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/make_pack.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/tools/mkdat-shape/mkdat_shape.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/tools/install-gui/gui.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "MSG",
+        "windows"
+      ]
+    },
+    {
+      "from": "xingma/tools/install-gui/gui.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/tools/install/install.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "xingma/tools/table-config/main_cli.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "xingma/tools/table-config/main_cli.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/tools/table-config/main_gui.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "CREATESTRUCTW",
+        "MSG",
+        "windows"
+      ]
+    },
+    {
+      "from": "xingma/tools/table-config/main_gui.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/tools/table-convert/rime2csv.py",
+      "to": "m0/vm/win11/evidence/tsf-tip-win11/probe/instrument_probe.py",
+      "symbols": [
+        "patch"
+      ]
+    },
+    {
+      "from": "xingma/ime/scheme_reg.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "xingma/ime/scheme_reg.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/install_gui_logic.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/shape_dat_format.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/shape_session.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/shape_store.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/shape_store.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/table_io.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "summary"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/table_registry.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/table_registry_win.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/table_source_win.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/shape_scheme.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "UiCapabilities",
+        "scheme"
+      ]
+    },
+    {
+      "from": "xingma/include/roxingma/shape_scheme.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/src/dat_writer.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "xingma/src/shape_store.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/src/table_io.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "xingma/src/table_registry_win.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "xingma/src/table_registry_win.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/src/table_source_win.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "xingma/src/table_source_win.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/src/shape_scheme.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "UiCapabilities"
+      ]
+    },
+    {
+      "from": "xingma/src/shape_scheme.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "xingma/tests/data_pack_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "xingma/tests/install_gui_logic_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "xingma/tests/installer_steps_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "xingma/tests/scheme_store_test.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "xingma/tests/scheme_store_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/tests/shape_session_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "xingma/tests/shape_table_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "xingma/tests/table_io_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "xingma/tests/table_registry_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "xingma/tests/scheme_contract_test.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "xingma/tests/scheme_contract_test.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "UiCapabilities",
+        "scheme"
+      ]
+    },
+    {
+      "from": "xingma/host/settings_store_win.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "xingma/host/settings_store_win.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/intent.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/toolbar_text.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/toolbar_text.hpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/punctuation.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/glyph_plane.hpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/trace_stamp.hpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/settings.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/character_width.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/candidate_pager.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/candidate_pager.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/code_table.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/code_table.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/dat_format.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/engine.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/host.hpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/host.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/host.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/host.hpp",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
+      "symbols": [
+        "imm_entry"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/port.hpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "CRITICAL_SECTION",
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/port.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/rose_symbol_font.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/scheme_registry.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/session.hpp",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
+      "symbols": [
+        "imm_entry"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/session_state.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/settings_ui.hpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/settings_ui.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/ui_backend.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check_core"
+      ]
+    },
+    {
+      "from": "framework/include/imfw/ui_backend.hpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/src/code_table.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "framework/src/scheme_registry.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "CRITICAL_SECTION",
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/src/scheme_registry.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/src/scheme_registry.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "framework/src/key_route.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/src/toolbar_text.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/src/host_key.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/src/host_key.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "framework/src/host_key.cpp",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
+      "symbols": [
+        "imm_entry"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/port_win32.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "CRITICAL_SECTION",
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/dllmain.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/dllmain.cpp",
+      "to": "tools/check_m1.py",
+      "symbols": [
+        "check_m1"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/dllmain.cpp",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
+      "symbols": [
+        "imm_entry"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/imm32_abi.h",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/session_store.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "CRITICAL_SECTION",
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/session_store.cpp",
+      "to": "framework/platform/win32/tsf/tsf_session.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/session_store.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/session_store.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/session_store.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/ui_server.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/ui_server.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "WNDCLASSEXW",
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/trace_line.h",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
+      "symbols": [
+        "imm_entry"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/trace_line.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/key_char_win32.hpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/win32_host.h",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/key_translate.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/key_translate.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/key_translate.cpp",
+      "to": "framework/platform/win32/imm32/imm_entry.cpp",
+      "symbols": [
+        "imm_entry"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/ime_host.h",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/ime_host.h",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/imm32/ime_host.h",
+      "to": "framework/platform/win32/ui/ui_session_context.hpp",
+      "symbols": [
+        "ui_session_context"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/candidate_window.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "RECT",
+        "SIZE",
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/candidate_window.h",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/candidate_window.h",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "RECT"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/composition_window.h",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/composition_window.h",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "RECT"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/toolbar.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "RECT",
+        "SIZE",
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/toolbar.h",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/toolbar.h",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "RECT"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/settings_dialog.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "CREATESTRUCTW",
+        "MSG",
+        "WNDCLASSEXW",
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/settings_dialog.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/settings_dialog.h",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/settings_dialog.h",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/settings_dialog_win.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/settings_dialog_win.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/toolbar_state.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/toolbar_window.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "POINT",
+        "RECT",
+        "SIZE",
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/toolbar_window.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/toolbar_window.h",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "RECT",
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/toolbar_window.h",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/toolbar_window.h",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/soft_keyboard.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "POINT",
+        "RECT",
+        "SIZE",
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/soft_keyboard.cpp",
+      "to": "tools/check_m1.py",
+      "symbols": [
+        "check_m1"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/soft_keyboard.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/soft_keyboard.h",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/soft_keyboard.h",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "RECT",
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/soft_keyboard_vk_win32.hpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/ui_window.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "PAINTSTRUCT",
+        "POINT",
+        "RECT",
+        "SIZE",
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/ui_window.cpp",
+      "to": "framework/platform/win32/ui/ui_session_context.hpp",
+      "symbols": [
+        "UiRuntime",
+        "ui_session_context"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/ui_window.h",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "RECT",
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/ui_window.h",
+      "to": "framework/platform/win32/ui/ui_session_context.hpp",
+      "symbols": [
+        "UiRuntime",
+        "ui_session_context"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/ui_window.h",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/ui_window.h",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/ui/ui_instance.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/tsf/tsf_session.hpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "POINT",
+        "windows"
+      ]
+    },
+    {
+      "from": "framework/platform/win32/tsf/tsf_key_map.hpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "pinyin/include/rospinyin/dat_source.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "pinyin/include/rospinyin/dat_source.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "pinyin/include/rospinyin/lexicon_guard.hpp",
+      "to": "tools/check_m1.py",
+      "symbols": [
+        "check_m1"
+      ]
+    },
+    {
+      "from": "pinyin/include/rospinyin/lexicon_guard.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "pinyin/include/rospinyin/pinyin.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "pinyin/include/rospinyin/pinyin_session.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "pinyin/include/rospinyin/scheme.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "pinyin/include/rospinyin/scheme.hpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "pinyin/include/rospinyin/user_lexicon.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "pinyin/src/dat_source.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "pinyin/src/scheme.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "pinyin/src/scheme.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "pinyin/src/scheme.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "pinyin/host/dat_source_win.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "pinyin/host/dat_source_win.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "pinyin/host/dat_source_win.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "pinyin/host/user_data_win.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "pinyin/host/user_data_win.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "pinyin/host/user_data_win.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "pinyin/host/settings_store_win.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "pinyin/host/settings_store_win.cpp",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "docs/icos/ui-icons/_build/validate.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "read"
+      ]
+    },
+    {
+      "from": "docs/icos/ui-icons/_build/draw_ui_icons.py",
+      "to": "tools/check_core.py",
+      "symbols": [
+        "check",
+        "read"
+      ]
+    },
+    {
+      "from": "samples/toy-scheme/toy_scheme.cpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "samples/toy-scheme/toy_scheme.hpp",
+      "to": "m0/vm/win11/evidence/tsf-tip-win11/probe/instrument_probe.py",
+      "symbols": [
+        "patch"
+      ]
+    },
+    {
+      "from": "samples/toy-scheme/toy_scheme.hpp",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "Scheme",
+        "scheme"
+      ]
+    },
+    {
+      "from": "build-standalone/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "build-standalone/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "to": "framework/platform/win32/tsf/tsf_session.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-standalone/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "build-standalone/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "framework/platform/win32/tsf/tsf_session.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-tdd/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "build-tdd/CMakeFiles/4.5.0/CompilerIdC/CMakeCCompilerId.c",
+      "to": "framework/platform/win32/tsf/tsf_session.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-tdd/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "build-tdd/CMakeFiles/4.5.0/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "framework/platform/win32/tsf/tsf_session.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-tdd/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "build-tdd/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "to": "framework/platform/win32/tsf/tsf_session.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-tdd/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "build-tdd/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "framework/platform/win32/tsf/tsf_session.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "build-cross/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "to": "framework/platform/win32/tsf/tsf_session.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "build-cross/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "framework/platform/win32/tsf/tsf_session.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "build-host-off/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "to": "framework/platform/win32/tsf/tsf_session.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "build-host-off/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "framework/platform/win32/tsf/tsf_session.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-scheme.dir/compiler_depend.ts",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-scheme-registry.dir/compiler_depend.ts",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "build-host-off/tests/CMakeFiles/rospinyin-toy-scheme.dir/compiler_depend.ts",
+      "to": "framework/include/imfw/scheme.hpp",
+      "symbols": [
+        "scheme"
+      ]
+    },
+    {
+      "from": "build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "build-haiku/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "to": "framework/platform/win32/tsf/tsf_session.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "build-haiku/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "framework/platform/win32/tsf/tsf_session.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-cross64/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "build-cross64/CMakeFiles/4.5.1/CompilerIdC/CMakeCCompilerId.c",
+      "to": "framework/platform/win32/tsf/tsf_session.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "build-cross64/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "build-cross64/CMakeFiles/4.5.1/CompilerIdCXX/CMakeCXXCompilerId.cpp",
+      "to": "framework/platform/win32/tsf/tsf_session.cpp",
+      "symbols": [
+        "Store"
+      ]
+    },
+    {
+      "from": "tip/tsf_probe.cpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
+      ]
+    },
+    {
+      "from": "tip/guids.hpp",
+      "to": "tools/syntax_stub/windows.h",
+      "symbols": [
+        "windows"
       ]
     }
   ],
-  "truncated": 29
+  "truncated": 245
 }

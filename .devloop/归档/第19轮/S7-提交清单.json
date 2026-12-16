@@ -1,0 +1,18 @@
+{
+  "generated_at": "2026-12-11 15:32:00",
+  "token": "3fee7c559f8847ca",
+  "message": "fix(tip): 改正 IClassFactory IID 前提错值，修复 T0 提交链崩溃\n\n两处根因（Win11 x64 实测闭环）：\n- tip/guids.hpp：kIidIClassFactory 的 Data1 由 0x101 改为标准值 0x1。\n  错值使系统按标准 IID 查不到工厂，TIP 对象从不创建，任何激活路径都空转。\n  补两条 static_assert 锁死 IID_IClassFactory 与 IID_ITfEditSession。\n- tip/tsf_edit_session.cpp：DoEditSession 调 InsertTextAtSelection 时把\n  TF_IAF_APPEND 当 flags 传、同时传非空 *prgRange，触发\n  textinputframework.dll 0xc0000005 崩溃；改为 flags=0。QueryInterface\n  补认 IID_ITfEditSession，否则编辑会话请求被系统丢弃。\n\n门禁：check_m1 148 到 151（T0-R10/R10b/R11 禁 TF_IAF_APPEND、锁 flags=0、\nQI 必须认 IID_ITfEditSession）；新增 tools/verify_t0_iid.py 集中 AC1-AC8，\n支持 --vm-root / --strict-evidence 与「未验 vs 未通过」分列。\n\n验收：Win11 x64 记事本按 a 上屏小写 a（1 字符）、目标进程加载修复 DLL、\n无新崩溃；6084 LiberNT 本轮未复验，保留「平台无触发者」历史结论。\n不 bump 版本、不打 tag、不出安装包。",
+  "files": [
+    "docs/plan/CROSSCUTTING-SCHEDULE.md",
+    "libernt/DEVELOPMENT-PLAN.md",
+    "tip/guids.hpp",
+    "tip/tsf_edit_session.cpp",
+    "tip/tsf_register.cpp",
+    "tools/check_m1.py",
+    "tools/verify_t0_iid.py"
+  ],
+  "major": true,
+  "suggested_tag": "",
+  "head": "477d699c5e3b7dfd20c5f2a0afda68df7a1e1685",
+  "worktree": "2eb038921f59f00f"
+}

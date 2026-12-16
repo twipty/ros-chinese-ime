@@ -1,96 +1,54 @@
 {
-  "hash": "b4a2856a99bf06ee",
+  "hash": "94f8d7547ac0636f",
   "items": [
     {
       "id": "K1",
       "type": "禁止",
-      "text": "不改冻结的 TIP 身份（CLSID / Profile GUID），否则已注册 guest 会留孤儿 Profile",
-      "quote": "上轮报告 §判定",
-      "anchor": "`kClsidRosPinyinTip\\"
+      "text": "共享层（`framework/platform/win32/ui/`、`framework/platform/win32/imm32/`）在桥为空时对 IMM32/ReactOS 的行为与现状完全等价；新逻辑只允许在 TIP 侧（`tip/`）启用",
+      "quote": "「不影响其他平台」（弹窗：「IMM32 路径零回归（推荐）」）",
+      "anchor": "人工核对（范围 `^framework/platform/win32/`）"
     },
     {
       "id": "K2",
       "type": "禁止",
-      "text": "不动码表/冻结资产，不刷 `rospinyin.dat`、不跑 `tools/mkdat`",
-      "quote": "项目长期纪律",
-      "anchor": "`rospinyin\\.dat\\"
+      "text": "不改 `ime/` 目录（IMM32 IME 实现）",
+      "quote": "「不影响其他平台」（弹窗：「IMM32 路径零回归（推荐）」）",
+      "anchor": "`^ime/`"
     },
     {
       "id": "K3",
-      "type": "必须",
-      "text": "只改常量值，不放宽 `DllGetClassObject` / `ClassFactory::QueryInterface` 的语义",
-      "quote": "「改正值 + 断言钉死」",
-      "anchor": "`DllGetClassObject\\"
+      "type": "禁止",
+      "text": "共享层不新增对 `shell32` 等平台库的链接依赖；`shell32` 只在 `tip/CMakeLists.txt` 链接",
+      "quote": "「不影响其他平台」（弹窗：「IMM32 路径零回归（推荐）」）",
+      "anchor": "`^framework/.*CMakeLists\\.txt$`"
     },
     {
       "id": "K4",
       "type": "禁止",
-      "text": "不 bump 版本、不打 tag、不出安装包",
-      "quote": "「不 bump、不打 tag」",
-      "anchor": "`ime/version\\.h\\"
+      "text": "不改变其他平台（非 Win32 构建、非 LiberNT 的产物与行为）的构建与行为",
+      "quote": "「不影响其他平台」",
+      "anchor": "人工核对"
     },
     {
       "id": "K5",
       "type": "必须",
-      "text": "留下防回归断言，值被改回 `0x00000101` 时门禁要变红",
-      "quote": "「断言钉死」",
-      "anchor": "`check_m1\\.py\\"
+      "text": "托盘玫瑰图标全桌面会话任意时刻 ≤1（前台有 TIP 时 =1，前台无 TIP 时 =0）；工具条只在前台 TIP 所在线程可见，失焦即隐藏并收起候选窗/软键盘",
+      "quote": "「全局唯一，跟随前台（推荐）」",
+      "anchor": "`^tip/tsf_`"
     },
     {
       "id": "K6",
-      "type": "禁止",
-      "text": "方向① 半成品（`tip/activate.cpp`、`tip/activate.hpp`、`tip/activate_main.cpp`、CMake 的 `rospinyin-tip-activate` target、`check_m1` 的 T0-A1..A5）不入本轮提交",
-      "quote": "「保持停放」",
-      "anchor": "人工核对"
+      "type": "范围",
+      "text": "处理 DEF-020 全部残余：托盘图标重复、工具条不消失、设置对话框子控件空白、托盘右键菜单、发布测试包/清单同步",
+      "quote": "「DEF-020 全部残余」",
+      "anchor": "`^tip/`"
     },
     {
       "id": "K7",
       "type": "必须",
-      "text": "每次 guest 取证后恢复正式 DLL、清掉探针与日志，guest 不留残留",
-      "quote": "项目长期纪律",
+      "text": "在 clone（QMP 6615）实机 + ReactOS 实机验收；不得占用 6084",
+      "quote": "「clone 实机 + ReactOS 实机」",
       "anchor": "人工核对"
-    },
-    {
-      "id": "K8",
-      "type": "必须",
-      "text": "Win11 若证实旧结论不成立，以「更正 + 保留旧记录」方式落文档，不删除历史断言",
-      "quote": "「更正 + 保留旧记录」",
-      "anchor": "`m0/vm/win11/evidence`"
-    },
-    {
-      "id": "K9",
-      "type": "禁止",
-      "text": "本轮的提交只留在本地，不 push 到远端",
-      "quote": "「暂不push」",
-      "anchor": "人工核对"
-    },
-    {
-      "id": "K10",
-      "type": "禁止",
-      "text": "不改平台源码、不换 LiberNT 镜像、不重编 win32k/imm32；平台差异只如实记录，不绕过",
-      "quote": "「在libernt平台最终解决」（要求解决而非改平台）",
-      "anchor": "人工核对"
-    },
-    {
-      "id": "K11",
-      "type": "必须",
-      "text": "结论要区分「平台缺陷」与「我方配置缺失」，不得把配置错误写成平台不支持；旧结论被推翻时按 K8 方式更正",
-      "quote": "承接 K8 + 本轮性质",
-      "anchor": "`retest-20261210`"
-    },
-    {
-      "id": "K12",
-      "type": "必须",
-      "text": "宿主的源码与构建定义入库（`tools/tip-harness/`），可执行文件与运行日志不入库",
-      "quote": "「源码入库，产物不入库」",
-      "anchor": "`tools/tip-harness`"
-    },
-    {
-      "id": "K13",
-      "type": "禁止",
-      "text": "宿主不得用自实现 `ITextStoreACP` 或任何假文档充当结果；字符必须落进真实 EDIT/RichEdit 控件",
-      "quote": "「具备真实的输入文本框」",
-      "anchor": "`tools/tip-harness`"
     }
   ]
 }
