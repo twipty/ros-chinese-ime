@@ -1059,8 +1059,11 @@ def run(root: Path) -> int:
             "rose::install(" in gui_xingma and
             "rose::uninstall(" in cli_pinyin and
             "rose::uninstall(" in cli_xingma and
-            ci.count("build_rose_symbol.py --emit-ttf") == 2 and
-            "RoseSymbol.ttf OFL.txt" in ci and
+            # 2026-12-16 发版口径（owner）：资产=三构建+并列工具/许可，字体不再以
+            # 松散 .ttf 资产出现——它内嵌在两个安装器 payload 里（可复现生成链
+            # 由上面的 font_script/font_gen 断言钉住），OFL.txt 作为独立授权单元
+            # 与三个构建并列随 release 发布。
+            "OFL.txt" in ci and
             "*.ttf" in gitignore)
     # DEF-011 (2026-12-12): the GUI used to clean the font *after* the CLI had
     # deleted the HKCU key that holds the ownership marker, so the font was
