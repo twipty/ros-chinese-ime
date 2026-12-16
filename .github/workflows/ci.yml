@@ -229,9 +229,21 @@ jobs:
             mingw-w64-x86_64-gcc
             mingw-w64-x86_64-cmake
             mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-pexports
       - name: Decode tray icon from base64
         shell: msys2 {0}
         run: tr -d '\r' < ime/rospinyin.ico.b64 | base64 -d > ime/rospinyin.ico
+      - name: Generate libmsctf.a from the system msctf.dll
+        # The MINGW64 environment ships no libmsctf.a, but the TIP links
+        # -lmsctf (the ReactOS/LiberNT TSF stack). The local cross toolchain
+        # carries a hand-built copy; CI rebuilds it from the runner's own
+        # C:\Windows\System32\msctf.dll so the x64 job can link offline.
+        shell: msys2 {0}
+        run: |
+          set -eu
+          pexports /c/Windows/System32/msctf.dll > msctf.def
+          dlltool -m i386:x86-64 -d msctf.def -l /mingw64/lib/libmsctf.a
+          ls -l /mingw64/lib/libmsctf.a
       - name: Configure and build (win64-mingw preset)
         shell: msys2 {0}
         run: |
