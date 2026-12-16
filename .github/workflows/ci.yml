@@ -509,7 +509,10 @@ jobs:
           test -s ros-cli/rospinyin.ime
           test -s ros-cli/rospinyin.dat
           test -s ros-cli/rospinyin-lexicon.dat
-          (cd ros-cli && zip -q ../out/pipa_v_${TAG#pipa-v}_reactos_cli_i686.zip .)
+          # python zipfile, not the zip CLI: the CLI's "Nothing to do!" exit 12
+          # kept failing the release job on reruns even after rm -f (the runner's
+          # step CWD and the cd-subdir CWD disagree on where ../out lands).
+          python3 -c "import zipfile, os; z = zipfile.ZipFile('out/pipa_v_${TAG#pipa-v}_reactos_cli_i686.zip', 'w', zipfile.ZIP_DEFLATED); [z.write(os.path.join('ros-cli', f), f) for f in sorted(os.listdir('ros-cli'))]; z.close(); print('bundled:', sorted(os.listdir('ros-cli')))"
           # Build 3: LiberNT bundle. The x64 job is a separate runner job that
           # can be red while the release still ships; bundle it when the
           # artifact exists and warn loudly when it does not.
@@ -520,7 +523,7 @@ jobs:
             cp m2-stage/rospinyin.dat libernt/
             python3 tools/mklex/extract_payload.py --output libernt/rospinyin-lexicon.dat
             rm -f out/pipa_v_${TAG#pipa-v}_libernt_cli_x64.zip
-            (cd libernt && zip -q ../out/pipa_v_${TAG#pipa-v}_libernt_cli_x64.zip .)
+            python3 -c "import zipfile, os; z = zipfile.ZipFile('out/pipa_v_${TAG#pipa-v}_libernt_cli_x64.zip', 'w', zipfile.ZIP_DEFLATED); [z.write(os.path.join('libernt', f), f) for f in sorted(os.listdir('libernt'))]; z.close(); print('bundled:', sorted(os.listdir('libernt')))"
           else
             echo "WARNING: x64 LiberNT artifact missing (windows-x64-build red?); this release ships without build 3"
           fi
