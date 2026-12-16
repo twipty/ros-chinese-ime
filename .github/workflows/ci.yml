@@ -488,19 +488,19 @@ jobs:
           # Release layout (owner 2026-12-16): three platform builds, with the
           # helper tools, checksums and license texts alongside them -- never
           # inside the zips:
-          #   1. install-rospinyin-gui.exe        ReactOS GUI installer
-          #   2. rospinyin-reactos-cli-bundle.zip ReactOS CLI + ime + dat + lexicon
-          #   3. rospinyin-libernt-bundle.zip     LiberNT x64 CLI + tip.dll + dat + lexicon
+          #   1. pipa_<tag>_reactos_gui_i686.exe    ReactOS GUI installer
+          #   2. pipa_<tag>_reactos_cli_i686.zip  ReactOS CLI + ime + dat + lexicon
+          #   3. pipa_<tag>_libernt_cli_x64.zip   LiberNT x64 CLI + tip.dll + dat + lexicon
           # Future platforms (HaikuOS etc.) follow the same pattern: one GUI
           # installer or one install zip, added as build 4+.
-          cp stage/install-rospinyin-gui.exe out/
+          cp stage/install-rospinyin-gui.exe out/pipa_v_${TAG#pipa-v}_reactos_gui_i686.exe
           # Build 2: ReactOS CLI bundle -- every file the CLI path needs.
           mkdir -p ros-cli
           cp stage/install-rospinyin.exe ros-cli/
           cp stage/rospinyin.ime ros-cli/
           cp m2-stage/rospinyin.dat ros-cli/
           python3 tools/mklex/extract_payload.py --output ros-cli/rospinyin-lexicon.dat
-          (cd ros-cli && zip -q ../out/rospinyin-reactos-cli-bundle.zip .)
+          (cd ros-cli && zip -q ../out/pipa_v_${TAG#pipa-v}_reactos_cli_i686.zip .)
           # Build 3: LiberNT bundle. The x64 job is a separate runner job that
           # can be red while the release still ships; bundle it when the
           # artifact exists and warn loudly when it does not.
@@ -510,7 +510,7 @@ jobs:
             cp x64-stage/rospinyin-tip.dll libernt/
             cp m2-stage/rospinyin.dat libernt/
             python3 tools/mklex/extract_payload.py --output libernt/rospinyin-lexicon.dat
-            (cd libernt && zip -q ../out/rospinyin-libernt-bundle.zip .)
+            (cd libernt && zip -q ../out/pipa_v_${TAG#pipa-v}_libernt_cli_x64.zip .)
           else
             echo "WARNING: x64 LiberNT artifact missing (windows-x64-build red?); this release ships without build 3"
           fi
@@ -522,9 +522,9 @@ jobs:
             "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
             > out/INFO.txt
           cd out
-          SUMS="install-rospinyin-gui.exe rhash.exe LICENSE NOTICE.txt OFL.txt INFO.txt rospinyin-reactos-cli-bundle.zip"
-          if [ -f rospinyin-libernt-bundle.zip ]; then
-            SUMS="$SUMS rospinyin-libernt-bundle.zip"
+          SUMS="pipa_v_${TAG#pipa-v}_reactos_gui_i686.exe rhash.exe LICENSE NOTICE.txt OFL.txt INFO.txt pipa_v_${TAG#pipa-v}_reactos_cli_i686.zip"
+          if [ -f pipa_v_${TAG#pipa-v}_libernt_cli_x64.zip ]; then
+            SUMS="$SUMS pipa_v_${TAG#pipa-v}_libernt_cli_x64.zip"
           fi
           sha256sum $SUMS > SHA256SUMS.txt
           cat SHA256SUMS.txt
