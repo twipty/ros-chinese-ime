@@ -242,14 +242,11 @@ jobs:
         shell: msys2 {0}
         run: |
           set -eu
-          # nm on the DLL lists its export table as global text symbols --
-          # same extraction the local setup-cross-toolchain.sh uses on the
-          # i686 import library.
-          nm -g --defined-only /c/Windows/System32/msctf.dll 2>/dev/null \
-            | awk '$2=="T" {print $3}' | sed -E 's/^_//; s/@[0-9]+$//' \
-            | sort -u > msctf-syms.txt
-          { echo LIBRARY msctf.dll; echo EXPORTS; cat msctf-syms.txt; } > msctf.def
-          dlltool --dllname msctf.dll --def msctf.def \
+          # tools/ci-msctf.def is generated from the export table of the
+          # Windows system msctf.dll (stable facts, no code); CI only rebuilds
+          # the import library with dlltool. nm-on-DLL extraction proved
+          # unreliable (missed TF_* exports), so the def is committed.
+          dlltool --dllname msctf.dll --def tools/ci-msctf.def \
             --output-lib /mingw64/lib/libmsctf.a
           ls -l /mingw64/lib/libmsctf.a
       - name: Configure and build (win64-mingw preset)
