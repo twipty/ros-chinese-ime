@@ -729,6 +729,22 @@ def run(root: Path) -> int:
             "kLexiconFileName" in strip_cpp_comments(
                 read(root, "tools/install-rospinyin/install.cpp")),
             "GUI extracts the word list under the name the CLI copies")
+    # DEF-029 (2026-12-17): the GUI installer's checked-in payload embeds a
+    # COPY of rospinyin.ime. Rebuilding the IME without regenerating that
+    # header silently shipped the pre-ArtCraft IME (old comma-shaped toolbar
+    # icon on 6082). Pin the guard script and its CI wiring so the drift can
+    # no longer pass a release unnoticed.
+    gui_payload_guard = read(root, "tools/check_gui_payload.py")
+    ci_release = read(root, ".github/workflows/ci.yml")
+    c.check("DEF-029: GUI 内嵌 IME 与发布 IME 一致性门禁就位",
+            "embedded_source_sha" in gui_payload_guard and
+            "built IME sha256" in gui_payload_guard and
+            "re-run tools/install-rospinyin/pack_payload.py" in
+                gui_payload_guard and
+            "python3 tools/check_gui_payload.py --ime stage/rospinyin.ime"
+                in ci_release and
+            "source SHA-256:" in payload_header and
+            "kImeCompressedSize" in payload_header)
 
     # 8. One layout name across DLL, resources and installer.
     header = read(root, "ime/rospinyin.h")

@@ -618,6 +618,13 @@ jobs:
           #   3. pipa_<tag>_libernt_cli_x64.zip   LiberNT x64 CLI + tip.dll + dat + lexicon
           # Future platforms (HaikuOS etc.) follow the same pattern: one GUI
           # installer or one install zip, added as build 4+.
+          # DEF-029: the GUI installer embeds a COPY of rospinyin.ime from the
+          # checked-in payload_base64.hpp. If the IME was rebuilt (e.g. the
+          # ArtCraft toolbar redraw) without regenerating that header, the GUI
+          # silently ships the OLD IME -- on 6082 the toolbar kept the old
+          # comma-shaped punctuation icon. Refuse to assemble a release whose
+          # embedded IME is not byte-identical to the IME built in this job.
+          python3 tools/check_gui_payload.py --ime stage/rospinyin.ime
           cp stage/install-rospinyin-gui.exe out/pipa_v_${TAG#pipa-v}_reactos_gui_i686.exe
           # Build 2: ReactOS CLI bundle -- every file the CLI path needs.
           mkdir -p ros-cli
