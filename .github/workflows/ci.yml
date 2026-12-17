@@ -177,17 +177,27 @@ jobs:
             | xargs -0 -n1 -I{} sh -c \
               'i686-w64-mingw32-nm -u "{}" 2>/dev/null | grep -Eqi "$1" && echo "OUR-OBJECT: {}"' sh "$PAT"
           echo "=== RUNNER toolchain archives: member objects referencing the import ==="
-          for lib in $(find /mingw32/lib /mingw32/mingw32/lib -type f -name '*.a' 2>/dev/null); do
-            i686-w64-mingw32-nm -u "$lib" 2>/dev/null \
-              | grep -Eiq "$PAT" && echo "TOOLCHAIN-ARCHIVE: $lib" \
-              && i686-w64-mingw32-nm -u "$lib" 2>/dev/null \
-              | grep -Ei -B1 "$PAT" | head -n 12
+          # Targeted list: a full /mingw32/lib scan ran >15 min on the runner.
+          # These are the only archives that normally carry CRT startup code.
+          for lib in /mingw32/lib/libmingw32.a /mingw32/lib/libmingwex.a \
+                    /mingw32/lib/libwinpthread.a /mingw32/lib/libkernel32.a \
+                    /mingw32/lib/gcc/i686-w64-mingw32/*/libgcc.a \
+                    /mingw32/lib/gcc/i686-w64-mingw32/*/libgcc_eh.a; do
+            [ -f "$lib" ] || { echo "absent: $lib"; continue; }
+            out=$(i686-w64-mingw32-nm -u "$lib" 2>/dev/null | grep -Ei -B1 "$PAT" || true)
+            if [ -n "$out" ]; then
+              echo "TOOLCHAIN-ARCHIVE: $lib"
+              echo "$out" | head -n 12
+            fi
           done
           echo "=== RUNNER loose objects importing the family ==="
-          for o in $(find /mingw32/lib -maxdepth 4 -type f -name '*.o' 2>/dev/null); do
-            i686-w64-mingw32-nm -u "$o" 2>/dev/null \
-              | grep -Eqi "$PAT" && { echo "LOOSE-OBJECT: $o"; \
-                i686-w64-mingw32-nm -u "$o" 2>/dev/null | grep -Ei "$PAT" | head -n 4; }
+          for o in /mingw32/lib/*.o /mingw32/lib/gcc/i686-w64-mingw32/*/*.o; do
+            [ -f "$o" ] || continue
+            out=$(i686-w64-mingw32-nm -u "$o" 2>/dev/null | grep -Ei "$PAT" || true)
+            if [ -n "$out" ]; then
+              echo "LOOSE-OBJECT: $o"
+              echo "$out" | head -n 4
+            fi
           done
           echo "=== DIAG done ==="
       - name: Verify PE imports (ReactOS 0.4.16 compatibility)
