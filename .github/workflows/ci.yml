@@ -153,6 +153,36 @@ jobs:
       - name: Build (toy scheme)
         shell: msys2 {0}
         run: cmake --build --preset win32-toy --parallel
+      - name: DIAG - which object introduces GetProcessGroupAffinity
+        # Evidence hunt (2026-12-17): the shipped IME imports Win7+ symbols the
+        # source never calls. Pinpoint the exact object that carries the import
+        # -- our build objects vs the runner's actual toolchain archives.
+        shell: msys2 {0}
+        run: |
+          set -u
+          echo "=== OUR build objects referencing the import ==="
+          find build-standalone -name "*.o" -print0 | xargs -0 -n1 -I{} sh -c \
+            'i686-w64-mingw32-nm -u "{}" 2>/dev/null | grep -q __imp_GetProcessGroupAffinity && echo "OUR-OBJECT: {}"'
+          echo "=== RUNNER toolchain archives: member objects referencing the import ==="
+          for lib in /mingw32/lib/libmingw32.a /mingw32/lib/libmingwex.a \
+                    /mingw32/lib/libwinpthread.a \
+                    /mingw32/lib/gcc/i686-w64-mingw32/*/libgcc.a; do
+            [ -f "$lib" ] || { echo "absent: $lib"; continue; }
+            rm -rf /tmp/diag && mkdir /tmp/diag
+            ( cd /tmp/diag && ar x "$lib" )
+            for o in /tmp/diag/*.o; do
+              i686-w64-mingw32-nm -u "$o" 2>/dev/null \
+                | grep -q __imp_GetProcessGroupAffinity && \
+                echo "TOOLCHAIN-OBJECT: $(basename "$o") (in $(basename "$lib"))"
+            done
+          done
+          echo "=== RUNNER crt objects importing the family ==="
+          for o in /mingw32/lib/crt*.o /mingw32/lib/CRT_*.o; do
+            [ -f "$o" ] || continue
+            i686-w64-mingw32-objdump -p "$o" 2>/dev/null \
+              | grep -q GetProcessGroupAffinity && echo "CRT-OBJECT: $o"
+          done
+          echo "=== DIAG done ==="
       - name: Verify PE imports (ReactOS 0.4.16 compatibility)
         shell: msys2 {0}
         run: |
