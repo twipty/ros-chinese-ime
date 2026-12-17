@@ -188,11 +188,11 @@ jobs:
               exit 1
             fi
             # ReactOS 0.4.16 ships no Win7+ processor-group API. The pinned
-            # toolchain snapshot must stay clean of it; if a future snapshot
-            # or a stray dependency reintroduces the import, the release
-            # must fail here rather than on the guest.
-            if objdump -p "$f" | grep -Eqi 'GetProcessGroupAffinity'; then
-              echo "FATAL: $f imports Win7+ kernel32!GetProcessGroupAffinity (ReactOS 0.4.16 has no processor groups)"
+            # toolchain snapshot must stay clean of the whole family; if a
+            # future snapshot or a stray dependency reintroduces any import,
+            # the release must fail here rather than on the guest.
+            if objdump -p "$f" | grep -Eqi 'GetProcessGroupAffinity|GetThreadGroupAffinity'; then
+              echo "FATAL: $f imports Win7+ kernel32!Get{Process,Thread}GroupAffinity (ReactOS 0.4.16 has no processor groups)"
               exit 1
             fi
             if objdump -p "$f" | grep -Eqi 'vcruntime140|api-ms-win-crt|libstdc\+\+-6|libgcc_s|libwinpthread'; then
