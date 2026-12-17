@@ -175,10 +175,18 @@ jobs:
           echo "=== OUR build objects referencing the import ==="
           # Ninja on Windows emits .obj, not .o -- scanning only .o was the
           # third false negative (final PE imported the family, probe saw none).
+          # A plain `grep && echo` child returns 1 on every clean object;
+          # under the msys2 shell's -e that makes xargs exit 123 and kills the
+          # step. Use an if-block that always succeeds instead.
           find build-standalone build-intree build-toy \
             \( -name "*.o" -o -name "*.obj" \) -print0 2>/dev/null \
-            | xargs -0 -n1 -I{} sh -c \
-              'i686-w64-mingw32-nm -u "{}" 2>/dev/null | grep -Eqi "$1" && { echo "OUR-OBJECT: {}"; i686-w64-mingw32-nm -u "{}" 2>/dev/null | grep -Ei "$1" | head -n 3; }' sh "$PAT"
+            | while IFS= read -r -d '' obj; do
+                out=$(i686-w64-mingw32-nm -u "$obj" 2>/dev/null | grep -Ei "$PAT" || true)
+                if [ -n "$out" ]; then
+                  echo "OUR-OBJECT: $obj"
+                  printf '%s\n' "$out" | head -n 3
+                fi
+              done
           echo "=== RUNNER toolchain archives: member objects referencing the import ==="
           # Targeted list: a full /mingw32/lib scan ran >15 min on the runner.
           # These are the only archives that normally carry CRT startup code.
