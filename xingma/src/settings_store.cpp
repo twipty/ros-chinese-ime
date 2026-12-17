@@ -37,7 +37,11 @@ RXM_WEAK bool save_settings_blob(const std::string& blob) {
     return true;
 }
 
-RXM_WEAK void clear_settings_for_test() { g_settings_blob.clear(); }
+// Strong on purpose: GNU ld 14 does not extract an archive member merely to
+// satisfy an undefined reference with a weak definition, so a weak test-only
+// reset silently drops out of scheme_contract_test.exe. No other TU defines
+// this symbol (the Win32 backend only overrides the two blob functions).
+void clear_settings_for_test() { g_settings_blob.clear(); }
 
 namespace {
 
