@@ -110,14 +110,13 @@ jobs:
       - uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW32
-          # ReactOS 0.4.16 targets pin to the runner image's msys2 snapshot
-          # (release: false). The floating latest msys2 bumped the mingw CRT
-          # to a build whose runtime references Win7+ kernel32 exports
-          # (GetProcessGroupAffinity) that ReactOS does not ship -- every
-          # ReactOS-facing binary then failed to load on the guest before
-          # any of our code ran. Pinning the toolchain is the project's
-          # standing rule for this stack (see the MSVC ban comment below);
-          # the symbol gate in the verify step enforces it either way.
+          # 方案 A (2026-12-17): MSYS2 supplies helper tools only; every
+          # configure/build/verify step sources tools/ci-mingw32-env.sh so the
+          # compiler/binutils/CRT come from a release-numbered
+          # mingw-builds-binaries archive with a SHA256 gate below: MSYS2
+          # repackaged its CRT under the same version string (r598 -> r777)
+          # and the new CRT imported Win7+ kernel32 processor-group APIs that
+          # ReactOS 0.4.16 does not export. The verify step remains the gate.
           release: false
           install: >-
             mingw-w64-i686-binutils
@@ -125,6 +124,9 @@ jobs:
             mingw-w64-i686-cmake
             mingw-w64-i686-ninja
             diffutils
+      - name: Install pinned MinGW-w64 i686 toolchain (方案 A)
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/ci-mingw32-pinned.ps1
       - name: Decode tray icon from base64
         # push_files only carries text, so the 16x16 ICO is committed as
         # base64 and restored here before windres compiles rospinyin_res.rc.
@@ -135,25 +137,37 @@ jobs:
       # here fails the Linux job instead of quietly testing nothing.
       - name: Configure (standalone)
         shell: msys2 {0}
-        run: cmake --preset win32-mingw
+        run: |
+          source tools/ci-mingw32-env.sh
+          cmake --preset win32-mingw
       - name: Configure (in-tree target)
         shell: msys2 {0}
-        run: cmake --preset win32-intree
+        run: |
+          source tools/ci-mingw32-env.sh
+          cmake --preset win32-intree
       - name: Configure (toy scheme)
         # X2-a0's standing proof: a *second* scheme assembles from the same
         # framework by switching one option. If this job disappears, the "add a
         # folder, not a framework patch" claim stops being tested anywhere.
         shell: msys2 {0}
-        run: cmake --preset win32-toy
+        run: |
+          source tools/ci-mingw32-env.sh
+          cmake --preset win32-toy
       - name: Build (standalone)
         shell: msys2 {0}
-        run: cmake --build --preset win32-mingw --parallel
+        run: |
+          source tools/ci-mingw32-env.sh
+          cmake --build --preset win32-mingw --parallel
       - name: Build (in-tree target)
         shell: msys2 {0}
-        run: cmake --build --preset win32-intree --parallel
+        run: |
+          source tools/ci-mingw32-env.sh
+          cmake --build --preset win32-intree --parallel
       - name: Build (toy scheme)
         shell: msys2 {0}
-        run: cmake --build --preset win32-toy --parallel
+        run: |
+          source tools/ci-mingw32-env.sh
+          cmake --build --preset win32-toy --parallel
       - name: DIAG - which object introduces GetProcessGroupAffinity
         # Evidence hunt (2026-12-17): the shipped IME imports Win7+ symbols the
         # source never calls. Pinpoint the exact object that carries the import
@@ -168,6 +182,7 @@ jobs:
         shell: msys2 {0}
         run: |
           set -u
+          source tools/ci-mingw32-env.sh
           PAT='Get(Process|Thread)GroupAffinity'
           echo "=== RUNNER toolchain identity ==="
           i686-w64-mingw32-gcc --version | head -n 1
@@ -215,6 +230,7 @@ jobs:
         shell: msys2 {0}
         run: |
           set -eu
+          source tools/ci-mingw32-env.sh
           IME=$(find build-standalone -type f -name rospinyin.ime | head -n 1)
           TOY=$(find build-toy -type f -name rospinyin.ime | head -n 1)
           EXE=$(find build-standalone -type f -name install-rospinyin.exe | head -n 1)
@@ -414,18 +430,26 @@ jobs:
             mingw-w64-i686-ninja
             diffutils
             mingw-w64-i686-python
+      - name: Install pinned MinGW-w64 i686 toolchain (方案 A)
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/ci-mingw32-pinned.ps1
       - name: Configure (independent top-level project)
         # Python3 is optional for CMake itself, but pack_payload.py needs an
         # interpreter to embed the four RCDATA payloads in setup-rosxingma.exe.
         shell: msys2 {0}
-        run: cmake -S xingma -B build-xingma -G Ninja -DCMAKE_BUILD_TYPE=Release
+        run: |
+          source tools/ci-mingw32-env.sh
+          cmake -S xingma -B build-xingma -G Ninja -DCMAKE_BUILD_TYPE=Release
       - name: Build
         shell: msys2 {0}
-        run: cmake --build build-xingma --parallel
+        run: |
+          source tools/ci-mingw32-env.sh
+          cmake --build build-xingma --parallel
       - name: Verify PE imports (ReactOS 0.4.16 compatibility)
         shell: msys2 {0}
         run: |
           set -eu
+          source tools/ci-mingw32-env.sh
           for f in build-xingma/rosxingma.ime \
                    build-xingma/install-rosxingma.exe \
                    build-xingma/rosxingma-table.exe \
@@ -436,6 +460,10 @@ jobs:
             objdump -p "$f" | sed -n '/The Import Tables/,$p'
             if objdump -p "$f" | grep -Eqi 'InitializeCriticalSectionEx'; then
               echo "FATAL: $f imports Vista+ kernel32!InitializeCriticalSectionEx"
+              exit 1
+            fi
+            if objdump -p "$f" | grep -Eqi 'GetProcessGroupAffinity|GetThreadGroupAffinity'; then
+              echo "FATAL: $f imports Win7+ kernel32!Get{Process,Thread}GroupAffinity (ReactOS 0.4.16 has no processor groups)"
               exit 1
             fi
             if objdump -p "$f" | grep -Eqi 'vcruntime140|api-ms-win-crt|libstdc\+\+-6|libgcc_s|libwinpthread'; then
