@@ -173,9 +173,12 @@ jobs:
           i686-w64-mingw32-gcc --version | head -n 1
           pacman -Q 2>/dev/null | grep -E 'mingw-w64-i686-(gcc|binutils|crt|headers|winpthreads)' || true
           echo "=== OUR build objects referencing the import ==="
-          find build-standalone build-intree build-toy -name "*.o" -print0 2>/dev/null \
+          # Ninja on Windows emits .obj, not .o -- scanning only .o was the
+          # third false negative (final PE imported the family, probe saw none).
+          find build-standalone build-intree build-toy \
+            \( -name "*.o" -o -name "*.obj" \) -print0 2>/dev/null \
             | xargs -0 -n1 -I{} sh -c \
-              'i686-w64-mingw32-nm -u "{}" 2>/dev/null | grep -Eqi "$1" && echo "OUR-OBJECT: {}"' sh "$PAT"
+              'i686-w64-mingw32-nm -u "{}" 2>/dev/null | grep -Eqi "$1" && { echo "OUR-OBJECT: {}"; i686-w64-mingw32-nm -u "{}" 2>/dev/null | grep -Ei "$1" | head -n 3; }' sh "$PAT"
           echo "=== RUNNER toolchain archives: member objects referencing the import ==="
           # Targeted list: a full /mingw32/lib scan ran >15 min on the runner.
           # These are the only archives that normally carry CRT startup code.
