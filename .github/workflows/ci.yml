@@ -124,6 +124,7 @@ jobs:
             mingw-w64-i686-gcc
             mingw-w64-i686-cmake
             mingw-w64-i686-ninja
+            diffutils
       - name: Decode tray icon from base64
         # push_files only carries text, so the 16x16 ICO is committed as
         # base64 and restored here before windres compiles rospinyin_res.rc.
@@ -161,10 +162,13 @@ jobs:
         # __imp__GetProcessGroupAffinity@12 (two underscores + stdcall suffix);
         # the first probe grepped __imp_GetProcessGroupAffinity and reported
         # nothing, which was a false negative, not evidence of a clean build.
+        # Second correction (same day): a plain call `_GetProcessGroupAffinity@12`
+        # is auto-imported by ld into the final PE's __imp_ entry, so the scan
+        # must match the bare family name, not only the decorated import form.
         shell: msys2 {0}
         run: |
           set -u
-          PAT='__imp_+Get(Process|Thread)GroupAffinity@'
+          PAT='Get(Process|Thread)GroupAffinity'
           echo "=== RUNNER toolchain identity ==="
           i686-w64-mingw32-gcc --version | head -n 1
           pacman -Q 2>/dev/null | grep -E 'mingw-w64-i686-(gcc|binutils|crt|headers|winpthreads)' || true
@@ -180,11 +184,10 @@ jobs:
               | grep -Ei -B1 "$PAT" | head -n 12
           done
           echo "=== RUNNER loose objects importing the family ==="
-          for o in /mingw32/lib/*.o /mingw32/lib/crt*.o /mingw32/lib/CRT_*.o \
-                   /mingw32/lib/gcc/i686-w64-mingw32/*/*.o; do
-            [ -f "$o" ] || continue
+          for o in $(find /mingw32/lib -maxdepth 4 -type f -name '*.o' 2>/dev/null); do
             i686-w64-mingw32-nm -u "$o" 2>/dev/null \
-              | grep -Eqi "$PAT" && echo "LOOSE-OBJECT: $o"
+              | grep -Eqi "$PAT" && { echo "LOOSE-OBJECT: $o"; \
+                i686-w64-mingw32-nm -u "$o" 2>/dev/null | grep -Ei "$PAT" | head -n 4; }
           done
           echo "=== DIAG done ==="
       - name: Verify PE imports (ReactOS 0.4.16 compatibility)
@@ -388,6 +391,7 @@ jobs:
             mingw-w64-i686-gcc
             mingw-w64-i686-cmake
             mingw-w64-i686-ninja
+            diffutils
             mingw-w64-i686-python
       - name: Configure (independent top-level project)
         # Python3 is optional for CMake itself, but pack_payload.py needs an
