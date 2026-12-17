@@ -467,6 +467,18 @@ LRESULT CALLBACK UiWindow::wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         }
         return 0;
     }
+    case WM_LBUTTONUP: {
+        // 2026-12-17: deferred actions (the soft-keyboard "其他" popup menu)
+        // run here, after the button is released, so TrackPopupMenu's modal
+        // loop cannot consume this same release as a menu selection. The
+        // native-drag toolbar handles its press in WM_LBUTTONDOWN via the
+        // modal WM_NCLBUTTONDOWN loop and never reaches here for a click;
+        // its on_left_up is the inherited no-op in any case.
+        const int x = static_cast<short>(LOWORD(lp));
+        const int y = static_cast<short>(HIWORD(lp));
+        if (self != nullptr) self->on_left_up(x, y);
+        return 0;
+    }
     case WM_RBUTTONDOWN: {
         const int x = static_cast<short>(LOWORD(lp));
         const int y = static_cast<short>(HIWORD(lp));

@@ -98,6 +98,10 @@ public:
 protected:
     void on_paint(HDC dc, const RECT& client) override;
     void on_click(int x, int y, bool right_button) override;
+    // 2026-12-17: the "其他" dropdown is armed on button-down and popped on
+    // button-up, so the release cannot be swallowed by TrackPopupMenu as a
+    // selection (which used to auto-pick the bottom row, "希伯来").
+    void on_left_up(int x, int y) override;
     void on_user_move() override;
     void on_timer(int id) override;
     void on_close() override;
@@ -135,6 +139,10 @@ private:
     COLORREF accent_ = RGB(0xB8, 0x02, 0x59);
     SoftKeyPage page_ = SoftKeyPage::Punctuation;
     bool timer_running_ = false;
+    // 2026-12-17: true while a left press started on the "其他" tab and has
+    // not yet been released. Cleared on up / dismiss so a stale arm can never
+    // pop the menu on an unrelated release.
+    bool other_tab_armed_ = false;
     // DEF-012: the explicit press reported by the IME key path. It wins over
     // the polling scan below while fresh (500 ms) and then yields, so a lost
     // key-up heals itself.

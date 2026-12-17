@@ -281,6 +281,9 @@ void SoftKeyboardWindow::dismiss() {
         timer_running_ = false;
     }
     pressed_slot_ = -1;
+    // 2026-12-17: a dropdown armed before the keyboard closed must not fire on
+    // a later, unrelated button-up.
+    other_tab_armed_ = false;
     // DEF-012: forget the explicit press too, or the next show() would paint a
     // key held for up to kExplicitFreshMs after the keyboard was closed.
     press_.reset();
@@ -404,14 +407,31 @@ void SoftKeyboardWindow::on_click(int x, int y, bool right_button) {
     }
     int tab_cell = -1;
     if (hit_tab(x, y, &tab_cell)) {
-        if (tab_cell == kOtherTabIndex)
-            show_other_menu();
-        else
+        if (tab_cell == kOtherTabIndex) {
+            // 2026-12-17: arm only. Popping TrackPopupMenu here keeps the left
+            // button held, so its eventual release is consumed by the menu as
+            // a selection -- a plain click auto-picked the bottom row
+            // ("希伯来"). Defer to on_left_up, where the button is already up.
+            other_tab_armed_ = true;
+        } else {
             select_page(tab_cell);
+        }
         return;
     }
     std::size_t slot = 0;
     if (hit_key(x, y, &slot)) emit_slot(slot);
+}
+
+void SoftKeyboardWindow::on_left_up(int x, int y) {
+    // Only a press that began on "其他" arms the menu. Requiring the release
+    // point to still be inside that cell means a press-and-drag away cannot
+    // pop a stale menu, matching normal button semantics.
+    if (!other_tab_armed_) return;
+    other_tab_armed_ = false;
+    int tab_cell = -1;
+    if (hit_tab(x, y, &tab_cell) && tab_cell == kOtherTabIndex) {
+        show_other_menu();
+    }
 }
 
 // No on_hit_test() override: the native caption owns HTCAPTION/HTCLOSE and

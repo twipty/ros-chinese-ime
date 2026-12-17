@@ -1139,6 +1139,35 @@ def run(root: Path) -> int:
             soft_key_win32.count("pressed_slot_ = pressed;") == 2 and
             "soft_key_mirror_slot_for_vk" in vk_hdr and
             "same slot as the polling scan for every key" in press_test)
+    # DEF-028 (2026-12-17): the soft-keyboard "其他" dropdown used to pop
+    # TrackPopupMenu from WM_LBUTTONDOWN while the left button was still held,
+    # so the release was consumed as a menu selection (bottom row "希伯来").
+    # Pin three rules, each of which silently regresses if reverted:
+    #   (a) the base window dispatches WM_LBUTTONUP to a virtual on_left_up;
+    #   (b) on_click only ARMS the "其他" cell -- no TrackPopupMenu in it;
+    #   (c) on_left_up re-hit-tests the cell before popping, and dismiss clears
+    #       the arm, so a stale press cannot fire on an unrelated release.
+    ui_window_hdr_28 = read(root, "framework/platform/win32/ui/ui_window.h")
+    soft_key_hdr_28 = read(root, "framework/platform/win32/ui/soft_keyboard.h")
+    c.check("DEF-028: 下拉菜单抬起触发而非按下触发（松开不再误选末项）",
+            "virtual void on_left_up(int /*x*/, int /*y*/) {}"
+                in ui_window_hdr_28 and
+            "case WM_LBUTTONUP:" in ui_window_win32 and
+            "self->on_left_up(x, y);" in ui_window_win32 and
+            "void on_left_up(int x, int y) override;" in soft_key_hdr_28 and
+            "bool other_tab_armed_ = false;" in soft_key_hdr_28 and
+            "void SoftKeyboardWindow::on_left_up(int x, int y)"
+                in soft_key_win32 and
+            "other_tab_armed_ = true;" in soft_key_win32 and
+            "if (!other_tab_armed_) return;" in soft_key_win32 and
+            "hit_tab(x, y, &tab_cell) && tab_cell == kOtherTabIndex"
+                in soft_key_win32 and
+            "other_tab_armed_ = false;" in soft_key_win32 and
+            soft_key_win32.count("other_tab_armed_ = false;") >= 2 and
+            # TrackPopupMenu must live in show_other_menu, NOT in on_click.
+            soft_key_win32.index("void SoftKeyboardWindow::show_other_menu()") <
+                soft_key_win32.index("void SoftKeyboardWindow::on_click(") and
+            soft_key_win32.count("TrackPopupMenu(") == 1)
     # P10 (2026-12-13): the WenJin pack is three files, ALL-OR-NOTHING, with
     # per-plane ownership. Three rules are worth pinning statically because
     # each one, broken, produces a silent half-install:

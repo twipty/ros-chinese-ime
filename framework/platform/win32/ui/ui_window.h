@@ -113,6 +113,17 @@ protected:
     // toolbar/soft-keyboard overrides this to act on the button under (x,y).
     virtual void on_click(int /*x*/, int /*y*/, bool /*right_button*/) {}
 
+    // 2026-12-17 (soft-keyboard "其他" dropdown): a popup menu opened from
+    // WM_LBUTTONDOWN still has the left button held when TrackPopupMenu enters
+    // its modal loop. The subsequent button-up is consumed by the menu as a
+    // selection, so a plain click auto-picks whatever item sits under the
+    // cursor (the bottom row, "希伯来"). The base dispatches WM_LBUTTONUP here
+    // so a clickable window can defer menu popups until the button is released.
+    // Coordinates are CLIENT-relative. Default is a no-op: every other window
+    // (including the native-drag toolbar, whose button-up is swallowed by the
+    // modal caption-drag loop) keeps its existing behaviour.
+    virtual void on_left_up(int /*x*/, int /*y*/) {}
+
     // S2 R2: hit-test hook for a draggable window. Coordinates are CLIENT-relative
     // (converted from WM_NCHITTEST's screen point). Return true and set *hit to
     // a Win32 HT_* code to override; return false to keep the default (HTCLIENT).
