@@ -13,6 +13,7 @@
 | B2 | 6082 stable | zhongwen+空格在 RichEdit 组合并提交（像素变化+CJK 字形）；候选窗跟随未逐帧取证 | C1 | `p3-apps/B2-6082-zhongwen.png` | 是 |
 | B5 | 6082 stable | cmd 内 IME nihao+空格+Enter：控制台 6,188 像素变化，OCR 碎片含真实 CJK 字形（「快」「井」），非 ASCII 回显 | **C0** | `p3-apps/B5-6082-console-nihao.png` | 是 |
 | C1 | 6082 stable | zhongguo 组合串（音节切分） | C0 | `p2-platform/C1-6082-zhongguo.png` | 是 |
+| C2 | 6081+6082 | 候选分页与选字：shi 首页 `1/17`→`=` 翻页 `2/17`，第 2 页按 `2` 上屏「识」、第 1 页按 `2` 上屏「时」（同键不同页→不同字）；跨页 `7`→示、zhong 第 2 页 `1`→衷；4 字一行 12 B 两台逐字节一致 | C0 | `c2/`（README + 两平台截图 + bytes-utf8.bin） | 是 |
 | C3 | 6082 stable | nv/lv/lve+空格 v 键族 | C0 | `p2-platform/C3-6082-vkey.png` | 是 |
 | C4 | 6082 stable | hao+退格×2 候选刷新；hao+Esc 不上屏 | C0 | `p2-platform/C4-6082-*.png` | 是 |
 | C5 | 6082 stable | nihao→「你好」首选词组 | C0 | `p2-platform/C5-6082-nihao.png` | 是 |
@@ -27,7 +28,7 @@
 | ID | 状态 | 原因 |
 |---|---|---|
 | B6 旧版 Firefox 52.9 ESR | 6082 stable | 安装成功（`C:\Program Files\Mozilla Firefox` 87 文件/78.5MB，`-ms` 静默装）；启动正常；测试页渲染含 CJK 标签（中文显示 OK）；地址栏导航可用；页内输入框输入事件可达（提交结果 span 变化）但自动化焦点争夺下未能字节级回读 | C1 | `p3-apps/B6-6082-pageinput.png` + 安装 dir 截图 | 部分（输入回读待 VNC 复核） |
-| C2 翻页 / C6 [快][全] / C8 标点 / C9 中英 / C10 异常态 | ⏳ PENDING（6082 侧可随时补） | 本轮窗口时间用在上表高优先项 |
+| C6 [快][全] / C8 标点 / C9 中英 / C10 异常态 | ⏳ PENDING（6082 侧可随时补） | 本轮窗口时间用在上表高优先项；C2 翻页/选字已于 2026-12-19 补齐并成对通过 |
 | D3 [全] 字体 | C3（未装文津三件套，按计划口径） | D5 卸载残留并入 M8（P13） |
 | E2–E4 | ⏳ PENDING | M8 9.1 口径，并入收尾 |
 
