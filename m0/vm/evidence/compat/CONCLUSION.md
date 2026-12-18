@@ -1,7 +1,8 @@
-# M7 兼容性测试 · 中期结论（2026-12-16，6082 stable 0.4.16）
+# M7 兼容性测试 · 结论（6082 stable 0.4.16 + 6081 nightly 0.4.17-dev）
 
-> 执行载体：`docs/plan/COMPATIBILITY-TEST-PLAN.md`。本轮完成 P0/P1/P3(B2,B3,B4,B5)/P2(6082 侧)/P4(E1)；
-> 6081 nightly 对照、B6 Firefox 待补（6081 GUI 通路受阻，见下）。
+> 执行载体：`docs/plan/COMPATIBILITY-TEST-PLAN.md`。P0/P1/P3(B2,B3,B4,B5)/P2(6082 侧)/P4(E1) 已完成；
+> **6081 nightly 安装对照 A1 于 2026-12-18 补齐**（见下方与 `a1-6081/README.md`）；
+> B6 Firefox 三处（页面/地址栏/搜索栏）于 2026-12-18 经 DEF-030 实机补成上屏+贴光标（见 `../../def030-6082/README.md`）。
 
 ## 结果矩阵（已执行项）
 
@@ -19,12 +20,12 @@
 | E1 | 6082 stable | 50× Alt+Shift 切换后 nihao 仍正常出候选 | C0 | `p4-stability/E1-6082-stress.png` | 是 |
 | B3 | 6082 stable | 记事本 Ctrl+S 另存为对话框：文件名编辑框接受路径输入，「保存」落盘（cmd 回读 `C:\TEST\B3.TXT`） | C0 | `p3-apps/B3-6082-savedialog.png` | 是 |
 | B4 | 6082 stable | 写字板工具栏字体组合框点击后弹出完整字体下拉列表（OCR 读到成串字体项） | C0 | `p3-apps/B4-6082-combobox.png` | 是 |
+| A1 | 6081 nightly | 0.2.3 CLI 安装成功：/status ime 1217304/dat 1088122/lex a89ec5e5(OK)/HKL E0200804；记事本 nihao+Space 上屏 `你好` 一次（字节 `e4bda0e5a5bd`，6 B） | C0 | `a1-6081/`（status.txt + 8 截图 + nihao-utf8.bin） | 是 |
 
 ## 待补项（诚实登记，不判 FAIL）
 
 | ID | 状态 | 原因 |
 |---|---|---|
-| A1（6081 nightly 安装对照） | ⏳ PENDING | 6081 桌面无 cmd 图标、「 cmd」+ret 不开 cmd、开始菜单无 Run 项；菜单方向键导航会误开 IE；QMP 基建已就位（6612），需 VNC 人工配合或另找通路 |
 | B6 旧版 Firefox 52.9 ESR | 6082 stable | 安装成功（`C:\Program Files\Mozilla Firefox` 87 文件/78.5MB，`-ms` 静默装）；启动正常；测试页渲染含 CJK 标签（中文显示 OK）；地址栏导航可用；页内输入框输入事件可达（提交结果 span 变化）但自动化焦点争夺下未能字节级回读 | C1 | `p3-apps/B6-6082-pageinput.png` + 安装 dir 截图 | 部分（输入回读待 VNC 复核） |
 | C2 翻页 / C6 [快][全] / C8 标点 / C9 中英 / C10 异常态 | ⏳ PENDING（6082 侧可随时补） | 本轮窗口时间用在上表高优先项 |
 | D3 [全] 字体 | C3（未装文津三件套，按计划口径） | D5 卸载残留并入 M8（P13） |
@@ -35,7 +36,9 @@
 - **记事本**：C0 ✅（B1）
 - **cmd**：C0 ✅（B5，conime 通路实测可用）
 - **写字板**：C1 ✅（B2，上屏通、候选跟随未取证）
-- 三场景结论明确 → **退出判据已达成**（6082 stable 侧）。
+- 三场景结论明确 → **退出判据已达成**。
+- **成对验收齐备**：6082 stable（上表）+ 6081 nightly（A1，0.2.3 安装对照 + B1 基线字节级通过）。
+  6081 cmd 通路 = 桌面 Command Prompt 图标单击选中 + 回车；此前「无 cmd 图标」记录由此推翻。
 
 ## 基建改进（本轮落地）
 
