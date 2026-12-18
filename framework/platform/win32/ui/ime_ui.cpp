@@ -21,6 +21,7 @@
 #include "win32_host.h"
 
 #include <windows.h>
+#include <imm.h>
 
 #include <imfw/emit_text.hpp>
 #include <imfw/scheme.hpp>
@@ -244,6 +245,19 @@ void on_toolbar_select_page(int page_index, void* context) {
     update_toolbar_buttons(*ctx);
 }
 
+// Focus resolution shared by the soft keyboard click path and the caret anchor.
+// The soft keyboard is WS_EX_NOACTIVATE; GetFocus() on the IME thread can be
+// NULL (or name an IME-owned window) when the click comes from the floating
+// tool window, so ask the foreground thread for its focus first and fall back
+// to GetFocus(). (2026-12-06 soft-keyboard fix, reused by DEF-030.)
+HWND focused_window() {
+    GUITHREADINFO info{};
+    info.cbSize = sizeof(info);
+    if (GetGUIThreadInfo(0, &info) != FALSE && info.hwndFocus != nullptr)
+        return info.hwndFocus;
+    return GetFocus();
+}
+
 // A soft-key symbol bypasses the engine/composition entirely: it is already
 // finished text. Reuse the host-tested UTF-32 -> UTF-16 conversion so a
 // non-BMP symbol still arrives as a well-formed surrogate pair, then send the
@@ -254,12 +268,7 @@ void emit_soft_key(void* context, const std::u32string& text) {
     // IME thread can be NULL (or name an IME-owned window) when the click
     // comes from the floating tool window, so ask the FOREGROUND thread for
     // its focus instead. Fall back to GetFocus() only if that fails.
-    HWND focus = nullptr;
-    GUITHREADINFO info{};
-    info.cbSize = sizeof(info);
-    if (GetGUIThreadInfo(0, &info) != FALSE && info.hwndFocus != nullptr)
-        focus = info.hwndFocus;
-    if (focus == nullptr) focus = GetFocus();
+    const HWND focus = focused_window();
     if (focus == nullptr) return;
     const std::u16string units = to_utf16_units(text);
     // A soft-key click is finished text, not a composition: send the plain
@@ -280,11 +289,32 @@ void on_keyboard_visibility(void* context) {
 
 POINT caret_anchor(ui::UiSessionContext& ctx) {
     POINT pt{};
-    const HWND focus = GetFocus();
-    if (focus != nullptr && GetCaretPos(&pt)) {
-        ClientToScreen(focus, &pt);
-        ctx.feedback->anchor_from_caret = 1;
-        return pt;
+    const HWND focus = focused_window();
+    if (focus != nullptr) {
+        // DEF-030, leg B: ask the focused window where the caret cell really
+        // is before trusting GetCaretPos(). Firefox (and other self-drawn text
+        // hosts) has no Win32 caret and instead answers this request with
+        // IMECHARPOSITION.pt in screen coordinates. dwCharPos stays 0 because
+        // we never publish GCS_COMPSTR. A 50 ms timeout with ABORTIFHUNG keeps
+        // a hung application from blocking the key path; any failure falls
+        // through to the existing caret/mouse behaviour unchanged.
+        IMECHARPOSITION icp{};
+        icp.dwSize = sizeof(IMECHARPOSITION);
+        icp.dwCharPos = 0;
+        DWORD_PTR answer = 0;
+        if (SendMessageTimeoutW(focus, WM_IME_REQUEST, IMR_QUERYCHARPOSITION,
+                                reinterpret_cast<LPARAM>(&icp),
+                                SMTO_ABORTIFHUNG | SMTO_BLOCK, 50,
+                                &answer) != 0 &&
+            answer != 0) {
+            ctx.feedback->anchor_from_caret = 3;
+            return icp.pt;
+        }
+        if (GetCaretPos(&pt)) {
+            ClientToScreen(focus, &pt);
+            ctx.feedback->anchor_from_caret = 1;
+            return pt;
+        }
     }
     // No focus or no caret: fall back to the mouse. Recorded because this is
     // the only way the popup can end up somewhere unrelated to the input

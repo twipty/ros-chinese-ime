@@ -24,6 +24,18 @@ std::u16string to_utf16_units(const std::u32string& text) {
     return out;
 }
 
+std::uint32_t emit_composition_commit(TransMsgSlot* slots,
+                                      std::uint32_t capacity,
+                                      const std::u32string& text) {
+    if (slots == nullptr || capacity == 0 || text.empty()) return 0;
+    const std::u16string units = to_utf16_units(text);
+    if (units.empty() || units.size() > kMaxResultUnits) return 0;
+    slots[0].message = kImeCompositionMessage;
+    slots[0].wparam = 0;
+    slots[0].lparam = static_cast<std::intptr_t>(kGcsResultStr);
+    return 1;
+}
+
 std::uint32_t emit_text(TransMsgSlot* slots, std::uint32_t capacity,
                         const std::u32string& text) {
     if (slots == nullptr || capacity == 0 || text.empty()) return 0;

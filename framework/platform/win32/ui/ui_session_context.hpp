@@ -44,8 +44,9 @@ namespace ui {
 
 // One snapshot of what the composition/candidate popups ended up with, plus
 // where the anchor came from. Written once per placement, read back by the
-// diagnostic trace (UiLastGeometry). anchor_from_caret is 0 when the caret was
-// unavailable and the mouse position was used instead.
+// diagnostic trace (UiLastGeometry). anchor_from_caret is 0 only when no caret
+// position (IMR_QUERYCHARPOSITION or GetCaretPos) was available and the mouse
+// position was used instead; see ime_ui.h for the value table.
 struct UiFeedback {
     UiGeometry last_geometry = {};
     int anchor_from_caret = 0;

@@ -54,6 +54,7 @@
 | [DAT-FORMAT-V2.md](plan/DAT-FORMAT-V2.md) | **码表 dat 统一格式 v2 冻结规范（拼音侧落地文本）**：80B 自描述头 / 24B 条目 / 16B 编码项 / `flags` bit1 = tier、v1 完全不兼容、拼音三条校验红线；上位文本见 `xingma/docs/glyph-tier/UNIFIED-DAT-FORMAT.md` |
 | [COMPATIBILITY-TEST-PLAN.md](plan/COMPATIBILITY-TEST-PLAN.md) | 兼容性与可用性测试计划：平台/应用控件/输入功能/数据字体/稳定性五轴用例，C0–C3 兼容性等级与 U0–U2 可用性等级，6081+6082 成对验收口径 |
 | [UI-ICON-REQUIREMENTS.md](plan/UI-ICON-REQUIREMENTS.md) | 工具条/软键盘/设置界面的图标与交互需求：7 枚工具条图标状态语义（含独立中英标点按钮）、搜狗式全键盘 13 页符号菜单、一键双符号、全半角与中英标点解耦裁定、设置去重清单 |
+| [DEF-030-COMPAT-COMMIT-PLAN.md](plan/DEF-030-COMPAT-COMMIT-PLAN.md) | DEF-030 兼容优先修复方案（已实施，2026-12-18）：腿 A 提交改走 IMM32 标准 `WM_IME_COMPOSITION + GCS_RESULTSTR`（写 IMC 组合串，覆盖 Firefox/Chromium/GTK/SDL/AWT/Tk/Qt 且经 DefWindowProc 覆盖原生控件）；腿 B 锚点先 `IMR_QUERYCHARPOSITION` 查询再回退 `GetCaretPos`；含 ReactOS imm32 能力核验、代码落点、风险兜底与门禁 |
 
 ### handover/ — 交接与历史
 
@@ -109,6 +110,7 @@
 | [NAME-UNCOVERED-AUDIT.md](reviews/NAME-UNCOVERED-AUDIT.md) | 未入字库核查：枇杷缺 632 / 形86 缺 1323 / 形98 全覆盖；补字表仅覆盖缺口 6.6%，大头卡在无读音（扩展I 522 字）；含补字漏收 5 个真实个案字的修正 |
 | [NAME-ZDIC-READING-FILL.md](reviews/NAME-ZDIC-READING-FILL.md) | 汉典网补全无音字读音：523 字中 226 字查到带调读音（直接 137+源字类比 88+变体 1），补字表 42→268 字，枇杷扩展 I 覆盖 15.9%→52.4%；含抓取/解析/对接脚本与验证 |
 | [NAME-MULTISOURCE-READING-PROBE.md](reviews/NAME-MULTISOURCE-READING-PROBE.md) | 剩余 298 个扩展 I 无音字的多源探源：康熙字典不可能收录（早 308 年）、Unihan 变体链仅补回 1 字、可达字典均无拼音；结论为公开源已穷尽，52.4% 是上限，其余需商业授权 |
+| [WIN32-GUI-IME-COMPATIBILITY-SURVEY.md](reviews/WIN32-GUI-IME-COMPATIBILITY-SURVEY.md) | 各 Win32 GUI 框架 IME 提交与定位机制调研（源自 DEF-030）：逐框架上游源码物证判定「靠 `WM_IME_CHAR` 还是 `GCS_RESULTSTR` 上屏」「是否给系统 caret 或要求 `IMR_QUERYCHARPOSITION`」；结论为不上屏是通病（Firefox/Chromium/GTK/SDL/AWT），定位问题是 Firefox 特性 |
 
 ### releases/ — 发版说明
 

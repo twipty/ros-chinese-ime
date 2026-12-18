@@ -112,9 +112,13 @@ UiCounters UiCountersSnapshot();
 // Last geometry handed to the two popup windows, for the diagnostic trace.
 // "The popup moved while I was paging" cannot be answered from key counters:
 // it needs the rectangle the windows ended up with and the anchor it was
-// computed from. anchor_from_caret is 0 when GetCaretPos() failed and the
-// mouse position was used as a fallback -- the one case where a stray mouse
-// position can drag the popup somewhere else.
+// computed from. anchor_from_caret records where the anchor came from:
+//   0 = no caret at all; mouse position (GetCursorPos) was used
+//   1 = GetCaretPos() + ClientToScreen of the focused window
+//   2 = caller-provided anchor (UiShowAt; TSF ITfContextView::GetTextExt)
+//   3 = IMR_QUERYCHARPOSITION answered by the focused window (DEF-030)
+// anchor_from_caret is 0 only when no caret position could be obtained -- the
+// one case where a stray mouse position can drag the popup somewhere else.
 struct UiGeometry {
     int comp_x, comp_y, comp_w, comp_h;
     int cand_x, cand_y, cand_w, cand_h;

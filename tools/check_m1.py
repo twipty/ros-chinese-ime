@@ -290,6 +290,9 @@ def run(root: Path) -> int:
     # asks "is this call here", and a comment that names the call answers yes.
     entry_code = strip_cpp_comments(entry)
     key_translate = read(root, IMM32 + "key_translate.cpp")
+    result_string = read(root, IMM32 + "result_string.cpp")
+    imm32_ddk = read(root, IMM32 + "imm32_ddk.h")
+    emit_hdr = read(root, "framework/include/imfw/emit_text.hpp")
     win32_host = read(root, IMM32 + "win32_host.cpp")
     trace_line = read(root, IMM32 + "trace_line.cpp")
     entry_all = "\n".join([entry, key_translate, win32_host, trace_line])
@@ -343,11 +346,37 @@ def run(root: Path) -> int:
             "if (event.key_up) return false;" in policy)
     c.check("ImeToAsciiEx dispatches key processing to handle_key",
             ascii_body is not None and "imfw::handle_key(" in ascii_body)
-    c.check("M2 commits text through WM_IME_CHAR TRANSMESSAGEs",
-            "WM_IME_CHAR" in key_translate and "imfw::emit_text(" in key_translate)
+    # DEF-030 (2026-12-18): commits use IMM32's standard
+    # WM_IME_COMPOSITION/GCS_RESULTSTR channel, with WM_IME_CHAR kept only as
+    # the fallback when the input context cannot be written.
+    c.check("DEF-030: commits use WM_IME_COMPOSITION/GCS_RESULTSTR (WM_IME_CHAR fallback kept)",
+            "kImeCompositionMessage" in emit_hdr and
+            "0x010F" in emit_hdr and
+            "kGcsResultStr" in emit_hdr and
+            "0x0800" in emit_hdr and
+            "emit_composition_commit" in emit_hdr and
+            "emit_text(" in emit_hdr and
+            "write_result_string(" in key_translate and
+            "imfw::emit_composition_commit(" in key_translate and
+            "imfw::emit_text(" in key_translate and
+            "WM_IME_CHAR" in key_translate)
+    # The IMC write must lock/unlock every handle it takes and resize before
+    # writing, or GCS_RESULTSTR would point past the 100-byte initial block.
+    c.check("DEF-030: IMC result-string write locks, grows and unlocks in pairs",
+            result_string.count("ImmLockIMC(") >= 1 and
+            result_string.count("ImmUnlockIMC(") >= 1 and
+            result_string.count("ImmLockIMCC(") >= 1 and
+            result_string.count("ImmUnlockIMCC(") >= 1 and
+            "ImmGetIMCCSize(" in result_string and
+            "ImmReSizeIMCC(" in result_string and
+            "dwResultStrLen" in result_string and
+            "dwResultStrOffset" in result_string and
+            "sizeof(rpimm::ddk::CompositionString)" in result_string and
+            "sizeof(CompositionString) == 100" in imm32_ddk and
+            "offsetof(InputContext, hCompStr) == 0x118" in imm32_ddk)
     c.check("G1: commit path handles multi-codepoint text (words)",
             ascii_body is not None and
-            "imfw::win32::emit_commit(lpTransMsgList, result.commit)" in ascii_body and
+            "imfw::win32::emit_commit(hIMC, lpTransMsgList, result.commit)" in ascii_body and
             "apply_commit" in policy and
             "chosen->text[0]" not in entry_all and
             "chosen->text[0]" not in policy)
@@ -377,10 +406,11 @@ def run(root: Path) -> int:
             "offsetof(rpimm_list, TransMsg) == sizeof(void*)" in key_translate)
     # G1 hardening: the emission logic is host-testable in imfw-engine, and
     # the host delegates instead of re-implementing the UTF-16 conversion.
-    c.check("G1: WM_IME_CHAR emission lives in imfw-engine (host-tested)",
+    c.check("G1: commit emission (standard + fallback) lives in imfw-engine (host-tested)",
             (root / "framework/include/imfw/emit_text.hpp").is_file() and
             (root / "framework/src/emit_text.cpp").is_file() and
             "imfw::emit_text" in key_translate and
+            "imfw::emit_composition_commit" in key_translate and
             "sizeof(imfw::TransMsgSlot) == sizeof(rpimm::TransMsg)" in key_translate)
 
     # 4b. Framework gap dispositions (xingma/XINGMA-PLAN.md 3.4).
@@ -765,6 +795,7 @@ def run(root: Path) -> int:
                 "framework/platform/win32/imm32/dllmain.cpp",
                 "framework/platform/win32/imm32/imm_entry.cpp",
                 "framework/platform/win32/imm32/key_translate.cpp",
+                "framework/platform/win32/imm32/result_string.cpp",
                 "framework/platform/win32/imm32/trace_line.cpp",
                 "framework/platform/win32/imm32/win32_host.cpp",
                 "framework/platform/win32/ui/README.md",
@@ -936,7 +967,7 @@ def run(root: Path) -> int:
             "bool UiSoftKeySymbol(" in ime_ui_bridge and
             "bool UiSoftKeySymbol(" in ime_ui_win32 and
             entry_win32.count("imfw::UiSoftKeySymbol(") == 2 and
-            "emit_commit(lpTransMsgList, soft_symbol)" in entry_win32)
+            "emit_commit(hIMC, lpTransMsgList, soft_symbol)" in entry_win32)
 
     # R15 (owner 2026-12-01): "全半角切换无效" had two causes -- the toolbar
     # toggle never persisted, and English-mode ASCII bypassed the IME entirely.
@@ -1024,7 +1055,7 @@ def run(root: Path) -> int:
     c.check("R17: 软键盘可见时物理键直发当前页符号（回归钉死）",
             "bool SoftKeyboardWindow::symbol_for_vk(" in soft_key_win32 and
             entry_win32.count("imfw::UiSoftKeySymbol(") == 2 and
-            "emit_commit(lpTransMsgList, soft_symbol)" in entry_win32 and
+            "emit_commit(hIMC, lpTransMsgList, soft_symbol)" in entry_win32 and
             "every printable key has a symbol on every page" in soft_key_data_test)
 
     # DEF-010 (2026-12-06): the physical-key scan list used ASCII 0x60 for the
@@ -1454,6 +1485,19 @@ def run(root: Path) -> int:
     c.check("composition window geometry owned by place_windows (no SetWindowPos)",
             "SetWindowPos" not in comp_cpp and
             "apply_geometry" in ime_ui_cpp)
+    # DEF-030, leg B: the popup anchor asks the focused window for the real
+    # character cell (Firefox implements IMR_QUERYCHARPOSITION) before falling
+    # back to GetCaretPos(). Both the query and the ordered fallback are pinned.
+    c.check("DEF-030: 组合窗锚点先问 IMR_QUERYCHARPOSITION 再回退 GetCaretPos",
+            "IMR_QUERYCHARPOSITION" in ime_ui_cpp and
+            "WM_IME_REQUEST" in ime_ui_cpp and
+            "sizeof(IMECHARPOSITION)" in ime_ui_cpp and
+            "SendMessageTimeoutW(" in ime_ui_cpp and
+            "icp.dwCharPos = 0" in ime_ui_cpp and
+            "SMTO_ABORTIFHUNG" in ime_ui_cpp and
+            "anchor_from_caret = 3" in ime_ui_cpp and
+            ime_ui_cpp.find("IMR_QUERYCHARPOSITION") <
+                ime_ui_cpp.find("GetCaretPos("))
     # ...and the per-keystroke repaint must be conditional, otherwise every
     # IMM32 re-entry (1-3 per key) flickers the window.
     c.check("composition repaint is conditional on content change",
@@ -1582,7 +1626,8 @@ def run(root: Path) -> int:
         read(root, "framework/platform/win32/CMakeLists.txt"))
     host_block, _, ui_block = plat_cmake.partition("add_library(imfw-win32-ui")
     host_tus = ["imm32/dllmain.cpp", "imm32/imm_entry.cpp",
-                "imm32/key_translate.cpp", "imm32/trace_line.cpp",
+                "imm32/key_translate.cpp", "imm32/result_string.cpp",
+                "imm32/trace_line.cpp",
                 "imm32/win32_host.cpp", "imm32/ui_server.cpp",
                 "imm32/session_store.cpp"]
     ui_tus = ["ui/ime_ui.cpp", "ui/ui_window.cpp", "ui/composition_window.cpp",
@@ -1862,6 +1907,11 @@ def run(root: Path) -> int:
     # the stub surface. Project-owned prefixes are exempt, and the exemptions
     # are explicit rather than "any uppercase word".
     stub_code = strip_cpp_comments(read(root, "tools/syntax_stub/windows.h"))
+    # <imm.h> is a second host-only stub header in the same directory (DEF-030
+    # added IMECHARPOSITION / IMR_QUERYCHARPOSITION there): include its surface
+    # so SDK identifiers declared by the right header are not reported missing.
+    stub_code += "\n" + strip_cpp_comments(
+        read(root, "tools/syntax_stub/imm.h"))
     stub_surface = set(re.findall(r"^#\s*define\s+([A-Z][A-Z0-9_]*)",
                                   stub_code, re.M))
     stub_surface |= set(re.findall(

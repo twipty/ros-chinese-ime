@@ -18,8 +18,10 @@
 // Design notes:
 //   * ImeProcessKey only decides ownership; ImeToAsciiEx does the work.
 //   * Modifiers (Ctrl/Alt) are never consumed, so application shortcuts work.
-//   * Committed text is emitted as WM_IME_CHAR TRANSMESSAGEs. Candidate and
-//     composition display is handled by our own UI windows
+//   * Committed text is emitted through IMM32's standard channel (one
+//     WM_IME_COMPOSITION carrying GCS_RESULTSTR, DEF-030) with a
+//     WM_IME_CHAR fallback when the input context cannot be written.
+//     Candidate and composition display is handled by our own UI windows
 //     (framework/platform/win32/ui), which avoids depending on IMM32's
 //     DDK-only candidate list structures.
 //   * Nothing here runs in DllMain; the shared table and per-HIMC state are
@@ -329,7 +331,7 @@ UINT WINAPI ImeToAsciiEx(UINT uVirtKey, UINT uScanCode, const BYTE* lpbKeyState,
     // e.g. a Greek letter into a (failing) pinyin syllable.
     std::u32string soft_symbol;
     if (imfw::UiSoftKeySymbol(hIMC, uVirtKey, &soft_symbol)) {
-        return imfw::win32::emit_commit(lpTransMsgList, soft_symbol);
+        return imfw::win32::emit_commit(hIMC, lpTransMsgList, soft_symbol);
     }
     ImeSessionState* state = imfw::acquire_session(hIMC);
     if (state == nullptr) return 0;
@@ -338,7 +340,7 @@ UINT WINAPI ImeToAsciiEx(UINT uVirtKey, UINT uScanCode, const BYTE* lpbKeyState,
     // because ImeProcessKey never claims a key-up (see wants_key).
     const imfw::KeyEvent event = imfw::win32::key_event_from(uVirtKey, 0, lpbKeyState);
     const imfw::KeyResult result = imfw::handle_key(*state, event, host);
-    return imfw::win32::emit_commit(lpTransMsgList, result.commit);
+    return imfw::win32::emit_commit(hIMC, lpTransMsgList, result.commit);
 }
 
 BOOL WINAPI NotifyIME(rpimm::InputContext hIMC, DWORD dwAction, DWORD dwIndex,

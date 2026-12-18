@@ -26,10 +26,27 @@
 
 // Opaque input-context handle. One pointer, exactly like rpimm::InputContext.
 using HIMC = HANDLE;
+using HIMCC = HANDLE;
 
 // M6: client-side entry to ImeConfigure(), used by /settings and the start
 // menu shortcut. Value matches imm.h on ReactOS/Windows.
 #define IME_CONFIG_GENERAL 1
+
+// DEF-030: IME-side caret query (IMR_QUERYCHARPOSITION) used by ime_ui.cpp
+// and the DDK mirror types referenced by imm32_ddk.h. Layouts only need the
+// member names for host syntax checking; the real build uses the SDK headers.
+#define IMR_QUERYCHARPOSITION 0x0006
+struct IMECHARPOSITION {
+    DWORD dwSize;
+    DWORD dwCharPos;
+    POINT pt;
+    UINT cLineHeight;
+    RECT rcDocument;
+};
+struct LOGFONTA { LONG lfHeight; };
+struct LOGFONTW { LONG lfHeight; };
+struct COMPOSITIONFORM { DWORD dwStyle; POINT ptCurrentPos; RECT rcArea; };
+struct CANDIDATEFORM { DWORD dwIndex; DWORD dwStyle; POINT ptCurrentPos; RECT rcArea; };
 
 extern "C" {
 HKL WINAPI ImmInstallIMEW(LPCWSTR lpszIMEFileName, LPCWSTR lpszLayoutText);

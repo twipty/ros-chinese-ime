@@ -202,6 +202,7 @@ if(WIN32)
         ../framework/platform/win32/imm32/dllmain.cpp
         ../framework/platform/win32/imm32/imm_entry.cpp
         ../framework/platform/win32/imm32/key_translate.cpp
+        ../framework/platform/win32/imm32/result_string.cpp
         ../framework/platform/win32/imm32/trace_line.cpp
         ../framework/platform/win32/imm32/win32_host.cpp
         ../framework/platform/win32/imm32/ui_server.cpp

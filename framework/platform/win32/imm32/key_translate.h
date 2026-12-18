@@ -26,9 +26,14 @@ namespace win32 {
 // correct because ImeProcessKey never claims a key-up (see wants_key()).
 KeyEvent key_event_from(UINT vk, unsigned long lParam, const BYTE* lpbKeyState);
 
-// Commit text as WM_IME_CHAR TRANSMESSAGEs, honouring the capacity IMM32
-// pre-filled in list->uMsgCount. Returns the number of messages written.
-UINT emit_commit(rpimm::TransMsgList* lpTransMsgList, const std::u32string& text);
+// Commit text through IMM32's standard channel (DEF-030): store the UTF-16
+// result in the input context (hIMC) and return one WM_IME_COMPOSITION
+// TRANSMESSAGE carrying GCS_RESULTSTR, honouring the capacity IMM32
+// pre-filled in list->uMsgCount. When the input context cannot be written the
+// legacy one-WM_IME_CHAR-per-code-unit fallback is used unchanged.
+UINT emit_commit(rpimm::InputContext hIMC,
+                 rpimm::TransMsgList* lpTransMsgList,
+                 const std::u32string& text);
 
 }  // namespace win32
 }  // namespace imfw

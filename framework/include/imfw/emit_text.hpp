@@ -43,17 +43,32 @@ struct TransMsgSlot {
     std::intptr_t lparam;
 };
 
-constexpr std::uint32_t kImeCharMessage = 0x0286;  // WM_IME_CHAR
+constexpr std::uint32_t kImeCharMessage = 0x0286;      // WM_IME_CHAR
+constexpr std::uint32_t kImeCompositionMessage = 0x010F; // WM_IME_COMPOSITION
+constexpr std::uint32_t kGcsResultStr = 0x0800;          // GCS_RESULTSTR
 
 // The IMM32 DDK contract allows up to 256 TRANSMESSAGEs per ImeToAsciiEx
 // call; cap well below that — no pinyin/shape candidate comes anywhere near.
+// Also caps how many UTF-16 code units one composition commit may carry.
 constexpr std::uint32_t kMaxEmitMessages = 32;
+constexpr std::uint32_t kMaxResultUnits = 4096;
 
-// Emit committed text as WM_IME_CHAR messages: one message per UTF-16 code
-// unit (non-BMP code points become a high + low surrogate pair). Returns the
+// Emit committed text through the standard IMM32 channel: one
+// WM_IME_COMPOSITION TRANSMESSAGE carrying GCS_RESULTSTR in lParam. The text
+// itself is written into the input context's COMPOSITIONSTRING by the host
+// before this slot is returned (DEF-030); consumers call
+// ImmGetCompositionStringW(GCS_RESULTSTR) to read it. Returns 1 slot written,
+// or 0 when there is nothing to commit / no capacity / the text exceeds
+// kMaxResultUnits (the host then falls back to emit_text()).
+std::uint32_t emit_composition_commit(TransMsgSlot* slots,
+                                      std::uint32_t capacity,
+                                      const std::u32string& text);
+
+// Legacy fallback (kept for hosts whose IMC can not be written): emit
+// committed text as WM_IME_CHAR messages, one message per UTF-16 code unit
+// (non-BMP code points become a high + low surrogate pair). Returns the
 // number of slots written; stops early (with everything written so far kept
 // well-formed — no dangling half surrogate) when capacity runs out.
-// Win32-only convenience wrapper; implemented via to_utf16_units().
 std::uint32_t emit_text(TransMsgSlot* slots, std::uint32_t capacity,
                         const std::u32string& text);
 

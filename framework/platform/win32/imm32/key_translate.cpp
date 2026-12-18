@@ -8,6 +8,7 @@
 #include "key_translate.h"
 
 #include "key_char_win32.hpp"
+#include "result_string.h"
 #include <imfw/emit_text.hpp>
 
 #include <cstddef>
@@ -81,10 +82,17 @@ KeyEvent key_event_from(UINT vk, unsigned long lParam,
     return event;
 }
 
-// G1: one WM_IME_CHAR per UTF-16 code unit, surrogate pairs for non-BMP. The
-// UTF-16 logic lives in imfw-engine (imfw/emit_text.hpp) so it is unit-tested
-// on the host; the slot struct is layout-compatible with TRANSMESSAGE,
-// guarded below.
+// DEF-030: commit through the standard IMM32 channel first. The UTF-16 result
+// is stored in the input context (write_result_string) and only one
+// WM_IME_COMPOSITION message with GCS_RESULTSTR is returned; the target
+// application reads it via ImmGetCompositionStringW(GCS_RESULTSTR). Frameworks
+// that ignore or swallow WM_IME_CHAR (Firefox, Chromium, GTK, SDL, AWT, Tk,
+// Qt) all accept this path, and DefWindowProcW-based controls still receive
+// their WM_CHAR once (it converts the composition result itself).
+//
+// Legacy fallback: if the input context cannot be written for any reason,
+// emit one WM_IME_CHAR per UTF-16 code unit as before (surrogate pairs for
+// non-BMP) -- the worst case is exactly the pre-DEF-030 behaviour.
 //
 // Audit 2026-11-17 §2.1 (P0): the buffer ImeToAsciiEx receives is a
 // TRANSMSGLIST whose uMsgCount header is pre-filled by IMM32 with the buffer
@@ -92,7 +100,8 @@ KeyEvent key_event_from(UINT vk, unsigned long lParam,
 // sizeof(UINT)), never at offset 0 -- that would clobber the header and shift
 // every message by one slot, so IMM32 would read garbage and drop the last
 // message. The capacity we honor is min(uMsgCount, kMaxEmit).
-UINT emit_commit(rpimm::TransMsgList* lpTransMsgList,
+UINT emit_commit(rpimm::InputContext hIMC,
+                 rpimm::TransMsgList* lpTransMsgList,
                  const std::u32string& text) {
     static_assert(sizeof(imfw::TransMsgSlot) == sizeof(rpimm::TransMsg),
                   "TRANSMESSAGE must stay layout-compatible with "
@@ -117,9 +126,16 @@ UINT emit_commit(rpimm::TransMsgList* lpTransMsgList,
     const UINT capacity = lpTransMsgList->uMsgCount < imfw::kMaxEmitMessages
                               ? lpTransMsgList->uMsgCount
                               : imfw::kMaxEmitMessages;
-    return imfw::emit_text(
-        reinterpret_cast<imfw::TransMsgSlot*>(lpTransMsgList->TransMsg),
-        capacity, text);
+    imfw::TransMsgSlot* const slots =
+        reinterpret_cast<imfw::TransMsgSlot*>(lpTransMsgList->TransMsg);
+
+    const std::u16string units = imfw::to_utf16_units(text);
+    if (!units.empty() && write_result_string(hIMC, units)) {
+        const std::uint32_t composed =
+            imfw::emit_composition_commit(slots, capacity, text);
+        if (composed != 0) return composed;
+    }
+    return imfw::emit_text(slots, capacity, text);
 }
 
 }  // namespace win32

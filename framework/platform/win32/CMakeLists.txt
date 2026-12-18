@@ -26,6 +26,7 @@ add_library(imfw-win32-imm32 STATIC
     imm32/dllmain.cpp
     imm32/imm_entry.cpp
     imm32/key_translate.cpp
+    imm32/result_string.cpp
     imm32/trace_line.cpp
     imm32/win32_host.cpp
     imm32/ui_server.cpp

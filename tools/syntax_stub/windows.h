@@ -477,6 +477,13 @@ BOOL     WINAPI SystemParametersInfoW(UINT, UINT, LPVOID, UINT);
 // toolbar/soft-keyboard buttons). Values/behaviour are irrelevant to a
 // syntax-only check; the real build uses <windows.h>.
 LRESULT  WINAPI SendMessageW(HWND, UINT, WPARAM, LPARAM);
+// DEF-030: Firefox answers IMR_QUERYCHARPOSITION via WM_IME_REQUEST and the
+// anchor probe calls SendMessageTimeoutW to keep a hung app from blocking keys.
+#define WM_IME_REQUEST   0x0288
+#define SMTO_BLOCK       0x0001
+#define SMTO_ABORTIFHUNG 0x0002
+LRESULT  WINAPI SendMessageTimeoutW(HWND, UINT, WPARAM, LPARAM, UINT, UINT,
+                                    DWORD_PTR*);
 BOOL     WINAPI PostMessageW(HWND, UINT, WPARAM, LPARAM);
 int      WINAPI GetWindowTextW(HWND, LPWSTR, int);
 int      WINAPI GetDlgItemTextW(HWND, int, LPWSTR, int);
