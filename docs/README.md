@@ -130,6 +130,7 @@ tag 前缀决定说明所在目录，由 `tools/check_release_version.py` 强制
 | [pipa-v0.1.2.md](releases/pipa/pipa-v0.1.2.md) | v0.1.2 正式发布说明（M4 词组库内嵌必装 + M5 整句输入与自学习；6081/6082 双机实机验收通过） |
 | [pipa-v0.2.1.md](releases/pipa/pipa-v0.2.1.md) | v0.2.1 正式发布说明（M6 U6 软键盘重构与双机验收、RoseSymbol 全码点覆盖；DEF-010 反引号 VK 映射修复） |
 | [pipa-v0.2.2.md](releases/pipa/pipa-v0.2.2.md) | v0.2.2 正式发布说明（ArtCraft 工具栏矢量重绘双构建同步、GUI 安装器集成 RoseSymbol 软键盘字体、LiberNT TIP 线补齐、M7 兼容性矩阵 6082 侧退出判据达成） |
+| [pipa-v0.2.3.md](releases/pipa/pipa-v0.2.3.md) | v0.2.3 正式发布说明（DEF-030 标准 WM_IME_COMPOSITION/GCS_RESULTSTR 提交与 IMR_QUERYCHARPOSITION 锚点、DEF-028 软键盘「其他」抬键弹出、DEF-029 payload 门禁） |
 
 #### rubus/ — 悬钩子（RosXingMa）
 
@@ -139,6 +140,7 @@ tag 前缀决定说明所在目录，由 `tools/check_release_version.py` 强制
 | [rubus-v0.2.0.md](releases/rubus/rubus-v0.2.0.md) | 0.2.0 正式发布说明（共享 UI 同步、S0 三项裁决、软键盘缓存与 L1 中文 UI 字体回退修复；6081/6082 双档回归） |
 | [rubus-v0.2.1.md](releases/rubus/rubus-v0.2.1.md) | 0.2.1 正式发布说明（共享 UI 的 DEF-010 反引号 VK 映射修复；22 条 static_assert 防漂移 + 全键位单测） |
 | [rubus-v0.2.2.md](releases/rubus/rubus-v0.2.2.md) | 0.2.2 正式发布说明（ArtCraft 工具栏矢量重绘、GUI 安装器集成 RoseSymbol 软键盘字体、DEF-011 卸载残留修复） |
+| [rubus-v0.2.3.md](releases/rubus/rubus-v0.2.3.md) | 0.2.3 正式发布说明（共享层 DEF-030 标准提交/查询式锚点、DEF-028 软键盘「其他」抬键弹出） |
 
 ### icos/ — 输入法图标
 

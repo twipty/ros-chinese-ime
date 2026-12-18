@@ -1,7 +1,10 @@
 # DEF-030 兼容优先修复方案：标准提交通道 + 查询式锚点
 
-> 状态：**已实施（2026-12-18，owner 确认方案并接受 §1 边界）**；宿主/交叉构建门禁通过，
-> 待 6082 实机复验。依据与逐框架物证见
+> 状态：**已实施并通过 6082 实机验收（2026-12-18）**；宿主/交叉构建门禁通过，
+> Firefox 页面搜索框/地址栏/顶部搜索栏组合窗与候选窗贴光标（trace `caret=3`）、
+> `你好` 均一次上屏；记事本提交一次；证据见
+> [`m0/vm/evidence/def030-6082/README.md`](../../m0/vm/evidence/def030-6082/README.md)。
+> cmd/conime 在本轮未能激活控制台 IME，未计入通过。依据与逐框架物证见
 > [`docs/reviews/WIN32-GUI-IME-COMPATIBILITY-SURVEY.md`](../reviews/WIN32-GUI-IME-COMPATIBILITY-SURVEY.md)。
 
 ## 1. 目标与范围
