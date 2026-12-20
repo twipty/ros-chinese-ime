@@ -5,6 +5,10 @@
 # reader), candidate paging and the build identifier. No Windows headers,
 # so Linux CI builds and unit-tests it directly.
 
+# Platform-neutral core. A1 kept it out of the Haiku build (the empty probe
+# linked no core); A2 wires the engine in, so imfw-engine is built for every
+# target again. It contains no OS headers, so --target=haiku compiles it as
+# long as the Haiku sysroot C++ headers are present (A4 supplies them).
 add_library(imfw-engine STATIC
     src/engine.cpp
     src/code_table.cpp
@@ -31,4 +35,8 @@ if(WIN32)
     # no-dialog stub out so the two translation units cannot both define it.
     target_compile_definitions(imfw-engine PUBLIC IMFW_HAS_WIN32_UI)
     add_subdirectory(platform/win32)
+elseif(HAIKU)
+    # Haiku platform sources form a separate add-on target (not part of
+    # imfw-engine). See platform/haiku/CMakeLists.txt.
+    add_subdirectory(platform/haiku)
 endif()

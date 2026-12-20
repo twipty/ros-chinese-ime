@@ -43,6 +43,74 @@ L1 仍须留最小验证证据（红绿测试或可复现步骤），但不开�
 | DEF-028 | 2026-12-17 | owner 在 6082 实测：点软键盘「其他」类别下拉按钮，若鼠标停在按钮中部，一松开左键就自动选中最下排「希伯来」键面；只有按住拖到目标项再松开才能正常选 | L1 局部（软键盘 UI 消息时序） | `SoftKeyboardWindow::on_click` 在 `WM_LBUTTONDOWN` 里同步调 `show_other_menu()`→`TrackPopupMenu`。菜单进入模态循环时左键**仍处于按下状态**，随后的 button-up 被菜单当作「确认当前悬停项」。弹出菜单用 `TPM_BOTTOMALIGN` 从按钮底边向上生长，按钮中部正对着菜单最后一项（page 24「希伯来」，是 17→24 共 8 项的最下排），于是普通单击就误选末项 | `framework/platform/win32/ui/ui_window.h`（新增 `virtual on_left_up`，默认空）、`framework/platform/win32/ui/ui_window.cpp`（`WM_LBUTTONUP` 分发）、`framework/platform/win32/ui/soft_keyboard.h`（`on_left_up` override + `other_tab_armed_`）、`framework/platform/win32/ui/soft_keyboard.cpp`（「其他」格按下只 arm、抬起复核位置后再弹菜单，`dismiss()` 清 arm）、`tools/check_m1.py`（DEF028 门禁）——均在软键盘功能影响模块内 | 待补：宿主 `check_m1` DEF028 断言 + 干净 guest 6082 实机单击/拖选双路径 | 已修复；6082 注入实测（2026-12-18）单击「其他」只弹出菜单，未自动选希伯来（见 m0/vm/evidence/def030-6082/09-softkeyboard-other.png） |
 | DEF-029 | 2026-12-17 | owner/测试人员 6082 实机裁决：输入法工具栏图标是 artcraft 重绘前的旧版（中英标点按钮为「空心圆+水滴逗号」，非新版音符形） | L1 局部（交付打包） | 源码 `ui_icon_raster.hpp`、独立 `rospinyin.ime`、check_icons 52/52 均已是 12-15 artcraft 重绘；但 GUI 安装器 `install-rospinyin-gui.exe` 内嵌的 IME 来自 checked-in `tools/install-rospinyin/payload_base64.hpp`（12-14 生成），其 IME 源 SHA `32df1509…`（1,186,507 B）**不含 artcraft 字节**。owner 从 HTTP 下载 GUI 安装器安装后，装进去的是旧 IME → 6082 显示旧图标。上一轮重建只更新了独立 .ime 与 GUI shell，漏了重打包 payload | `tools/install-rospinyin/payload_base64.hpp`（用 `pack_payload.py` 以 CI 权威 IME/DAT/CLI/LEX 重生成；内嵌 IME 现为 `b38ad9ab…`、含 artcraft）、`tools/check_gui_payload.py`（新增门禁：payload 内嵌 IME SHA 必须等于本批构建 IME）、`.github/workflows/ci.yml`（release 组装前调用该门禁）、`m0/share/install-rospinyin-gui.exe`（重编部署，新哈希 `25a1999a…`）、`docs/DEFECTS.md` | 红：旧 payload 跑 `check_gui_payload.py` 报 `embedded 32df1509… != built 23379e13…`（exit 1）；绿：重生成后 PASS、新 GUI EXE 内嵌字节 = 新 IME 压缩字节且旧字节不存在、导入表干净、HTTP `sha256sum -c` 13/13 | 已修复（宿主红绿 + CI release 门禁 `check_gui_payload.py`；0.2.3 打包沿用新 IME 并过门禁） |
 | DEF-030 | 2026-12-17 | 6082 Firefox 52.9 ESR：有组合窗/候选窗，但不在当前光标处；选字后地址栏/搜索栏不上屏 | L1 局部（IMM32 UI/提交路径；若补平台组合串桥则升 L2） | ① `caret_anchor()` 只用 `GetFocus()+GetCaretPos()`；Firefox 无 Win32 caret，锚点落到 focus HWND 的 client 原点。Firefox 52 `IMMHandler::HandleQueryCharPosition` 支持 `WM_IME_REQUEST/IMR_QUERYCHARPOSITION(0x0006)` 并填 `IMECHARPOSITION.pt`，我们未发该请求。② `ImeToAsciiEx` 只返回 `WM_IME_CHAR` TRANSMESSAGE；Firefox 52 `IMMHandler::OnIMEChar` 明确 `mConsumed=true` 且不插入文本（注释写明提交应由 `WM_IME_COMPOSITION` 处理），`HandleComposition` 仅在 `GCS_RESULTSTR` 时提交；ReactOS imm32 无 `ImmSetCompositionString`，我们不发 `WM_IME_COMPOSITION`，故 Firefox 收不到提交文本 | 已按 [docs/plan/DEF-030-COMPAT-COMMIT-PLAN.md](plan/DEF-030-COMPAT-COMMIT-PLAN.md) 实施（owner 2026-12-18 确认方案，接受「孤儿应用不保」边界）：腿 A 提交改走 IMM32 标准 `WM_IME_COMPOSITION/GCS_RESULTSTR`（`result_string.cpp` 经 `ImmLockIMC`/`ImmReSizeIMCC`/`ImmLockIMCC` 写 `COMPOSITIONSTRING.ResultStr` 并成对解锁，失败/超 4096 单元回退 `WM_IME_CHAR`；`key_translate.cpp::emit_commit` 先写 IMC 再返回唯一一条 `WM_IME_COMPOSITION`）；腿 B `caret_anchor()` 先 `SendMessageTimeoutW(focus, WM_IME_REQUEST, IMR_QUERYCHARPOSITION, …50ms)` 取 `IMECHARPOSITION.pt`（`anchor_from_caret=3`），未应答再回退 `GetCaretPos()`/鼠标；`focused_window()` 复用软键盘焦点解析。改动：`framework/include/imfw/emit_text.hpp`、`framework/src/emit_text.cpp`、`framework/platform/win32/imm32/{imm32_ddk.h,result_string.h,result_string.cpp,key_translate.h,key_translate.cpp,imm_entry.cpp,ime_ui.h}`、`framework/platform/win32/ui/{ime_ui.cpp,ui_session_context.hpp}`、`framework/platform/win32/CMakeLists.txt`、`xingma/CMakeLists.txt`、`tests/emit_text_test.cpp`、`tools/check_m1.py`、`tools/syntax_stub/{windows.h,imm.h}`、`.github/workflows/ci.yml` | 宿主：`ctest` 34/34（含 `emit_text` 新增标准槽/容量/长度/回退断言）、`check_m1` 226/226（DEF-030 提交/IMC/锚点断言）、`check_core` 10/10、`check_docs` 7/7；CI 同款 `g++ -fsyntax-only -Itools/syntax_stub` 全通过（含新增 `result_string.cpp`）；i686（GCC14 posix）与 x64 交叉构建均成功，`objdump -p` 见 `ImmLockIMC/ImmUnlockIMC/ImmLockIMCC/ImmUnlockIMCC/ImmReSizeIMCC/ImmGetIMCCSize` + `SendMessageTimeoutW`、无 Win7+ 家族符号；`xingma` 构建通过。6082 实机复验待 owner | **已实施并通过 6082 实机验收（2026-12-18）：Firefox 页面搜索框/地址栏/顶部搜索栏组合窗与候选窗贴光标（trace caret=3）且 `你好` 仅上屏一次；记事本提交一次（字节核对）；软键盘「其他」单击正常。cmd 未激活 conime，未计入通过；Qt/GTK/Tk 未装未抽测。证据见 m0/vm/evidence/def030-6082/README.md** |
+| DEF-031 | 2026-12-20 | Haiku 真机 StyledEdit 敲 `nihao`：先是 `nihao你◆◆`（原字母+乱码），经第一轮修复变为 `nihao你好`（原拼音残留+确认文本双份上屏） | L1 局部（Haiku adapter；根因在公共框架 `apply_commit` 时序，若根治上抬至跨平台契约则升 L2） | 公共框架 `framework/src/host_key.cpp::apply_commit()` 在 commit 时先经 `finish_composition()` → `host.hide()` 发出 `B_INPUT_METHOD_STOPPED`，早于平台 adapter 发出 `be:confirmed=true` 的 CHANGED。Haiku `BTextView` 收到 STOPPED 即 `delete fInline`，把蓝色组合串 `nihao` 固化为正文；随后的 confirmed CHANGED 因 `fInline == NULL` 被丢弃，只剩逐字符 KeyDown 插入的「你好」追加其后。另 `be:selection` 是双值 int32 数组（消费端 `FindInt32(...,0/1)`），原只发单值 → 替换范围未定义。Win32 走 `WM_IME_CHAR`/`WM_IME_COMPOSITION`，不受 inline 事务约束，故该雷仅在 Haiku 踩响 | Haiku 适配层：`framework/platform/haiku/haiku_host.{h,cpp}`（`hide()` 延迟 STOPPED 为 `fStoppedPending`、`commit()` 先发 confirmed CHANGED 再 `flush_stopped()`、selection 补双值）、`ime_addon.cpp`（cancel/deactivate 改走 `end_transaction()` 真发 STOPPED）；门禁 `tools/check_core.py`（A3-order）；回归哨兵 `m0/share/haiku-build/imhost.cpp`。**公共 `framework/src/`、`framework/include/` 零改动，Win32/Linux 运行时零影响** | `check_core.py` 22/22（含 A3-order 顺序断言）；两包重打（build 138 条目 / release 145 条目）源码三向同步；imhost 新增 `stopped_early`/`commit_sel_values` 哨兵，待 owner 真机跑 `build_imhost.sh` 复验；现象铁证 `m0/vm/evidence/nihao-nihao-both.png` | **Haiku 适配已落地，待 owner 真机复验**；按 owner 2026-12-20 裁决「先做 Haiku 平台适配」，公共框架根治（令 `apply_commit()` 不主动 hide、STOPPED 决定权下放各 adapter）挂起，待第三平台接入时统一处理 |
+| DEF-032 | 2026-12-20 | Haiku 真机切到 RosPinyin 后第一次打字卡顿、StyledEdit 假死数秒；首字之后恢复流畅；同时 owner 确认 `nihao` 不再提交原英文字母（DEF-031 修复生效的正面证据） | L1 局部（Haiku adapter） | 码表构造被放在**第一次 `B_KEY_DOWN`** 的 `Filter()` 路径：`acquire_session()` → `create_engine()` → `scheme_instance()` → `new PinyinScheme()` → `load_pinyin_table()` 读 `rospinyin.dat`(1,088,122 B) + `rospinyin-lexicon.dat`(6,530,601 B)、SHA-256 校验、建 ~44k 条 `std::map`/`std::set` 索引。全过程在 `Filter()` 的 `BAutolock fLocker` 临界区内同步执行，而 Haiku `input_server` 是**单进程服务所有应用**，其线程被占住数秒 → 所有 app 的键盘输入冻结，表现为 StyledEdit 假死。非死锁，纯 CPU/IO 阻塞；后续按键命中已构造的 function-local static，故只卡第一次 | Haiku 适配层 `framework/platform/haiku/ime_addon.cpp`：`RosPinyinMethod` 新增 `fWarmedUp` 标志；`MethodActivated(true)` 在**取 `fLocker` 之前**调用 `imfw::scheme_instance()` 预热码表（此刻 `fActive` 仍为 false、无 Filter 在途，锁外执行不阻塞），并用 `system_time()` 打 syslog 计时；`Filter()` 首次按键只剩 O(1) 的 `create_engine()`（shared_ptr 拷贝）。**公共 `framework/src/`、`framework/include/` 零改动，Win32/Linux 零影响**；未引入任何线程（项目因 SIGILL 明确规避 BLooper/线程） | `check_core.py` 23/23（新增 A3-warmup 断言：预热必须在 `MethodActivated` 的 `BAutolock` 之前、用 `scheme_instance()` 触发、`fWarmedUp` 幂等）；码表体量实测 6.5MB+1MB；待 owner 真机 `build-a3.sh` 重部署后：切换输入法时应有一次可感知的短暂停顿（预热），随后首次打字不再假死，syslog 见 `scheme warm-up … us (on activation)` | **2026-12-20 晚：预热方案已撤销（真机打脸）**——owner 反馈「切换输入法时卡死、窗口失去响应」，HMP 只读抓帧铁证 `scheme warm-up 8177134 us`（8.18 秒同步阻塞）+ `usage: shutdown [-rcqa]`（重启参数错误）。根因：`MethodActivated` 是 Deskbar 菜单**同步回调**，在其中跑 8.18 秒预热会冻结整个桌面，比原「首次按键卡几秒」更严重；此前「切换有停顿预期、可接受」的取舍判断**错误**。已撤销同步预热（`ime_addon.cpp` 删 `fWarmedUp`/`scheme_instance()`/`system_time()`；门禁 A3-warmup 反转为 A3-no-sync-warmup，23/23）。根治转 DEF-033（owner 裁决提前实施）。证据 `m0/vm/evidence/haiku-a3-tray/freeze-now.png` 等四帧 |
+
+| DEF-033 | 2026-12-20 | **优化需求（非缺陷）**：码表加载在启动时产生约 25 万次堆分配，Haiku 上表现为首次打字卡顿（已由 DEF-032 在 adapter 层绕开）；公共层根治时点需要独立排期 | L2 公共框架优化需求（2026-12-21 实测重估：**中优先级**，M7 末/M8 初做 companion 索引原型，目标 O2 TOTAL < 300ms；详见本节末"2026-12-21 实测重估"） | `imfw::CodeTable::load_dat()`/`load_lexicon_dat()`/`build_index()` 把磁盘上**本已 mmap-friendly 且按 key 排序**的 dat（`dat_format.hpp` 设计目标第 8 行：`No pointers, no relocation needed`；`LexCode` 注释：`binary-search the pool without a second index`）全量反序列化进 `std::vector<Entry>`/`std::map`/`std::set`。实测 dat 头：字符表 44,683 条、词库 109,428 词条 + 102,105 个 LexCode key → 约 15.2 万次字符串构造 + 10.2 万组 map 节点/vector ≈ **25 万次堆分配**；`validate_lexicon()` 另全量遍历 6.3 MB。注：前缀插入仅 503 次（419 音节），不是热点 | 公共框架 `framework/include/imfw/code_table.hpp`（`CodeTable` 内部表示、`TableEntry`/`TableWord` 值语义保持）、`framework/src/code_table.cpp`（新增零拷贝 view 加载路径）、`pinyin/host/dat_source_win.cpp` + `pinyin/host/dat_source_haiku.cpp`（blob 所有权随 `TablePtr` 传递）、`tests/code_table_test.cpp`。**`dat_format.hpp` 不改**（`status: freeze`，布局由 mkdat sha256 与 lexicon_guard 钉死）；`scheme`/`engine` 调用面仅 `is_code`/`is_prefix`/`lookup`/`lookup_words` 四 API，不改 | **2026-12-20 实测修正方案前提**：原以为「dat 按 key 排序可直接二分、无新增文件」，实测推翻——词库 `LexCode` key 带声调且严格有序，但查询用 `syllable_of()` 去声调后**9,288 处逆序 + 17,248 重复 key**（102,105 词条→84,857 唯一），故词库不能直接对 dat 做去声调二分。字符表 `SylEntry` 无声调按名排序、可零拷贝二分 ✓。修正方案：**A 预生成 companion 索引**（构建期把去声调 key 排序 + bucket 扁平化，运行时 mmap 二分；实测辅助索引约 1.86 MB）＋字符表零拷贝；B 纯零拷贝 view 对词库不成立；C arena/flat container（降到几万但仍是构建期成本） | **owner 2026-12-20 裁决提前实施**（原 M8）；同步预热已撤销（DEF-032 晚补记），根治待 companion 索引方案定型后落地。此前行"零拷贝 view 无新增文件（推荐）"判断已被实测证伪，见 `m0/vm/evidence/haiku-a3-tray/REPORT.md` |
+
+### DEF-031 详情
+
+- 来源：owner 2026-12-19/20 真机反馈两轮——切到 RosPinyin 后敲 `nihao`，先出现 `nihao你◆◆`（原字母 + 乱码菱形），修复 commit 协议后又出现 `nihao你好`（拼音原串残留 + 确认文本双份）。owner 裁决：「给平台层记一条缺陷，先做 haiku 平台的适配」，即本条按 L1 局部登记于 Haiku adapter，公共框架层根治挂起。
+- 期望行为：aware 视图（StyledEdit 的 BTextView）收到确认时，蓝色组合串 `nihao` 应被最终文本「你好」**替换**，屏幕只留「你好」，无拼音残留、无乱码。
+- 根因链（三段，逐层剥开）：
+  1. **乱码 `◆`**：`replay_commit` 用 `AddData(B_STRING_TYPE, bytes.data(), 3)` 塞 `e4 bd a0` 无 NUL 结尾，`FindString` 读越界 → 改为 `CHANGED(be:confirmed=true)` 承载最终 UTF-8 文本，raw B_KEY_DOWN 移除。
+  2. **双份上屏**：公共 `host_key.cpp::apply_commit()` 内部先 `finish_composition()` → `host.hide()` 发 STOPPED；Haiku adapter 的 confirmed CHANGED 在其后才发。BTextView 见 STOPPED 即 `delete fInline`，`nihao` 固化成正文；confirmed CHANGED 因 `fInline == NULL` 被丢弃，「你好」另起插入 → `nihao你好`。
+  3. **范围未定义**：`be:selection` 是双值 int32 数组，消费端用 `FindInt32(..., 0/1)` 读 start/end；原只发单值，替换范围不确定。
+- 修复（Haiku adapter 内，公共框架不动）：`HaikuHost::hide()` 不再立即发 STOPPED，改为置 `fStoppedPending`；`HaikuHost::commit()` 先发 `CHANGED(be:confirmed=true, be:string=最终文本, be:selection×2, 无 clause)`，再 `flush_stopped()` 补发 STOPPED；add-on 的纯 cancel/deactivate 路径显式走 `end_transaction()` 关闭事务。`tools/check_core.py` 加 A3-order 断言（STOPPED 必须在 confirmed CHANGED 之后、selection 至少 4 处 AddInt32），防回归。
+- 权威参照：Haiku `TextView.cpp::_HandleInputMethodChanged()` 源码 + BeCJK `InputAddOn.cpp::Refresh()` 确认分支（confirmed 时发 `be:string=Display()`、`be:confirmed=true`、双值 selection、不发 clause，且从不 raw B_KEY_DOWN）——本修复逐字段对齐。
+- 验证：静态门禁 22/22；两包重打且三向源码同步；imhost 新增 `stopped_early`（须为 0）与 `commit_sel_values`（须为 2）哨兵。**待 owner 在终端跑 `build_imhost.sh`（期望 `protocol=OK, stopped_early=0, commit_sel_values=2`）与 `build-a3.sh` 重部署，重启后回桌面在 StyledEdit 敲 `nihao` 确认只剩「你好」**。
+- 部署体验修复（2026-12-20）：owner 反馈 `build-a3.sh` 出现「报错 + 白屏」——根因是原地 `kill input_server` 触发 Terminal team-tracker attach 失败 + QEMU TCG framebuffer 未重绘。`build-a3.sh` 第 5 步改为**默认 `shutdown -r now` 干净重启**（带 `reboot` 回退），add-on 由 input_server 开机全新加载；`--no-reboot` 保留原地 kill 快路径。见 HAIKU-IME-PLAN.md §7.7。
+- 挂起项（L2 候选）：公共框架 `apply_commit()` 的「commit 先 hide」时序是跨平台设计债务——本次仅在 Haiku adapter 以延迟 STOPPED 绕过，Win32 因 `WM_IME_CHAR` 通道不受影响、Linux 无真实 IME 协议故亦不触发。若第三平台接入且同样依赖「confirmed CHANGED 先于 STOPPED」，应上抬为 L2：令 `apply_commit()` 不主动 hide、STOPPED 决定权下放各平台 adapter，并补齐对应回归。见 `docs/plan/HAIKU-IME-PLAN.md` §7.6 与 §8 风险登记第 9 条。
+
+### DEF-033 详情
+
+- 类型：**优化需求，非缺陷**。owner 2026-12-20 裁决「记录到公共框架的 DEF，类型为优化需求，较低优先级，排期 M8」。M8 定义见 `docs/handover/HANDOVER.md`「收尾与发布」。
+- 来源：Haiku 首次加载卡顿（DEF-032）排查中的衍生发现。DEF-032 已在 Haiku adapter 用 `MethodActivated` 锁外预热消除假死，但**公共框架每次加载仍要做约 25 万次堆分配**——三平台都承担此成本，只是 Win32 的 `ImeInquire` / LiberNT 的 TIP 激活把它藏到了用户有预期的时点，未表现为故障。
+- 定量（2026-12-20 解析真实 dat 头，文件在 `m0/share/haiku-build/data/`）：
+
+  | 数据 | 数值 | 来源 |
+  |---|---|---|
+  | `rospinyin.dat` | 1,088,122 B；44,683 字符；419 音节 | dat 头 |
+  | `rospinyin-lexicon.dat` | 6,530,601 B；109,428 词条；102,105 个 key | dat 头 |
+  | 字符串构造 | ≈ 15.2 万次（字符 reading + 词条 UTF-8→UTF-32） | `load_dat()`/`parse_lexicon()` |
+  | map 节点 + vector | ≈ 10.2 万组（`by_word_` 每个 key 一组） | `build_index()` |
+  | 前缀插入 | **仅 503 次**（419 音节的唯一前缀） | `prefixes_` — 不是热点 |
+  | 合计堆分配 | **≈ 25 万次** | — |
+
+- 关键洞察：`dat_format.hpp` 第 8 行把磁盘格式设计为 `mmap-friendly: no pointers, no relocation needed`，`LexCode` 结构注释更明确写着 `Records are sorted by key bytes, which lets the runtime binary-search the pool without a second index`。**磁盘上早就是索引，是 `load_dat()` 执意把它反序列化进 STL 才造出 25 万次分配。** 修复方向不是新增预生成索引，而是让 `CodeTable` 学会直接拿 dat 当索引用。
+- 方案候选：A 预生成 companion `.idx`（构建期把 STL 容器 dump 成扁平 blob，运行时 mmap；代价：新增文件 + 格式版本 + 三端加载器）；**B 零拷贝 view（推荐）**：`CodeTable` 持 blob 的 `string_view`，`SylEntry`/`LexCode` 二分查找，启动分配归零，无新增文件，完美绕开 `status: freeze` 约束；C arena / flat container（降分配次数但不消除构建期成本）。
+- 影响面：调用面已确认仅 `pinyin_session.cpp` / `sentence_decode.cpp` / `dat_source_win.cpp` 使用 `is_code`/`is_prefix`/`lookup`/`lookup_words` 四 API，内部换实现不动 `scheme`/`engine`。`dat_format.hpp` 保持 `status: freeze`，已发布码表与 sha256/lexicon_guard 全部有效。
+- 已知代价（方案 B）：blob 生命周期须与 `CodeTable` 绑定（blob 所有权随 `TablePtr` 共享）；`lookup_words()` 的 UTF-8→UTF-32 解码从加载期挪到查询期（每次查询仅几条词，可忽略）；alt 读音那 503 个前缀的语义须保留。
+- 未实施。owner 已否决本轮做原型 benchmark 与直接实现，M8 收尾时再评估。
+
+#### 2026-12-21 实测重估（owner 要求"真实做一次 ReactOS benchmark 对比两平台"）
+
+- **实测方法**：编译两个全静态 benchmark（`m0/share/reactos-bench/load_timing.cpp`，仅依赖 KERNEL32），
+  O0/O2 各一版，链接同一份 `CodeTable`/`pinyin`/`utf8` 源码与同一份码表，唯一差别是 `-O` 标志。
+  在 ReactOS 6080（QEMU TCG）与 Haiku（QEMU TCG）guest 内各跑一遍，取真实墙钟时间。
+- **四组数据（TOTAL，秒）**：
+  | 平台 | O2 优化 | O0 零优化 |
+  |---|---|---|
+  | ReactOS QEMU | **1.324** | 11.665 |
+  | Haiku QEMU | **1.549** | 6.921 |
+  | 宿主 Windows 原生 | 0.091 | 0.563 |
+- **结论一（纠正平台差异归因）**：同为 QEMU TCG、同为 O2 时，ReactOS 1.32s vs Haiku 1.55s，
+  仅差 17%。此前"Haiku 环境/TCG 慢 16 倍"的说法**不成立**——真正的放大来源是 **O0 零优化编译**：
+  Haiku add-on 曾被编成 `-O0 -g`（`m0/share/haiku-build/build.sh:13`），ReactOS 用 Release/O2。
+  两脚本已改 -O2。O0→O2 提速：ReactOS 8.8×、Haiku 4.5×。
+- **结论二（ReactOS 秒切 vs Haiku 卡顿的真因）**：不是 ReactOS 算得快——它 O2 也要 1.32s。
+  差别在**构造时机**：ReactOS 的 `scheme_instance()` 在 `ImeInquire`（加载时、用户有预期、
+  不占按键全局锁）触发；Haiku 在首次按键的 `input_server` 全局锁内同步触发，故 1.5s 直接
+  表现为全桌面键盘冻结。O2 把 Haiku 从 8s 降到 1.5s，但**仍卡近 3s**（owner 实测反馈），
+  因为 1.5s 构造 + 锁内等待 + 调度叠加。DEF-033 零拷贝是缩短这 1.5s 的根本手段。
+- **结论三（剩余优化靶点，ReactOS O2 相位占比）**：`load_lexicon_dat` 748ms(56%)、
+  `load_dat` 294ms(22%)、SHA-256 校验 220ms(17%)、read 62ms(5%)。companion 索引直击前两项
+  （约 78%），且能顺带砍掉 SHA-256 全量校验（改为索引自带哈希）——**本实测反而抬升了 DEF-033 的价值**。
+- **优先级重估**：维持 L2 公共框架优化需求，但**从"低优先级/M8 收尾"上调为"中优先级"**——
+  理由：① 实测证明 O2 后仍有 1.3–1.5s 无法靠编译选项消除；② 三平台共享 CodeTable，
+  一次实施三端受益；③ Haiku 卡顿体验仍不达标（近 3s）。但**不列为阻断项**：
+  加载时机（DEF-032 adapter 层）与 O2 已把"假死"降为"短暂停顿"，剩余是体验优化而非功能故障。
+  建议排期：M7 末 / M8 初做 companion 索引原型 + benchmark 验证，目标 O2 下 TOTAL < 300ms。
 
 ### DEF-020 详情
 

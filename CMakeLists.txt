@@ -116,6 +116,15 @@ add_subdirectory(framework)
 # Pinyin plugin: reading normalization, segmentation and the PinyinScheme.
 add_subdirectory(pinyin)
 
+# A2+ (Haiku add-on): the add-on links the engine above, so pinyin/ is built
+# too. Host tools, tests and the Win32 IMM32 layer stay out of the cross build
+# (they are host utilities or Windows-only). Return here after the two engine
+# libraries exist.
+if(HAIKU)
+    message(STATUS "RosPinyin target: Haiku input_server add-on (A2 engine)")
+    return()
+endif()
+
 # No EXISTS guards below (X2-e3). A guard turned "this subdirectory is missing"
 # into a configure that succeeds and silently ships a smaller product: the same
 # failure mode X2-e2 removed from the data source, one layer up. add_subdirectory

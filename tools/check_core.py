@@ -140,6 +140,157 @@ def run(root: Path) -> int:
             bool(guard) and not unguarded and "require_window_classes()" in entry,
             "guard missing or unchecked: " + ", ".join(unguarded))
 
+    # A1 (Haiku empty add-on probe): the Haiku platform sources are a second
+    # frontend and must obey the same platform-neutrality rules as the core.
+    # No Win32 headers, no VK/OEM constants, exactly one port() definition,
+    # and no link against imfw-engine (A1 is a compile-only probe).
+    haiku_dir = root / "framework/platform/haiku"
+    haiku_files: list[tuple[str, str]] = []
+    if haiku_dir.is_dir():
+        for p in sorted(haiku_dir.rglob("*")):
+            if p.is_file() and p.suffix in {".hpp", ".h", ".cpp"}:
+                haiku_files.append((p.relative_to(root).as_posix(),
+                                    strip_comments(p.read_text(encoding="utf-8"))))
+    haiku_os_headers = [rel for rel, body in haiku_files
+                        if any(h in body for h in ["windows.h", "imm.h"])]
+    haiku_vk = [rel for rel, body in haiku_files
+                if any(v in body for v in VK_CONSTANTS)]
+    c.check("A1: Haiku platform names no Win32 header",
+            bool(haiku_files) and not haiku_os_headers,
+            ", ".join(haiku_os_headers[:6]))
+    c.check("A1: Haiku platform names no VK/OEM constant",
+            not haiku_vk, ", ".join(haiku_vk[:6]))
+
+    # port() must have exactly one non-inline definition across the whole tree:
+    # Win32 and Haiku live in mutually exclusive presets, but a single build
+    # must not pull both. Count definition sites (not the declaration in port.hpp).
+    port_defs = []
+    for d in ["framework/platform/win32", "framework/platform/haiku"]:
+        base = root / d
+        if not base.is_dir():
+            continue
+        for p in base.rglob("*.cpp"):
+            body = strip_comments(p.read_text(encoding="utf-8"))
+            if re.search(r"const\s+Port\s*&\s*port\s*\(\s*\)\s*\{", body):
+                port_defs.append(p.relative_to(root).as_posix())
+    c.check("A1: port() has one definition per platform preset",
+            len(port_defs) == 2 and
+            "framework/platform/win32/port_win32.cpp" in port_defs and
+            "framework/platform/haiku/port_haiku.cpp" in port_defs,
+            "definitions: " + ", ".join(port_defs))
+
+    # A2: the add-on now links the portable engine + the pinyin scheme, and the
+    # four A2 source files exist. A1's "does not link imfw-engine" assertion is
+    # deliberately inverted: the engine is the whole point of A2.
+    if haiku_dir.is_dir():
+        haiku_cmake = strip_comments(
+            read(root, "framework/platform/haiku/CMakeLists.txt"))
+        # Match a whole target_link_libraries(...) block, not a single line:
+        # the A2 link statement lists both engines on their own lines.
+        link_blocks = re.findall(r"target_link_libraries\s*\(([^)]*)\)",
+                                 haiku_cmake, re.S)
+        linked = " ".join(link_blocks)
+        c.check("A2: Haiku add-on links imfw-engine",
+                "imfw-engine" in linked,
+                "A2 wires the engine; A1's no-link era is over")
+        c.check("A2: Haiku add-on links rospinyin-engine",
+                "rospinyin-engine" in linked,
+                "the pinyin scheme must be linked into the add-on")
+
+    a2_files = [
+        "pinyin/host/dat_source_haiku.cpp",
+        "framework/platform/haiku/haiku_host.cpp",
+        "framework/platform/haiku/session_store_haiku.cpp",
+    ]
+    c.check("A2: Haiku data/host/session sources exist",
+            all((root / f).is_file() for f in a2_files),
+            "missing: " + ", ".join(f for f in a2_files if not (root / f).is_file()))
+
+    # The BFile data source must keep the M4 hard-failure policy (lexicon_guard)
+    # rather than silently degrading to a single-character table.
+    dat_haiku = strip_comments(read(root, "pinyin/host/dat_source_haiku.cpp"))
+    c.check("A2-1: Haiku data source enforces lexicon guard",
+            "lexicon::classify" in dat_haiku and
+            "load_lexicon_dat" in dat_haiku and
+            "LexiconStatus::Ok" in dat_haiku,
+            "BFile source must classify + load the mandatory lexicon")
+
+    host_haiku = strip_comments(read(root, "framework/platform/haiku/haiku_host.cpp"))
+    c.check("A2-3: Haiku Host emits clause boundaries",
+            "B_INPUT_METHOD_CHANGED" in host_haiku and
+            "be:clause_start" in host_haiku and
+            "be:clause_end" in host_haiku and
+            "be:string" in host_haiku,
+            "show() must send be:string + be:clause_start/end")
+
+    store_haiku = strip_comments(read(root, "framework/platform/haiku/session_store_haiku.cpp"))
+    c.check("A2-4: Haiku session store carries a messenger key helper",
+            "be:reply_to" in store_haiku and
+            "FindMessenger" in store_haiku and
+            "create_engine" in store_haiku,
+            "session store must offer a messenger-keyed acquire/release")
+
+    # A3-protocol: the add-on ORIGINATES B_INPUT_METHOD_STARTED from the first
+    # composition; it must never wait for an inbound STARTED (the old bug that
+    # made every real-Haiku key fall through as English). Guard the direction:
+    # Host emits STARTED in begin_transaction(); the add-on installs its own
+    # reply target and no longer defines an inbound on_started handler.
+    addon_haiku = strip_comments(read(root, "framework/platform/haiku/ime_addon.cpp"))
+    host_for_protocol = strip_comments(read(root, "framework/platform/haiku/haiku_host.cpp"))
+    c.check("A3-protocol: Haiku method originates STARTED, no inbound wait",
+            "begin_transaction" in host_for_protocol and
+            "B_INPUT_METHOD_STARTED" in host_for_protocol and
+            "set_reply_target" in addon_haiku and
+            "on_started" not in addon_haiku and
+            "has_client" not in addon_haiku,
+            "Host must emit STARTED via begin_transaction; add-on must not wait")
+
+    # A3-commit: final text must go through CHANGED(be:confirmed=true) so an
+    # IME-aware BTextView replaces its blue inline composition. A raw
+    # B_KEY_DOWN commit freezes the pinyin letters into the buffer and leaves
+    # a garbage glyph (owner 2026-12-19 report). Guard both halves: the Host
+    # advertises be:confirmed, and the add-on calls commit() -- never a raw
+    # B_KEY_DOWN replay from Filter().
+    host_commit = strip_comments(read(root, "framework/platform/haiku/haiku_host.cpp"))
+    addon_commit = strip_comments(read(root, "framework/platform/haiku/ime_addon.cpp"))
+    c.check("A3-commit: Haiku final text via be:confirmed CHANGED, no raw key replay",
+            "be:confirmed" in host_commit and
+            "void HaikuHost::commit" in host_commit and
+            "fHost.commit(" in addon_commit and
+            "replay_commit" not in addon_commit and
+            "new BMessage(B_KEY_DOWN)" not in addon_commit,
+            "commit must be CHANGED(be:confirmed=true); no B_KEY_DOWN replay")
+
+    # A3-order (owner 2026-12-20 "nihao你好"): BTextView deletes fInline on
+    # STOPPED, so a confirmed CHANGED sent AFTER STOPPED is dropped and the raw
+    # pinyin stays in the buffer. hide() must defer STOPPED; commit() flushes it
+    # only after the confirmed CHANGED. be:selection is a 2-value int32 array.
+    c.check("A3-order: STOPPED deferred until after confirmed CHANGED; selection is 2-value array",
+            "fStoppedPending" in host_commit and
+            "flush_stopped" in host_commit and
+            "void HaikuHost::hide" in host_commit and
+            "fStoppedPending = true" in host_commit and
+            "flush_stopped();" in host_commit and
+            host_commit.count('AddInt32("be:selection"') >= 4 and
+            "fHost.end_transaction()" in addon_commit,
+            "hide() must defer STOPPED; commit() flushes after CHANGED; selection x2")
+
+    # A3-no-sync-warmup: MethodActivated is a SYNCHRONOUS Deskbar menu callback.
+    # An earlier revision called scheme_instance() there to warm the code table;
+    # measured 8.18 s on QEMU TCG (syslog "scheme warm-up 8177134 us") and froze
+    # the whole desktop on the first switch (owner 2026-12-20 "lost response").
+    # The callback must do NO blocking work. The code table is built lazily by
+    # create_engine() on the first key; DEF-033 removes that cost at the root.
+    _method_activated = addon_haiku[
+        addon_haiku.index("status_t RosPinyinMethod::MethodActivated"):]
+    _method_activated = _method_activated[:_method_activated.index("\n}\n") + 3]
+    c.check("A3-no-sync-warmup: MethodActivated does no blocking scheme build",
+            "scheme_instance()" not in _method_activated and
+            "fWarmedUp" not in _method_activated and
+            "system_time()" not in _method_activated and
+            "status_t RosPinyinMethod::MethodActivated" in addon_haiku,
+            "no synchronous table build in the Deskbar activation callback")
+
     # A0-6: mutable UI state is wrapped in explicit context objects, not
     # bare module-level g_* globals.
     # X3-b (2026-12-13) moved UiFeedback/UiRuntime/UiSessionContext into

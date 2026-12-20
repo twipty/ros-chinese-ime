@@ -54,6 +54,12 @@ m0/logs/
 m0/extract/
 m0/reactos/
 m0/vm/logs/
+# Haiku guest HTTP command bridge: transient queue/output, not source.
+m0/vm/shell_cmd.txt
+m0/vm/shell_out.txt
+m0/vm/octal_cmd.txt
+# One-off scratch from the Haiku BTextView / inline-input investigation.
+m0/tmp/
 # Guest screenshot evidence, milestone qcow2 backups, broken-disk forensics,
 # and the generated tools CD are all local verification state - never commit.
 # (The M1-M3 acceptance proof already tracked under m0/vm/evidence/ stays

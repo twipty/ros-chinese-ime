@@ -120,15 +120,26 @@
     },
     {
       "name": "haiku-x86_64",
-      "displayName": "Linux to Haiku x86_64 cross build (add-on skeleton)",
-      "description": "Haiku IME plan A1. clang native x86_64-unknown-haiku target + Haiku SDK headers; requires ROSPINYIN_HAIKU_TOOLCHAIN to point at presets/haiku-x86_64.cmake and ROSPINYIN_HAIKU_HOME at the local toolchain dir. Currently configure/syntax/object only - the Haiku platform sources (platform/haiku/) and runtime libs arrive in A1. Win32 product build is unaffected.",
+      "displayName": "Haiku x86_64 cross build (A1 empty add-on probe)",
+      "description": "Haiku IME plan A1. clang --target=x86_64-unknown-haiku + Haiku SDK headers. Requires ROSPINYIN_HAIKU_TOOLCHAIN=presets/haiku-x86_64.cmake and ROSPINYIN_HAIKU_HOME pointing at a tree with headers/. Builds only the rospinyin add-on (no core link, no runtime libs). Win32 product build is unaffected.",
       "inherits": "release-base",
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build-haiku",
       "toolchainFile": "$env{ROSPINYIN_HAIKU_TOOLCHAIN}",
       "cacheVariables": {
-        "CMAKE_CXX_COMPILER": "clang++",
-        "CMAKE_C_COMPILER": "clang",
+        "ROSPINYIN_BUILD_TESTS": "OFF",
+        "ROSPINYIN_BUILTIN_TABLE": "OFF"
+      }
+    },
+    {
+      "name": "haiku-arm64",
+      "displayName": "Haiku arm64 cross build (A1 empty add-on probe)",
+      "description": "Haiku IME plan A1. clang --target=aarch64-unknown-haiku + Haiku SDK headers. Requires ROSPINYIN_HAIKU_TOOLCHAIN=presets/haiku-arm64.cmake and ROSPINYIN_HAIKU_HOME pointing at a tree with headers/. Builds only the rospinyin add-on. Win32 product build is unaffected.",
+      "inherits": "release-base",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build-haiku-arm64",
+      "toolchainFile": "$env{ROSPINYIN_HAIKU_TOOLCHAIN}",
+      "cacheVariables": {
         "ROSPINYIN_BUILD_TESTS": "OFF",
         "ROSPINYIN_BUILTIN_TABLE": "OFF"
       }
@@ -170,6 +181,10 @@
     {
       "name": "haiku-x86_64",
       "configurePreset": "haiku-x86_64"
+    },
+    {
+      "name": "haiku-arm64",
+      "configurePreset": "haiku-arm64"
     }
   ],
   "testPresets": [

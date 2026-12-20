@@ -75,4 +75,14 @@ if(WIN32 AND NOT ROSPINYIN_BUILD_TESTS)
     if(ROSPINYIN_TRACE)
         target_compile_definitions(rospinyin-engine PRIVATE ROSPINYIN_TRACE)
     endif()
+elseif(HAIKU)
+    # A2-2: the Haiku data source is the BFile mirror of dat_source_win.cpp.
+    # Same single-file form and same hard-failure policy; only the file read
+    # differs (BFile + B_USER_DATA_DIRECTORY instead of CreateFileW).
+    target_sources(rospinyin-engine PRIVATE host/dat_source_haiku.cpp)
+    # ROSPINYIN_REQUIRE_SYSTEM_TABLE compiles out the weak stub in
+    # src/dat_source.cpp, so a Haiku build missing this real source fails at
+    # link time exactly like the Win32 build does.
+    target_compile_definitions(rospinyin-engine PRIVATE
+        ROSPINYIN_REQUIRE_SYSTEM_TABLE)
 endif()
