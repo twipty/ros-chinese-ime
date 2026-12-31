@@ -7,6 +7,17 @@
 
 ## 未发布
 
+### U 模式（部件拆字）落地：`u` + 部件拼音组字，候选带调读音（2027-01-01，第 21 轮 S0–S4）
+
+- **背景**：U1 / M6-F2（`PLAN.md` §14 原「待评估、未排期」）是「不知读音」兜底通道；M6 设置框对应项原为禁用占位。2026-12-25 完成调研（`docs/reviews/U-MODE-RESEARCH.md`）后 owner 拍板启动第 21 轮，首版**只做部件拼音**（不做笔画 / 混输）。
+- **行为**：全拼 `u` 引导，按书写顺序键入部件读音（`uriyue`→`明(míng)`、`ucheqian`→`软(ruǎn)`、`ushuishuishui`→`淼(miǎo)`、`umumu`→`相/林`）；出现完整部件读音才进 U 态，否则整串按原大小写回放普通拼音（`usb`/`Uber` 零回归）；退格到仅剩 `u` 再退格退出、Enter 原样上屏、Esc 清空；U 提交不写 M5 用户词库（普通提交照学）。候选窗在字后带调标注（`1. 明(míng)`）。
+- **数据与许可**：独立文件 `rospinyin-umode.dat`（自有 `RPU1` 魔数头，`DAT-FORMAT-V2` 冻结头零改动），602,651 B / 13,238 序列 / 22,865 记录；构建期 `tools/umode/build_umode_dat.py` 从 `kfcd/chaizi`（CC BY 3.0）+ `yi-bai/ids`（MIT）+ 主表读音 + 自研助记音表 `tools/umode/radical_readings.txt` 生成；`NOTICE.txt` 第 9 条署名，上游原始文件不入库。
+- **改法**：`PinyinSession` 内子状态机（`u_pending_`/`u_mode_active_`，懒加载只在合成串为空且首键 `u/U` 触发一次）；新头 `pinyin/include/rospinyin/umode_index.hpp` + `pinyin/src/umode_index.cpp`（键表二分前缀查询、内建 SHA-256 + size 双校验、坏文件静默降级）；`Candidate` 新增向后兼容 `annotation`；`CodeTable` 新增只读 `find_codepoint()` 复用主表读音/tier；`Settings::u_mode_enabled`（默认开，旧设置 blob 无键也升级即开）；设置框该占位解禁为真复选框。
+- **红绿**：弱符号桩缺 `#if !defined(ROSPINYIN_REQUIRE_SYSTEM_TABLE)` → Release 下 Win32 强实现不链入（6081 首测 `uriyue` 落回「日月」）；修复后补 `UMODE-B5` 静态断言 + 探针查 `.ime` 含 `rospinyin-umode.dat` 字符串。门禁：`ctest` **36/36**（新增 `umode` AC1–AC6）、`check_m1` **231/231**（+UMODE-B1..B5）、`check_docs` **7/7**、`check_core` **23/23**；`win32-mingw` 构建 `rospinyin.ime` 1,267,164 B / `36124469…`。
+- **实机验收**：6081 nightly + 6082 stable 成对通过（`uriyue`→明、`umumu`→相/林、`nihao`→你好，退格/Enter/Esc/`usb` 全过）；证据 `m0/vm/evidence/umode-6081/`、`umode-6082/`，过程报告 `.devloop/rounds/U1-U模式部件拆字/S8-实机验收.md`。
+- **伴随登记**：6082 暴露的 `Ctrl+Shift+G` 与系统 `Ctrl+Shift` 布局切换热键冲突 → **DEF-034**（L2 跨模块，未修待排期；同族 `Ctrl+Shift+S`/`Ctrl+Shift+Space` 同险）。
+- **待做**：① P1 小轮次把 `rospinyin-umode.dat` 做成安装器第 5 payload 并重打 `payload_base64.hpp`——在此之前 `tools/check_gui_payload.py` 会因本批 `.ime` 新于内嵌 IME 报红（预期行为，非回归，勿照常发版）；② 助记音表抽样校对；③ 观察项 O1–O7 处置见 `.devloop/rounds/U1-U模式部件拆字/S4-文档同步.md`。
+
 ### P10 实机验收通过：6081 nightly 10/10（2026-12-13）
 
 - 判据全过：装前 `MISSING / 0‥3` → 装后 `present 3/3` + `reg: 3/3` → **重启后不变** →

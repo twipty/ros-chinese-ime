@@ -49,6 +49,9 @@ vendor/*.tar.gz
 # vendor/fetch-vendor.sh (do not commit upstream code into this repo)
 vendor/mzimeja-ref/
 
+# U-mode upstream raw data (reproduce via documented URLs; never commit)
+m0/umode-upstream/
+
 # M0 scratch logs and intermediate artifacts (keep probe evidence + vm scripts)
 m0/logs/
 m0/extract/
@@ -101,6 +104,9 @@ m0/vm/extract_cli_probe.py
 m0/vm/payload_roundtrip_probe.py
 m0/vm/repack_extract.py
 m0/vm/repack_verify.py
+# U1 U-mode guest acceptance drivers (local VM helper scripts, not upstream).
+m0/vm/umode_step.py
+m0/vm/umode_run.py
 
 # Editors / OS
 .vs/
