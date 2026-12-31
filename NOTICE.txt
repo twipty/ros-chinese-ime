@@ -131,3 +131,21 @@ RosPinyin — Third-party notices / 第三方许可声明
    仓库内不得存放任何真实码表（含片段）；测试数据一律自造。
 
    本节为工程级尽调结论，不构成法律意见；商业发布前须经执业律师复核。
+
+9. U 模式部件拆字数据（U1 / M6-F2，独立文件 rospinyin-umode.dat）
+   ------------------------------------------------------------------------
+   构建期脚本 tools/umode/build_umode_dat.py 从下列上游来源生成独立二进制
+   索引（自有 magic "RPU1"，不修改 DAT-FORMAT-V2 冻结头），须作为**独立数据
+   文件**分发并保留各自署名；上游原始文件不入库，按文档化地址复现获取：
+   (a) kfcd/chaizi 漢語拆字字典，chaizi-jt.txt（17,803 字简體拆字表），
+       Creative Commons Attribution 3.0 Unported（CC BY 3.0，未本地化）：
+       https://github.com/kfcd/chaizi
+       注：rime-radical-pinyin 的 Credit 写作 CC BY-SA 4.0，与源仓库 LICENSE
+       不符，以源仓库为准。
+   (b) yi-bai/ids 白易 IDS，ids_lv0.txt（Unicode 17.0），MIT License：
+       https://github.com/yi-bai/ids
+   (c) tools/umode/radical_readings.txt（不成字部件助记音表）为本项目自研整理，
+       助记音对齐搜狗输入法公开部首表，随本项目 MIT 代码授权。
+   读取/排序所用字频、读音与字形 tier 来自第 3、4 条的 rospinyin.dat。
+   明确排除：CHISE IDS / cjkvi-ids（GPLv2+）、chaizi-re（GPL-3.0）、
+   天码 / 宇码（CC BY-NC-ND 4.0）、makemeahanzi 笔顺（LGPL-3.0+ / Arphic PL）。

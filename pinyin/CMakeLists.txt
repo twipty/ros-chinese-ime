@@ -14,10 +14,12 @@ add_library(rospinyin-engine STATIC
     src/sentence_decode.cpp
     src/scheme.cpp
     src/dat_source.cpp
-    src/settings_store.cpp)
+    src/settings_store.cpp
+    src/umode_index.cpp)
 
 target_include_directories(rospinyin-engine PUBLIC
-    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>")
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/..>")
 target_link_libraries(rospinyin-engine PUBLIC imfw-engine)
 target_compile_features(rospinyin-engine PUBLIC cxx_std_17)
 
@@ -62,6 +64,8 @@ if(WIN32 AND NOT ROSPINYIN_BUILD_TESTS)
     # M6 settings store: same-directory atomic blob, strong symbols that shadow
     # the weak in-memory stubs in src/settings_store.cpp.
     target_sources(rospinyin-engine PRIVATE host/settings_store_win.cpp)
+    # U1/M6-F2: lazy U-mode data source (independent rospinyin-umode.dat).
+    target_sources(rospinyin-engine PRIVATE host/umode_source_win.cpp)
     target_compile_definitions(rospinyin-engine PRIVATE
         ROSPINYIN_REQUIRE_SYSTEM_TABLE)
 
@@ -80,6 +84,7 @@ elseif(HAIKU)
     # Same single-file form and same hard-failure policy; only the file read
     # differs (BFile + B_USER_DATA_DIRECTORY instead of CreateFileW).
     target_sources(rospinyin-engine PRIVATE host/dat_source_haiku.cpp)
+    target_sources(rospinyin-engine PRIVATE host/umode_source_haiku.cpp)
     # ROSPINYIN_REQUIRE_SYSTEM_TABLE compiles out the weak stub in
     # src/dat_source.cpp, so a Haiku build missing this real source fails at
     # link time exactly like the Win32 build does.

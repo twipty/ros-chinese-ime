@@ -38,6 +38,7 @@ enum ControlId {
     ID_CANDIDATE_COLOR,
     ID_OK,
     ID_CANCEL,
+    ID_U_MODE = 107,  // U1/M6-F2: real toggle, not a deferred placeholder
     // Deferred (disabled placeholders).
     ID_DEF_FIRST = 200,
     ID_DEF_SHUANGPIN = ID_DEF_FIRST,
@@ -142,6 +143,8 @@ void collect(HWND dlg, Settings& out) {
     if (color >= 0 && color <= 0x00FFFFFF) {
         out.candidate_color = static_cast<std::uint32_t>(color);
     }
+    out.u_mode_enabled =
+        (SendMessageW(GetDlgItem(dlg, ID_U_MODE), BM_GETCHECK, 0, 0) == BST_CHECKED);
 }
 
 LRESULT CALLBACK dialog_proc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp) {
@@ -207,6 +210,12 @@ LRESULT CALLBACK dialog_proc(HWND dlg, UINT msg, WPARAM wp, LPARAM lp) {
         add_control(dlg, L"Edit", color_buf, ES_LEFT | ES_AUTOHSCROLL | WS_BORDER,
                     ID_CANDIDATE_COLOR, kMargin + 200, y, 76, kRowHeight);
         y += kRowHeight + 8;
+
+        // U1/M6-F2: promoting the old "u 模式笔画" placeholder to a real
+        // switch. Settings::u_mode_enabled defaults to true for fresh installs.
+        add_check(dlg, L"启用 u 模式（部件拆字）", ID_U_MODE, y,
+                  s.u_mode_enabled);
+        y += kRowHeight / 2 + 8;
 
         // Deferred rows are a Scheme property, not a framework constant. An
         // empty list (the shape product's choice) omits the whole section --

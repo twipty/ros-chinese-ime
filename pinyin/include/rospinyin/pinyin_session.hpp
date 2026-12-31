@@ -14,6 +14,7 @@
 
 #include <imfw/code_table.hpp>
 #include <imfw/engine.hpp>
+#include <rospinyin/umode_index.hpp>
 #include <rospinyin/user_lexicon.hpp>
 
 #include <cstddef>
@@ -46,9 +47,14 @@ public:
     // keep their M2/M4 behaviour because the promotion guards require >=3
     // syllables and a word-backed path; the only affected legacy case,
     // "jisuanji", already offers the same text as its M4 word.
-    explicit PinyinSession(std::shared_ptr<const imfw::CodeTable> table,
-                           UserLexicon* user = nullptr, bool sentence = true)
-        : table_(std::move(table)), user_(user), sentence_(sentence) {}
+    explicit PinyinSession(
+        std::shared_ptr<const imfw::CodeTable> table,
+        UserLexicon* user = nullptr, bool sentence = true,
+        std::shared_ptr<const umode::UModeIndex> umode_index = nullptr,
+        bool u_mode_enabled = true)
+        : table_(std::move(table)), user_(user), sentence_(sentence),
+          umode_index_(std::move(umode_index)),
+          u_mode_enabled_(u_mode_enabled) {}
 
     imfw::Result feed(char32_t codepoint) override;
     imfw::Result backspace() override;
@@ -74,6 +80,10 @@ public:
 
 private:
     void recompute();
+    // U1/M6-F2: component-pinyin sub-state machine.
+    void recompute_u_mode();
+    void clear_u_mode();
+    std::vector<std::string> segment_u_keys(const std::string& body) const;
     imfw::Result commit(std::size_t index);
     // M5: fold the just-committed (syllables -> text) pair into the pending
     // learning window; when the composition closes, observe the whole run.
@@ -97,6 +107,16 @@ private:
     std::vector<std::size_t> candidate_syllable_counts_;
     std::vector<std::string> syllables_;
     bool active_ = false;
+    // U-mode: `u_pending_` remembers a lone 'u' without altering normal
+    // pinyin behaviour (so "u", "usb", "Uber" are byte-for-byte unchanged);
+    // `u_mode_active_` is set only when 'u' + valid component prefix lands.
+    std::shared_ptr<const umode::UModeIndex> umode_index_;
+    bool umode_load_done_ = false;
+    bool u_mode_enabled_ = true;
+    bool u_pending_ = false;
+    bool u_mode_active_ = false;
+    char32_t u_pending_raw_ = 0;
+    std::vector<std::string> u_mode_keys_;
 };
 
 }  // namespace rospinyin

@@ -12,6 +12,7 @@
 
 #include <imfw/code_table.hpp>
 #include <imfw/scheme.hpp>
+#include <rospinyin/umode_index.hpp>
 #include <rospinyin/user_lexicon.hpp>
 
 #include <cstdint>

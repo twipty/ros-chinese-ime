@@ -2646,6 +2646,60 @@ def run(root: Path) -> int:
                 code_iro, r"int restore_bridge_component\(\)") or ""),
             "a deployed rpmsctf.ime bridge must be restored on /tsfu")
 
+    # U1/M6-F2: independent U-mode component-pinyin data + guarded state machine.
+    gen = read(root, "tools/umode/build_umode_dat.py")
+    guard = read(root, "tools/umode/umode_guard.hpp")
+    umode_hdr = read(root, "pinyin/include/rospinyin/umode_index.hpp")
+    umode_src = read(root, "pinyin/src/umode_index.cpp")
+    session_h = read(root, "pinyin/include/rospinyin/pinyin_session.hpp")
+    session_cpp = strip_cpp_comments(read(root, "pinyin/src/pinyin_session.cpp"))
+    notice = read(root, "NOTICE.txt")
+    c.check("UMODE-B1: independent RPU1 dat, DAT-FORMAT-V2 untouched",
+            'MAGIC = b"RPU1"' in gen
+            and "kUmodeSize" in guard and "kUmodeSha256" in guard
+            and "kMagic[8] = {'R', 'O', 'S', 'P', 'Y', 'D', 'A', 'T'}" in
+                read(root, "framework/include/imfw/dat_format.hpp")
+            and "status: freeze" in
+                read(root, "framework/include/imfw/dat_format.hpp"),
+            "U-mode data must use its own magic and size+SHA-256 pin, never "
+            "extend the frozen DAT-FORMAT-V2 header")
+    c.check("UMODE-B2: permitted data licences only, NOTICE attribution",
+            "kfcd/chaizi" in notice and "CC BY 3.0" in notice
+            and "yi-bai/ids" in notice and "MIT License" in notice
+            and "CC BY-NC-ND" in notice and "GPLv2+" in notice,
+            "only CC BY 3.0 / MIT data enters the build; excluded licences "
+            "are documented, not silently copied")
+    c.check("UMODE-B3: lazy load, pending fallback, no M5 learning",
+            "load_umode_index()" in umode_hdr
+            and "verify_guard" in umode_src
+            and "u_pending_" in session_h and "u_mode_active_" in session_h
+            and "umode_load_done_" in session_h
+            and "class Sha256" in umode_src
+            and "if (u_mode_active_) {" in session_cpp
+            and "clear_u_mode();" in session_cpp
+            and session_cpp.count("learn_commit(text, consumed);") == 1
+            and session_cpp.find("if (u_mode_active_) {") <
+                session_cpp.find("learn_commit(text, consumed);"),
+            "U-mode must load lazily, replay non-U prefixes, and skip "
+            "learn_commit on U commits")
+    c.check("UMODE-B4: host test and settings toggle are wired",
+            "rospinyin-umode" in cmake_t
+            and "AC4 U commit does not learn" in read(root, "tests/umode_test.cpp")
+            and "u_mode_enabled" in read(root, "framework/include/imfw/settings.hpp")
+            and "u 模式笔画" not in read(root, "pinyin/src/scheme.cpp"),
+            "AC1-AC6 host coverage, a real settings toggle, and removal of "
+            "the deferred placeholder must ship together")
+    c.check("UMODE-B5: release build links the real loader, not the weak stub",
+            re.search(r"#if\s+!defined\(ROSPINYIN_REQUIRE_SYSTEM_TABLE\)"
+                      r"(?:(?!#endif).)*?load_umode_index",
+                      umode_src, re.S) is not None
+            and "host/umode_source_win.cpp" in read(root, "pinyin/CMakeLists.txt")
+            and "host/umode_source_haiku.cpp" in read(root, "pinyin/CMakeLists.txt"),
+            "the weak load_umode_index() stub must compile out under "
+            "ROSPINYIN_REQUIRE_SYSTEM_TABLE (WIN32/Haiku release); otherwise "
+            "the strong loader object is never pulled from the static archive "
+            "and U-mode silently disables itself")
+
     return c.summary()
 
 

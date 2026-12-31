@@ -264,8 +264,11 @@ int PinyinScheme::page_key(char32_t ch) const {
 // ---- engine -------------------------------------------------------------
 
 std::unique_ptr<imfw::Engine> PinyinScheme::create_engine() const {
+    // U-mode index is NOT loaded here: PinyinSession calls the platform
+    // loader lazily on the first 'u', keeping the DEF-033 startup path clean.
     return std::make_unique<PinyinSession>(table_, &user_lexicon_,
-                                           settings_.sentence_enabled);
+                                           settings_.sentence_enabled, nullptr,
+                                           settings_.u_mode_enabled);
 }
 
 // ---- data ----------------------------------------------------------------
@@ -318,7 +321,7 @@ const wchar_t* PinyinScheme::settings_title() const { return L"RosPinyin 设置"
 const wchar_t* const* PinyinScheme::deferred_settings_items(
     std::size_t* count) const {
     static constexpr const wchar_t* kDeferred[] = {
-        L"双拼", L"u 模式笔画", L"v 模式符号", L"自定义短语",
+        L"双拼", L"v 模式符号", L"自定义短语",
         L"简繁字符集", L"导入/导出词库", L"拼音纠错", L"模糊音",
     };
     if (count != nullptr) *count = sizeof(kDeferred) / sizeof(kDeferred[0]);

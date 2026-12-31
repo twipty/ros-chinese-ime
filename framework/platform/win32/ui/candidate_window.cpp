@@ -34,6 +34,57 @@ std::wstring utf32_to_wide(const std::u32string& text) {
     return out;
 }
 
+// UTF-8 reading annotation from U-mode (e.g. "míng" / "ming2"). Minimal
+// decoder: valid UTF-8 bytes -> UTF-16 code units; invalid bytes are skipped.
+std::wstring utf8_to_wide(const std::string& text) {
+    std::wstring out;
+    for (std::size_t i = 0; i < text.size();) {
+        const unsigned char lead = static_cast<unsigned char>(text[i]);
+        std::uint32_t cp = 0;
+        std::size_t len = 1;
+        if (lead < 0x80) {
+            cp = lead;
+        } else if ((lead & 0xE0) == 0xC0 && i + 1 < text.size()) {
+            cp = ((lead & 0x1Fu) << 6) |
+                 (static_cast<unsigned char>(text[i + 1]) & 0x3Fu);
+            len = 2;
+        } else if ((lead & 0xF0) == 0xE0 && i + 2 < text.size()) {
+            cp = ((lead & 0x0Fu) << 12) |
+                 ((static_cast<unsigned char>(text[i + 1]) & 0x3Fu) << 6) |
+                 (static_cast<unsigned char>(text[i + 2]) & 0x3Fu);
+            len = 3;
+        } else if ((lead & 0xF8) == 0xF0 && i + 3 < text.size()) {
+            cp = ((lead & 0x07u) << 18) |
+                 ((static_cast<unsigned char>(text[i + 1]) & 0x3Fu) << 12) |
+                 ((static_cast<unsigned char>(text[i + 2]) & 0x3Fu) << 6) |
+                 (static_cast<unsigned char>(text[i + 3]) & 0x3Fu);
+            len = 4;
+        } else {
+            i += 1;
+            continue;
+        }
+        i += len;
+        if (cp <= 0xFFFF) {
+            out.push_back(static_cast<wchar_t>(cp));
+        } else {
+            const std::uint32_t v = cp - 0x10000u;
+            out.push_back(static_cast<wchar_t>(0xD800u + (v >> 10)));
+            out.push_back(static_cast<wchar_t>(0xDC00u + (v & 0x3FFu)));
+        }
+    }
+    return out;
+}
+
+std::wstring candidate_label(const Candidate& c) {
+    std::wstring label = utf32_to_wide(c.text);
+    if (!c.annotation.empty()) {
+        label += L"(";
+        label += utf8_to_wide(c.annotation);
+        label += L")";
+    }
+    return label;
+}
+
 std::wstring small_number(std::size_t value) {
     wchar_t buf[16] = {};
     int pos = 15;
@@ -70,7 +121,7 @@ void CandidateWindow::update(HINSTANCE inst, const wchar_t* class_name,
             if (!row.empty()) row += L"  ";
             row.push_back(static_cast<wchar_t>(L'1' + i));
             row += L". ";
-            row += utf32_to_wide(begin[i].text);
+            row += candidate_label(begin[i]);
         }
         next.push_back(std::move(row));
     } else {
@@ -78,7 +129,7 @@ void CandidateWindow::update(HINSTANCE inst, const wchar_t* class_name,
             std::wstring line;
             line.push_back(static_cast<wchar_t>(L'1' + i));
             line += L". ";
-            line += utf32_to_wide(begin[i].text);
+            line += candidate_label(begin[i]);
             next.push_back(std::move(line));
         }
     }

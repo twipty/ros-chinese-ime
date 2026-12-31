@@ -6,6 +6,7 @@
 #include <rospinyin/sentence_decode.hpp>
 
 #include <algorithm>
+#include <functional>
 #include <map>
 #include <set>
 
@@ -181,7 +182,62 @@ std::vector<std::string> segment_syllables(const std::string& letters,
     return result;
 }
 
+// U1/M6-F2: split the text after the leading 'u' into known component-pinyin
+// syllables, pruning by the index's prefix set at every step. Returns an empty
+// vector when no segmentation leads to a legal U-mode sequence.
+std::vector<std::string> PinyinSession::segment_u_keys(
+    const std::string& body) const {
+    if (umode_index_ == nullptr || body.empty() || body.size() > 24) return {};
+    std::vector<std::string> keys;
+    std::function<bool(std::size_t)> dfs = [&](std::size_t pos) -> bool {
+        if (pos == body.size()) return !keys.empty() && umode_index_->has_prefix(keys);
+        if (keys.size() >= 4) return false;
+        const std::size_t longest = std::min<std::size_t>(6, body.size() - pos);
+        for (std::size_t len = longest; len >= 1; --len) {
+            std::string part = body.substr(pos, len);
+            for (char& ch : part) {
+                if (ch >= 'A' && ch <= 'Z') ch = static_cast<char>(ch - 'A' + 'a');
+            }
+            keys.push_back(part);
+            if (umode_index_->has_prefix(keys) && dfs(pos + len)) return true;
+            keys.pop_back();
+        }
+        return false;
+    };
+    if (dfs(0)) return keys;
+    return {};
+}
+
+void PinyinSession::clear_u_mode() {
+    u_mode_active_ = false;
+    u_pending_ = false;
+    u_pending_raw_ = 0;
+    u_mode_keys_.clear();
+}
+
+void PinyinSession::recompute_u_mode() {
+    syllables_.clear();
+    candidates_.clear();
+    candidate_syllable_counts_.clear();
+    if (!u_mode_active_ || umode_index_ == nullptr) return;
+    u_mode_keys_ = segment_u_keys(composition_.size() > 1
+                                      ? composition_.substr(1)
+                                      : std::string{});
+    if (u_mode_keys_.empty()) {
+        clear_u_mode();
+        return;
+    }
+    syllables_.push_back("u");
+    syllables_.insert(syllables_.end(), u_mode_keys_.begin(), u_mode_keys_.end());
+    candidates_ = umode_index_->query(u_mode_keys_, *table_, 32);
+    candidate_syllable_counts_.assign(candidates_.size(), syllables_.size());
+}
+
 void PinyinSession::recompute() {
+    if (u_mode_active_) {
+        recompute_u_mode();
+        return;
+    }
     // Only finished syllables: "nih" keeps [ni] alive instead of clearing the
     // window until the next letter completes a syllable (see
     // completed_syllables()). Commit still erases exactly the first syllable,
@@ -303,6 +359,19 @@ Result PinyinSession::commit_text(const std::u32string& text) {
     result.action = Action::Commit;
     result.commit_text = text;
 
+    // U-mode commits are shape lookups: clear the whole composition and never
+    // feed the M5 self-learning window (K6 / AC4).
+    if (u_mode_active_) {
+        composition_.clear();
+        raw_composition_.clear();
+        candidates_.clear();
+        candidate_syllable_counts_.clear();
+        syllables_.clear();
+        clear_u_mode();
+        reset_learning();
+        return result;
+    }
+
     if (syllables_.empty()) {
         composition_.clear();
         raw_composition_.clear();
@@ -377,6 +446,106 @@ Result PinyinSession::feed(char32_t codepoint) {
             codepoint >= U'A' && codepoint <= U'Z'
                 ? codepoint - U'A' + U'a'
                 : codepoint);
+        if (u_mode_enabled_ && !umode_load_done_ && umode_index_ == nullptr &&
+            composition_.empty() &&
+            (codepoint == U'u' || codepoint == U'U')) {
+            umode_load_done_ = true;
+            umode_index_ = umode::load_umode_index();
+        }
+        const bool u_available = u_mode_enabled_ && umode_index_ != nullptr &&
+                                 umode_index_->valid();
+
+        if (u_mode_active_) {
+            if (codepoint == U'\'') {
+                return Result{Action::Absorb, composition_, candidates_, syllables_, {}};
+            }
+            composition_.push_back(typed);
+            raw_composition_.push_back(codepoint);
+            const std::string body = composition_.size() > 1
+                                         ? composition_.substr(1)
+                                         : std::string{};
+            if (!body.empty() && !segment_u_keys(body).empty()) {
+                recompute_u_mode();
+                return Result{Action::Absorb, composition_, candidates_, syllables_, {}};
+            }
+            composition_.pop_back();
+            raw_composition_.pop_back();
+            return Result{Action::Absorb, composition_, candidates_, syllables_, {}};
+        }
+
+        // U-pending: a lone 'u' (which is not a legal pinyin syllable) is
+        // absorbed into the composition so the guide key is not lost. Each
+        // following letter is checked against the component index; the moment
+        // a complete component reading appears we commit to U-mode. If the
+        // sequence stops being a legal U prefix, the entire raw buffer is
+        // replayed through the ordinary pinyin path so "usb"/"Uber" behave
+        // byte-for-byte as before U-mode existed (no swallowed keys).
+        if (u_available &&
+            (u_pending_ || (composition_.empty() &&
+                            (codepoint == U'u' || codepoint == U'U')))) {
+            if (codepoint == U'\'') {
+                // Apostrophes never occur in component readings; replay.
+                u_pending_ = false;
+                u_pending_raw_ = 0;
+            } else {
+                if (!u_pending_) {
+                    u_pending_ = true;
+                    u_pending_raw_ = codepoint;
+                    composition_.push_back('u');
+                    raw_composition_.push_back(codepoint);
+                    candidates_.clear();
+                    syllables_.clear();
+                    return Result{Action::Absorb, composition_, {}, {}, {}};
+                }
+                composition_.push_back(typed);
+                raw_composition_.push_back(codepoint);
+                const std::string body = composition_.size() > 1
+                                             ? composition_.substr(1)
+                                             : std::string{};
+                const auto keys = segment_u_keys(body);
+                if (!keys.empty() &&
+                    umode_index_->is_component_key(keys.back())) {
+                    u_pending_ = false;
+                    u_pending_raw_ = 0;
+                    u_mode_active_ = true;
+                    recompute_u_mode();
+                    return Result{Action::Absorb, composition_, candidates_,
+                                  syllables_, {}};
+                }
+                if (!body.empty() && !keys.empty()) {
+                    candidates_.clear();
+                    syllables_.clear();
+                    return Result{Action::Absorb, composition_, {}, {}, {}};
+                }
+                // Not a U prefix: replay every raw code point through the
+                // normal pinyin path, starting from a clean buffer.
+                const std::u32string saved = raw_composition_;
+                composition_.clear();
+                raw_composition_.clear();
+                candidates_.clear();
+                candidate_syllable_counts_.clear();
+                syllables_.clear();
+                u_pending_ = false;
+                u_pending_raw_ = 0;
+                for (char32_t cp : saved) {
+                    const char c = static_cast<char>(
+                        cp >= U'A' && cp <= U'Z' ? cp - U'A' + U'a' : cp);
+                    composition_.push_back(c);
+                    raw_composition_.push_back(cp);
+                    if (!can_extend(composition_, *table_)) {
+                        composition_.pop_back();
+                        raw_composition_.pop_back();
+                    }
+                }
+                recompute();
+                return Result{Action::Absorb, composition_, candidates_,
+                              syllables_, {}};
+            }
+        } else if (u_pending_) {
+            u_pending_ = false;
+            u_pending_raw_ = 0;
+        }
+
         composition_.push_back(typed);
         // Keep the code point exactly as typed in the parallel raw buffer.
         // S2 raw commit emits this, so case and separator must not be lost.
@@ -390,6 +559,11 @@ Result PinyinSession::feed(char32_t codepoint) {
         }
         recompute();
         return Result{Action::Absorb, composition_, candidates_, syllables_, {}};
+    }
+
+    if (u_pending_) {
+        u_pending_ = false;
+        u_pending_raw_ = 0;
     }
 
     if (codepoint == U' ') {
@@ -409,7 +583,33 @@ Result PinyinSession::feed(char32_t codepoint) {
 }
 
 Result PinyinSession::backspace() {
+    if (u_pending_) {
+        u_pending_ = false;
+        u_pending_raw_ = 0;
+        composition_.clear();
+        raw_composition_.clear();
+        candidates_.clear();
+        candidate_syllable_counts_.clear();
+        return Result{Action::Absorb, {}, {}, {}, {}};
+    }
     if (composition_.empty()) return Result{};
+    if (u_mode_active_) {
+        composition_.pop_back();
+        if (!raw_composition_.empty()) raw_composition_.pop_back();
+        // Reaching the lone guide 'u' exits U mode without leaving a residue.
+        if (composition_.size() <= 1) {
+            composition_.clear();
+            raw_composition_.clear();
+            candidates_.clear();
+            candidate_syllable_counts_.clear();
+            syllables_.clear();
+            clear_u_mode();
+            reset_learning();
+            return Result{Action::Absorb, {}, {}, {}, {}};
+        }
+        recompute_u_mode();
+        return Result{Action::Absorb, composition_, candidates_, syllables_, {}};
+    }
     composition_.pop_back();
     if (!raw_composition_.empty()) raw_composition_.pop_back();
     recompute();
@@ -429,6 +629,7 @@ Result PinyinSession::commit_raw() {
     candidates_.clear();
     candidate_syllable_counts_.clear();
     syllables_.clear();
+    clear_u_mode();
     reset_learning();
     return result;
 }
@@ -437,7 +638,9 @@ Result PinyinSession::cancel() {
     composition_.clear();
     raw_composition_.clear();
     candidates_.clear();
+    candidate_syllable_counts_.clear();
     syllables_.clear();
+    clear_u_mode();
     reset_learning();
     return Result{Action::Absorb, {}, {}, {}, {}};
 }
@@ -448,7 +651,9 @@ void PinyinSession::on_select(bool selected) {
         composition_.clear();
         raw_composition_.clear();
         candidates_.clear();
+        candidate_syllable_counts_.clear();
         syllables_.clear();
+        clear_u_mode();
         reset_learning();
     }
 }

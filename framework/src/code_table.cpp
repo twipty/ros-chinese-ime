@@ -445,6 +445,7 @@ void CodeTable::add_word(std::u32string text, std::uint32_t rank,
 void CodeTable::clear() {
     entries_.clear();
     words_.clear();
+    by_codepoint_.clear();
     by_code_.clear();
     by_word_.clear();
     codes_.clear();
@@ -452,11 +453,13 @@ void CodeTable::clear() {
 }
 
 void CodeTable::build_index() {
+    by_codepoint_.clear();
     by_code_.clear();
     codes_.clear();
     prefixes_.clear();
 
     for (std::size_t i = 0; i < entries_.size(); ++i) {
+        by_codepoint_.emplace(entries_[i].codepoint, i);
         const std::string& code = entries_[i].key;
         by_code_[code].push_back(i);
         codes_.insert(code);
@@ -507,6 +510,17 @@ std::vector<TableEntry> CodeTable::lookup(std::string_view key) const {
                                     entry.tier});
     }
     return result;
+}
+
+bool CodeTable::find_codepoint(char32_t codepoint, std::uint32_t& rank,
+                               std::string& reading, std::uint8_t& tier) const {
+    const auto it = by_codepoint_.find(codepoint);
+    if (it == by_codepoint_.end()) return false;
+    const Entry& entry = entries_[it->second];
+    rank = entry.rank;
+    reading = entry.reading;
+    tier = entry.tier;
+    return true;
 }
 
 std::vector<TableWord> CodeTable::lookup_words(std::string_view key) const {

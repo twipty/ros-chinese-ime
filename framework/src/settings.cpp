@@ -40,6 +40,7 @@ std::string Settings::serialize() const {
     blob += key_value("candidate_count", std::to_string(candidate_count));
     blob += key_value("page_keys", std::to_string(static_cast<int>(page_keys)));
     blob += key_value("sentence_enabled", sentence_enabled ? "1" : "0");
+    blob += key_value("u_mode_enabled", u_mode_enabled ? "1" : "0");
     blob += key_value("fullwidth", fullwidth ? "1" : "0");
     blob += key_value("force_english_punctuation",
                       force_english_punctuation ? "1" : "0");
@@ -81,6 +82,8 @@ Settings Settings::deserialize(const std::string& blob) {
             }
         } else if (key == "sentence_enabled") {
             if (value == "0" || value == "1") out.sentence_enabled = (value == "1");
+        } else if (key == "u_mode_enabled") {
+            if (value == "0" || value == "1") out.u_mode_enabled = (value == "1");
         } else if (key == "fullwidth") {
             if (value == "0" || value == "1") out.fullwidth = (value == "1");
         } else if (key == "force_english_punctuation") {

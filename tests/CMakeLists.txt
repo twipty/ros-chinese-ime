@@ -285,3 +285,15 @@ add_executable(rospinyin-tsf-host tsf_host_test.cpp)
 target_include_directories(rospinyin-tsf-host PRIVATE
     "${PROJECT_SOURCE_DIR}/tools/install-rospinyin")
 add_test(NAME tsf-host COMMAND rospinyin-tsf-host)
+
+# U1/M6-F2: U-mode component-pinyin index, state machine and M5 isolation.
+# The generated dat lives in m0/share/ (git-excluded build output); the test
+# checks size+SHA-256 guard and real probes when that file is present.
+add_executable(rospinyin-umode umode_test.cpp)
+target_link_libraries(rospinyin-umode PRIVATE rospinyin-engine)
+target_compile_definitions(rospinyin-umode PRIVATE
+    ROSPINYIN_U_MODE_DAT_PATH="${PROJECT_SOURCE_DIR}/m0/share/rospinyin-umode.dat")
+if(TARGET imfw-host-settings-stub)
+    target_link_libraries(rospinyin-umode PRIVATE imfw-host-settings-stub)
+endif()
+add_test(NAME umode COMMAND rospinyin-umode)

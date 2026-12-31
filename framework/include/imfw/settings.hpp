@@ -42,6 +42,9 @@ struct Settings {
     std::size_t candidate_count = 9;                 // 3 / 5 / 9
     PageKeys page_keys = PageKeys::DashEqualCommaPeriod;
     bool sentence_enabled = true;                    // M5 whole-sentence ON
+    // U1/M6-F2: component-pinyin U-mode, on by default; off means feed()
+    // behaves byte-for-byte as before M6-F2.
+    bool u_mode_enabled = true;
     // S2 R3: two INDEPENDENT switches. `fullwidth` widens printable ASCII
     // letters/digits/symbols on commit (character width); it does not touch
     // punctuation. `force_english_punctuation` selects English vs Chinese

@@ -87,6 +87,11 @@ public:
     // then codepoint for a stable tie-break.
     std::vector<TableEntry> lookup(std::string_view key) const;
     std::vector<TableWord> lookup_words(std::string_view key) const;
+    // Read-only reverse lookup by codepoint (primary entry). Returns false
+    // when the character is absent. Used by U-mode to reuse the main table's
+    // reading, glyph tier and rank without duplicating 44k readings.
+    bool find_codepoint(char32_t codepoint, std::uint32_t& rank,
+                        std::string& reading, std::uint8_t& tier) const;
 
     // Load a word-only dat on top of an already loaded character table.
     // Returns the number of words, or 0 if the optional file is invalid.
@@ -129,6 +134,7 @@ private:
 
     std::vector<Entry> entries_;
     std::vector<WordEntry> words_;
+    std::map<char32_t, std::size_t> by_codepoint_;
     std::map<std::string, std::vector<std::size_t>> by_code_;
     std::map<std::string, std::vector<std::size_t>> by_word_;
     std::set<std::string> codes_;
