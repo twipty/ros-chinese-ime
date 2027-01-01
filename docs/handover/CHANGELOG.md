@@ -16,7 +16,17 @@
 - **红绿**：弱符号桩缺 `#if !defined(ROSPINYIN_REQUIRE_SYSTEM_TABLE)` → Release 下 Win32 强实现不链入（6081 首测 `uriyue` 落回「日月」）；修复后补 `UMODE-B5` 静态断言 + 探针查 `.ime` 含 `rospinyin-umode.dat` 字符串。门禁：`ctest` **36/36**（新增 `umode` AC1–AC6）、`check_m1` **231/231**（+UMODE-B1..B5）、`check_docs` **7/7**、`check_core` **23/23**；`win32-mingw` 构建 `rospinyin.ime` 1,267,164 B / `36124469…`。
 - **实机验收**：6081 nightly + 6082 stable 成对通过（`uriyue`→明、`umumu`→相/林、`nihao`→你好，退格/Enter/Esc/`usb` 全过）；证据 `m0/vm/evidence/umode-6081/`、`umode-6082/`，过程报告 `.devloop/rounds/U1-U模式部件拆字/S8-实机验收.md`。
 - **伴随登记**：6082 暴露的 `Ctrl+Shift+G` 与系统 `Ctrl+Shift` 布局切换热键冲突 → **DEF-034**（L2 跨模块，未修待排期；同族 `Ctrl+Shift+S`/`Ctrl+Shift+Space` 同险）。
-- **待做**：① P1 小轮次把 `rospinyin-umode.dat` 做成安装器第 5 payload 并重打 `payload_base64.hpp`——在此之前 `tools/check_gui_payload.py` 会因本批 `.ime` 新于内嵌 IME 报红（预期行为，非回归，勿照常发版）；② 助记音表抽样校对；③ 观察项 O1–O7 处置见 `.devloop/rounds/U1-U模式部件拆字/S4-文档同步.md`。
+- **待做**：① ✅ 已销项（第 22 轮 P1 小轮次完成第 5 payload 与重打，`check_gui_payload.py` 双段转绿，见下节）；② 助记音表抽样校对（仍开放）；③ 观察项处置：O1/O3/O4/O5/O6/O8 已随第 22 轮 P1 收口，O7 已在 U1 S4 按 `.gitignore` 惯例忽略，O2 并入 DEF-033 companion 索引轮。
+
+### P1 安装器第 5 payload：U 模式数据随包分发 + U1 观察项收口（2027-01-01，第 22 轮 S0–S4）
+
+- **背景**：U1 落地后 `rospinyin-umode.dat` 只存在于构建产物，安装器（GUI/CLI）与 CI 发布 zip 都不携带，实机只能手工拷贝；同时 U1 留下观察项 O1/O3/O4/O5/O6/O8 待收口。S0 裁决：Q1=A 全链（打包+安装器+CI 发布链一起改）、Q2=A 硬校验（`/step1` size+SHA-256 钉死）、Q3=CI 权威产物重打、Q4=6081/6082 成对实机。
+- **改法**：`pack_payload.py` 新增 `--umode`（资源 ID **115**，避开既有 101–114），`payload_base64.hpp` 重打为 5 段；GUI 安装器完成判定从 3 文件改 **4 文件**（缺 `rospinyin-umode.dat` 的旧装被引导覆盖升级），解包链在 LEX 后追解 UMODE 段，临时目录清理加第 5 名；CLI `/step1` 对 umode 做钉死校验（602,651 B / `4e7fbf7e…`，失败即硬失败）、`/status` 增 `umode sha` 行、`/u` `/tsf` `/tsfu` 同步覆盖第 4 名；CI 新 `tools/umode/extract_umode_dat.py`（pin 从 guard 头读取，单一真源）给 `ros-cli` 与 `libernt` 两个 zip 补文件；`check_gui_payload.py` 扩为 IME+UMODE 双段校验。
+- **观察项收口**：O1 删 `u_pending_raw_` 死字段；O3 guard 迁 `pinyin/include/rospinyin/umode_guard.hpp`（含 SPDX 头），引擎 include 改 `<rospinyin/umode_guard.hpp>`、移除仓库根 `BUILD_INTERFACE`；O4 分段上限 `kUmodeMaxComponents=4`/`kUmodeMaxKeyBytes=24` 写进 guard 由引擎引用；O5 设置框枚举删错位名 `ID_DEF_U_MODE`；O6 pending 态 `'` 改为整串普通拼音回放（`umode_test` 断言）；O8 `umode_index.hpp` 加 `status: candidate` 行并入 `INTERFACE-STATUS.md`。O2 仍并入 DEF-033 轮。
+- **门禁**：`ctest` **36/36**、`check_m1` **236/236**（+UMODE-B6 五段链路锚点、+UMODE-B7 O 项收口锚点）、`check_core` **23/23**、`check_docs` **7/7**；`win32-mingw` 构建 windres 编 5 段 RCDATA 实测 28.5 s；`check_gui_payload.py` 双段 **PASS**（IME `9c20c802…` 1,273,850 B、UMODE `4e7fbf7e…`）。产物：CLI `159e3cf4…` 1,119,574 B、GUI `5a885e8e…` 4,161,285 B；UMODE 压缩段 187,763 B。CI 往返 run `53073183037`、`53074014069` 全绿（Q3=A：先 push 代码取 CI 权威 IME/CLI 重打，再 push 转绿）。
+- **实机验收**：6081 nightly + 6082 stable 成对通过——GUI 覆盖安装 → `/status`+`rhash` 双证 `rospinyin-umode.dat` 落盘 602,651 B / `4e7fbf7e…` → `uriyue`→明、`nihao`→你好 → `/u` 后 `dir` 报 File not found。6081 首次覆盖命中既有已知坑（`/step2` `ImmInstallIMEW` 错误码 3，M4 §9.1），按 §9.1 流程后一次通过，非 P1 引入；6082 一次通过。
+- **伴随登记**：**O9**（安装器覆盖安装遇已加载 IME，待裁决）与 **O10**（旧装升级路径叠加 O9）、**O11**（UMODE header 正则双份）均记 `docs/plan/DEFERRED-BACKLOG.md` §5.2；过程报告 `.devloop/rounds/P1-U模式安装器打包/`，证据 `m0/vm/evidence/p1-6081/`、`p1-6082/`。
+- **待做**：① O9/O10 是否立项（安装器探测 IME 已加载并提示，或 `/step2` 前自动 Preload 回落）由 owner 裁决；② O11 正则合并留待下次安装器收口；③ 助记音表抽样校对（自 U1 延续）。
 
 ### P10 实机验收通过：6081 nightly 10/10（2026-12-13）
 

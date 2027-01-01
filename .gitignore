@@ -107,6 +107,8 @@ m0/vm/repack_verify.py
 # U1 U-mode guest acceptance drivers (local VM helper scripts, not upstream).
 m0/vm/umode_step.py
 m0/vm/umode_run.py
+# P1 installer-payload guest acceptance driver (same local-only convention).
+m0/vm/p1_step.py
 
 # Editors / OS
 .vs/
