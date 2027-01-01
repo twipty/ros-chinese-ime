@@ -148,35 +148,64 @@ void test_install_steps() {
 
 void test_font_hint() {
     // The full-glyph font pack is deliberately NOT inside the GUI payload;
-    // the installer can only tell the user where to get it. Both surfaces
-    // (a permanent line on the main window and the post-install message box)
-    // must be pinned here so a wording edit cannot silently drop the URL.
-    check(contains(installer::kFontHintBanner, L"[全]"),
-          "banner names the [full] mode that needs the font");
-    check(contains(installer::kFontHintBanner, L"[快]"),
-          "banner states [fast] mode needs no extra font");
-    check(contains(installer::kFontHintBanner, L"文津"),
-          "banner names the font family");
+    // the installer tells the user where to get it when planes are missing.
+    // P3: both surfaces (main-window banner and post-install message box)
+    // are state-aware. The missing-state wording must still be pinned here
+    // so a wording edit cannot silently drop the URL.
+    const std::wstring banner_missing = installer::font_hint_banner(0);
+    check(contains(banner_missing, L"[全]"),
+          "missing banner names the [full] mode that needs the font");
+    check(contains(banner_missing, L"[快]"),
+          "missing banner states [fast] mode needs no extra font");
+    check(contains(banner_missing, L"文津"),
+          "missing banner names the font family");
 
-    const std::wstring hint = installer::font_hint_message();
-    check(contains(hint, installer::kFontHintUrl),
-          "hint carries the HTTP download location");
-    check(contains(hint, L"WenJinMinchoP0-Regular.ttf") &&
-              contains(hint, L"WenJinMinchoP2-Regular.ttf") &&
-              contains(hint, L"WenJinMinchoP3-Regular.ttf"),
-          "hint lists all three plane-split TTFs");
-    check(contains(hint, L"SHA256SUMS"),
-          "hint points at the checksum file");
-    check(contains(hint, L"[快]"),
-          "hint reassures [fast] mode needs no extra font");
+    const std::wstring banner_full = installer::font_hint_banner(0x7u);
+    check(contains(banner_full, L"已就位"),
+          "full banner confirms the three planes are in place");
+    check(contains(banner_full, L"[快]"),
+          "full banner keeps the [fast]-mode note");
 
-    // P1 AC6: the warning must state that all three plane-split TTFs are
-    // required and that a partial install has unpredictable consequences.
-    // This pairs with the runtime decision NOT to probe for missing faces --
-    // the user is told in words what the code deliberately does not detect.
-    check(contains(hint, L"三字体齐备") || contains(hint, L"三者齐备"),
+    const std::wstring hint_missing = installer::font_hint_message(0);
+    check(contains(hint_missing, installer::kFontHintUrl),
+          "missing hint carries the HTTP download location");
+    check(contains(hint_missing, L"尚缺：P0, P2, P3"),
+          "missing hint names exactly which planes are absent");
+    check(contains(hint_missing, L"WenJinMinchoP0-Regular.ttf") &&
+              contains(hint_missing, L"WenJinMinchoP2-Regular.ttf") &&
+              contains(hint_missing, L"WenJinMinchoP3-Regular.ttf"),
+          "missing hint lists all three plane-split TTFs");
+    check(contains(hint_missing, L"SHA256SUMS"),
+          "missing hint points at the checksum file");
+    check(contains(hint_missing, L"[快]"),
+          "missing hint reassures [fast] mode needs no extra font");
+
+    // Partial state (P3 present, P0/P2 missing) must list only what is
+    // missing -- the all-or-nothing rule makes the exact list actionable.
+    const std::wstring hint_partial = installer::font_hint_message(0x4u);
+    check(contains(hint_partial, L"尚缺：P0, P2"),
+          "partial hint lists only the missing planes");
+    check(!contains(hint_partial, L"已就位"),
+          "partial hint never claims the pack is complete");
+
+    const std::wstring hint_full = installer::font_hint_message(0x7u);
+    check(contains(hint_full, L"已就位"),
+          "full hint confirms the three planes are in place");
+    check(contains(hint_full, L"[快]"),
+          "full hint keeps the [fast]-mode note");
+    check(!contains(hint_full, installer::kFontHintUrl),
+          "full hint drops the download guide");
+    check(!contains(hint_full, L"尚缺"),
+          "full hint never lists missing planes");
+
+    // P1 AC6 (missing state): the warning must state that all three
+    // plane-split TTFs are required and that a partial install has
+    // unpredictable consequences.
+    check(contains(hint_missing, L"三字体齐备") ||
+              contains(hint_missing, L"三者齐备"),
           "hint states all three fonts must be present");
-    check(contains(hint, L"不可预知") || contains(hint, L"后果无法预料"),
+    check(contains(hint_missing, L"不可预知") ||
+              contains(hint_missing, L"后果无法预料"),
           "hint warns the consequence of a missing font is unpredictable");
 }
 

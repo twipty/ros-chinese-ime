@@ -15,6 +15,8 @@
 #include <string>
 #include <string_view>
 
+#include "wenjin_font.hpp"
+
 namespace rospinyin {
 namespace installer {
 
@@ -108,17 +110,35 @@ inline std::wstring_view next_action(InstallErrorCode code) {
 inline constexpr std::wstring_view kFontHintUrl =
     L"http://10.0.2.2:8000/fonts/wenjin-v2.100/";
 
-// Permanent one-line note under the two buttons on the main window.
+// Permanent one-line note under the two buttons on the main window. P3: the
+// banner is state-aware via font_hint_banner(present_mask) -- the fixed
+// three-line text stays as the missing-state wording below.
 inline constexpr std::wstring_view kFontHintBanner =
     L"[全] 模式需另装文津宋体三片（HTTP 分发）；\n"
     L"必须三字体齐备才能正常显示，缺少任意一个的后果不可预知；\n"
     L"[快] 模式用系统 Droid 字体，无需安装。";
 
+inline std::wstring font_hint_banner(unsigned present_mask) {
+    if ((present_mask & kWenjinAllMask) == kWenjinAllMask) {
+        // Two lines on purpose: the STATIC control is sized for two rows.
+        return L"[全] 模式文津宋体三片已就位（P0/P2/P3）；\n"
+               L"[快] 模式用系统 Droid 字体，无需安装。";
+    }
+    return std::wstring(kFontHintBanner);
+}
+
 // Appended to the post-install message box. The three TTFs are plane-split
 // members of one family: installing only one of them still leaves tofu in the
 // other planes, so all three are named along with the checksum file.
-inline std::wstring font_hint_message() {
-    return std::wstring(L"字体提示：[全] 模式的生僻字需另装文津宋体。\n")
+// P3: state-aware. All three planes already on disk -> one confirming line;
+// anything missing -> the full download guide, prefixed with which planes.
+inline std::wstring font_hint_message(unsigned present_mask) {
+    if ((present_mask & kWenjinAllMask) == kWenjinAllMask) {
+        return L"字体提示：文津宋体三片已就位（P0/P2/P3）。"
+               L"[快] 模式使用系统 Droid 字体。";
+    }
+    return std::wstring(L"字体提示：[全] 模式的生僻字需另装文津宋体（尚缺：")
+         + wenjin_missing_list(present_mask) + L"）。\n"
          + L"本安装器不附带字体，请从 HTTP 下载：\n"
          + L"  " + std::wstring(kFontHintUrl) + L"\n"
          + L"下载 WenJinMinchoP0-Regular.ttf、WenJinMinchoP2-Regular.ttf、\n"

@@ -1299,6 +1299,34 @@ def run(root: Path) -> int:
     c.check("P2: /status 报告当前布局加载态（诊断 'already loaded' 场景）",
             "ime layout" in cli_pinyin and
             "not loaded" in cli_pinyin)
+    # P3 (2027-01-01): the WenJin presence probe moves into wenjin_font.hpp so
+    # the GUI completion dialog and the main-window banner read the same truth
+    # as CLI /status from one implementation (O-S8-2: the fixed 15-line
+    # download guide showed even when all three planes were already on disk).
+    wenjin_hdr_p3 = read(root, "tools/install-rospinyin/wenjin_font.hpp")
+    steps_hpp_p3 = read(root, "tools/install-rospinyin/install_steps.hpp")
+    c.check("P3: 文津在盘探测上移共享头，CLI/GUI 单点实现",
+            "bool wenjin_font_path(unsigned plane, wchar_t* out"
+                in wenjin_hdr_p3 and
+            "GetFileAttributesW" in wenjin_hdr_p3 and
+            "GetWindowsDirectoryW" in wenjin_hdr_p3 and
+            "unsigned wenjin_present_mask()" in wenjin_hdr_p3 and
+            "bool wenjin_font_path(unsigned plane" not in cli_pinyin and
+            "unsigned wenjin_present_mask()" not in cli_pinyin and
+            "font::wenjin_font_path" in cli_pinyin and
+            "font::wenjin_present_mask()" in cli_pinyin)
+    c.check("P3: GUI 文案按态——齐备一行确认，缺失列缺片并保留下载指引",
+            "font_hint_message(unsigned present_mask)" in steps_hpp_p3 and
+            "font_hint_banner(unsigned present_mask)" in steps_hpp_p3 and
+            "文津宋体三片已就位" in steps_hpp_p3 and
+            "尚缺：" in steps_hpp_p3 and
+            "wenjin_missing_list(present_mask)" in steps_hpp_p3 and
+            "kFontHintUrl" in steps_hpp_p3)
+    c.check("P3: GUI 两处表面接入探测（弹窗 + 主窗 banner）",
+            "font_hint_message(" in gui_pinyin and
+            "wenjin_present_mask()" in gui_pinyin and
+            "font_hint_banner(" in gui_pinyin and
+            "kFontHintBanner.data()" not in gui_pinyin)
     # 2026-12-14: FontLink is part of /fontinstall, not a README step. The
     # stock nightly ships DROID.TTF with no SystemLink chain, so the glyphs are
     # on disk while Tahoma renders boxes next to a clean /status -- the exact

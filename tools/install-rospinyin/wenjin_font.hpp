@@ -3,9 +3,11 @@
 // See LICENSE and NOTICE.txt at the repository root.
 //
 // P10: the optional WenJin Ming/Song font pack (three plane-split TTFs). This
-// header is the OS-free half -- file names, full SHA-256s, ownership bit
-// semantics and every user-facing string -- so host tests can detect drift
-// without a guest. The Win32 calls stay in install.cpp.
+// header owns file names, full SHA-256s, ownership bit semantics and every
+// user-facing string, so host tests can detect drift without a guest. P3
+// (2027-01-01) moves the on-disk presence probe here too (wenjin_font_path /
+// wenjin_present_mask): the GUI completion dialog and the main-window banner
+// must read the same truth as CLI /status, from one implementation.
 //
 // Why a second channel instead of extending droid_font.hpp: the Droid pack
 // replaces the font the ReactOS UI *substitutes* (dropped in 0.4.17-dev),
@@ -19,6 +21,13 @@
 #ifndef ROSPINYIN_WENJIN_FONT_HPP
 #define ROSPINYIN_WENJIN_FONT_HPP
 
+// P3: the presence probe uses Win32 only (GetWindowsDirectoryW /
+// GetFileAttributesW). CI's Linux syntax pass compiles this header against
+// tools/syntax_stub/windows.h, so a direct include keeps callers simple.
+#include <windows.h>
+
+#include <cstddef>
+#include <cwchar>
 #include <string>
 #include <string_view>
 
@@ -94,6 +103,38 @@ inline unsigned wenjin_count(unsigned mask) {
 // /status and the failure message both need "which one is missing" by name.
 inline std::wstring wenjin_missing_list(unsigned present_mask) {
     return wenjin_plane_list(kWenjinAllMask & ~present_mask);
+}
+
+// P3 (moved from install.cpp): resolve the on-disk path of a WenJin plane
+// inside the system Fonts directory. Returns false when the plane index is
+// out of range or the Windows directory cannot be queried.
+inline bool wenjin_font_path(unsigned plane, wchar_t* out, std::size_t cch) {
+    if (plane >= kWenjinPlaneCount) return false;
+    UINT n = GetWindowsDirectoryW(out, static_cast<UINT>(cch));
+    if (n == 0 || n >= cch) return false;
+    static constexpr wchar_t suffix[] = L"\\Fonts\\";
+    const wchar_t* file = kWenjinPlanes[plane].file;
+    if (std::wcslen(out) + std::wcslen(suffix) + std::wcslen(file) >= cch) {
+        return false;
+    }
+    std::wcscat(out, suffix);
+    std::wcscat(out, file);
+    return true;
+}
+
+// P3 (moved from install.cpp): per-plane existence check on disk. Bit i set =
+// plane i's TTF is present in the system Fonts directory. Registration (HKLM
+// Fonts value) is a separate fact and keeps its own probe on the CLI side.
+inline unsigned wenjin_present_mask() {
+    unsigned mask = 0;
+    for (unsigned i = 0; i < kWenjinPlaneCount; ++i) {
+        wchar_t path[MAX_PATH]{};
+        if (!wenjin_font_path(i, path, MAX_PATH)) continue;
+        if (GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES) {
+            mask |= wenjin_bit(i);
+        }
+    }
+    return mask;
 }
 
 // Four states, matching droid_font_state_label's vocabulary so /status reads

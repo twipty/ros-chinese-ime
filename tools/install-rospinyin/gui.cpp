@@ -603,7 +603,8 @@ void do_install() {
         std::wstring message =
             std::wstring(installer::error_message(result)) + L"\n\n" +
             std::wstring(installer::next_action(result)) + L"\n\n" +
-            installer::font_hint_message();
+            installer::font_hint_message(
+                installer::wenjin_present_mask());
         if (!font_ok) {
             message += L"\n\n警告：软键盘符号字体未安装成功，卢恩/音标/纸牌/"
                        L"麻将/音乐等页将显示为空白。\n" + font_detail;
@@ -741,8 +742,13 @@ LRESULT CALLBACK window_proc(HWND hwnd, UINT msg, WPARAM wparam,
                 0, L"STATIC", L"请先勾选同意许可协议后再安装。",
                 WS_CHILD | WS_VISIBLE | SS_LEFT, 20, 214, 440, 44, hwnd,
                 reinterpret_cast<HMENU>(kIdStatus), nullptr, nullptr);
+            // P3: the banner reads the on-disk WenJin state at window
+            // creation. CreateWindowExW copies the text, so a local wstring
+            // is safe for the lifetime of the call.
+            const std::wstring banner =
+                installer::font_hint_banner(installer::wenjin_present_mask());
             CreateWindowExW(
-                0, L"STATIC", installer::kFontHintBanner.data(),
+                0, L"STATIC", banner.c_str(),
                 WS_CHILD | WS_VISIBLE | SS_LEFT, 20, 264, 440, 66, hwnd,
                 reinterpret_cast<HMENU>(kIdFontHint), nullptr, nullptr);
             return 0;

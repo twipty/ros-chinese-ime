@@ -660,34 +660,6 @@ rospinyin::installer::DroidFontState droid_state() {
 // installed themselves has no bit and survives /u untouched, exactly like a
 // system-owned DROID.TTF does.
 
-bool wenjin_font_path(unsigned plane, wchar_t* out, std::size_t cch) {
-    namespace font = rospinyin::installer;
-    if (plane >= font::kWenjinPlaneCount) return false;
-    UINT n = GetWindowsDirectoryW(out, static_cast<UINT>(cch));
-    if (n == 0 || n >= cch) return false;
-    static constexpr wchar_t suffix[] = L"\\Fonts\\";
-    const wchar_t* file = font::kWenjinPlanes[plane].file;
-    if (std::wcslen(out) + std::wcslen(suffix) + std::wcslen(file) >= cch) {
-        return false;
-    }
-    std::wcscat(out, suffix);
-    std::wcscat(out, file);
-    return true;
-}
-
-unsigned wenjin_present_mask() {
-    namespace font = rospinyin::installer;
-    unsigned mask = 0;
-    for (unsigned i = 0; i < font::kWenjinPlaneCount; ++i) {
-        wchar_t path[MAX_PATH]{};
-        if (!wenjin_font_path(i, path, MAX_PATH)) continue;
-        if (GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES) {
-            mask |= font::wenjin_bit(i);
-        }
-    }
-    return mask;
-}
-
 unsigned wenjin_registered_mask() {
     namespace font = rospinyin::installer;
     HKEY key = nullptr;
@@ -809,7 +781,7 @@ int font_install_wenjin(const wchar_t* dir) {
         path += L"\\";
         path += plane.file;
         wchar_t dst[MAX_PATH]{};
-        if (!wenjin_font_path(i, dst, MAX_PATH)) {
+        if (!font::wenjin_font_path(i, dst, MAX_PATH)) {
             log_error(L"cannot resolve the Fonts directory", GetLastError());
             return kIoError;
         }
@@ -1223,7 +1195,8 @@ int show_status() {
     // on disk without their Fonts value is a real ReactOS failure mode -- the
     // font exists but GDI cannot enumerate it after a reboot -- and one merged
     // line would hide exactly the case /fontinstall has to fix.
-    const unsigned wenjin_present = wenjin_present_mask();
+    const unsigned wenjin_present =
+        rospinyin::installer::wenjin_present_mask();
     const unsigned wenjin_reg = wenjin_registered_mask();
     std::fwprintf(stdout, L"wenjin font   : %ls\n",
                   rospinyin::installer::wenjin_state_label(
@@ -2664,7 +2637,7 @@ int uninstall() {
     // silent survival is how DEF-011 hid for two rounds.
     {
         namespace font = rospinyin::installer;
-        const unsigned present = wenjin_present_mask();
+        const unsigned present = font::wenjin_present_mask();
         for (unsigned i = 0; i < font::kWenjinPlaneCount; ++i) {
             if ((present & font::wenjin_bit(i)) != 0) {
                 std::fwprintf(stdout,
