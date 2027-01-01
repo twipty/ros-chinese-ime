@@ -1299,18 +1299,20 @@ def run(root: Path) -> int:
     c.check("P2: /status 报告当前布局加载态（诊断 'already loaded' 场景）",
             "ime layout" in cli_pinyin and
             "not loaded" in cli_pinyin)
-    # P3 (2027-01-01): the WenJin presence probe moves into wenjin_font.hpp so
-    # the GUI completion dialog and the main-window banner read the same truth
-    # as CLI /status from one implementation (O-S8-2: the fixed 15-line
-    # download guide showed even when all three planes were already on disk).
-    wenjin_hdr_p3 = read(root, "tools/install-rospinyin/wenjin_font.hpp")
+    # P3 (2027-01-01): the WenJin presence probe moves into wenjin_probe.hpp
+    # (split out of the OS-free wenjin_font.hpp so host tests on Linux never
+    # drag <windows.h> into their chain) so the GUI completion dialog and the
+    # main-window banner read the same truth as CLI /status from one
+    # implementation (O-S8-2: the fixed 15-line download guide showed even
+    # when all three planes were already on disk).
+    wenjin_probe_p3 = read(root, "tools/install-rospinyin/wenjin_probe.hpp")
     steps_hpp_p3 = read(root, "tools/install-rospinyin/install_steps.hpp")
     c.check("P3: 文津在盘探测上移共享头，CLI/GUI 单点实现",
             "bool wenjin_font_path(unsigned plane, wchar_t* out"
-                in wenjin_hdr_p3 and
-            "GetFileAttributesW" in wenjin_hdr_p3 and
-            "GetWindowsDirectoryW" in wenjin_hdr_p3 and
-            "unsigned wenjin_present_mask()" in wenjin_hdr_p3 and
+                in wenjin_probe_p3 and
+            "GetFileAttributesW" in wenjin_probe_p3 and
+            "GetWindowsDirectoryW" in wenjin_probe_p3 and
+            "unsigned wenjin_present_mask()" in wenjin_probe_p3 and
             "bool wenjin_font_path(unsigned plane" not in cli_pinyin and
             "unsigned wenjin_present_mask()" not in cli_pinyin and
             "font::wenjin_font_path" in cli_pinyin and

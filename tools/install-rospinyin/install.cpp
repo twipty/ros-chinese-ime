@@ -59,6 +59,7 @@
 // table + pure decisions); a separate header because the two packs follow
 // different ownership rules (see its file comment).
 #include "wenjin_font.hpp"
+#include "wenjin_probe.hpp"
 // M4: SHA-256 for the install-time word-list check. payload_blob.hpp holds
 // only the algorithm (no embedded payload bytes) so including it cannot bloat
 // this CLI with the 27 MB generated macro. lexicon_guard.hpp is the single

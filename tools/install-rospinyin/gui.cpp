@@ -32,6 +32,7 @@
 #include "version.h"
 #include "gui_logic.hpp"
 #include "install_steps.hpp"
+#include "wenjin_probe.hpp"
 #include "payload_blob.hpp"
 #include "payload_base64.hpp"
 #include "platform_guard.hpp"
