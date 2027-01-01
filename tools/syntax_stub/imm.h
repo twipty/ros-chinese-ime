@@ -50,6 +50,8 @@ struct CANDIDATEFORM { DWORD dwIndex; DWORD dwStyle; POINT ptCurrentPos; RECT rc
 
 extern "C" {
 HKL WINAPI ImmInstallIMEW(LPCWSTR lpszIMEFileName, LPCWSTR lpszLayoutText);
+// P2: layout probe by IME file name (ime_prep.hpp); syntax-only.
+int WINAPI ImmGetIMEFileNameW(HKL hKL, LPWSTR lpszFileName, UINT uBufLen);
 BOOL WINAPI ImmGetOpenStatus(HIMC);
 BOOL WINAPI ImmSetOpenStatus(HIMC, BOOL);
 BOOL WINAPI ImmConfigureIME(HKL, HWND, DWORD, LPVOID);

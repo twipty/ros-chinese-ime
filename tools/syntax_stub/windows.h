@@ -86,6 +86,14 @@ using FARPROC = INT_PTR (WINAPI*)();
 HMODULE WINAPI LoadLibraryW(LPCWSTR);
 FARPROC WINAPI GetProcAddress(HMODULE, LPCSTR);
 BOOL    WINAPI FreeLibrary(HMODULE);
+
+// P2: keyboard-layout plumbing used by tools/install-rospinyin/ime_prep.hpp.
+// Syntax-only: the stub never links, so these need no definitions.
+#define KLF_ACTIVATE 0x00000001
+#define KLF_REORDER  0x00000002
+int  WINAPI GetKeyboardLayoutList(int nBuff, HKL* lpList);
+BOOL WINAPI UnloadKeyboardLayout(HKL hkl);
+HKL  WINAPI LoadKeyboardLayoutW(LPCWSTR pwszKLID, UINT uFlags);
 #define S_OK 0
 #define SUCCEEDED(hr) (((HRESULT)(hr)) >= 0)
 #define MAKELONG(a, b) ((LONG)(((DWORD)((WORD)(a))) | ((DWORD)((WORD)(b)) << 16)))
