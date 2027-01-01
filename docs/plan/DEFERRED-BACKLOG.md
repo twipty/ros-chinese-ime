@@ -1,6 +1,6 @@
 # 待排期与未落计划事项总账
 
-> 基线：`main` = `19a7bc7`（2026-12-21）；盘点日 2026-12-25；**2027-01-01 第 21 轮 S4 回写 U1/M6-F2 已实现（见 §2）**；**2027-01-01 P1 小轮次登记观察项 O9 覆盖安装已知坑（见 §5.2，待裁决是否立项）**；**2027-01-01 第 22 轮 P1 S4：O10 并入 §5.2 O9 条目、§2 U1/M6-F2 行更新为已收口**；**2027-01-01 第 23 轮 P2 S4：O9/O10 已实现并收口（安装器 R3 自动关闭已加载布局，S8 实机闭环，见 §5.2）；新登记「GUI 文津提示按态显示」候选**。
+> 基线：`main` = `19a7bc7`（2026-12-21）；盘点日 2026-12-25；**2027-01-01 第 21 轮 S4 回写 U1/M6-F2 已实现（见 §2）**；**2027-01-01 P1 小轮次登记观察项 O9 覆盖安装已知坑（见 §5.2，待裁决是否立项）**；**2027-01-01 第 22 轮 P1 S4：O10 并入 §5.2 O9 条目、§2 U1/M6-F2 行更新为已收口**；**2027-01-01 第 23 轮 P2 S4：O9/O10 已实现并收口（安装器 R3 自动关闭已加载布局，S8 实机闭环，见 §5.2）；新登记「GUI 文津提示按态显示」候选**；**2027-01-01 第 24 轮 P3 S4：「GUI 文津提示按态显示」（O-S8-2）已实现并收口（GUI 两表面按态文案 + 探测单点实现，见 §5.2）**。
 > 本文把散落在 `PLAN.md` §14、`CROSSCUTTING-SCHEDULE.md` §6、`DEFECTS.md`、各支线计划与评审报告中的**未排期 / 未开工 / 挂起 / 待裁决**事项收拢为一份总账，便于开工前一次对齐。
 > 本文是**索引与状态快照**，不替代各源头文档；源头更新后须同步回写本文与 [docs/README.md](../README.md)（否则 `tools/check_docs.py` 失败）。
 
@@ -85,7 +85,7 @@
 | 事项 | 状态 / 卡点 | 出处 |
 |---|---|---|
 | **O9（P1 观察项）安装器覆盖安装遇已加载 IME — ✅ 已实现并收口（第 23 轮 P2）** | 登记时状态：GUI/CLI 覆盖安装时 `/step2` 的 `ImmInstallIMEW` 因同名 IME 已加载而失败（错误码 3，串口 `install.c:563 Can't unload laybout`，win32k 唯一硬守卫是 base layout）。**第 23 轮 P2 R3 治本**：安装器 `/step2` 开头自动探测已加载的本输入法布局（`ime_prep.hpp`：`GetKeyboardLayoutList`+`ImmGetIMEFileNameW`），`LoadKeyboardLayout("00000409", KLF_ACTIVATE\|KLF_REORDER)` 换走 base 后 `UnloadKeyboardLayout`，免重启完成覆盖安装；失败则打印 M4 §9.1 指引并中止。**S8 实机 6082 正面闭环**：激活态打字中直接覆盖安装 → `[prep] existing RosPinyin layout unloaded (was E0210804)` → `ImmInstallIMEW` 成功（对照 P1 错误码 3/1813）；幂等（未加载时无 `[prep]`）；GUI 内嵌 CLI 单点覆盖双通道。**O10 一并销项**：旧装升级路径（缺 umode.dat 触发覆盖升级）叠加的 O9 场景已被同一 prep 兜住，CHANGELOG P1 条目的「升级前置重启」指引降级为兜底路径。手工 §9.1 流程保留为失败兜底 | `.devloop/rounds/P2-CLI字体安装与卸载清理/S8-实机验收.md` §2-4、`S3-变更审计.md`、`tools/install-rospinyin/ime_prep.hpp` |
-| **GUI 完成弹窗文津提示按态显示（P2 S8 观察项 O-S8-2，候选）** | 现状：GUI「安装完成」弹窗的文津三面指引为固定文案，不探测字体在场态；文津已 3/3 时仍提示「请从 HTTP 下载」。候选做法：弹窗前用 `wenjin_present_mask()` 采样，齐备/缺失/半齐三种文案。低优先，不阻塞 | `.devloop/rounds/P2-CLI字体安装与卸载清理/S8-实机验收.md` §3、`S3-变更审计.md` §3 |
+| **GUI 完成弹窗文津提示按态显示（P2 S8 观察项 O-S8-2）——✅ 已实现并收口（第 24 轮 P3，2027-01-01）** | 原状：GUI「安装完成」弹窗与主窗 banner 的文津指引为固定文案，文津已 3/3 时仍提示「请从 HTTP 下载」。落地：探测两函数（`wenjin_font_path`/`wenjin_present_mask`）从 install.cpp 拆至共享头 `wenjin_probe.hpp`（CLI/GUI 单点实现，OS-free 的 `wenjin_font.hpp` 保持不拖 windows.h）；`font_hint_message(present_mask)`/`font_hint_banner(present_mask)` 按态化——齐备态弹窗一行确认、banner 两行确认（保持 STATIC 布局），缺失态保留下载指引并首行插「尚缺：<缺片清单>」；GUI 弹窗+banner 两表面接入。S3 审计抓出并修复 payload IME 段被本地构建顶替的回归（`c741ce3`，段级哈希复验仅 CLI 段变化）；6082 三轮回归（齐备/缺失/装回）见 P3 S8。实现记录 `.devloop/rounds/P3-GUI文津提示按态显示/` | `.devloop/rounds/P2-CLI字体安装与卸载清理/S8-实机验收.md` §3、`S3-变更审计.md` §3 |
 | **M7 B6 三方应用名单** | [COMPATIBILITY-TEST-PLAN.md](COMPATIBILITY-TEST-PLAN.md) §7 唯一待拍板项；剩余 C2/C6/C8–C10/D3/E2–E4 记 P3/M8，不阻塞 M7 退出 | [ROADMAP.md](ROADMAP.md) §M7 |
 | **M6 R11 与 R14 优先级冲突** | 待 owner 裁决 | [HANDOVER.md](../handover/HANDOVER.md) §3 |
 | **M1 Windows 参照机遗留** | 裸 LoadLibrary/FreeLibrary 验证、双机行为比对、中文 locale；按 `PLAN.md:47` 搁置，不作为门限 | [M1-REPORT.md](../milestones/M1-REPORT.md) |

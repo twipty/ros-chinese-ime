@@ -35,7 +35,16 @@
 - **门禁**：`ctest` **36/36**、`check_m1` **239/239**（+P2 三条锚点、P10(b) 改写为「谓词不得回来」）、`check_core` **23/23**、`check_docs` **7/7**；`check_gui_payload.py` 双段 **PASS**。CI 往返 run `53102805154`（失败：Linux 语法 stub 缺布局 API 声明）→ `9987a76` 补 stub → `53103866083` → `53104961794` 全绿（Q3=A：用 CI 权威产物重打 CLI 段再 push）。产物：CLI `c54943a9…` **1,124,054 B**（+4,480）、GUI `9c066f11…` 4,162,309 B；payload 段级哈希复核 **IME/DAT/LEX/UMODE 四段逐字节不变**。
 - **实机验收**：6082 stable 单机 **7/7 PASS**（`S8-实机验收.md`）——R1 字体行逐字锚点 + 重启后软键盘符号全渲染；R3 幂等（未加载无 `[prep]`）；**R3 正面 O9 闭环**：激活态打字中直接覆盖安装 → `[prep] existing RosPinyin layout unloaded (was E0210804)` → `ImmInstallIMEW` 成功；R2 文津 3/3 保留（文件+注册双证）+ RoseSymbol 自有份照删；`ime layout` 行两态实证；GUI 回归成功（loaded 态下 prep 兜住）。
 - **伴随登记**：**O9/O10 销项**（BACKLOG §5.2 回写「已实现并收口」，§9.1 手工流程降级为失败兜底）；O-S8-1（`FontState::System`=外来字体语义，设计使然）随 S3 澄清归档；新候选「GUI 文津提示按态显示」（O-S8-2）记 BACKLOG §5.2。证据 `m0/vm/evidence/p1-6082/steps/`（本轮沿用 P1 证据目录），过程报告 `.devloop/rounds/P2-CLI字体安装与卸载清理/`。
-- **待做**：① O11 UMODE header 正则合并（自 P1 延续，留待下次安装器收口）；② 「GUI 文津提示按态显示」候选排期；③ 助记音表抽样校对（自 U1 延续）。
+- **待做**：① O11 UMODE header 正则合并（自 P1 延续，留待下次安装器收口）；② ~~「GUI 文津提示按态显示」候选排期~~ ✅ 已销项——第 24 轮 P3 立轮落地（见上方 P3 条目）；③ 助记音表抽样校对（自 U1 延续）。
+
+### P3 安装器 GUI：文津提示按态显示（2027-01-01，第 24 轮 S0–S3）
+
+- **背景**：P2 S8 观察项 O-S8-2——GUI「安装完成」弹窗与主窗 banner 的文津指引为固定 15 行下载文案，文津已 3/3 在盘时仍提示「请从 HTTP 下载」，信息噪音且不反映实况。owner 裁决（S0 推荐组全 A）：弹窗 + banner 双表面按态；齐备态一行确认；缺失态列缺片清单；探测挪共享头单点实现（Q4=A，双 CI 往返）；6082 三轮回归（Q5=A）。
+- **改法**：探测两函数（`wenjin_font_path`/`wenjin_present_mask`，纯 Win32）从 install.cpp 拆至新独立头 `wenjin_probe.hpp`（自带 windows.h；OS-free 的 `wenjin_font.hpp` 保持不拖 windows.h——C1 `cea49b7` 曾把探测连 windows.h 直接挪进 font.hpp，Linux host tests include 链无 stub 路径而 build 失败，C1-fix `a150f2e` 以拆头方式修复，CMake 零改动）；`font_hint_message(present_mask)`/`font_hint_banner(present_mask)` 按态化：齐备态弹窗一行确认、banner 两行确认（保持 STATIC 双行布局防跳动）；缺失态保留下载指引并在首行插「尚缺：<wenjin_missing_list 清单>」；GUI 弹窗 + banner 两表面接入；`test_font_hint` 改三态断言（缺失/部分/齐备，部分态断言精确列缺与反向断言）；`check_m1` 新增 P3 区 3 条锚点。
+- **S3 审计修复**：段级哈希审计抓出 C2 重打把本地构建 IME（`32df1509`）嵌入 payload、顶掉 CI 权威 `9c20c802`（`pack_payload.py --cli` 仅覆盖 CLI 段，其余四段走 `m0/share/` 根默认路径；DAT/LEX/UMODE 因数据文件本地==CI 侥幸 SAME）——S3-fix `c741ce3` 用 CI IME 重打，复验**仅 CLI 段变化**（`d3d230f7`）；新增工作区版段级审计脚本防复发。教训登记：重打必须显式传齐五段或先核根目录哈希；段级审计基准硬编码跨轮复用必须先改区间。
+- **门禁**：`ctest` **36/36**、`check_m1` **242/242**（+P3 三条锚点）、`check_core` **23/23**、`check_docs` **7/7**；`check_gui_payload` IME 段本地 PASS + UMODE pin PASS。CI：run `53127899974`（失败）→ `53128782606` → `53129863930` → `53131587303` 全绿。产物：CLI `883f66b6…` **1,124,099 B**、GUI `c84f08e8…` 4,167,852 B（内嵌 P3 header：P3 CLI + CI IME）。
+- **实机验收**：6082 stable 三轮回归 **3/3 PASS**（`S8-实机验收.md`）——R-1 齐备态：banner 两行确认 + 弹窗一行确认（旧 15 行指引不再出现）；R-2 缺失态（备份三件 ttf 后删除，`/status` MISSING + reg 3/3 真实故障态）：banner 回缺失三行、弹窗出完整指引且首行精确列「尚缺：P0, P2, P3」；R-3 闭环：`/fontinstall c:\wenjin-bak` 装回 3/3（自有份），banner 回齐备确认。guest 内 rhash 逐字节核对 CLI `883f66b6` / GUI `c84f08e8`。
+- **待做**：O11 UMODE header 正则合并留待下次安装器收口；助记音表抽样校对（自 U1 延续）。
 
 ### P10 实机验收通过：6081 nightly 10/10（2026-12-13）
 
