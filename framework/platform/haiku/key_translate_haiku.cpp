@@ -60,17 +60,19 @@ char32_t first_code_point(const char* bytes) {
 // Control keys arrive as a single control byte in `bytes`; map the ones the
 // framework owns. Haiku uses B_ESCAPE / B_BACKSPACE codes in raw_char for the
 // non-printing keys, so check both the decoded char and raw_char.
-KeyKind kind_for(char32_t ch, int32 rawChar, bool ctrl, bool shift) {
+KeyKind kind_for(char32_t ch, int32 rawChar, bool ctrl, bool alt, bool shift) {
     if (ch == 0x7f || rawChar == 0x7f || rawChar == B_BACKSPACE)
         return KeyKind::Backspace;
     if (ch == 0x1b || rawChar == B_ESCAPE) return KeyKind::Escape;
     if (ch == '\n' || ch == '\r' || rawChar == B_RETURN) return KeyKind::Enter;
     if (rawChar == B_SHIFT_KEY || rawChar == B_LEFT_SHIFT_KEY ||
         rawChar == B_RIGHT_SHIFT_KEY) return KeyKind::Shift;
-    // Framework-owned toggles (Ctrl+Shift+G/S/Space), same as Win32 A1.
-    if (ctrl && shift && ch == U'G') return KeyKind::ModeToggle;
-    if (ctrl && shift && ch == U'S') return KeyKind::SentenceToggle;
-    if (ctrl && shift && rawChar == B_SPACE) return KeyKind::LanguageToggle;
+    // Framework-owned toggles (Ctrl+Alt+G/S/Space), same as Win32 A1.
+    // DEF-034 (2027-01-01, P4): moved off Ctrl+Shift for cross-platform
+    // consistency -- Win32 lost those combos to system layout switching.
+    if (ctrl && alt && ch == U'G') return KeyKind::ModeToggle;
+    if (ctrl && alt && ch == U'S') return KeyKind::SentenceToggle;
+    if (ctrl && alt && rawChar == B_SPACE) return KeyKind::LanguageToggle;
     return KeyKind::Other;
 }
 
@@ -99,7 +101,7 @@ KeyEvent key_event_from(const BMessage* message) {
 
     int32 rawChar = 0;
     if (message->FindInt32("raw_char", &rawChar) != B_OK) rawChar = 0;
-    event.kind = kind_for(event.ch, rawChar, ctrl, shift);
+    event.kind = kind_for(event.ch, rawChar, ctrl, alt, shift);
 
     // Haiku has no VK number; the raw_char is the closest platform key code
     // and is stored in vk so the (future) scheme sees a stable identifier.

@@ -643,7 +643,8 @@ int main() {
     }
 
     {
-        // ---- M6/P2 + S2 R3: Ctrl+Shift+Space is the CHARACTER WIDTH toggle.
+        // ---- M6/P2 + S2 R3 (DEF-034, P4: was Ctrl+Shift+Space):
+        // Ctrl+Alt+Space is the CHARACTER WIDTH toggle.
         // It claims the key (Space must not select), flips ONLY session.fullwidth,
         // and must NOT touch the punctuation-language gate nor Chinese/English
         // (lone Shift owns that). Owner 2026-12-01: the two controls are
@@ -785,7 +786,7 @@ int main() {
                 ++punct_commits;
             } else if (i % 10 == 1) {
                 // Lone Shift is the real Chinese/English gesture; the reserved
-                // Ctrl+Shift+Space hotkey is a no-op now. Use the gesture so
+                // Ctrl+Alt+Space hotkey is a no-op now. Use the gesture so
                 // the 100-key run still exercises both languages.
                 imfw::KeyEvent down = kind_event(imfw::KeyKind::Shift, 0x10);
                 imfw::wants_key(session, down, host);
@@ -861,7 +862,7 @@ int main() {
         check(full_host.filter_events == 0, "[全] never invokes the filter");
         check(full.pager.total() == 11, "[全] keeps every candidate");
 
-        // Ctrl+Shift+G flips the session once; key-up is never claimed or
+        // Ctrl+Alt+G flips the session once; key-up is never claimed or
         // toggled (the same rule that keeps Shift+A a capital A).
         imfw::ImeSessionState toggle_session;
         toggle_session.engine = std::make_unique<FakeEngine>();
@@ -914,7 +915,8 @@ int main() {
               "the rebuilt candidate list is pushed to the UI immediately");
     }
 
-    // M5 AC5/AC6: Ctrl+Shift+S is claimed once, flips the engine and persists
+    // M5 AC5/AC6 (DEF-034, P4: was Ctrl+Shift+S): Ctrl+Alt+S is claimed once,
+    // flips the engine and persists
     // via the host, and the IMM32 double path never feeds 's' to the engine.
     {
         imfw::ImeSessionState session;

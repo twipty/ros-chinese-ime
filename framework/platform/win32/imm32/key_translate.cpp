@@ -20,9 +20,9 @@ namespace {
 constexpr BYTE kCtrlBit = 0x80;
 constexpr BYTE kAltBit = 0x80;
 constexpr BYTE kShiftBit = 0x80;
-constexpr UINT kModeToggleVk = 'G';  // Ctrl+Shift+G -> [快]/[全]
-constexpr UINT kSentenceToggleVk = 'S';  // Ctrl+Shift+S -> whole-sentence on/off
-constexpr UINT kLanguageToggleVk = VK_SPACE;  // Ctrl+Shift+Space: reserved for fullwidth/halfwidth (no-op)
+constexpr UINT kModeToggleVk = 'G';  // Ctrl+Alt+G -> [快]/[全]
+constexpr UINT kSentenceToggleVk = 'S';  // Ctrl+Alt+S -> whole-sentence on/off
+constexpr UINT kLanguageToggleVk = VK_SPACE;  // Ctrl+Alt+Space: reserved for fullwidth/halfwidth (no-op)
 
 // lParam bit 31 of WM_KEYDOWN/WM_KEYUP: 1 = the key is being released. The
 // same lParam is handed to ImeProcessKey, and it is the only transition
@@ -57,17 +57,23 @@ KeyEvent key_event_from(UINT vk, unsigned long lParam,
     const bool alt = modifier_down(lpbKeyState, KeyIndex::Alt, kAltBit);
     const bool shift = modifier_down(lpbKeyState, KeyIndex::Shift, kShiftBit);
     event.ch = key_char(vk, shift);
-    // Ctrl+Shift+G is the framework-owned mode switch (FR-D5). Alt+G and a
-    // bare Shift+G are ordinary application keys and stay untouched.
+    // DEF-034: the framework-owned toggles moved off Ctrl+Shift (2027-01-01,
+    // P4). The system claims every Ctrl+Shift+X combo for keyboard-layout
+    // switching, so with a second layout installed the user was silently
+    // switched away before this IME ever saw the key. Ctrl+Alt+G is the
+    // framework-owned mode switch (FR-D5); bare Ctrl+G and Alt+G are ordinary
+    // application keys and stay untouched.
     const bool mode_toggle =
-        vk == kModeToggleVk && ctrl && shift && !alt;
-    // Ctrl+Shift+Space is the backup Chinese/English hotkey. Requires shift so
-    // it cannot be confused with the primary Ctrl+Space (CORE-19455 unreliable)
-    // or with plain Space (a selection key). Alt+Shift combos stay untouched.
+        vk == kModeToggleVk && ctrl && alt && !shift;
+    // Ctrl+Alt+Space is the reserved fullwidth/halfwidth hotkey. Requires
+    // !shift so the three-modifier combo stays untouched; plain Space (a
+    // selection key), Ctrl+Space (the primary Chinese/English hotkey,
+    // CORE-19455 unreliable) and Alt+Space (the window menu) all differ by
+    // another modifier, so no extra guard is needed.
     const bool language_toggle =
-        vk == kLanguageToggleVk && ctrl && shift && !alt;
+        vk == kLanguageToggleVk && ctrl && alt && !shift;
     const bool sentence_toggle =
-        vk == kSentenceToggleVk && ctrl && shift && !alt;
+        vk == kSentenceToggleVk && ctrl && alt && !shift;
     event.kind = mode_toggle ? KeyKind::ModeToggle
                  : sentence_toggle ? KeyKind::SentenceToggle
                  : language_toggle ? KeyKind::LanguageToggle

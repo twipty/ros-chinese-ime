@@ -504,7 +504,8 @@ int main() {
         toggle.kind = imfw::KeyKind::ModeToggle;
         toggle.vk = 'G';
         toggle.ctrl = true;
-        check(imfw::wants_key(session, toggle, host), "Ctrl+Shift+G is claimed");
+        toggle.alt = true;
+        check(imfw::wants_key(session, toggle, host), "Ctrl+Alt+G is claimed");
         check(host.full_glyph, "the mode key flips the host to [全]");
         const int calls_before = host.filter_calls;
         script->feed_script = {absorb("abc", {"abc"},

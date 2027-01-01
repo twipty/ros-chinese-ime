@@ -1329,6 +1329,20 @@ def run(root: Path) -> int:
             "wenjin_present_mask()" in gui_pinyin and
             "font_hint_banner(" in gui_pinyin and
             "kFontHintBanner.data()" not in gui_pinyin)
+    # P4 (2027-01-01): DEF-034 -- the framework-owned toggles moved off
+    # Ctrl+Shift (the system claims every Ctrl+Shift+X for layout switching,
+    # silently switching the user away before the IME saw the key) onto
+    # Ctrl+Alt+G / Ctrl+Alt+S / Ctrl+Alt+Space. One predicate shape, three
+    # toggles; the Haiku mirror uses the same modifier set. This anchor pins
+    # the predicate so a revert cannot slip back under the system hotkey.
+    c.check("P4: DEF-034 热键换 Ctrl+Alt 前缀（谓词钉死防回退）",
+            "ctrl && alt && !shift" in key_translate and
+            "vk == kModeToggleVk && ctrl && alt" in key_translate and
+            "vk == kSentenceToggleVk && ctrl && alt" in key_translate and
+            "vk == kLanguageToggleVk && ctrl && alt" in key_translate and
+            "ctrl && shift && !alt" not in key_translate and
+            "kind_for(char32_t ch, int32 rawChar, bool ctrl, bool alt, bool shift)"
+                in read(root, "framework/platform/haiku/key_translate_haiku.cpp"))
     # 2026-12-14: FontLink is part of /fontinstall, not a README step. The
     # stock nightly ships DROID.TTF with no SystemLink chain, so the glyphs are
     # on disk while Tahoma renders boxes next to a clean /status -- the exact

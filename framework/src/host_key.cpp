@@ -194,13 +194,13 @@ bool wants_key(ImeSessionState& session, const KeyEvent& event, Host& host) {
 
     session.shift_latched = false;  // Shift was a modifier
 
-    // Ctrl+Shift+G flips the session's [快]/[全] mode. It is handled before
+    // Ctrl+Alt+G flips the session's [快]/[全] mode. It is handled before
     // the is_open()/modifier gates: switching modes is meaningful in English
     // mode too, and the modifier itself must never be mistaken for input.
     // Key-up is already rejected above, so one press toggles exactly once.
     if (event.kind == KeyKind::ModeToggle) {
         host.toggle_glyph_mode();
-        return true;  // claim it: the application must not also see Ctrl+Shift+G
+        return true;  // claim it: the application must not also see Ctrl+Alt+G
     }
 
     // M5: Ctrl+Shift+S flips the whole-sentence switch. Same double-path
@@ -215,7 +215,8 @@ bool wants_key(ImeSessionState& session, const KeyEvent& event, Host& host) {
         return true;
     }
 
-    // M6/P2 (owner 2026-11-30) + S2 R3 (owner 2026-12-01): Ctrl+Shift+Space is
+    // M6/P2 (owner 2026-11-30) + S2 R3 (owner 2026-12-01; DEF-034, P4: was
+    // Ctrl+Shift+Space): Ctrl+Alt+Space is
     // the CHARACTER WIDTH switch. It is claimed so Space never reaches the app
     // as a selection, and it flips ONLY session.fullwidth -- not Chinese/English
     // (lone Shift owns that) and not the punctuation-language gate. handle_key's
@@ -303,7 +304,7 @@ KeyResult handle_key(ImeSessionState& session, const KeyEvent& event, Host& host
     const Scheme& scheme = scheme_instance();
 
     // IMM32 double path (Win32): ImeProcessKey first asks wants_key(), which
-    // claims Ctrl+Shift+G, flips [快]/[全] and refreshes the toolbar. IMM32
+    // claims Ctrl+Alt+G, flips [快]/[全] and refreshes the toolbar. IMM32
     // then calls ImeToAsciiEx with the SAME key -> this function. route_key()
     // has no ModeToggle notion and would treat 'G' as a pinyin letter, turning
     // "zhong" into "zhongg" and replacing the candidate list with a bogus one.
@@ -316,7 +317,7 @@ KeyResult handle_key(ImeSessionState& session, const KeyEvent& event, Host& host
         return {};
     }
 
-    // M5 double path: ImeProcessKey claimed Ctrl+Shift+S in wants_key(), which
+    // M5 double path: ImeProcessKey claimed Ctrl+Alt+S in wants_key(), which
     // already flipped the engine and the scheme's persisted config. IMM32
     // then calls ImeToAsciiEx with the SAME key (no lParam); consume it here
     // so 's' never reaches the pinyin engine as a typed letter.
@@ -324,7 +325,7 @@ KeyResult handle_key(ImeSessionState& session, const KeyEvent& event, Host& host
         return {};
     }
 
-    // M3 double path: ImeProcessKey claimed Ctrl+Shift+Space via wants_key()
+    // M3 double path: ImeProcessKey claimed Ctrl+Alt+Space via wants_key()
     // (reserved hotkey, no state change); IMM32 then calls ImeToAsciiEx with
     // the SAME key. Space is a selection key, so without consuming it here a
     // pending composition would pick a candidate. Consume it: the first path
