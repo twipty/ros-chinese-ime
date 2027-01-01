@@ -6,7 +6,7 @@
 #include <rospinyin/umode_index.hpp>
 
 #include <rospinyin/pinyin.hpp>  // dat::kUnknownRank
-#include <tools/umode/umode_guard.hpp>
+#include <rospinyin/umode_guard.hpp>
 
 #include <algorithm>
 #include <array>

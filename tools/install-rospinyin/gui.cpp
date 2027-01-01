@@ -72,6 +72,9 @@ constexpr wchar_t kDatFileName[] = L"rospinyin.dat";
 // M4: the word list is the 4th payload. This name must match the CLI's
 // kLexiconFileName exactly — both read it from the same %TEMP% directory.
 constexpr wchar_t kLexiconFileName[] = L"rospinyin-lexicon.dat";
+// P1: the U-mode component index is the 5th payload. Same contract: this name
+// must match the CLI's kUmodeFileName exactly.
+constexpr wchar_t kUmodeFileName[] = L"rospinyin-umode.dat";
 
 HWND g_status = nullptr;
 
@@ -147,7 +150,8 @@ bool make_temp_dir(std::wstring& out) {
 void cleanup_temp_dir(const std::wstring& dir) {
     if (dir.empty()) return;
     for (const wchar_t* name :
-         {kImeFileName, kDatFileName, kCliFileName, kLexiconFileName}) {
+         {kImeFileName, kDatFileName, kCliFileName, kLexiconFileName,
+          kUmodeFileName}) {
         std::wstring path;
         if (path_join(dir, name, path)) DeleteFileW(path.c_str());
     }
@@ -305,18 +309,21 @@ bool payload_installed() {
     wchar_t system[MAX_PATH]{};
     if (GetSystemDirectoryW(system, MAX_PATH) == 0) return false;
     std::wstring dir(system);
-    std::wstring ime, dat, lex;
+    std::wstring ime, dat, lex, umode;
     if (!path_join(dir, kImeFileName, ime) ||
         !path_join(dir, kDatFileName, dat) ||
-        !path_join(dir, kLexiconFileName, lex)) {
+        !path_join(dir, kLexiconFileName, lex) ||
+        !path_join(dir, kUmodeFileName, umode)) {
         return false;
     }
     // M4: a v0.1 install has ime+dat but no word list. It must be treated as
     // "not fully installed" so the overlay prompt offers the destructive
-    // upgrade that actually delivers phrases.
+    // upgrade that actually delivers phrases. P1 adds the U-mode index to the
+    // same rule: an install without rospinyin-umode.dat is not complete.
     return GetFileAttributesW(ime.c_str()) != INVALID_FILE_ATTRIBUTES &&
            GetFileAttributesW(dat.c_str()) != INVALID_FILE_ATTRIBUTES &&
-           GetFileAttributesW(lex.c_str()) != INVALID_FILE_ATTRIBUTES;
+           GetFileAttributesW(lex.c_str()) != INVALID_FILE_ATTRIBUTES &&
+           GetFileAttributesW(umode.c_str()) != INVALID_FILE_ATTRIBUTES;
 }
 
 bool check_platform() {
@@ -561,7 +568,16 @@ void do_install() {
                              installer::kLexUncompressedSize,
                              installer::kLexCrc32,
                              installer::kLexCompressedSha256, temp,
-                             kLexiconFileName, &payload_detail, true)) {
+                             kLexiconFileName, &payload_detail, true) ||
+            // P1: the U-mode component index rides as a single RCDATA blob
+            // (ID 115) into the same %TEMP% dir; /step1 hard-verifies it
+            // against the size/SHA-256 pin in rospinyin/umode_guard.hpp.
+            !extract_payload(ROSPINYIN_IDR_UMODE_PAYLOAD,
+                             installer::kUmodeCompressedSize,
+                             installer::kUmodeUncompressedSize,
+                             installer::kUmodeCrc32,
+                             installer::kUmodeCompressedSha256, temp,
+                             kUmodeFileName, &payload_detail, false)) {
             result = installer::InstallErrorCode::PayloadCorrupt;
             break;
         }

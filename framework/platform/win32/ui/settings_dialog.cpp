@@ -39,10 +39,11 @@ enum ControlId {
     ID_OK,
     ID_CANCEL,
     ID_U_MODE = 107,  // U1/M6-F2: real toggle, not a deferred placeholder
-    // Deferred (disabled placeholders).
+    // Deferred (disabled placeholders). O5: the order mirrors
+    // PinyinScheme::deferred_settings_items() — the loop below tags row i with
+    // ID_DEF_FIRST + i, so a name here must match kDeferred[i].
     ID_DEF_FIRST = 200,
     ID_DEF_SHUANGPIN = ID_DEF_FIRST,
-    ID_DEF_U_MODE,
     ID_DEF_V_MODE,
     ID_DEF_PHRASE,
     ID_DEF_TRAD,

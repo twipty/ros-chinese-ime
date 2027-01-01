@@ -115,7 +115,6 @@ private:
     bool u_mode_enabled_ = true;
     bool u_pending_ = false;
     bool u_mode_active_ = false;
-    char32_t u_pending_raw_ = 0;
     std::vector<std::string> u_mode_keys_;
 };
 

@@ -199,7 +199,9 @@ target_include_directories(rospinyin-installer-logic PRIVATE
     "${PROJECT_SOURCE_DIR}/tools/install-rospinyin"
     # installer_logic_test.cpp includes <imfw/rose_symbol_font.hpp>; without
     # this the target never compiled on the host, so its assertions were dead.
-    "${PROJECT_SOURCE_DIR}/framework/include")
+    "${PROJECT_SOURCE_DIR}/framework/include"
+    # P1: the UMODE payload is checked against rospinyin/umode_guard.hpp.
+    "${PROJECT_SOURCE_DIR}/pinyin/include")
 add_test(NAME installer-logic COMMAND rospinyin-installer-logic)
 
 # M4 S2 / AC2: the word-list rejection guard is a Windows-free pure function.

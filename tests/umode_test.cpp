@@ -7,7 +7,7 @@
 #include <rospinyin/pinyin_session.hpp>
 #include <rospinyin/umode_index.hpp>
 #include <rospinyin/user_lexicon.hpp>
-#include <tools/umode/umode_guard.hpp>
+#include <rospinyin/umode_guard.hpp>
 
 #include <imfw/settings.hpp>
 
@@ -279,6 +279,53 @@ void test_ac5_guard_and_settings() {
 #endif
 }
 
+void test_p1_observed_items() {
+    // O4: the segmenter caps live in the generated guard header (single source
+    // with build_umode_dat.py), not as literals in pinyin_session.cpp.
+    check(rospinyin::umode::kUmodeMaxComponents == 4,
+          "O4 kUmodeMaxComponents pinned to 4");
+    check(rospinyin::umode::kUmodeMaxKeyBytes == 24,
+          "O4 kUmodeMaxKeyBytes pinned to 24");
+
+    auto index = make_index();
+    auto table = make_table();
+    {
+        // O6: an apostrophe while still pending means "ordinary pinyin after
+        // all": the lone guide 'u' is dropped and nothing stays in composition.
+        rospinyin::PinyinSession session(table, nullptr, true, index, true);
+        session.on_select(true);
+        feed_ascii(session, "u");
+        check(session.composition() == "u" && session.candidates().empty(),
+              "O6 pending u before apostrophe");
+        session.feed(U'\'');
+        check(session.composition().empty(),
+              "O6 u' leaves an empty composition (no stuck guide)");
+        check(session.candidates().empty() && session.syllables().empty(),
+              "O6 u' leaves no candidates or segments");
+        feed_ascii(session, "nihao");
+        bool has_nihao = false;
+        for (const auto& c : session.candidates()) {
+            if (c.text == U"你好") has_nihao = true;
+        }
+        check(has_nihao, "O6 ordinary pinyin works after u'");
+    }
+    {
+        // O6: a longer pending prefix is replayed through ordinary pinyin too —
+        // identical to a session that never knew about U-mode.
+        rospinyin::PinyinSession session(table, nullptr, true, index, true);
+        rospinyin::PinyinSession baseline(table, nullptr, true, nullptr, false);
+        session.on_select(true);
+        baseline.on_select(true);
+        feed_ascii(session, "ush");
+        feed_ascii(baseline, "ush");
+        check(session.composition() == "ush", "O6 pending ush");
+        session.feed(U'\'');
+        baseline.feed(U'\'');
+        check(session.composition() == baseline.composition(),
+              "O6 ush' matches ordinary pinyin replay");
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -288,6 +335,7 @@ int main() {
     test_ac3_editing();
     test_ac4_no_learning();
     test_ac5_guard_and_settings();
+    test_p1_observed_items();
     if (failures != 0) {
         std::fprintf(stderr, "umode: %d failure(s)\n", failures);
         return 1;

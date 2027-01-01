@@ -17,6 +17,8 @@
 // SeqEntry rows are sorted by key bytes; every key starting with a query
 // prefix forms one contiguous range, so lookup is a single lower_bound.
 
+// status: candidate — U-mode component index; first version (U1/M6-F2), still evolving
+
 #pragma once
 
 #include <imfw/engine.hpp>
@@ -45,7 +47,7 @@ public:
     std::uint32_t sequence_count() const noexcept { return seq_count_; }
     std::uint32_t record_count() const noexcept { return rec_count_; }
 
-    // Verify the checked-in size + SHA-256 pin (tools/umode/umode_guard.hpp).
+    // Verify the checked-in size + SHA-256 pin (rospinyin/umode_guard.hpp).
     // Platform loaders call this before parse(); synthetic host-test indices
     // use parse() directly and are intentionally exempt from the release pin.
     static bool verify_guard(const std::string& bytes);

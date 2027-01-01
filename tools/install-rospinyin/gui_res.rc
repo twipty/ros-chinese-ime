@@ -45,7 +45,15 @@ ROSPINYIN_IDR_LEX_PAYLOAD RCDATA
 110 RCDATA { ROSPINYIN_LEX_PAYLOAD_RC_BYTES_6 }
 111 RCDATA { ROSPINYIN_LEX_PAYLOAD_RC_BYTES_7 }
 
-// UI whats-new text (alpha0.1.2 update points). Separate from the four
+// P1: the U-mode component index is the fifth payload (ID 115). A single
+// RCDATA blob is enough here: its compressed size (~188 KB, ~11.7k escaped
+// literals) is a tenth of the word list that needed 8 segments.
+ROSPINYIN_IDR_UMODE_PAYLOAD RCDATA
+{
+    ROSPINYIN_UMODE_PAYLOAD_RC_BYTES
+}
+
+// UI whats-new text (alpha0.1.2 update points). Separate from the five
 // compressed payloads: uncompressed UTF-8 bytes, loaded as a string by the
 // GUI. Regenerate via pack_payload.py --whatsnew after editing whatsnew.txt.
 ROSPINYIN_IDR_WHATSNEW RCDATA

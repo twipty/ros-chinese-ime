@@ -35,6 +35,7 @@
 | `pinyin/include/rospinyin/user_lexicon.hpp` | candidate | 用户词典；DEF-004/005/006 均落在此契约内修过 |
 | `pinyin/include/rospinyin/dat_source.hpp` | candidate | 数据源策略；DEF-004 的临时路径策略增过 API |
 | `pinyin/include/rospinyin/lexicon_guard.hpp` | candidate | 冻结资产的校验策略：值会被 bump，契约形状不变 |
+| `pinyin/include/rospinyin/umode_index.hpp` | candidate | U 模式部件拼音索引：首版 U1/M6-F2 落地，数据格式与查询面仍在演进 |
 | `pinyin/include/rospinyin/scheme.hpp` | candidate | 拼音方案对 `imfw::Scheme` 的实现声明 |
 | `pinyin/include/rospinyin/pinyin.hpp` | candidate | 拼音库对外入口聚合头 |
 

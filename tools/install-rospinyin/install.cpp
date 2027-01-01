@@ -68,6 +68,7 @@
 #include "rose_symbol_install.hpp"
 #include "install_mutex.hpp"
 #include <rospinyin/lexicon_guard.hpp>
+#include <rospinyin/umode_guard.hpp>
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -83,6 +84,9 @@ namespace {
 constexpr wchar_t kImeFileName[]     = L"rospinyin.ime";
 constexpr wchar_t kDatFileName[]     = L"rospinyin.dat";
 constexpr wchar_t kLexiconFileName[] = L"rospinyin-lexicon.dat";
+// P1: the U-mode component index. Same name as gui.cpp's kUmodeFileName and
+// the file load_umode_index() reads from %SystemRoot%\System32.
+constexpr wchar_t kUmodeFileName[]   = L"rospinyin-umode.dat";
 constexpr wchar_t kLayoutText[]      = L"中文(简体) - RosPinyin";
 constexpr wchar_t kKeyboardLayouts[] =
     L"SYSTEM\\CurrentControlSet\\Control\\Keyboard Layouts";
@@ -292,11 +296,15 @@ int step1_copy_payload() {
     // hard install failure, never a "single-character-only" half install.
     const int lex = copy_one(kLexiconFileName);
     if (lex != kOk) return lex;
+    // P1: so is the U-mode component index — a missing/unreadable source is
+    // a hard failure instead of an install that silently has no U-mode data.
+    const int umode = copy_one(kUmodeFileName);
+    if (umode != kOk) return umode;
 
     // Size check: a truncated copy (disk full, killed process) is worse than
     // a failed one because the IME then loads and misparses the table.
     for (const wchar_t* name :
-         {kImeFileName, kDatFileName, kLexiconFileName}) {
+         {kImeFileName, kDatFileName, kLexiconFileName, kUmodeFileName}) {
         wchar_t src[MAX_PATH]{}, dst[MAX_PATH]{};
         unsigned long long a = 0, b = 0;
         if (!source_path(name, src, MAX_PATH) ||
@@ -337,6 +345,24 @@ int step1_copy_payload() {
                               L"[error] word list hash mismatch: got %hs, "
                               L"expected %hs (size %lu)\n",
                               src_sha.c_str(), pinned,
+                              static_cast<unsigned long>(a));
+                return kVerifyFailed;
+            }
+            std::fwprintf(stdout,
+                          L"[step1] %ls verified (%lu bytes, SHA-256 OK)\n",
+                          name, static_cast<unsigned long>(a));
+            continue;
+        }
+        // P1: the U-mode index is pinned the same way against the size/SHA-256
+        // shared with the IME's lazy loader (umode_guard.hpp).
+        if (name == kUmodeFileName) {
+            if (a != rospinyin::umode::kUmodeSize ||
+                src_sha != rospinyin::umode::kUmodeSha256) {
+                std::fwprintf(stderr,
+                              L"[error] U-mode index hash mismatch: got %hs, "
+                              L"expected %hs (size %lu)\n",
+                              src_sha.c_str(),
+                              rospinyin::umode::kUmodeSha256,
                               static_cast<unsigned long>(a));
                 return kVerifyFailed;
             }
@@ -1065,6 +1091,8 @@ int show_status() {
     report_payload(kImeFileName);
     report_payload(kDatFileName);
     report_payload(kLexiconFileName);
+    // P1: list the U-mode index right after the word list it belongs beside.
+    report_payload(kUmodeFileName);
     // M4 / AC4: show an explicit hash-verdict line for the word list, not just
     // its presence. "present" alone was the old silent-single-char symptom.
     {
@@ -1080,6 +1108,21 @@ int show_status() {
             } else {
                 std::fwprintf(stdout,
                               L"lexicon sha   : <unreadable>\n");
+            }
+        }
+    }
+    // P1: same verdict line for the U-mode index against the guard pin.
+    {
+        wchar_t dst[MAX_PATH]{};
+        if (system_path(kUmodeFileName, dst, MAX_PATH)) {
+            std::string sha;
+            if (file_sha256(dst, &sha)) {
+                const bool ok = sha == rospinyin::umode::kUmodeSha256;
+                std::fwprintf(stdout,
+                              L"umode sha     : %hs (%ls)\n",
+                              sha.c_str(), ok ? L"OK" : L"MISMATCH");
+            } else {
+                std::fwprintf(stdout, L"umode sha     : <unreadable>\n");
             }
         }
     }
@@ -2189,12 +2232,14 @@ int install_tip(bool make_default) {
     }
 
     for (const wchar_t* name :
-         {tip::kTipDllFileName, kDatFileName, kLexiconFileName}) {
+         {tip::kTipDllFileName, kDatFileName, kLexiconFileName,
+          kUmodeFileName}) {
         const int copied = tip_copy_one(name);
         if (copied != kOk) return copied;
     }
     for (const wchar_t* name :
-         {tip::kTipDllFileName, kDatFileName, kLexiconFileName}) {
+         {tip::kTipDllFileName, kDatFileName, kLexiconFileName,
+          kUmodeFileName}) {
         const int verified = tip_verify_copy(name);
         if (verified != kOk) return verified;
     }
@@ -2287,11 +2332,13 @@ int uninstall_tip() {
     const int restored = restore_preload_default();
     if (restored != kOk && result == kOk) result = restored;
 
-    // dat/lexicon are shared with the IMM package. Removing them while an IMM
-    // payload is present would break a working IME, so they stay in that case.
+    // dat/lexicon/umode are shared with the IMM package. Removing them while
+    // an IMM payload is present would break a working IME, so they stay in
+    // that case.
     const bool imm_present = imm_package_present();
     for (const wchar_t* name :
-         {tip::kTipDllFileName, kDatFileName, kLexiconFileName}) {
+         {tip::kTipDllFileName, kDatFileName, kLexiconFileName,
+          kUmodeFileName}) {
         if (imm_present && name != tip::kTipDllFileName) continue;
         wchar_t dst[MAX_PATH]{};
         if (!system_path(name, dst, MAX_PATH)) continue;
@@ -2425,11 +2472,12 @@ int uninstall() {
     }
     RegDeleteKeyW(HKEY_CURRENT_USER, kRegInstall);
 
-    // All three payload files, plus any stale .old left by a live replacement.
+    // All four payload files, plus any stale .old left by a live replacement.
     // M4: the word list is removed symmetrically with ime/dat (owner decision
     // 2026-11-26) so a v0.2 uninstall leaves no orphaned dictionary.
+    // P1: rospinyin-umode.dat is removed in the same sweep.
     for (const wchar_t* name :
-         {kImeFileName, kDatFileName, kLexiconFileName}) {
+         {kImeFileName, kDatFileName, kLexiconFileName, kUmodeFileName}) {
         wchar_t dst[MAX_PATH]{};
         if (!system_path(name, dst, MAX_PATH)) continue;
         if (!DeleteFileW(dst)) {

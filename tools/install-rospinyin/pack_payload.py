@@ -2,18 +2,19 @@
 # RosPinyin - Simplified Chinese pinyin IME for ReactOS
 # SPDX-License-Identifier: MIT
 # See LICENSE and NOTICE.txt at the repository root.
-"""Pack the four release payloads into a text-only C/RC header.
+"""Pack the five release payloads into a text-only C/RC header.
 
 Route C embeds zlib/deflate-compressed rospinyin.ime, rospinyin.dat, the CLI
-installer itself and (since M4) the word list rospinyin-lexicon.dat in the GUI
-installer. This script is the build-time half: it reads the exact bytes that
-ship in m0/share/, compresses them deterministically (level 9, no timestamps),
-and emits `payload_base64.hpp` as source text. No binary is ever added to the
+installer itself, (since M4) the word list rospinyin-lexicon.dat and (since
+P1) the U-mode component index rospinyin-umode.dat in the GUI installer. This
+script is the build-time half: it reads the exact bytes that ship in
+m0/share/, compresses them deterministically (level 9, no timestamps), and
+emits `payload_base64.hpp` as source text. No binary is ever added to the
 repository.
 
 The generated header serves two consumers:
   * `gui_res.rc` includes it with ROSPINYIN_RC_PAYLOAD_ONLY defined and uses
-    the escaped-string macros as four RCDATA blobs;
+    the escaped-string macros as five RCDATA payloads (LEX is 8 segments);
   * `gui.cpp` includes it normally for sizes, CRCs and source SHA-256 notes.
 
 Why escaped strings for RCDATA: windres stores a bare `0xAB` byte-list item as
@@ -61,6 +62,7 @@ LEX_RCDATA_SEGMENTS = 8
 
 def pack(ime: Path, dat: Path, cli: Path, output: Path,
          lex: Path | None = None,
+         umode: Path | None = None,
          whatsnew: Path | None = None,
          license_texts: tuple[Path, Path] | None = None) -> None:
     specs = [
@@ -72,6 +74,11 @@ def pack(ime: Path, dat: Path, cli: Path, output: Path,
         # M4: the word list is the fourth payload. Resource id 104 keeps the
         # existing IME hash frozen (the first three IDs never change).
         specs.append(("LEX", "Lex", 104, lex))
+    if umode is not None:
+        # P1: the U-mode component index is the fifth payload. Resource id 115
+        # leaves 104..111 (LEX), 112 (whatsnew), 113/114 (license/notice)
+        # untouched, so none of the four existing payloads is redefined.
+        specs.append(("UMODE", "Umode", 115, umode))
     payloads = []
     for label, cpp_name, resource_id, path in specs:
         raw = path.read_bytes()
@@ -231,6 +238,17 @@ def main() -> None:
         help="build the legacy 3-payload header (for compatibility checks)",
     )
     parser.add_argument(
+        "--umode",
+        type=Path,
+        default=root / "m0/share/rospinyin-umode.dat",
+        help="P1: U-mode component index embedded as the 5th payload (ID 115)",
+    )
+    parser.add_argument(
+        "--no-umode",
+        action="store_true",
+        help="build a header without the U-mode payload (compat checks)",
+    )
+    parser.add_argument(
         "--whatsnew",
         type=Path,
         default=root / "tools/install-rospinyin/whatsnew.txt",
@@ -274,6 +292,7 @@ def main() -> None:
     )
     pack(args.ime, args.dat, args.cli, args.output,
          None if args.no_lex else args.lex,
+         None if args.no_umode else args.umode,
          None if args.no_whatsnew else args.whatsnew,
          None if args.no_whatsnew else (args.license, notice))
 

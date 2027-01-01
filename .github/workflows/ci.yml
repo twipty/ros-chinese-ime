@@ -616,8 +616,8 @@ jobs:
           # helper tools, checksums and license texts alongside them -- never
           # inside the zips:
           #   1. pipa_<tag>_reactos_gui_i686.exe    ReactOS GUI installer
-          #   2. pipa_<tag>_reactos_cli_i686.zip  ReactOS CLI + ime + dat + lexicon
-          #   3. pipa_<tag>_libernt_cli_x64.zip   LiberNT x64 CLI + tip.dll + dat + lexicon
+          #   2. pipa_<tag>_reactos_cli_i686.zip  ReactOS CLI + ime + dat + lexicon + umode
+          #   3. pipa_<tag>_libernt_cli_x64.zip   LiberNT x64 CLI + tip.dll + dat + lexicon + umode
           # Future platforms (HaikuOS etc.) follow the same pattern: one GUI
           # installer or one install zip, added as build 4+.
           # DEF-029: the GUI installer embeds a COPY of rospinyin.ime from the
@@ -634,6 +634,9 @@ jobs:
           cp stage/rospinyin.ime ros-cli/
           cp m2-stage/rospinyin.dat ros-cli/
           python3 tools/mklex/extract_payload.py --output ros-cli/rospinyin-lexicon.dat
+          # P1: the U-mode index rides in the CLI bundle too (restored from the
+          # payload header and pinned against umode_guard.hpp).
+          python3 tools/umode/extract_umode_dat.py --output ros-cli/rospinyin-umode.dat
           # rm -f first: a rerun of this job on the same runner workspace can
           # otherwise hit zip's "Nothing to do!" (exit 12) when the stale
           # archive from the previous attempt is already up to date.
@@ -643,6 +646,7 @@ jobs:
           test -s ros-cli/rospinyin.ime
           test -s ros-cli/rospinyin.dat
           test -s ros-cli/rospinyin-lexicon.dat
+          test -s ros-cli/rospinyin-umode.dat
           # python zipfile, not the zip CLI: the CLI's "Nothing to do!" exit 12
           # kept failing the release job on reruns even after rm -f (the runner's
           # step CWD and the cd-subdir CWD disagree on where ../out lands).
@@ -656,6 +660,8 @@ jobs:
             cp x64-stage/rospinyin-tip.dll libernt/
             cp m2-stage/rospinyin.dat libernt/
             python3 tools/mklex/extract_payload.py --output libernt/rospinyin-lexicon.dat
+            python3 tools/umode/extract_umode_dat.py --output libernt/rospinyin-umode.dat
+            test -s libernt/rospinyin-umode.dat
             rm -f out/pipa_v_${TAG#pipa-v}_libernt_cli_x64.zip
             python3 -c "import zipfile, os; z = zipfile.ZipFile('out/pipa_v_${TAG#pipa-v}_libernt_cli_x64.zip', 'w', zipfile.ZIP_DEFLATED); [z.write(os.path.join('libernt', f), f) for f in sorted(os.listdir('libernt'))]; z.close(); print('bundled:', sorted(os.listdir('libernt')))"
           else

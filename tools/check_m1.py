@@ -718,15 +718,16 @@ def run(root: Path) -> int:
             f"clsid={product_clsid} profile={product_profile}")
 
     # The GUI must stay a true single-exe installer. The CLI is the third
-    # RCDATA payload and (M4) the word list is the fourth. windres needs
-    # escaped string macros here: bare 0xHH byte lists are stored as 16-bit
-    # words and silently double the blob.
+    # RCDATA payload, (M4) the word list is the fourth and (P1) the U-mode
+    # component index is the fifth. windres needs escaped string macros here:
+    # bare 0xHH byte lists are stored as 16-bit words and silently double the
+    # blob.
     gui_res = read(root, "tools/install-rospinyin/gui_res.rc")
     gui_code = strip_cpp_comments(
         read(root, "tools/install-rospinyin/gui.cpp"))
     payload_header = read(root, "tools/install-rospinyin/payload_base64.hpp")
-    names = ("IME", "DAT", "CLI", "LEX")
-    c.check("GUI embeds four byte-exact RCDATA payloads",
+    names = ("IME", "DAT", "CLI", "LEX", "UMODE")
+    c.check("GUI embeds five byte-exact RCDATA payloads",
             all(f"ROSPINYIN_IDR_{n}_PAYLOAD" in gui_res and
                 (f"ROSPINYIN_{n}_PAYLOAD_RC_BYTES" in gui_res or
                  f"ROSPINYIN_{n}_PAYLOAD_RC_BYTES_0" in gui_res) and
@@ -759,6 +760,20 @@ def run(root: Path) -> int:
             "kLexiconFileName" in strip_cpp_comments(
                 read(root, "tools/install-rospinyin/install.cpp")),
             "GUI extracts the word list under the name the CLI copies")
+    # P1: the generated header must carry the 5th payload constants and GUI/CLI
+    # must agree on the exact file name the runtime loader reads.
+    c.check("P1: generated payload header carries the U-mode index",
+            "ROSPINYIN_IDR_UMODE_PAYLOAD 115" in payload_header and
+            "kUmodeUncompressedSize = 602651" in payload_header and
+            "kUmodeCompressedSize" in payload_header and
+            "kUmodeCrc32" in payload_header and
+            "kUmodeCompressedSha256" in payload_header,
+            "re-run pack_payload.py after regenerating rospinyin-umode.dat")
+    c.check("P1: GUI and CLI use the same U-mode file name",
+            "kUmodeFileName" in gui_code and
+            "kUmodeFileName" in strip_cpp_comments(
+                read(root, "tools/install-rospinyin/install.cpp")),
+            "GUI extracts the U-mode index under the name the CLI copies")
     # DEF-029 (2026-12-17): the GUI installer's checked-in payload embeds a
     # COPY of rospinyin.ime. Rebuilding the IME without regenerating that
     # header silently shipped the pre-ArtCraft IME (old comma-shaped toolbar
@@ -1520,6 +1535,15 @@ def run(root: Path) -> int:
             "file_sha256" in installer_code and
             "kPolicy.expected_sha256" in installer_code,
             "word list must be copied, hash-checked and cleaned up")
+    # P1: the U-mode index is the fourth mandatory payload beside the word
+    # list. It must appear in /step1 copy + pin check, /status, /u, /tsf and
+    # /tsfu (>= 9 references), and /u must delete it.
+    c.check("P1: installer ships, pin-verifies and removes the U-mode index",
+            installer_code.count("kUmodeFileName") >= 9 and
+            "kUmodeFileName" in uninstall_body and
+            "kUmodeSha256" in installer_code and
+            "kUmodeSize" in installer_code,
+            "U-mode index must be copied, pinned and cleaned up in every chain")
 
     # P0-2 / M2 Shift toggle: `open` is now a state the IME owns. It is aligned
     # at every activation (AlignOpenStatus), toggled by VK_SHIFT via exactly one
@@ -2648,7 +2672,7 @@ def run(root: Path) -> int:
 
     # U1/M6-F2: independent U-mode component-pinyin data + guarded state machine.
     gen = read(root, "tools/umode/build_umode_dat.py")
-    guard = read(root, "tools/umode/umode_guard.hpp")
+    guard = read(root, "pinyin/include/rospinyin/umode_guard.hpp")
     umode_hdr = read(root, "pinyin/include/rospinyin/umode_index.hpp")
     umode_src = read(root, "pinyin/src/umode_index.cpp")
     session_h = read(root, "pinyin/include/rospinyin/pinyin_session.hpp")
@@ -2699,6 +2723,57 @@ def run(root: Path) -> int:
             "ROSPINYIN_REQUIRE_SYSTEM_TABLE (WIN32/Haiku release); otherwise "
             "the strong loader object is never pulled from the static archive "
             "and U-mode silently disables itself")
+    # P1: the 5th payload has to travel the whole chain — header -> GUI + CLI
+    # -> both release zips -> guard gate — and nothing may quietly drop a leg.
+    gui_rc_p1 = read(root, "tools/install-rospinyin/gui_res.rc")
+    gui_cpp_p1 = read(root, "tools/install-rospinyin/gui.cpp")
+    inst_p1 = strip_cpp_comments(read(root, "tools/install-rospinyin/install.cpp"))
+    hdr_p1 = read(root, "tools/install-rospinyin/payload_base64.hpp")
+    ci_p1 = read(root, ".github/workflows/ci.yml")
+    gp_p1 = read(root, "tools/check_gui_payload.py")
+    extract_p1 = read(root, "tools/umode/extract_umode_dat.py")
+    c.check("UMODE-B6: 5th payload chain (header, GUI, CLI, CI zips, guard gate)",
+            "ROSPINYIN_IDR_UMODE_PAYLOAD 115" in hdr_p1
+            and "ROSPINYIN_IDR_UMODE_PAYLOAD RCDATA" in gui_rc_p1
+            and "ROSPINYIN_UMODE_PAYLOAD_RC_BYTES" in gui_rc_p1
+            and "kUmodeFileName" in gui_cpp_p1
+            and "ROSPINYIN_IDR_UMODE_PAYLOAD" in gui_cpp_p1
+            and "kUmodeFileName" in inst_p1
+            and "kUmodeSha256" in inst_p1
+            and "ROSPINYIN_UMODE_PAYLOAD_BYTES" in extract_p1
+            and "kUmodeSha256" in extract_p1 and "kUmodeSize" in extract_p1
+            and extract_p1.count("umode_guard.hpp") >= 1
+            and "tools/umode/extract_umode_dat.py --output ros-cli/rospinyin-umode.dat" in ci_p1
+            and "tools/umode/extract_umode_dat.py --output libernt/rospinyin-umode.dat" in ci_p1
+            and "test -s ros-cli/rospinyin-umode.dat" in ci_p1
+            and "test -s libernt/rospinyin-umode.dat" in ci_p1
+            and "embedded_umode_bytes" in gp_p1 and "guard_umode_pin" in gp_p1
+            and "kUmodeSha256" in gp_p1,
+            "the U-mode index must travel header -> GUI/CLI -> both release "
+            "zips and be pinned by check_gui_payload")
+    # P1: O1/O3/O4/O5/O6/O8 stay closed — each item has an explicit anchor so
+    # a later edit cannot silently reopen it.
+    c.check("UMODE-B7: P1 observations O1/O3/O4/O5/O6/O8 closed with gates",
+            "u_pending_raw_" not in session_h
+            and "u_pending_raw_" not in session_cpp
+            and "<rospinyin/umode_guard.hpp>" in read(root, "pinyin/src/umode_index.cpp")
+            and "<rospinyin/umode_guard.hpp>" in session_cpp
+            and "<rospinyin/umode_guard.hpp>" in read(root, "pinyin/host/umode_source_win.cpp")
+            and "<rospinyin/umode_guard.hpp>" in read(root, "pinyin/host/umode_source_haiku.cpp")
+            and not (root / "tools/umode/umode_guard.hpp").exists()
+            and "${CMAKE_CURRENT_SOURCE_DIR}/.." not in read(root, "pinyin/CMakeLists.txt")
+            and "umode::kUmodeMaxKeyBytes" in session_cpp
+            and "umode::kUmodeMaxComponents" in session_cpp
+            and "kUmodeMaxComponents = 4" in guard
+            and "kUmodeMaxKeyBytes = 24" in guard
+            and "ID_DEF_U_MODE" not in read(root, "framework/platform/win32/ui/settings_dialog.cpp")
+            and "ID_DEF_V_MODE" in read(root, "framework/platform/win32/ui/settings_dialog.cpp")
+            and "ID_DEF_FUZZY" in read(root, "framework/platform/win32/ui/settings_dialog.cpp")
+            and "O6 u' leaves an empty composition" in read(root, "tests/umode_test.cpp")
+            and "// status: candidate" in umode_hdr
+            and "umode_index.hpp" in read(root, "docs/plan/INTERFACE-STATUS.md"),
+            "P1 observations must stay closed (dead field, guard location, "
+            "segmenter caps, deferred enum, pending quote, status row)")
 
     return c.summary()
 

@@ -4,6 +4,7 @@
 #include <rospinyin/pinyin_session.hpp>
 
 #include <rospinyin/sentence_decode.hpp>
+#include <rospinyin/umode_guard.hpp>
 
 #include <algorithm>
 #include <functional>
@@ -187,11 +188,17 @@ std::vector<std::string> segment_syllables(const std::string& letters,
 // vector when no segmentation leads to a legal U-mode sequence.
 std::vector<std::string> PinyinSession::segment_u_keys(
     const std::string& body) const {
-    if (umode_index_ == nullptr || body.empty() || body.size() > 24) return {};
+    // O4: the caps come from the generated guard header, the same constants
+    // build_umode_dat.py enforced when it rejected over-long sequences, so
+    // the segmenter and the data can never drift apart.
+    if (umode_index_ == nullptr || body.empty() ||
+        body.size() > umode::kUmodeMaxKeyBytes) {
+        return {};
+    }
     std::vector<std::string> keys;
     std::function<bool(std::size_t)> dfs = [&](std::size_t pos) -> bool {
         if (pos == body.size()) return !keys.empty() && umode_index_->has_prefix(keys);
-        if (keys.size() >= 4) return false;
+        if (keys.size() >= umode::kUmodeMaxComponents) return false;
         const std::size_t longest = std::min<std::size_t>(6, body.size() - pos);
         for (std::size_t len = longest; len >= 1; --len) {
             std::string part = body.substr(pos, len);
@@ -211,7 +218,6 @@ std::vector<std::string> PinyinSession::segment_u_keys(
 void PinyinSession::clear_u_mode() {
     u_mode_active_ = false;
     u_pending_ = false;
-    u_pending_raw_ = 0;
     u_mode_keys_.clear();
 }
 
@@ -483,22 +489,20 @@ Result PinyinSession::feed(char32_t codepoint) {
         if (u_available &&
             (u_pending_ || (composition_.empty() &&
                             (codepoint == U'u' || codepoint == U'U')))) {
-            if (codepoint == U'\'') {
-                // Apostrophes never occur in component readings; replay.
-                u_pending_ = false;
-                u_pending_raw_ = 0;
-            } else {
-                if (!u_pending_) {
-                    u_pending_ = true;
-                    u_pending_raw_ = codepoint;
-                    composition_.push_back('u');
-                    raw_composition_.push_back(codepoint);
-                    candidates_.clear();
-                    syllables_.clear();
-                    return Result{Action::Absorb, composition_, {}, {}, {}};
-                }
-                composition_.push_back(typed);
+            if (!u_pending_) {
+                u_pending_ = true;
+                composition_.push_back('u');
                 raw_composition_.push_back(codepoint);
+                candidates_.clear();
+                syllables_.clear();
+                return Result{Action::Absorb, composition_, {}, {}, {}};
+            }
+            composition_.push_back(typed);
+            raw_composition_.push_back(codepoint);
+            // O6: an apostrophe can never be part of a component reading. While
+            // still pending it means "this is ordinary pinyin after all", so it
+            // joins the replay below instead of leaving a stuck "u" behind.
+            if (codepoint != U'\'') {
                 const std::string body = composition_.size() > 1
                                              ? composition_.substr(1)
                                              : std::string{};
@@ -506,7 +510,6 @@ Result PinyinSession::feed(char32_t codepoint) {
                 if (!keys.empty() &&
                     umode_index_->is_component_key(keys.back())) {
                     u_pending_ = false;
-                    u_pending_raw_ = 0;
                     u_mode_active_ = true;
                     recompute_u_mode();
                     return Result{Action::Absorb, composition_, candidates_,
@@ -517,33 +520,31 @@ Result PinyinSession::feed(char32_t codepoint) {
                     syllables_.clear();
                     return Result{Action::Absorb, composition_, {}, {}, {}};
                 }
-                // Not a U prefix: replay every raw code point through the
-                // normal pinyin path, starting from a clean buffer.
-                const std::u32string saved = raw_composition_;
-                composition_.clear();
-                raw_composition_.clear();
-                candidates_.clear();
-                candidate_syllable_counts_.clear();
-                syllables_.clear();
-                u_pending_ = false;
-                u_pending_raw_ = 0;
-                for (char32_t cp : saved) {
-                    const char c = static_cast<char>(
-                        cp >= U'A' && cp <= U'Z' ? cp - U'A' + U'a' : cp);
-                    composition_.push_back(c);
-                    raw_composition_.push_back(cp);
-                    if (!can_extend(composition_, *table_)) {
-                        composition_.pop_back();
-                        raw_composition_.pop_back();
-                    }
-                }
-                recompute();
-                return Result{Action::Absorb, composition_, candidates_,
-                              syllables_, {}};
             }
+            // Not a U prefix: replay every raw code point through the normal
+            // pinyin path, starting from a clean buffer.
+            const std::u32string saved = raw_composition_;
+            composition_.clear();
+            raw_composition_.clear();
+            candidates_.clear();
+            candidate_syllable_counts_.clear();
+            syllables_.clear();
+            u_pending_ = false;
+            for (char32_t cp : saved) {
+                const char c = static_cast<char>(
+                    cp >= U'A' && cp <= U'Z' ? cp - U'A' + U'a' : cp);
+                composition_.push_back(c);
+                raw_composition_.push_back(cp);
+                if (!can_extend(composition_, *table_)) {
+                    composition_.pop_back();
+                    raw_composition_.pop_back();
+                }
+            }
+            recompute();
+            return Result{Action::Absorb, composition_, candidates_,
+                          syllables_, {}};
         } else if (u_pending_) {
             u_pending_ = false;
-            u_pending_raw_ = 0;
         }
 
         composition_.push_back(typed);
@@ -563,7 +564,6 @@ Result PinyinSession::feed(char32_t codepoint) {
 
     if (u_pending_) {
         u_pending_ = false;
-        u_pending_raw_ = 0;
     }
 
     if (codepoint == U' ') {
@@ -585,7 +585,6 @@ Result PinyinSession::feed(char32_t codepoint) {
 Result PinyinSession::backspace() {
     if (u_pending_) {
         u_pending_ = false;
-        u_pending_raw_ = 0;
         composition_.clear();
         raw_composition_.clear();
         candidates_.clear();

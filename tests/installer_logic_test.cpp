@@ -23,6 +23,7 @@
 #include "payload_blob.hpp"
 #include "payload_base64.hpp"
 #include "platform_guard.hpp"
+#include <rospinyin/umode_guard.hpp>
 
 #include <array>
 #include <cstdint>
@@ -518,6 +519,27 @@ void test_embedded_payloads() {
     check(installer::sha256_hex(lex_out.data(), lex_out.size()) ==
               "a89ec5e500c47c121687e9789fade9b8187c1ec2b69d25d5e82f1a680cfc1c6a",
           "embedded LEX SHA-256 matches the pinned word list");
+    // P1: the 5th payload is the U-mode component index; its size and SHA-256
+    // must equal the runtime guard pin in rospinyin/umode_guard.hpp.
+    const std::vector<std::uint8_t> umode = {
+        ROSPINYIN_UMODE_PAYLOAD_BYTES};
+    check(umode.size() == installer::kUmodeCompressedSize,
+          "UMODE blob size pinned");
+    verify(umode, installer::kUmodeUncompressedSize, installer::kUmodeCrc32,
+           "embedded UMODE inflates");
+    std::vector<std::uint8_t> umode_out(installer::kUmodeUncompressedSize, 0);
+    mz_ulong umode_dest = static_cast<mz_ulong>(umode_out.size());
+    mz_ulong umode_src = static_cast<mz_ulong>(umode.size());
+    check(mz_uncompress2(umode_out.data(), &umode_dest, umode.data(),
+                         &umode_src) == MZ_OK,
+          "embedded UMODE inflates (explicit)");
+    check(umode_dest == installer::kUmodeUncompressedSize,
+          "embedded UMODE length matches its declared size");
+    check(installer::kUmodeUncompressedSize == rospinyin::umode::kUmodeSize,
+          "embedded UMODE size equals the guard pin");
+    check(installer::sha256_hex(umode_out.data(), umode_out.size()) ==
+              rospinyin::umode::kUmodeSha256,
+          "embedded UMODE SHA-256 matches the guard pin");
 }
 
 // AC1/AC2/AC4/AC5-8: GUI installation-shell logic that is Windows-free and

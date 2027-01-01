@@ -18,8 +18,7 @@ add_library(rospinyin-engine STATIC
     src/umode_index.cpp)
 
 target_include_directories(rospinyin-engine PUBLIC
-    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
-    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/..>")
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>")
 target_link_libraries(rospinyin-engine PUBLIC imfw-engine)
 target_compile_features(rospinyin-engine PUBLIC cxx_std_17)
 

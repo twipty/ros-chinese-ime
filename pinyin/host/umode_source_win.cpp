@@ -9,7 +9,7 @@
 
 #include <rospinyin/umode_index.hpp>
 
-#include <tools/umode/umode_guard.hpp>
+#include <rospinyin/umode_guard.hpp>
 
 #include <windows.h>
 
