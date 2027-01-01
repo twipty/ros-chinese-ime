@@ -56,7 +56,7 @@
 | [COMPATIBILITY-TEST-PLAN.md](plan/COMPATIBILITY-TEST-PLAN.md) | 兼容性与可用性测试计划：平台/应用控件/输入功能/数据字体/稳定性五轴用例，C0–C3 兼容性等级与 U0–U2 可用性等级，6081+6082 成对验收口径 |
 | [UI-ICON-REQUIREMENTS.md](plan/UI-ICON-REQUIREMENTS.md) | 工具条/软键盘/设置界面的图标与交互需求：7 枚工具条图标状态语义（含独立中英标点按钮）、搜狗式全键盘 13 页符号菜单、一键双符号、全半角与中英标点解耦裁定、设置去重清单 |
 | [DEF-030-COMPAT-COMMIT-PLAN.md](plan/DEF-030-COMPAT-COMMIT-PLAN.md) | DEF-030 兼容优先修复方案（已实施，2026-12-18）：腿 A 提交改走 IMM32 标准 `WM_IME_COMPOSITION + GCS_RESULTSTR`（写 IMC 组合串，覆盖 Firefox/Chromium/GTK/SDL/AWT/Tk/Qt 且经 DefWindowProc 覆盖原生控件）；腿 B 锚点先 `IMR_QUERYCHARPOSITION` 查询再回退 `GetCaretPos`；含 ReactOS imm32 能力核验、代码落点、风险兜底与门禁 |
-| [DEFERRED-BACKLOG.md](plan/DEFERRED-BACKLOG.md) | 待排期与未落计划事项总账（2026-12-25；2027-01-01 回写 U1/M6-F2 已实现并收口 + P1 登记 O9/O10 覆盖安装已知坑待裁决）：A 层登记不排期（M6-F1、F3–F8、G1–G7）、B 层已排号未开始、C 层挂起/待裁决、D 层贯穿开放、E 层文档债与维护纪律 |
+| [DEFERRED-BACKLOG.md](plan/DEFERRED-BACKLOG.md) | 待排期与未落计划事项总账（2026-12-25；2027-01-01 回写 U1/M6-F2 已实现并收口；P2 轮 O9/O10 覆盖安装已知坑已实现并收口，新登记「GUI 文津提示按态显示」候选）：A 层登记不排期（M6-F1、F3–F8、G1–G7）、B 层已排号未开始、C 层挂起/待裁决、D 层贯穿开放、E 层文档债与维护纪律 |
 
 ### handover/ — 交接与历史
 

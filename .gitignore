@@ -109,6 +109,8 @@ m0/vm/umode_step.py
 m0/vm/umode_run.py
 # P1 installer-payload guest acceptance driver (same local-only convention).
 m0/vm/p1_step.py
+# P2 single-command console injection helper on top of p1_step.py.
+m0/vm/p2_cmd.py
 
 # Editors / OS
 .vs/

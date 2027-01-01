@@ -26,7 +26,16 @@
 - **门禁**：`ctest` **36/36**、`check_m1` **236/236**（+UMODE-B6 五段链路锚点、+UMODE-B7 O 项收口锚点）、`check_core` **23/23**、`check_docs` **7/7**；`win32-mingw` 构建 windres 编 5 段 RCDATA 实测 28.5 s；`check_gui_payload.py` 双段 **PASS**（IME `9c20c802…` 1,273,850 B、UMODE `4e7fbf7e…`）。产物：CLI `159e3cf4…` 1,119,574 B、GUI `5a885e8e…` 4,161,285 B；UMODE 压缩段 187,763 B。CI 往返 run `53073183037`、`53074014069` 全绿（Q3=A：先 push 代码取 CI 权威 IME/CLI 重打，再 push 转绿）。
 - **实机验收**：6081 nightly + 6082 stable 成对通过——GUI 覆盖安装 → `/status`+`rhash` 双证 `rospinyin-umode.dat` 落盘 602,651 B / `4e7fbf7e…` → `uriyue`→明、`nihao`→你好 → `/u` 后 `dir` 报 File not found。6081 首次覆盖命中既有已知坑（`/step2` `ImmInstallIMEW` 错误码 3，M4 §9.1），按 §9.1 流程后一次通过，非 P1 引入；6082 一次通过。
 - **伴随登记**：**O9**（安装器覆盖安装遇已加载 IME，待裁决）与 **O10**（旧装升级路径叠加 O9）、**O11**（UMODE header 正则双份）均记 `docs/plan/DEFERRED-BACKLOG.md` §5.2；过程报告 `.devloop/rounds/P1-U模式安装器打包/`，证据 `m0/vm/evidence/p1-6081/`、`p1-6082/`。
-- **待做**：① O9/O10 是否立项（安装器探测 IME 已加载并提示，或 `/step2` 前自动 Preload 回落）由 owner 裁决；② O11 正则合并留待下次安装器收口；③ 助记音表抽样校对（自 U1 延续）。
+- **待做**：① ✅ 已销项（第 23 轮 P2 R3 实现安装前自动关闭已加载布局，S8 实机闭环，见下节）；② O11 正则合并留待下次安装器收口；③ 助记音表抽样校对（自 U1 延续）。
+
+### P2 安装器三改：CLI 装软键盘字体 + 卸载不动文津 + 安装前关闭已加载布局（2027-01-01，第 23 轮 S0–S8）
+
+- **背景**：第 22 轮 P1 S8 收尾在 6082 暴露两件事：`/u` 把 RoseSymbol 软键盘字体连同文津三面一起删了，而 CLI `/step1` 重装不装字体 → 软键盘键面大面积空白；同轮 S8 又复证 O9（IME 已加载时覆盖安装 `/step2` 错误码 3）。owner 裁决：Q1=A CLI `/step1` 随批装 RoseSymbol；Q2=**卸载永不删文津**（一律保留）；追加 R3=安装前自动关闭已加载的本输入法布局（把 M4 §9.1 手工流程自动化）。
+- **改法**：R1——`install.cpp` `step1_copy_payload()` 末尾随 payload 批次装字体（`FontState::System` 外来字体不动；自有态幂等重装；失败 **kVerifyFailed 硬失败**与 payload 校验同级）；R2——`/u` 删除文津的谓词与删除体退役（`should_remove_wenjin_plane` 删除），逐面打印 `left untouched (uninstall never removes WenJin fonts)`，所有权簿记保留供 `/fontinstall` 与 `/status`；R3——新 header-only `ime_prep.hpp`（`GetKeyboardLayoutList`+`ImmGetIMEFileNameW` 探测本输入法已加载布局 → `LoadKeyboardLayoutW("00000409", KLF_ACTIVATE|KLF_REORDER)` 换走 win32k base layout（唯一卸载守卫，0.4.16-release 源码核对）→ `UnloadKeyboardLayout`）挂 `/step2` 开头，失败打印 §9.1 指引并中止；`/status` 增 `ime layout : loaded (%08X)/not loaded` 行。GUI 委托内嵌 CLI，三改单点覆盖双通道；`payload_base64.hpp` 仅 CLI 段按 CI 权威重打。
+- **门禁**：`ctest` **36/36**、`check_m1` **239/239**（+P2 三条锚点、P10(b) 改写为「谓词不得回来」）、`check_core` **23/23**、`check_docs` **7/7**；`check_gui_payload.py` 双段 **PASS**。CI 往返 run `53102805154`（失败：Linux 语法 stub 缺布局 API 声明）→ `9987a76` 补 stub → `53103866083` → `53104961794` 全绿（Q3=A：用 CI 权威产物重打 CLI 段再 push）。产物：CLI `c54943a9…` **1,124,054 B**（+4,480）、GUI `9c066f11…` 4,162,309 B；payload 段级哈希复核 **IME/DAT/LEX/UMODE 四段逐字节不变**。
+- **实机验收**：6082 stable 单机 **7/7 PASS**（`S8-实机验收.md`）——R1 字体行逐字锚点 + 重启后软键盘符号全渲染；R3 幂等（未加载无 `[prep]`）；**R3 正面 O9 闭环**：激活态打字中直接覆盖安装 → `[prep] existing RosPinyin layout unloaded (was E0210804)` → `ImmInstallIMEW` 成功；R2 文津 3/3 保留（文件+注册双证）+ RoseSymbol 自有份照删；`ime layout` 行两态实证；GUI 回归成功（loaded 态下 prep 兜住）。
+- **伴随登记**：**O9/O10 销项**（BACKLOG §5.2 回写「已实现并收口」，§9.1 手工流程降级为失败兜底）；O-S8-1（`FontState::System`=外来字体语义，设计使然）随 S3 澄清归档；新候选「GUI 文津提示按态显示」（O-S8-2）记 BACKLOG §5.2。证据 `m0/vm/evidence/p1-6082/steps/`（本轮沿用 P1 证据目录），过程报告 `.devloop/rounds/P2-CLI字体安装与卸载清理/`。
+- **待做**：① O11 UMODE header 正则合并（自 P1 延续，留待下次安装器收口）；② 「GUI 文津提示按态显示」候选排期；③ 助记音表抽样校对（自 U1 延续）。
 
 ### P10 实机验收通过：6081 nightly 10/10（2026-12-13）
 

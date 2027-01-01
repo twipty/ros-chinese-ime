@@ -1,6 +1,6 @@
 # 待排期与未落计划事项总账
 
-> 基线：`main` = `19a7bc7`（2026-12-21）；盘点日 2026-12-25；**2027-01-01 第 21 轮 S4 回写 U1/M6-F2 已实现（见 §2）**；**2027-01-01 P1 小轮次登记观察项 O9 覆盖安装已知坑（见 §5.2，待裁决是否立项）**；**2027-01-01 第 22 轮 P1 S4：O10 并入 §5.2 O9 条目、§2 U1/M6-F2 行更新为已收口**。
+> 基线：`main` = `19a7bc7`（2026-12-21）；盘点日 2026-12-25；**2027-01-01 第 21 轮 S4 回写 U1/M6-F2 已实现（见 §2）**；**2027-01-01 P1 小轮次登记观察项 O9 覆盖安装已知坑（见 §5.2，待裁决是否立项）**；**2027-01-01 第 22 轮 P1 S4：O10 并入 §5.2 O9 条目、§2 U1/M6-F2 行更新为已收口**；**2027-01-01 第 23 轮 P2 S4：O9/O10 已实现并收口（安装器 R3 自动关闭已加载布局，S8 实机闭环，见 §5.2）；新登记「GUI 文津提示按态显示」候选**。
 > 本文把散落在 `PLAN.md` §14、`CROSSCUTTING-SCHEDULE.md` §6、`DEFECTS.md`、各支线计划与评审报告中的**未排期 / 未开工 / 挂起 / 待裁决**事项收拢为一份总账，便于开工前一次对齐。
 > 本文是**索引与状态快照**，不替代各源头文档；源头更新后须同步回写本文与 [docs/README.md](../README.md)（否则 `tools/check_docs.py` 失败）。
 
@@ -84,7 +84,8 @@
 
 | 事项 | 状态 / 卡点 | 出处 |
 |---|---|---|
-| **O9（P1 观察项）安装器覆盖安装遇已加载 IME** | 已安装 RosPinyin 正在运行时，GUI/CLI 覆盖安装的 `/step1`（拷贝+校验）会成功，但 `/step2` 的 `ImmInstallIMEW` 失败：弹「输入法注册失败…错误码：3」，串口日志 `win32ss/user/imm32/install.c:563 Can't unload laybout`（IME 文件被运行中的输入法映射，`loadum` 不卸载）。有效绕过见 `m0/vm/evidence/M4-GUEST-VERIFY-STEPS.md` §9.1：切英文态 → `HKCU\Keyboard Layout\Preload` 全改 `00000409` → 重启 → GUI 安装 → 把 `E0220804` 写回 Preload 第 1 项 → 重启。**2027-01-01 P1 S2/S8 实机 6081 命中后登记；非 P1 引入，不阻塞 P1。待 owner 裁决是否立项**：候选做法是安装器探测到 IME 已加载时明确提示「请先切英文键盘并重启」，或在 `/step2` 前自动做 Preload 去重/回落（另见 §9.2）。**O10（P1 S3 并入本条一起裁决）**：P1 起 `payload_installed()` 改为 4 文件判定，缺 `rospinyin-umode.dat` 的旧装会被 GUI 判为未完整安装并引导覆盖升级——该升级路径在 IME 已加载时同样撞 O9，影响「从 U1 前版本升级到含 U 模式版本」的用户路径；S4 已在 `CHANGELOG.md` P1 条目写明升级前置（切英文键盘重启或按 M4 §9.1 流程）。同批观察项 O11（UMODE header 正则双份，有 UMODE-B6/CI 兜底）留待下次安装器收口合并 | `.devloop/rounds/P1-U模式安装器打包/S2-实现.md` §5-2、`S8-实机验收.md` §1.1/§4-1、`m0/vm/evidence/M4-GUEST-VERIFY-STEPS.md` §9.1 |
+| **O9（P1 观察项）安装器覆盖安装遇已加载 IME — ✅ 已实现并收口（第 23 轮 P2）** | 登记时状态：GUI/CLI 覆盖安装时 `/step2` 的 `ImmInstallIMEW` 因同名 IME 已加载而失败（错误码 3，串口 `install.c:563 Can't unload laybout`，win32k 唯一硬守卫是 base layout）。**第 23 轮 P2 R3 治本**：安装器 `/step2` 开头自动探测已加载的本输入法布局（`ime_prep.hpp`：`GetKeyboardLayoutList`+`ImmGetIMEFileNameW`），`LoadKeyboardLayout("00000409", KLF_ACTIVATE\|KLF_REORDER)` 换走 base 后 `UnloadKeyboardLayout`，免重启完成覆盖安装；失败则打印 M4 §9.1 指引并中止。**S8 实机 6082 正面闭环**：激活态打字中直接覆盖安装 → `[prep] existing RosPinyin layout unloaded (was E0210804)` → `ImmInstallIMEW` 成功（对照 P1 错误码 3/1813）；幂等（未加载时无 `[prep]`）；GUI 内嵌 CLI 单点覆盖双通道。**O10 一并销项**：旧装升级路径（缺 umode.dat 触发覆盖升级）叠加的 O9 场景已被同一 prep 兜住，CHANGELOG P1 条目的「升级前置重启」指引降级为兜底路径。手工 §9.1 流程保留为失败兜底 | `.devloop/rounds/P2-CLI字体安装与卸载清理/S8-实机验收.md` §2-4、`S3-变更审计.md`、`tools/install-rospinyin/ime_prep.hpp` |
+| **GUI 完成弹窗文津提示按态显示（P2 S8 观察项 O-S8-2，候选）** | 现状：GUI「安装完成」弹窗的文津三面指引为固定文案，不探测字体在场态；文津已 3/3 时仍提示「请从 HTTP 下载」。候选做法：弹窗前用 `wenjin_present_mask()` 采样，齐备/缺失/半齐三种文案。低优先，不阻塞 | `.devloop/rounds/P2-CLI字体安装与卸载清理/S8-实机验收.md` §3、`S3-变更审计.md` §3 |
 | **M7 B6 三方应用名单** | [COMPATIBILITY-TEST-PLAN.md](COMPATIBILITY-TEST-PLAN.md) §7 唯一待拍板项；剩余 C2/C6/C8–C10/D3/E2–E4 记 P3/M8，不阻塞 M7 退出 | [ROADMAP.md](ROADMAP.md) §M7 |
 | **M6 R11 与 R14 优先级冲突** | 待 owner 裁决 | [HANDOVER.md](../handover/HANDOVER.md) §3 |
 | **M1 Windows 参照机遗留** | 裸 LoadLibrary/FreeLibrary 验证、双机行为比对、中文 locale；按 `PLAN.md:47` 搁置，不作为门限 | [M1-REPORT.md](../milestones/M1-REPORT.md) |
