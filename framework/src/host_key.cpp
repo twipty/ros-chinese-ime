@@ -203,7 +203,8 @@ bool wants_key(ImeSessionState& session, const KeyEvent& event, Host& host) {
         return true;  // claim it: the application must not also see Ctrl+Alt+G
     }
 
-    // M5: Ctrl+Shift+S flips the whole-sentence switch. Same double-path
+    // M5 (DEF-034, P4: was Ctrl+Shift+S): Ctrl+Alt+S flips the whole-sentence
+    // switch. Same double-path
     // handling as ModeToggle: claimed before the is_open/modifier gates, and
     // the engine is told the new value so live sessions take effect at once.
     if (event.kind == KeyKind::SentenceToggle) {

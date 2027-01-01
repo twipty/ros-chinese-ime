@@ -147,7 +147,7 @@ HRESULT STDMETHODCALLTYPE TextService::OnTestKeyDown(
     session->test_valid = true;
     session->test_claimed = claimed;
     set_eaten(pfEaten, claimed ? TRUE : FALSE);
-    toolbar_sync(this);  // Shift / Ctrl+Shift+G/S/Space changed the state
+    toolbar_sync(this);  // Shift / Ctrl+Alt+G/S/Space changed the state (DEF-034, P4)
     return S_OK;
 }
 
