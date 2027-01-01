@@ -14,7 +14,10 @@
 // RED LINE (M0): registration is split into steps so a single key at a time
 // can be added and reboot-verified on ReactOS:
 //   /step1  copy rospinyin.ime + rospinyin.dat into system32   (no registration)
+//           P2: also installs the bundled soft-keyboard font (ROSESYM.TTF)
 //   /step2  ImmInstallIMEW -> dynamic HKL, save it    (system writes its key)
+//           P2: closes an already-loaded RosPinyin layout first (M4 §9.1,
+//           automated -- no reboot needed)
 //   /step3  write "Layout Text"                      (one value)
 //   /step4  write "Layout Display Name"              (one value)
 //   /step5  create the start-menu settings shortcut  (M6, no registry write)
@@ -66,6 +69,9 @@
 // in front of it to do that). Both headers stay header-only.
 #include "rose_symbol_cleanup.hpp"
 #include "rose_symbol_install.hpp"
+// P2: probe and close an already-loaded RosPinyin layout before /step2
+// (automated M4 §9.1 -- see the header comment for the win32k rationale).
+#include "ime_prep.hpp"
 #include "install_mutex.hpp"
 #include <rospinyin/lexicon_guard.hpp>
 #include <rospinyin/umode_guard.hpp>
@@ -374,6 +380,36 @@ int step1_copy_payload() {
         std::fwprintf(stdout, L"[step1] %ls verified (%lu bytes)\n", name,
                       static_cast<unsigned long>(a));
     }
+
+    // P2: ship the soft-keyboard font with the payload batch. The bundled
+    // RoseSymbol faces are what the on-screen keyboard renders its 1168 key
+    // labels with; a CLI install that skipped them produced a blank soft
+    // keyboard after an uninstall/reinstall cycle (owner report 2027-01-01).
+    // Only a pre-existing System font is left untouched; a failed install is
+    // a hard failure, same tier as a payload verification failure.
+    {
+        namespace rose = rospinyin::shared::rose;
+        if (rose::state(rose::kPinyinInstallKey) ==
+            imfw::rose_symbol::FontState::System) {
+            std::fwprintf(stdout,
+                          L"[step1] RoseSymbol soft-keyboard font already "
+                          L"present; left untouched\n");
+        } else {
+            std::wstring rose_detail;
+            if (!rose::install(rose::kPinyinInstallKey, &rose_detail)) {
+                std::fwprintf(stderr,
+                              L"[error] bundled RoseSymbol soft-keyboard "
+                              L"font install failed: %ls\n",
+                              rose_detail.empty() ? L"unknown error"
+                                                  : rose_detail.c_str());
+                return kVerifyFailed;
+            }
+            std::fwprintf(stdout,
+                          L"[step1] bundled RoseSymbol soft-keyboard font "
+                          L"installed (ROSESYM.TTF); reboot to render key "
+                          L"faces\n");
+        }
+    }
     return kOk;
 }
 
@@ -445,6 +481,34 @@ bool write_value(HKEY key, const wchar_t* name, const wchar_t* value,
 int step1_copy_file() { return step1_copy_payload(); }
 
 int step2_install_layout() {
+    // P2: an already-loaded RosPinyin layout makes ImmInstallIMEW fail with
+    // error 3 -- its internal UnloadKeyboardLayout is refused exactly when
+    // our layout is the session base layout (win32k kbdlayout.c, one guard;
+    // verified on the 0.4.16-release tag). Close it first: activate+reorder
+    // a plain English layout (moves the base aside), then unload ours. This
+    // automates the M4 §9.1 manual dance and needs no reboot. The GUI
+    // installer runs /step2 through the embedded CLI, so this hook covers
+    // both entry points.
+    {
+        HKL loaded = nullptr;
+        if (rospinyin::installer::find_layout_by_ime_file(
+                    kImeFileName, &loaded)) {
+            unsigned was = 0;
+            if (!rospinyin::installer::rose_layout_close(loaded, &was)) {
+                std::fwprintf(stderr,
+                              L"[error] RosPinyin is loaded as keyboard "
+                              L"layout %08X and could not be unloaded.\n"
+                              L"        Switch to the English keyboard, "
+                              L"reboot, and run /step2 again "
+                              L"(M4 GUEST-VERIFY-STEPS §9.1).\n",
+                              was);
+                return kRegError;
+            }
+            std::fwprintf(stdout,
+                          L"[prep] existing RosPinyin layout unloaded "
+                          L"(was %08X)\n", was);
+        }
+    }
     wchar_t dst[MAX_PATH]{};
     if (!system_path(kImeFileName, dst, MAX_PATH)) {
         return kIoError;
@@ -2442,6 +2506,19 @@ void report_tip() {
         const std::wstring label(imfw::rose_symbol::state_label(state));
         std::fwprintf(stdout, L"RoseSymbol    : %ls\n", label.c_str());
     }
+    // P2: report whether the layout is loaded right now -- the diagnostic
+    // that names the "already loaded" install failure mode before /step2
+    // hits it.
+    {
+        HKL loaded = nullptr;
+        if (rospinyin::installer::find_layout_by_ime_file(
+                    kImeFileName, &loaded)) {
+            std::fwprintf(stdout, L"ime layout    : loaded (%08X)\n",
+                          hkl_to_uint(loaded));
+        } else {
+            std::fwprintf(stdout, L"ime layout    : not loaded\n");
+        }
+    }
 }
 
 int uninstall() {
@@ -2453,10 +2530,9 @@ int uninstall() {
     // Capture ownership before the HKCU install key is deleted below.
     const bool remove_font =
         rospinyin::installer::should_remove_droid_font(droid_state());
-    // P10: the WenJin bitmask lives in the SAME HKCU key removed below, so it
-    // must be sampled here for the same reason DEF-011 spelled out for
-    // RoseSymbol -- asking after the delete always answers "nothing owned".
-    const unsigned wenjin_owned = wenjin_owned_mask();
+    // P2: the WenJin ownership bitmask no longer gates /u (uninstall never
+    // removes WenJin fonts), so there is nothing to sample here. The marker
+    // and /status reporting stay (see wenjin_font.hpp).
     HKL hkl = nullptr;
     if (load_hkl(&hkl) && hkl) {
         wchar_t sub[MAX_PATH]{};
@@ -2582,34 +2658,20 @@ int uninstall() {
                       L"[uninstall] Droid font left untouched (not installed "
                       L"by this package)\n");
     }
-    // P10: per plane, not all-or-nothing. A plane the user installed has no
-    // bit set, keeps both its file and its Fonts value, and says so -- silent
-    // survival is how DEF-011 hid for two rounds.
+    // P2 (owner decision 2027-01-01): uninstall never removes WenJin fonts.
+    // The P10 per-plane ownership removal rule is retired for /u; every
+    // plane on disk survives and says so. Reporting is kept explicit because
+    // silent survival is how DEF-011 hid for two rounds.
     {
         namespace font = rospinyin::installer;
+        const unsigned present = wenjin_present_mask();
         for (unsigned i = 0; i < font::kWenjinPlaneCount; ++i) {
-            if (!font::should_remove_wenjin_plane(wenjin_owned, i)) {
-                if ((wenjin_present_mask() & font::wenjin_bit(i)) != 0) {
-                    std::fwprintf(stdout,
-                                  L"[uninstall] WenJin %ls left untouched "
-                                  L"(not installed by this package)\n",
-                                  font::kWenjinPlanes[i].tag);
-                }
-                continue;
+            if ((present & font::wenjin_bit(i)) != 0) {
+                std::fwprintf(stdout,
+                              L"[uninstall] WenJin %ls left untouched "
+                              L"(uninstall never removes WenJin fonts)\n",
+                              font::kWenjinPlanes[i].tag);
             }
-            const std::wstring name = font::wenjin_reg_value_name(i);
-            HKEY fonts = nullptr;
-            if (RegOpenKeyExW(HKEY_LOCAL_MACHINE, font::kFontsKey, 0,
-                              KEY_WRITE, &fonts) == ERROR_SUCCESS) {
-                RegDeleteValueW(fonts, name.c_str());
-                RegCloseKey(fonts);
-            }
-            wchar_t path[MAX_PATH]{};
-            if (wenjin_font_path(i, path, MAX_PATH)) {
-                DeleteFileW(path);
-            }
-            std::fwprintf(stdout, L"[uninstall] WenJin %ls removed\n",
-                          font::kWenjinPlanes[i].tag);
         }
     }
     // Deliberately no preload-list cleanup: we never wrote one.
@@ -2634,8 +2696,10 @@ int install_all() {
 void usage() {
     std::fwprintf(stdout,
         L"RosPinyin installer (M4)\n"
-        L"  /step1   copy ime + dat + lexicon into system32 (size + SHA-256)\n"
-        L"  /step2   ImmInstallIMEW, record the dynamic HKL\n"
+        L"  /step1   copy ime + dat + lexicon + umode into system32 (size + SHA-256),\n"
+        L"           install the bundled soft-keyboard font\n"
+        L"  /step2   close a loaded RosPinyin layout (P2), ImmInstallIMEW, record\n"
+        L"           the dynamic HKL\n"
         L"  /step3   write Layout Text\n"
         L"  /step4   write Layout Display Name\n"
         L"  /step5   create the start-menu settings shortcut\n"

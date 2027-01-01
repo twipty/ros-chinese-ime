@@ -59,13 +59,9 @@ inline constexpr unsigned wenjin_bit(unsigned plane) {
     return 1u << plane;
 }
 
-// /u may remove a plane only when we recorded ownership of that very plane.
-// A plane the user installed themselves has no bit and survives.
-inline constexpr bool should_remove_wenjin_plane(unsigned owned_mask,
-                                                 unsigned plane) {
-    return plane < kWenjinPlaneCount &&
-           (owned_mask & wenjin_bit(plane)) != 0;
-}
+// P2 (2027-01-01): the per-plane removal predicate is gone. Uninstall never
+// removes WenJin fonts (owner decision); the ownership bitmask stays for
+// /fontinstall bookkeeping and /status reporting only.
 
 // HKLM Fonts stores "fileName (TrueType)" as the value name. Built here (not
 // in install.cpp) so the exact spelling is pinned by a host test rather than

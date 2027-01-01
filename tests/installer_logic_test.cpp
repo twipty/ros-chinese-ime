@@ -277,16 +277,15 @@ void test_wenjin_font_pack() {
               L"WenJinMinchoP0-Regular.ttf (TrueType)",
           "Fonts value name is the file name plus (TrueType)");
 
-    // Ownership matrix: bit i decides plane i and nothing else.
-    for (unsigned owned = 0; owned <= font::kWenjinAllMask; ++owned) {
-        for (unsigned i = 0; i < font::kWenjinPlaneCount; ++i) {
-            const bool expect = (owned & (1u << i)) != 0;
-            check(font::should_remove_wenjin_plane(owned, i) == expect,
-                  "per-plane ownership decides per-plane cleanup");
-        }
-    }
-    check(!font::should_remove_wenjin_plane(font::kWenjinAllMask, 3),
-          "an out-of-range plane is never removed");
+    // P2 (2027-01-01): the per-plane removal predicate is gone -- uninstall
+    // never removes WenJin fonts. The ownership bookkeeping survives: the
+    // marker value name and the per-plane bit mapping that /fontinstall and
+    // /status still rely on must not drift.
+    check(std::wstring_view(font::kWenjinOwnedValue) == L"WenJinFontOwned",
+          "the ownership marker value name survives the P2 policy change");
+    check(font::wenjin_bit(0) == 0x1u && font::wenjin_bit(1) == 0x2u &&
+              font::wenjin_bit(2) == 0x4u,
+          "per-plane bit mapping survives for install/status bookkeeping");
 
     check(font::wenjin_state_label(0, 0).find(L"MISSING") !=
               std::wstring::npos,

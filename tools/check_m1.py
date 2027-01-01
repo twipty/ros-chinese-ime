@@ -1251,21 +1251,54 @@ def run(root: Path) -> int:
             in wenjin_hdr and
             "1a782d99ba924eb5b80a0dabd57d6f49dd04abcbcf61459e23bac28aef39a270"
             in wenjin_hdr and
-            "should_remove_wenjin_plane" in wenjin_hdr and
             "wenjin_state_label" in wenjin_hdr)
-    c.check("P10: /u 按平面位图清理且在删 HKCU 键前采样所有权",
-            "const unsigned wenjin_owned = wenjin_owned_mask();" in
-                cli_pinyin_uninstall and
-            cli_pinyin_uninstall.index(
-                "const unsigned wenjin_owned = wenjin_owned_mask();") <
-                cli_pinyin_uninstall.index("RegDeleteKeyW(HKEY_CURRENT_USER") and
-            "should_remove_wenjin_plane(wenjin_owned, i)" in cli_pinyin)
+    # P2 (2027-01-01): the per-plane ownership *removal* rule is retired --
+    # uninstall never removes WenJin fonts. Ownership bookkeeping (marker
+    # value, bits) survives for /fontinstall and /status; the removal
+    # predicate must not come back, and /u must still say out loud that a
+    # plane survived (the DEF-011 lesson: silent survival hid for two rounds).
+    c.check("P2: /u 不再卸载文津字体且逐平面如实报告",
+            "uninstall never removes WenJin fonts" in cli_pinyin_uninstall and
+            "should_remove_wenjin_plane" not in cli_pinyin and
+            "should_remove_wenjin_plane" not in wenjin_hdr and
+            "wenjin_owned_mask" in cli_pinyin and
+            "wenjin_present_mask" in cli_pinyin_uninstall)
     c.check("P10: /fontinstall 按入参类型分流，DROID 单文件通道保留",
             "FILE_ATTRIBUTE_DIRECTORY" in cli_pinyin and
             "font_install_wenjin(source)" in cli_pinyin and
             "font_install_droid(source)" in cli_pinyin and
             "wenjin font   : " in cli_pinyin and
             "wenjin font reg: " in cli_pinyin)
+    # P2 (2027-01-01): the CLI ships the soft-keyboard font with /step1 and
+    # closes an already-loaded RosPinyin layout before /step2. Both were
+    # found missing on the 2027-01-01 6082 report (blank soft keyboard after
+    # an uninstall/reinstall cycle) and the 6081 overwrite-install error 3
+    # (ImmInstallIMEW refuses while our layout is the session base layout --
+    # win32k has exactly one unload guard, verified on 0.4.16-release).
+    cli_pinyin_step1 = function_body(
+        strip_cpp_comments(cli_pinyin), r"int step1_copy_payload\(\)") or ""
+    cli_pinyin_step2 = function_body(
+        strip_cpp_comments(cli_pinyin), r"int step2_install_layout\(\)") or ""
+    ime_prep = read(root, "tools/install-rospinyin/ime_prep.hpp")
+    c.check("P2: CLI /step1 随 payload 批次安装软键盘字体（硬失败）",
+            "bundled RoseSymbol soft-keyboard "
+                in cli_pinyin_step1 and
+            "installed (ROSESYM.TTF); reboot to render key "
+                in cli_pinyin_step1 and
+            "present; left untouched" in cli_pinyin_step1 and
+            "rose::install" in cli_pinyin_step1 and
+            "kVerifyFailed" in cli_pinyin_step1)
+    c.check("P2: /step2 先关闭已加载的本输入法布局（M4 §9.1 自动化）",
+            "find_layout_by_ime_file" in cli_pinyin_step2 and
+            "rose_layout_close" in cli_pinyin_step2 and
+            "existing RosPinyin layout unloaded" in cli_pinyin_step2 and
+            "find_layout_by_ime_file" in ime_prep and
+            "rose_layout_close" in ime_prep and
+            "KLF_REORDER" in ime_prep and
+            "gspklBaseLayout" in ime_prep)
+    c.check("P2: /status 报告当前布局加载态（诊断 'already loaded' 场景）",
+            "ime layout" in cli_pinyin and
+            "not loaded" in cli_pinyin)
     # 2026-12-14: FontLink is part of /fontinstall, not a README step. The
     # stock nightly ships DROID.TTF with no SystemLink chain, so the glyphs are
     # on disk while Tahoma renders boxes next to a clean /status -- the exact

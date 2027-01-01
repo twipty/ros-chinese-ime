@@ -6,11 +6,11 @@
 // implementation (install.cpp): payloads are inflated into a private %TEMP%
 // directory, the CLI is copied there and /step1../step4 are run from that copy.
 //
-// M6 exception: the bundled RoseSymbol font is installed here, not in the CLI.
-// The CLI is a 28.9 MB checked-in RCDATA snapshot (payload_base64.hpp); adding
-// a font step to install.cpp without regenerating that snapshot would leave
-// the shipped GUI running an old CLI. Font registration is not IMM32 layout
-// registration, so it does not touch the M0 red line. See
+// M6 exception, P2 update: the bundled RoseSymbol font is installed HERE
+// before the CLI steps (so the font lands even on an older embedded CLI),
+// and since P2 the CLI's /step1 performs the same install (the embedded
+// snapshot is repacked whenever the CLI changes). Font registration is not
+// IMM32 layout registration, so it does not touch the M0 red line. See
 // tools/shared/rose_symbol_install.hpp for the ownership/cleanup rules.
 
 #include <windows.h>
