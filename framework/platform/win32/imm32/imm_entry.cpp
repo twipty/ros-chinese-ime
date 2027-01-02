@@ -151,7 +151,7 @@ BOOL WINAPI ImeInquire(rpimm::ImeInfo* lpIMEInfo, LPWSTR lpszClassName,
     if (!require_window_classes()) return FALSE;
 
     lpIMEInfo->dwPrivateDataSize = 0;  // we keep state in session_store
-    lpIMEInfo->fdwProperty = rpimm::kPropUnicode | rpimm::kPropAtCaret;
+    lpIMEInfo->fdwProperty = rpimm::kPropUnicode | rpimm::kPropAtCaret | rpimm::kPropNeedAltKey;
     lpIMEInfo->fdwConversionCaps = 0;
     lpIMEInfo->fdwSentenceCaps = 0;
     lpIMEInfo->fdwUICaps = rpimm::kUICap2700;

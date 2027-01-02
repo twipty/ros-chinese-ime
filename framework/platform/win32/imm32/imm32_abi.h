@@ -72,6 +72,10 @@ typedef BOOL(CALLBACK* EnumRegisterWordProc)(LPCWSTR, DWORD, LPCWSTR, LPVOID);
 // Property / capability bits (values from the IMM32 IME-side header).
 constexpr DWORD kPropUnicode   = 0x00080000;  // IME_PROP_UNICODE
 constexpr DWORD kPropAtCaret   = 0x00010000;  // IME_PROP_AT_CARET
+// DEF-034 / P5: 0.4.16 win32k IntImmProcessKey drops every KF_ALTDOWN key
+// before ImeProcessKey unless IME_PROP_NEED_ALTKEY is declared (ReactOS
+// win32ss/user/ntuser/ime.c:710). Our Ctrl+Alt+G/S/Space toggles depend on it.
+constexpr DWORD kPropNeedAltKey = 0x00020000; // IME_PROP_NEED_ALTKEY
 constexpr DWORD kUICap2700     = 0x00000001;  // UI_CAP_2700
 constexpr DWORD kSysInfoWinlogon = 0x0001;    // IME_SYSINFO_WINLOGON
 

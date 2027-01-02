@@ -1343,6 +1343,15 @@ def run(root: Path) -> int:
             "ctrl && shift && !alt" not in key_translate and
             "kind_for(char32_t ch, int32 rawChar, bool ctrl, bool alt, bool shift)"
                 in read(root, "framework/platform/haiku/key_translate_haiku.cpp"))
+    # P5 / DEF-034: without IME_PROP_NEED_ALTKEY, ReactOS 0.4.16 win32k
+    # IntImmProcessKey drops every KF_ALTDOWN key before ImeProcessKey, so the
+    # Ctrl+Alt+G/S/Space predicates above are unreachable (G only survived by
+    # accidentally matching a registry IME hotkey). Pin both the bit and its use.
+    c.check("P5: ImeInquire 声明 IME_PROP_NEED_ALTKEY（0.4.16 Alt 组合键门）",
+            "kPropNeedAltKey = 0x00020000" in
+                read(root, "framework/platform/win32/imm32/imm32_abi.h") and
+            "rpimm::kPropNeedAltKey" in
+                read(root, "framework/platform/win32/imm32/imm_entry.cpp"))
     # 2026-12-14: FontLink is part of /fontinstall, not a README step. The
     # stock nightly ships DROID.TTF with no SystemLink chain, so the glyphs are
     # on disk while Tahoma renders boxes next to a clean /status -- the exact
