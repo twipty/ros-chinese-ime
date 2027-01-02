@@ -1348,8 +1348,10 @@ def run(root: Path) -> int:
     # Ctrl+Alt+G/S/Space predicates above are unreachable (G only survived by
     # accidentally matching a registry IME hotkey). Pin both the bit and its use.
     c.check("P5: ImeInquire 声明 IME_PROP_NEED_ALTKEY（0.4.16 Alt 组合键门）",
-            "kPropNeedAltKey = 0x00020000" in
+            "kPropNeedAltKey = 0x00000008" in
                 read(root, "framework/platform/win32/imm32/imm32_abi.h") and
+            "#define IME_PROP_NEED_ALTKEY 0x00000008" in
+                read(root, "tools/tip-harness/tsf_probe.cpp") and
             "rpimm::kPropNeedAltKey" in
                 read(root, "framework/platform/win32/imm32/imm_entry.cpp"))
     # 2026-12-14: FontLink is part of /fontinstall, not a README step. The
